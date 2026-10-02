@@ -633,27 +633,6 @@
                 {{ $slot }}
             </div>
         </main>
-
-        <!-- FOOTER -->
-        <footer class="py-5 px-4 sm:px-8 border-t border-slate-200/80 bg-white/60 backdrop-blur-md text-xs text-slate-500 mt-auto">
-            <div class="w-full max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
-                <div class="flex items-center gap-2">
-                    <div class="w-6 h-6 rounded-lg bg-brand-600 flex items-center justify-center text-white text-[11px] font-black">
-                        A
-                    </div>
-                    <span>&copy; 2026 <strong>Apex Technologies Corp</strong>. Modern Employee Attendance & Shift Management System.</span>
-                </div>
-                <div class="flex items-center gap-4 text-slate-400 font-mono text-[11px]">
-                    <span class="flex items-center gap-1.5">
-                        <span class="w-1.5 h-1.5 rounded-full {{ auth()->user()->role === 'admin' ? 'bg-amber-500' : (auth()->user()->role === 'staff' ? 'bg-sky-500' : 'bg-emerald-500') }}"></span>
-                        Role: <strong class="text-slate-700 font-sans uppercase">{{ auth()->user()->role }}</strong>
-                    </span>
-                    <span>&bull;</span>
-                    <span>Asia/Colombo (UTC+5:30)</span>
-                </div>
-            </div>
-        </footer>
-
     </div>
 
     <!-- Script to update topbar live clock -->
