@@ -1,0 +1,677 @@
+<x-app-layout>
+    <x-slot name="header">My Monthly Work Summary &bull; Personal Attendance & Hours</x-slot>
+
+    @php
+        $workingDaysCount = 0;
+        $weekendDaysCount = 0;
+        $cur = $parsedDate->copy()->startOfMonth();
+        $end = $parsedDate->copy()->endOfMonth();
+        $daysInMonth = $parsedDate->daysInMonth;
+        
+        while ($cur->lte($end)) {
+            if ($cur->isWeekend()) {
+                $weekendDaysCount++;
+            } else {
+                $workingDaysCount++;
+            }
+            $cur->addDay();
+        }
+        
+        $expectedHours = $workingDaysCount * 8.0;
+        $completionPct = $workingDaysCount > 0 ? round(($daysWorked / $workingDaysCount) * 100, 1) : 0;
+        $hoursPct = $expectedHours > 0 ? round(($totalHoursWorked / $expectedHours) * 100, 1) : 0;
+        $punctualityRate = $daysWorked > 0 ? round(($daysPresent / $daysWorked) * 100, 1) : 0;
+        $avgDailyHours = $daysWorked > 0 ? round($totalHoursWorked / $daysWorked, 1) : 0;
+        
+        $prevMonth = $parsedDate->copy()->subMonth()->format('Y-m');
+        $nextMonth = $parsedDate->copy()->addMonth()->format('Y-m');
+        $isCurrentMonth = $month === \Carbon\Carbon::now()->format('Y-m');
+
+        // Key attendance records by day of month (integer 1..31) for the Calendar Grid
+        $attendancesByDay = $attendances->keyBy(function ($item) {
+            return (int) $item->attendance_date->format('j');
+        });
+
+        // Day of week of the 1st of the month: 1 (Mon) .. 7 (Sun)
+        $startDayOfWeek = (int) $parsedDate->copy()->startOfMonth()->dayOfWeekIso;
+        $emptyLeadingSlots = $startDayOfWeek - 1; // 0 for Monday, up to 6 for Sunday
+    @endphp
+
+    <!-- PRINT-ONLY OFFICIAL TIME CARD HEADER (Hidden on screen, visible on print) -->
+    <div class="print-only mb-6 p-6 border-b-2 border-slate-900 bg-white">
+        <div class="flex items-center justify-between">
+            <div>
+                <h1 class="text-2xl font-black text-slate-950 uppercase tracking-tight">AttendancePro Enterprise</h1>
+                <p class="text-xs text-slate-600 font-bold uppercase tracking-wider mt-0.5">Official Monthly Employee Attendance & Hours Statement</p>
+            </div>
+            <div class="text-right">
+                <span class="text-sm font-black font-mono text-slate-900">{{ $parsedDate->format('F Y') }}</span>
+                <span class="block text-[10px] text-slate-500 font-mono mt-0.5">Generated: {{ \Carbon\Carbon::now()->format('d/m/Y H:i') }}</span>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-4 gap-4 mt-6 pt-4 border-t border-slate-200 text-xs">
+            <div>
+                <span class="text-[10px] text-slate-500 uppercase font-bold block">Employee Name</span>
+                <span class="font-black text-slate-900">{{ $employee->full_name }}</span>
+            </div>
+            <div>
+                <span class="text-[10px] text-slate-500 uppercase font-bold block">Employee ID</span>
+                <span class="font-black font-mono text-slate-900">{{ $employee->employee_id }}</span>
+            </div>
+            <div>
+                <span class="text-[10px] text-slate-500 uppercase font-bold block">Position / Role</span>
+                <span class="font-bold text-slate-800">{{ $employee->job_position }}</span>
+            </div>
+            <div>
+                <span class="text-[10px] text-slate-500 uppercase font-bold block">Shift Schedule</span>
+                <span class="font-bold text-slate-800">{{ $employee->shift ? $employee->shift->name : 'Standard' }}</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- PERSONAL WORK SUMMARY HERO BANNER & MONTH STEPPER -->
+    <div class="no-print bg-gradient-to-br from-slate-950 via-slate-900 to-emerald-950 rounded-3xl p-6 sm:p-8 text-white shadow-2xl border border-slate-800/80 relative overflow-hidden">
+        <!-- Ambient decorative glow -->
+        <div class="absolute -top-24 -right-24 w-96 h-96 bg-emerald-500/20 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-24 -left-24 w-80 h-80 bg-brand-500/15 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full bg-[radial-gradient(#334155_1px,transparent_1px)] [background-size:16px_16px] opacity-15 pointer-events-none"></div>
+
+        <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+            
+            <!-- Employee Profile & Greeting -->
+            <div class="flex items-center gap-4 sm:gap-5">
+                <div class="relative shrink-0">
+                    <img src="{{ $employee->avatar_url }}" alt="{{ $employee->full_name }}" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover ring-4 ring-emerald-500/40 shadow-xl">
+                    <span class="w-4 h-4 rounded-full absolute -bottom-1 -right-1 bg-emerald-500 ring-4 ring-slate-900 shadow-sm animate-pulse"></span>
+                </div>
+                <div class="space-y-1">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                            Personal Work Summary
+                        </span>
+                        <span class="text-slate-500">&bull;</span>
+                        <span class="text-xs text-slate-300 font-mono font-bold">{{ $employee->employee_id }}</span>
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-black tracking-tight text-white font-display">
+                        {{ $employee->full_name }}
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-300 font-sans">
+                        {{ $employee->job_position }} &bull; Shift: <strong class="text-white">{{ $employee->shift ? $employee->shift->name : 'Standard' }}</strong>
+                        @if($employee->shift)
+                            <span class="font-mono text-slate-400 ml-1">({{ $employee->shift->formatted_start_time }} &ndash; {{ $employee->shift->formatted_end_time }})</span>
+                        @endif
+                    </p>
+                </div>
+            </div>
+
+            <!-- Right: Interactive Month Stepper & Print Action -->
+            <div class="flex flex-col sm:flex-row md:flex-col items-start md:items-end gap-3">
+                <div class="bg-white/10 backdrop-blur-xl p-2 rounded-2xl border border-white/15 shadow-xl flex items-center gap-2">
+                    <a href="{{ route('employee.attendance.monthlySummary', ['month' => $prevMonth]) }}" 
+                       class="p-2 rounded-xl text-slate-300 hover:text-white hover:bg-white/10 transition-colors" title="Previous Month ({{ \Carbon\Carbon::parse($prevMonth.'-01')->format('M Y') }})">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+                    </a>
+
+                    <form action="{{ route('employee.attendance.monthlySummary') }}" method="GET" class="flex items-center gap-2 px-2">
+                        <input type="month" id="month" name="month" value="{{ $month }}" onchange="this.form.submit()" 
+                               class="bg-transparent text-sm font-black text-white font-mono focus:outline-none cursor-pointer text-center">
+                    </form>
+
+                    <a href="{{ route('employee.attendance.monthlySummary', ['month' => $nextMonth]) }}" 
+                       class="p-2 rounded-xl text-slate-300 hover:text-white hover:bg-white/10 transition-colors" title="Next Month ({{ \Carbon\Carbon::parse($nextMonth.'-01')->format('M Y') }})">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                    </a>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    @if(!$isCurrentMonth)
+                        <a href="{{ route('employee.attendance.monthlySummary', ['month' => \Carbon\Carbon::now()->format('Y-m')]) }}" 
+                           class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold backdrop-blur-md border border-white/15 transition-all">
+                            <span>Current Month</span>
+                        </a>
+                    @endif
+
+                    <button onclick="window.print()" type="button" 
+                            class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-lg shadow-emerald-600/30 transition-all hover:scale-105 active:scale-95 border border-emerald-400/30">
+                        <svg class="w-4 h-4 text-emerald-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                        <span>Print Statement</span>
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- MONTHLY COMPLETION METERS (2 PROGRESS METERS) -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        
+        <!-- Meter 1: Days Worked vs Month Workdays -->
+        <div class="bg-white p-5 sm:p-6 rounded-3xl border border-slate-200/90 shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow">
+            <div class="flex items-center justify-between">
+                <div>
+                    <span class="text-xs font-black uppercase tracking-wider text-slate-400">Monthly Attendance Compliance</span>
+                    <h3 class="text-lg sm:text-xl font-black text-slate-900 mt-1">
+                        {{ $daysWorked }} / {{ $workingDaysCount }} Workdays Completed
+                    </h3>
+                </div>
+                <span class="text-xl sm:text-2xl font-black font-mono text-emerald-700 bg-emerald-50 px-3.5 py-1 rounded-2xl border border-emerald-200">
+                    {{ $completionPct }}%
+                </span>
+            </div>
+            <div class="mt-5">
+                <div class="w-full bg-slate-100 rounded-full h-3 overflow-hidden p-0.5">
+                    <div class="bg-gradient-to-r from-emerald-500 via-teal-500 to-emerald-400 h-2 rounded-full transition-all duration-500" style="width: {{ min(100, $completionPct) }}%"></div>
+                </div>
+                <div class="flex items-center justify-between text-[11px] text-slate-500 mt-2 font-semibold">
+                    <span>0 days completed</span>
+                    <span>Standard Workdays: {{ $workingDaysCount }} Days ({{ $weekendDaysCount }} Weekend Days Off)</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Meter 2: Hours Logged vs Expected Hours -->
+        <div class="bg-white p-5 sm:p-6 rounded-3xl border border-slate-200/90 shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow">
+            <div class="flex items-center justify-between">
+                <div>
+                    <span class="text-xs font-black uppercase tracking-wider text-slate-400">Monthly Hours Completion</span>
+                    <h3 class="text-lg sm:text-xl font-black text-slate-900 mt-1">
+                        {{ number_format($totalHoursWorked, 1) }} / {{ number_format($expectedHours, 1) }} Hours Logged
+                    </h3>
+                </div>
+                <span class="text-xl sm:text-2xl font-black font-mono text-brand-700 bg-brand-50 px-3.5 py-1 rounded-2xl border border-brand-200">
+                    {{ $hoursPct }}%
+                </span>
+            </div>
+            <div class="mt-5">
+                <div class="w-full bg-slate-100 rounded-full h-3 overflow-hidden p-0.5">
+                    <div class="bg-gradient-to-r from-brand-600 via-indigo-500 to-indigo-400 h-2 rounded-full transition-all duration-500" style="width: {{ min(100, $hoursPct) }}%"></div>
+                </div>
+                <div class="flex items-center justify-between text-[11px] text-slate-500 mt-2 font-semibold">
+                    <span>0.0 hrs logged</span>
+                    <span>Target: {{ number_format($expectedHours, 1) }} hrs (8.0 hrs/workday)</span>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- PERFORMANCE PULSE STRIP -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        
+        <!-- Punctuality Index -->
+        <div class="bg-white p-4.5 rounded-2xl border border-emerald-100 shadow-xs flex items-center gap-3.5">
+            <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold text-lg">
+                🎯
+            </div>
+            <div>
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 block">Punctuality Score</span>
+                <span class="text-xl font-black font-mono text-emerald-700">{{ $punctualityRate }}%</span>
+                <span class="text-[10px] text-slate-500 block">{{ $daysPresent }} on-time of {{ $daysWorked }} shifts</span>
+            </div>
+        </div>
+
+        <!-- Average Daily Shift Hours -->
+        <div class="bg-white p-4.5 rounded-2xl border border-brand-100 shadow-xs flex items-center gap-3.5">
+            <div class="w-11 h-11 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center font-bold text-lg">
+                ⏱️
+            </div>
+            <div>
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 block">Avg Shift Duration</span>
+                <span class="text-xl font-black font-mono text-brand-700">{{ $avgDailyHours }} hrs/day</span>
+                <span class="text-[10px] text-slate-500 block">Across logged active days</span>
+            </div>
+        </div>
+
+        <!-- Overtime Contribution -->
+        <div class="bg-white p-4.5 rounded-2xl border border-purple-100 shadow-xs flex items-center gap-3.5">
+            <div class="w-11 h-11 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center font-bold text-lg">
+                ⚡
+            </div>
+            <div>
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 block">Overtime Accrued</span>
+                <span class="text-xl font-black font-mono text-purple-700">+{{ number_format($totalOvertime, 1) }} hrs</span>
+                <span class="text-[10px] text-slate-500 block">Logged outside standard hours</span>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- PERSONAL MONTHLY METRIC CARDS (6 PILLARS) -->
+    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-4">
+        
+        <!-- DAYS WORKED (PRIMARY) -->
+        <div class="bg-white p-5 rounded-3xl border-2 border-emerald-300 shadow-sm flex flex-col justify-between hover:border-emerald-500 hover:shadow-md transition-all">
+            <div class="flex items-center justify-between text-emerald-600">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-800">Days Worked</span>
+                <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center font-bold">
+                    📅
+                </div>
+            </div>
+            <div class="mt-4">
+                <span class="text-3xl font-black font-mono text-emerald-700">{{ $daysWorked }}</span>
+                <span class="block text-[11px] text-emerald-600/90 font-bold mt-1">Days Worked this Month</span>
+            </div>
+        </div>
+
+        <!-- TOTAL HOURS WORKED (PRIMARY) -->
+        <div class="bg-white p-5 rounded-3xl border-2 border-brand-300 shadow-sm flex flex-col justify-between hover:border-brand-500 hover:shadow-md transition-all">
+            <div class="flex items-center justify-between text-brand-600">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-brand-800">Total Hours</span>
+                <div class="w-9 h-9 rounded-xl bg-brand-50 text-brand-700 flex items-center justify-center font-bold">
+                    ⏱️
+                </div>
+            </div>
+            <div class="mt-4">
+                <span class="text-3xl font-black font-mono text-brand-700">{{ number_format($totalHoursWorked, 1) }}</span>
+                <span class="block text-[11px] text-brand-600/90 font-bold mt-1">Total Hours Worked</span>
+            </div>
+        </div>
+
+        <!-- ON TIME -->
+        <div class="bg-white p-5 rounded-3xl border border-slate-200/90 shadow-sm flex flex-col justify-between hover:shadow-md transition-all">
+            <div class="flex items-center justify-between text-slate-400">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500">On Time</span>
+                <span class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center text-xs font-bold">🟢</span>
+            </div>
+            <div class="mt-4">
+                <span class="text-3xl font-black font-mono text-slate-900">{{ $daysPresent }}</span>
+                <span class="block text-[11px] text-slate-400 mt-1 font-semibold">Punctual Days</span>
+            </div>
+        </div>
+
+        <!-- LATE DAYS -->
+        <div class="bg-white p-5 rounded-3xl border border-amber-200/90 shadow-sm flex flex-col justify-between hover:shadow-md transition-all">
+            <div class="flex items-center justify-between text-amber-600">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-amber-800">Late Days</span>
+                <span class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center text-xs font-bold">🟠</span>
+            </div>
+            <div class="mt-4">
+                <span class="text-3xl font-black font-mono text-amber-700">{{ $daysLate }}</span>
+                @if($totalLateMinutes > 0)
+                    <span class="block text-[11px] text-amber-600 font-bold mt-1">+{{ $totalLateMinutes }}m late total</span>
+                @else
+                    <span class="block text-[11px] text-slate-400 mt-1 font-semibold">0m late total</span>
+                @endif
+            </div>
+        </div>
+
+        <!-- ABSENT DAYS -->
+        <div class="bg-white p-5 rounded-3xl border border-rose-200/90 shadow-sm flex flex-col justify-between hover:shadow-md transition-all">
+            <div class="flex items-center justify-between text-rose-600">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-rose-800">Absences</span>
+                <span class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center text-xs font-bold">🔴</span>
+            </div>
+            <div class="mt-4">
+                <span class="text-3xl font-black font-mono text-rose-700">{{ $daysAbsent }}</span>
+                <span class="block text-[11px] text-rose-600/80 mt-1 font-semibold">Absent Days</span>
+            </div>
+        </div>
+
+        <!-- OVERTIME -->
+        <div class="bg-white p-5 rounded-3xl border border-purple-200/90 shadow-sm flex flex-col justify-between hover:shadow-md transition-all">
+            <div class="flex items-center justify-between text-purple-600">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-purple-800">Overtime</span>
+                <span class="w-8 h-8 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center text-xs font-bold">⚡</span>
+            </div>
+            <div class="mt-4">
+                <span class="text-3xl font-black font-mono text-purple-700">{{ number_format($totalOvertime, 1) }}h</span>
+                <span class="block text-[11px] text-purple-600/80 mt-1 font-semibold">OT Hours Logged</span>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- INTERACTIVE VIEW CONTROLLER: CALENDAR HEATMAP vs DETAILED TABLE -->
+    <div x-data="{ activeTab: 'calendar', tableFilter: 'all' }" class="space-y-4">
+        
+        <!-- Tab Navigation Bar -->
+        <div class="no-print flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-3 rounded-2xl border border-slate-200/90 shadow-xs">
+            <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl">
+                <button @click="activeTab = 'calendar'" 
+                        :class="activeTab === 'calendar' ? 'bg-white text-slate-900 shadow-sm font-black' : 'text-slate-500 hover:text-slate-800 font-semibold'"
+                        type="button" 
+                        class="flex items-center gap-2 px-4 py-2 rounded-lg text-xs transition-all">
+                    <span>📅</span>
+                    <span>Monthly Calendar Grid</span>
+                </button>
+                <button @click="activeTab = 'table'" 
+                        :class="activeTab === 'table' ? 'bg-white text-slate-900 shadow-sm font-black' : 'text-slate-500 hover:text-slate-800 font-semibold'"
+                        type="button" 
+                        class="flex items-center gap-2 px-4 py-2 rounded-lg text-xs transition-all">
+                    <span>📋</span>
+                    <span>Detailed Shift Ledger</span>
+                    <span class="px-1.5 py-0.5 rounded-full text-[10px] bg-slate-200 font-mono">{{ $attendances->count() }}</span>
+                </button>
+            </div>
+
+            <!-- View Helper / Legend -->
+            <div class="flex flex-wrap items-center gap-2 text-[11px] text-slate-500 px-2">
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> On-Time</span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Late</span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-purple-500"></span> Half Day</span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span> Leave</span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-slate-300"></span> Weekend Off</span>
+            </div>
+        </div>
+
+        <!-- VIEW 1: MONTHLY CALENDAR GRID -->
+        <div x-show="activeTab === 'calendar'" x-cloak class="bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden p-6">
+            
+            <div class="flex items-center justify-between mb-5">
+                <div>
+                    <h3 class="text-base font-black text-slate-900 tracking-tight font-display flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                        <span>Calendar Work Grid &bull; {{ $parsedDate->format('F Y') }}</span>
+                    </h3>
+                    <p class="text-xs text-slate-500 mt-0.5">Visual map of your daily attendance, recorded shifts, and logged working hours.</p>
+                </div>
+                <span class="text-xs font-mono font-bold text-slate-700 bg-slate-100 px-3 py-1.5 rounded-xl border border-slate-200">
+                    {{ $daysInMonth }} Days Total
+                </span>
+            </div>
+
+            <!-- 7-Column Day Header -->
+            <div class="grid grid-cols-7 gap-2 mb-2 text-center text-xs font-black uppercase tracking-wider text-slate-400">
+                <div class="py-2 bg-slate-50 rounded-xl">Mon</div>
+                <div class="py-2 bg-slate-50 rounded-xl">Tue</div>
+                <div class="py-2 bg-slate-50 rounded-xl">Wed</div>
+                <div class="py-2 bg-slate-50 rounded-xl">Thu</div>
+                <div class="py-2 bg-slate-50 rounded-xl">Fri</div>
+                <div class="py-2 bg-slate-100 text-slate-500 rounded-xl">Sat</div>
+                <div class="py-2 bg-slate-100 text-slate-500 rounded-xl">Sun</div>
+            </div>
+
+            <!-- 7-Column Calendar Grid Cells -->
+            <div class="grid grid-cols-7 gap-2">
+                
+                <!-- Leading Empty Slots from previous month -->
+                @for($i = 0; $i < $emptyLeadingSlots; $i++)
+                    <div class="min-h-24 sm:min-h-28 rounded-2xl bg-slate-50/50 border border-dashed border-slate-200/70 p-2.5 opacity-40"></div>
+                @endfor
+
+                <!-- Month Day Cells (1 to $daysInMonth) -->
+                @for($day = 1; $day <= $daysInMonth; $day++)
+                    @php
+                        $dayCarbon = \Carbon\Carbon::create($parsedDate->year, $parsedDate->month, $day);
+                        $isWeekend = $dayCarbon->isWeekend();
+                        $record = $attendancesByDay->get($day);
+                    @endphp
+
+                    <div class="min-h-24 sm:min-h-28 rounded-2xl p-2.5 flex flex-col justify-between transition-all duration-200 border relative group
+                        {{ $record 
+                            ? ($record->status === 'present' 
+                                ? 'bg-emerald-50/40 border-emerald-200 hover:border-emerald-400 hover:shadow-md' 
+                                : ($record->status === 'late' 
+                                    ? 'bg-amber-50/40 border-amber-200 hover:border-amber-400 hover:shadow-md' 
+                                    : ($record->status === 'half_day' 
+                                        ? 'bg-purple-50/40 border-purple-200 hover:border-purple-400 hover:shadow-md' 
+                                        : ($record->status === 'leave'
+                                            ? 'bg-blue-50/40 border-blue-200 hover:border-blue-400'
+                                            : 'bg-rose-50/40 border-rose-200 hover:border-rose-400'))))
+                            : ($isWeekend 
+                                ? 'bg-slate-50 border-slate-200/80 text-slate-400' 
+                                : 'bg-white border-slate-200 hover:border-slate-300')
+                        }}">
+
+                        <!-- Top row in day cell: Date Number & Badge -->
+                        <div class="flex items-center justify-between">
+                            <span class="font-mono text-xs sm:text-sm font-black {{ $record ? 'text-slate-900' : ($isWeekend ? 'text-slate-400' : 'text-slate-600') }}">
+                                {{ $day }}
+                            </span>
+
+                            @if($record)
+                                @if($record->status === 'present')
+                                    <span class="px-1.5 py-0.5 rounded-md text-[9px] font-black uppercase tracking-tight bg-emerald-100 text-emerald-900 border border-emerald-300/80">
+                                        On-Time
+                                    </span>
+                                @elseif($record->status === 'late')
+                                    <span class="px-1.5 py-0.5 rounded-md text-[9px] font-black uppercase tracking-tight bg-amber-100 text-amber-900 border border-amber-300/80">
+                                        Late {{ $record->late_minutes > 0 ? '+'.$record->late_minutes.'m' : '' }}
+                                    </span>
+                                @elseif($record->status === 'half_day')
+                                    <span class="px-1.5 py-0.5 rounded-md text-[9px] font-black uppercase tracking-tight bg-purple-100 text-purple-900 border border-purple-300/80">
+                                        Half Day
+                                    </span>
+                                @elseif($record->status === 'leave')
+                                    <span class="px-1.5 py-0.5 rounded-md text-[9px] font-black uppercase tracking-tight bg-blue-100 text-blue-900 border border-blue-300/80">
+                                        Leave
+                                    </span>
+                                @elseif($record->status === 'absent')
+                                    <span class="px-1.5 py-0.5 rounded-md text-[9px] font-black uppercase tracking-tight bg-rose-100 text-rose-900 border border-rose-300/80">
+                                        Absent
+                                    </span>
+                                @endif
+                            @elseif($isWeekend)
+                                <span class="text-[9px] font-semibold text-slate-400">Off</span>
+                            @endif
+                        </div>
+
+                        <!-- Center / Content in day cell -->
+                        <div class="my-1">
+                            @if($record)
+                                <div class="text-[10px] font-mono leading-tight space-y-0.5">
+                                    @if($record->check_in)
+                                        <div class="text-slate-700 font-bold flex items-center gap-1">
+                                            <span class="text-emerald-600 text-[8px]">IN</span>
+                                            <span>{{ $record->formatted_check_in }}</span>
+                                        </div>
+                                    @endif
+                                    @if($record->check_out)
+                                        <div class="text-slate-700 font-bold flex items-center gap-1">
+                                            <span class="text-rose-600 text-[8px]">OUT</span>
+                                            <span>{{ $record->formatted_check_out }}</span>
+                                        </div>
+                                    @endif
+                                </div>
+                            @elseif($isWeekend)
+                                <span class="text-[10px] text-slate-400 italic block mt-1">Weekend</span>
+                            @else
+                                <span class="text-[10px] text-slate-300 italic block mt-1">&mdash;</span>
+                            @endif
+                        </div>
+
+                        <!-- Bottom row: Working Hours Pill -->
+                        <div class="flex items-center justify-between pt-1 border-t border-slate-200/50">
+                            @if($record && (float)$record->working_hours > 0)
+                                <span class="text-[10px] font-mono font-black text-brand-700 bg-brand-50 px-1.5 py-0.5 rounded border border-brand-200/60">
+                                    {{ number_format($record->working_hours, 1) }}h
+                                </span>
+                                @if((float)$record->overtime_hours > 0)
+                                    <span class="text-[9px] font-mono font-bold text-purple-700 bg-purple-50 px-1 py-0.5 rounded">
+                                        +{{ number_format($record->overtime_hours, 1) }}h OT
+                                    </span>
+                                @endif
+                            @else
+                                <span class="text-[9px] text-slate-400 font-mono">0.0h</span>
+                            @endif
+                        </div>
+
+                    </div>
+                @endfor
+
+            </div>
+
+        </div>
+
+        <!-- VIEW 2: DETAILED DAILY BREAKDOWN TABLE -->
+        <div x-show="activeTab === 'table'" x-cloak class="bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden">
+            
+            <div class="p-6 border-b border-slate-200 bg-gradient-to-r from-slate-50/90 via-white to-slate-50/90 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h3 class="text-base font-black text-slate-900 tracking-tight font-display flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                        <span>Detailed Daily Logs for {{ $parsedDate->format('F Y') }}</span>
+                    </h3>
+                    <p class="text-xs text-slate-500 mt-0.5">Every recorded check-in, check-out, duration, and status for your profile this month.</p>
+                </div>
+
+                <!-- Client-Side Filter Pills -->
+                <div class="flex flex-wrap items-center gap-1.5 bg-slate-100 p-1 rounded-xl text-xs">
+                    <button @click="tableFilter = 'all'" 
+                            :class="tableFilter === 'all' ? 'bg-white text-slate-900 shadow-2xs font-black' : 'text-slate-500 hover:text-slate-800 font-semibold'"
+                            class="px-3 py-1.5 rounded-lg transition-all">
+                        All Records ({{ $attendances->count() }})
+                    </button>
+                    <button @click="tableFilter = 'present'" 
+                            :class="tableFilter === 'present' ? 'bg-white text-emerald-800 shadow-2xs font-black' : 'text-slate-500 hover:text-slate-800 font-semibold'"
+                            class="px-3 py-1.5 rounded-lg transition-all">
+                        On-Time ({{ $daysPresent }})
+                    </button>
+                    <button @click="tableFilter = 'late'" 
+                            :class="tableFilter === 'late' ? 'bg-white text-amber-800 shadow-2xs font-black' : 'text-slate-500 hover:text-slate-800 font-semibold'"
+                            class="px-3 py-1.5 rounded-lg transition-all">
+                        Late ({{ $daysLate }})
+                    </button>
+                    @if($daysAbsent > 0)
+                        <button @click="tableFilter = 'absent'" 
+                                :class="tableFilter === 'absent' ? 'bg-white text-rose-800 shadow-2xs font-black' : 'text-slate-500 hover:text-slate-800 font-semibold'"
+                                class="px-3 py-1.5 rounded-lg transition-all">
+                            Absent ({{ $daysAbsent }})
+                        </button>
+                    @endif
+                </div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs">
+                    <thead class="bg-slate-50/90 text-slate-500 font-extrabold uppercase tracking-wider border-b border-slate-200">
+                        <tr>
+                            <th class="px-6 py-4 text-left align-middle">Date</th>
+                            <th class="px-6 py-4 text-left align-middle">Day of Week</th>
+                            <th class="px-6 py-4 text-left align-middle">Shift</th>
+                            <th class="px-6 py-4 text-left align-middle">Check-In</th>
+                            <th class="px-6 py-4 text-left align-middle">Check-Out</th>
+                            <th class="px-6 py-4 text-center align-middle bg-brand-50/30 border-x border-brand-100/60">Hours Worked</th>
+                            <th class="px-6 py-4 text-center align-middle">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        @forelse($attendances as $att)
+                            @php 
+                                $badge = $att->status_badge; 
+                                $statusSlug = $att->status;
+                            @endphp
+                            <tr x-show="tableFilter === 'all' || tableFilter === '{{ $statusSlug }}'" class="hover:bg-slate-50/80 transition-colors">
+                                <td class="px-6 py-4 font-mono font-black text-slate-900 align-middle">
+                                    {{ $att->attendance_date->format('d/m/Y') }}
+                                </td>
+                                <td class="px-6 py-4 font-bold text-slate-700 align-middle">
+                                    {{ $att->attendance_date->format('l') }}
+                                    @if($att->attendance_date->isWeekend())
+                                        <span class="text-[10px] text-slate-400 font-normal block">Weekend</span>
+                                    @endif
+                                </td>
+                                <td class="px-6 py-4 align-middle">
+                                    <span class="font-extrabold text-slate-800">
+                                        {{ $att->shift && $att->shift->type === 'night' ? '🌙' : '🌞' }} {{ $att->shift ? $att->shift->name : 'Standard' }}
+                                    </span>
+                                </td>
+                                <td class="px-6 py-4 font-mono align-middle">
+                                    @if($att->check_in)
+                                        <span class="font-black text-slate-800">{{ $att->formatted_check_in }}</span>
+                                        @if($att->late_minutes > 0)
+                                            <span class="text-[10px] text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded font-black border border-amber-200 block mt-0.5 w-fit">+{{ $att->late_minutes }}m late</span>
+                                        @endif
+                                    @else
+                                        <span class="text-slate-400 italic">No check-in</span>
+                                    @endif
+                                </td>
+                                <td class="px-6 py-4 font-mono align-middle">
+                                    @if($att->check_out)
+                                        <span class="font-black text-slate-800">{{ $att->formatted_check_out }}</span>
+                                    @else
+                                        @if($att->check_in)
+                                            <span class="inline-flex items-center gap-1.5 text-emerald-700 font-bold text-[11px] bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200 shadow-2xs">
+                                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping"></span>
+                                                In progress
+                                            </span>
+                                        @else
+                                            <span class="text-slate-400">&mdash;</span>
+                                        @endif
+                                    @endif
+                                </td>
+                                <td class="px-6 py-4 font-mono font-black text-sm text-slate-900 text-center align-middle bg-brand-50/20 border-x border-brand-100/60">
+                                    @if($att->working_hours > 0)
+                                        <span class="text-brand-700 font-black">{{ number_format($att->working_hours, 1) }} hrs</span>
+                                        <span class="text-[10px] font-normal text-slate-400 block font-mono">({{ $att->formatted_duration }})</span>
+                                        @if((float)$att->overtime_hours > 0)
+                                            <span class="text-[10px] text-purple-700 font-bold block mt-0.5">+{{ number_format($att->overtime_hours, 1) }}h OT</span>
+                                        @endif
+                                    @elseif($att->check_in && !$att->check_out)
+                                        <span class="text-emerald-600 font-bold text-xs">Active shift</span>
+                                    @else
+                                        <span class="text-slate-400 font-normal">0.0 hrs</span>
+                                    @endif
+                                </td>
+                                <td class="px-6 py-4 text-center align-middle">
+                                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black border shadow-2xs {{ $badge['color'] }}">
+                                        <span>{{ $badge['icon'] }}</span>
+                                        <span>{{ $badge['label'] }}</span>
+                                    </span>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="7" class="px-6 py-12 text-center text-slate-400 text-xs">
+                                    <div class="max-w-xs mx-auto space-y-2">
+                                        <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto text-xl">
+                                            📅
+                                        </div>
+                                        <p class="font-bold text-slate-700">No attendance records found</p>
+                                        <p class="text-slate-400 text-[11px]">No shift logs recorded for {{ $parsedDate->format('F Y') }}.</p>
+                                    </div>
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                    
+                    @if($attendances->count() > 0)
+                        <tfoot class="bg-slate-100/80 font-black text-slate-900 border-t-2 border-slate-300">
+                            <tr>
+                                <td class="px-6 py-4" colspan="3">
+                                    <span class="uppercase tracking-wider text-xs">Monthly Total Summary:</span>
+                                </td>
+                                <td class="px-6 py-4 font-mono text-emerald-800" colspan="2">
+                                    {{ $daysWorked }} Days Worked
+                                </td>
+                                <td class="px-6 py-4 text-center font-mono text-brand-800 bg-brand-100/50">
+                                    {{ number_format($totalHoursWorked, 1) }} hrs
+                                </td>
+                                <td class="px-6 py-4 text-center font-mono text-purple-800">
+                                    +{{ number_format($totalOvertime, 1) }}h OT
+                                </td>
+                            </tr>
+                        </tfoot>
+                    @endif
+                </table>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- PRINT-ONLY SIGNATURE SECTION (Official validation) -->
+    <div class="print-only mt-12 pt-6 border-t-2 border-slate-300 text-xs">
+        <div class="grid grid-cols-2 gap-12">
+            <div>
+                <p class="text-slate-500 font-bold">Employee Acknowledgment:</p>
+                <p class="text-slate-800 text-[11px] mt-1 leading-relaxed">I verify that the above attendance days and recorded working hours for the month of {{ $parsedDate->format('F Y') }} are accurate and complete.</p>
+                <div class="mt-12 pt-2 border-t border-slate-400 flex items-center justify-between text-[11px]">
+                    <span class="font-bold">{{ $employee->full_name }}</span>
+                    <span class="text-slate-400">Date: ______________</span>
+                </div>
+            </div>
+            <div>
+                <p class="text-slate-500 font-bold">HR / Department Supervisor Approval:</p>
+                <p class="text-slate-800 text-[11px] mt-1 leading-relaxed">Verified and approved for payroll processing and attendance compliance records.</p>
+                <div class="mt-12 pt-2 border-t border-slate-400 flex items-center justify-between text-[11px]">
+                    <span class="font-bold">Authorized Signature</span>
+                    <span class="text-slate-400">Date: ______________</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</x-app-layout>

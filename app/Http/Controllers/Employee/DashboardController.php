@@ -1,0 +1,114 @@
+<?php
+
+namespace App\Http\Controllers\Employee;
+
+use App\Http\Controllers\Controller;
+use App\Models\Attendance;
+use App\Models\Overtime;
+use App\Models\Setting;
+use App\Services\AttendanceService;
+use Carbon\Carbon;
+use Illuminate\Http\Request;
+
+class DashboardController extends Controller
+{
+    protected AttendanceService $attendanceService;
+
+    public function __construct(AttendanceService $attendanceService)
+    {
+        $this->attendanceService = $attendanceService;
+    }
+
+    public function index()
+    {
+        $user = auth()->user();
+        $employee = $user->employee;
+
+        if (! $employee) {
+            abort(403, 'Employee profile not associated with this account.');
+        }
+
+        $employee->load('shift');
+        $today = Carbon::today();
+        $this->attendanceService->ensureDailyAttendanceRecords($today);
+        $todayStr = $today->toDateString();
+
+        // Today's attendance record
+        $todayAttendance = Attendance::where('employee_id', $employee->id)
+            ->where('attendance_date', $todayStr)
+            ->first();
+
+        // For night shift, check if there's an active attendance from yesterday night
+        if (! $todayAttendance && $employee->shift && $employee->shift->crossesMidnight()) {
+            $yesterdayStr = $today->copy()->subDay()->toDateString();
+            $yesterdayAttendance = Attendance::where('employee_id', $employee->id)
+                ->where('attendance_date', $yesterdayStr)
+                ->first();
+            if ($yesterdayAttendance && ! $yesterdayAttendance->check_out) {
+                $todayAttendance = $yesterdayAttendance;
+            }
+        }
+
+        // Recent personal attendance history
+        $recentAttendances = Attendance::with('shift')
+            ->where('employee_id', $employee->id)
+            ->latest('attendance_date')
+            ->take(7)
+            ->get();
+
+        // Leave stats
+        $totalQuota = $employee->total_leave_quota;
+        $usedLeave = $employee->used_leave_days;
+        $remainingLeave = $employee->remaining_leave_days;
+
+        $recentLeaves = $employee->leaveRequests()
+            ->with('leaveType')
+            ->latest('start_date')
+            ->take(5)
+            ->get();
+
+        // Overtime stats
+        $totalOvertime = (float) Overtime::where('employee_id', $employee->id)
+            ->where('status', 'approved')
+            ->sum('overtime_hours');
+
+        $monthlyOvertime = (float) Overtime::where('employee_id', $employee->id)
+            ->where('status', 'approved')
+            ->whereYear('date', $today->year)
+            ->whereMonth('date', $today->month)
+            ->sum('overtime_hours');
+
+        $recentOvertimes = Overtime::with('shift')
+            ->where('employee_id', $employee->id)
+            ->latest('date')
+            ->take(5)
+            ->get();
+
+        $allowWebClock = (bool) Setting::get('allow_employee_web_clock', '1');
+
+        return view('employee.dashboard', compact(
+            'employee',
+            'todayAttendance',
+            'recentAttendances',
+            'totalQuota',
+            'usedLeave',
+            'remainingLeave',
+            'recentLeaves',
+            'totalOvertime',
+            'monthlyOvertime',
+            'recentOvertimes',
+            'allowWebClock',
+            'todayStr'
+        ));
+    }
+
+    public function clockIn(Request $request)
+    {
+        abort(403, 'Unauthorized action. Only administrators can mark attendance.');
+    }
+
+    public function clockOut(Request $request)
+    {
+        abort(403, 'Unauthorized action. Only administrators can mark attendance.');
+    }
+}

@@ -1,0 +1,253 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Attendance;
+use App\Models\Employee;
+use App\Models\Overtime;
+use App\Models\Shift;
+use App\Services\AttendanceService;
+use Carbon\Carbon;
+use Illuminate\Http\Request;
+
+class AttendanceController extends Controller
+{
+    protected AttendanceService $attendanceService;
+
+    public function __construct(AttendanceService $attendanceService)
+    {
+        $this->attendanceService = $attendanceService;
+    }
+
+    public function index(Request $request)
+    {
+        $this->attendanceService->ensureDailyAttendanceRecords(Carbon::today());
+        if ($request->filled('date')) {
+            $this->attendanceService->ensureDailyAttendanceRecords($request->date);
+        }
+
+        $query = Attendance::with(['employee.shift', 'shift'])->latest('attendance_date');
+
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->whereHas('employee', function ($q) use ($search) {
+                $q->where('full_name', 'like', "%{$search}%")
+                    ->orWhere('employee_id', 'like', "%{$search}%");
+            });
+        }
+
+        if ($request->filled('employee_id')) {
+            $query->where('employee_id', $request->employee_id);
+        }
+
+        if ($request->filled('shift_id')) {
+            $query->where('shift_id', $request->shift_id);
+        }
+
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+
+        if ($request->filled('date')) {
+            $query->where('attendance_date', $request->date);
+        } elseif ($request->filled('month')) {
+            $parsedMonth = Carbon::parse($request->month.'-01');
+            $query->whereBetween('attendance_date', [
+                $parsedMonth->copy()->startOfMonth()->toDateString(),
+                $parsedMonth->copy()->endOfMonth()->toDateString(),
+            ]);
+        } elseif ($request->filled('start_date') && $request->filled('end_date')) {
+            $query->whereBetween('attendance_date', [$request->start_date, $request->end_date]);
+        }
+
+        $attendances = $query->paginate(15)->withQueryString();
+        $employees = Employee::where('status', 'active')->orderBy('full_name')->get();
+        $shifts = Shift::where('status', 'active')->get();
+
+        return view('admin.attendance.index', compact('attendances', 'employees', 'shifts'));
+    }
+
+    public function create()
+    {
+        $employees = Employee::where('status', 'active')->orderBy('full_name')->get();
+        $shifts = Shift::where('status', 'active')->get();
+
+        return view('admin.attendance.create', compact('employees', 'shifts'));
+    }
+
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'employee_id' => 'required|exists:employees,id',
+            'shift_id' => 'required|exists:shifts,id',
+            'attendance_date' => 'required|date',
+            'check_in' => 'nullable|date_format:Y-m-d\TH:i',
+            'check_out' => 'nullable|date_format:Y-m-d\TH:i',
+            'break_duration' => 'nullable|integer|min:0',
+            'notes' => 'nullable|string|max:500',
+        ]);
+
+        $employee = Employee::findOrFail($validated['employee_id']);
+        $shift = Shift::findOrFail($validated['shift_id']);
+        $attendanceDate = Carbon::parse($validated['attendance_date']);
+
+        $checkIn = ! empty($validated['check_in']) ? Carbon::parse($validated['check_in']) : null;
+        $checkOut = ! empty($validated['check_out']) ? Carbon::parse($validated['check_out']) : null;
+        $breakMinutes = $validated['break_duration'] ?? $shift->break_duration;
+
+        $metrics = $this->attendanceService->calculateMetrics($shift, $attendanceDate, $checkIn, $checkOut, $breakMinutes);
+
+        // Check if unique record already exists for this employee and date
+        $existing = Attendance::where('employee_id', $employee->id)
+            ->where('attendance_date', $attendanceDate->toDateString())
+            ->first();
+
+        if ($existing) {
+            return back()->withErrors(['attendance_date' => 'An attendance record already exists for this employee on '.$attendanceDate->toDateString().'. Please edit that record instead.'])->withInput();
+        }
+
+        $att = Attendance::create([
+            'employee_id' => $employee->id,
+            'shift_id' => $shift->id,
+            'attendance_date' => $attendanceDate->toDateString(),
+            'check_in' => $checkIn,
+            'check_out' => $checkOut,
+            'working_hours' => $metrics['working_hours'],
+            'break_duration' => $metrics['break_duration'],
+            'overtime_hours' => $metrics['overtime_hours'],
+            'status' => $metrics['status'],
+            'late_minutes' => $metrics['late_minutes'],
+            'early_departure_minutes' => $metrics['early_departure_minutes'],
+            'notes' => $validated['notes'] ?? null,
+            'created_by' => auth()->id(),
+        ]);
+
+        if ($metrics['overtime_hours'] > 0) {
+            Overtime::updateOrCreate(
+                ['employee_id' => $employee->id, 'attendance_id' => $att->id],
+                [
+                    'shift_id' => $shift->id,
+                    'date' => $attendanceDate->toDateString(),
+                    'regular_hours' => round(max(0, $metrics['working_hours'] - $metrics['overtime_hours']), 2),
+                    'overtime_hours' => $metrics['overtime_hours'],
+                    'status' => 'approved',
+                    'actioned_by' => auth()->id(),
+                ]
+            );
+        }
+
+        return redirect()->route('admin.attendance.index')->with('success', 'Attendance record created successfully.');
+    }
+
+    public function edit(Attendance $attendance)
+    {
+        $attendance->load(['employee', 'shift']);
+        $shifts = Shift::where('status', 'active')->get();
+
+        return view('admin.attendance.edit', compact('attendance', 'shifts'));
+    }
+
+    public function update(Request $request, Attendance $attendance)
+    {
+        $validated = $request->validate([
+            'shift_id' => 'required|exists:shifts,id',
+            'check_in' => 'nullable|date_format:Y-m-d\TH:i',
+            'check_out' => 'nullable|date_format:Y-m-d\TH:i',
+            'status' => 'required|in:present,late,absent,half_day,leave,holiday,off_day',
+            'break_duration' => 'nullable|integer|min:0',
+            'notes' => 'nullable|string|max:500',
+            'recalculate' => 'nullable|boolean',
+        ]);
+
+        $shift = Shift::findOrFail($validated['shift_id']);
+        $attendanceDate = Carbon::parse($attendance->attendance_date);
+        $checkIn = ! empty($validated['check_in']) ? Carbon::parse($validated['check_in']) : null;
+        $checkOut = ! empty($validated['check_out']) ? Carbon::parse($validated['check_out']) : null;
+        $breakMinutes = $validated['break_duration'] ?? $attendance->break_duration;
+
+        if ($request->boolean('recalculate') && $checkIn) {
+            $metrics = $this->attendanceService->calculateMetrics($shift, $attendanceDate, $checkIn, $checkOut, $breakMinutes);
+            $status = $metrics['status'];
+            $workingHours = $metrics['working_hours'];
+            $overtimeHours = $metrics['overtime_hours'];
+            $lateMinutes = $metrics['late_minutes'];
+            $earlyDeparture = $metrics['early_departure_minutes'];
+        } else {
+            $status = $validated['status'];
+            $workingHours = $checkIn && $checkOut ? round(max(0, $checkOut->diffInMinutes($checkIn) - $breakMinutes) / 60, 2) : 0.00;
+            $overtimeHours = max(0, $workingHours - $shift->expected_work_hours);
+            $lateMinutes = $attendance->late_minutes;
+            $earlyDeparture = $attendance->early_departure_minutes;
+        }
+
+        $attendance->update([
+            'shift_id' => $shift->id,
+            'check_in' => $checkIn,
+            'check_out' => $checkOut,
+            'status' => $status,
+            'break_duration' => $breakMinutes,
+            'working_hours' => $workingHours,
+            'overtime_hours' => $overtimeHours,
+            'late_minutes' => $lateMinutes,
+            'early_departure_minutes' => $earlyDeparture,
+            'notes' => $validated['notes'] ?? null,
+        ]);
+
+        if ($overtimeHours > 0) {
+            Overtime::updateOrCreate(
+                ['employee_id' => $attendance->employee_id, 'attendance_id' => $attendance->id],
+                [
+                    'shift_id' => $shift->id,
+                    'date' => $attendance->attendance_date,
+                    'regular_hours' => round(max(0, $workingHours - $overtimeHours), 2),
+                    'overtime_hours' => $overtimeHours,
+                    'status' => 'approved',
+                    'actioned_by' => auth()->id(),
+                ]
+            );
+        } else {
+            Overtime::where('attendance_id', $attendance->id)->delete();
+        }
+
+        return redirect()->route('admin.attendance.index')->with('success', 'Attendance record updated successfully.');
+    }
+
+    public function destroy(Attendance $attendance)
+    {
+        Overtime::where('attendance_id', $attendance->id)->delete();
+        $attendance->delete();
+
+        return redirect()->route('admin.attendance.index')->with('success', 'Attendance record deleted successfully.');
+    }
+
+    public function quickClock(Request $request)
+    {
+        $request->validate([
+            'employee_id' => 'required|exists:employees,id',
+            'attendance_id' => 'nullable|exists:attendance,id',
+            'action' => 'required|in:clock_in,clock_out,undo_clock_out',
+        ]);
+
+        $employee = Employee::findOrFail($request->employee_id);
+        $attendance = $request->filled('attendance_id') ? Attendance::find($request->attendance_id) : null;
+
+        try {
+            if ($request->action === 'clock_in') {
+                $att = $this->attendanceService->recordCheckIn($employee, Carbon::now(), 'Clocked in by administrator', $attendance);
+
+                return back()->with('success', "Clock-in recorded for {$employee->full_name} at ".Carbon::parse($att->check_in)->format('h:i A'));
+            } elseif ($request->action === 'clock_out') {
+                $att = $this->attendanceService->recordCheckOut($employee, Carbon::now(), 'Clocked out by administrator', $attendance);
+
+                return back()->with('success', "Clock-out recorded for {$employee->full_name} at ".Carbon::parse($att->check_out)->format('h:i A'));
+            } else {
+                $att = $this->attendanceService->undoCheckOut($employee, $attendance, 'Accidental check-out undone by administrator');
+
+                return back()->with('success', "Accidental punch-out undone for {$employee->full_name}. Shift is now restored as active/in-progress.");
+            }
+        } catch (\Exception $e) {
+            return back()->withErrors(['clock' => $e->getMessage()]);
+        }
+    }
+}
