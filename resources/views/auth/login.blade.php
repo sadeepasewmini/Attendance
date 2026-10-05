@@ -76,17 +76,6 @@
             <!-- Red-to-Black Top Accent Stripe -->
             <div class="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-[#E4262A] via-black to-[#E4262A]"></div>
 
-            <!-- Sleek Black Badge Ribbon inside White Card -->
-            <div class="flex items-center justify-between p-3 rounded-2xl bg-black text-white mb-6 border border-black shadow-sm">
-                <div class="flex items-center gap-2">
-                    <span class="w-2 h-2 rounded-full bg-[#E4262A] animate-pulse"></span>
-                    <span class="text-[11px] font-black tracking-wider uppercase font-mono text-white">Security Gateway</span>
-                </div>
-                <span class="text-[10px] text-white/70 font-mono uppercase tracking-widest px-2 py-0.5 rounded-md bg-white/10 border border-white/10">
-                    256-Bit SSL
-                </span>
-            </div>
-
             <div>
                 <h2 class="text-2xl font-black text-black tracking-tight font-display">Sign In to Dashboard</h2>
                 <p class="text-xs text-slate-500 font-medium mt-1">Please enter your verified email and password below</p>
