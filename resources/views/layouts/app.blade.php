@@ -131,19 +131,19 @@
 
     <!-- SIDEBAR (Clean White & Red Theme) -->
     <aside :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'" 
-           class="fixed inset-y-0 left-0 z-50 w-72 bg-white text-slate-700 transition-transform duration-300 ease-in-out lg:translate-x-0 lg:static lg:inset-0 flex flex-col shadow-sm border-r border-slate-200">
+           class="fixed inset-y-0 left-0 z-50 w-72 bg-white text-slate-700 transition-transform duration-300 ease-in-out lg:translate-x-0 lg:static lg:inset-0 flex flex-col shadow-sm border-r border-slate-200 shrink-0">
         
         <!-- Logo & Brand Header -->
-        <div class="h-24 flex items-center justify-between px-6 border-b border-slate-200 bg-white">
+        <div class="h-24 shrink-0 flex items-center justify-between px-6 border-b border-slate-200 bg-white">
             <a href="#" class="flex items-center gap-3.5 group">
-                <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-[#E4262A] to-[#B91C1C] p-2.5 flex items-center justify-center shadow-lg shadow-red-500/25 group-hover:scale-105 transition-all duration-300 ring-2 ring-red-100">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-[#E4262A] to-[#B91C1C] p-2.5 flex items-center justify-center shadow-lg shadow-red-500/25 group-hover:scale-105 transition-all duration-300 ring-2 ring-red-100 shrink-0">
                     <img src="{{ asset('images/inscript-mark.svg') }}" alt="Inscript" class="w-full h-full object-contain brightness-0 invert">
                 </div>
                 <div>
-                    <span class="text-xl font-black text-slate-900 tracking-wider flex items-center gap-0.5 font-display">
+                    <span class="text-xl font-black text-slate-900 tracking-wider flex items-center gap-0.5 font-display leading-none">
                         INSCRIPT<span class="text-[#E4262A]">.</span>
                     </span>
-                    <div class="flex items-center gap-1.5 mt-0.5">
+                    <div class="flex items-center gap-1.5 mt-1.5">
                         <span class="w-1.5 h-1.5 rounded-full {{ auth()->user()->role === 'admin' ? 'bg-[#E4262A]' : (auth()->user()->role === 'staff' ? 'bg-slate-700' : 'bg-emerald-500') }} animate-pulse"></span>
                         <span class="text-[10px] uppercase font-bold tracking-widest px-2 py-0.5 rounded-full {{ auth()->user()->role === 'admin' ? 'bg-red-50 text-[#E4262A] border border-red-200' : (auth()->user()->role === 'staff' ? 'bg-slate-100 text-slate-700 border border-slate-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200') }}">
                             {{ strtoupper(auth()->user()->role) }} PORTAL
@@ -397,10 +397,10 @@
     </aside>
 
     <!-- MAIN CONTENT WRAPPER -->
-    <div class="flex-1 flex flex-col min-w-0 overflow-y-auto">
+    <div class="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
         
         <!-- MODERN TOPBAR (Full Width with Red Brand Accent) -->
-        <header class="h-24 bg-white/95 backdrop-blur-xl border-b border-slate-200/90 sticky top-0 z-30 px-6 sm:px-10 flex items-center transition-all duration-200 shadow-xs">
+        <header class="h-24 shrink-0 bg-white border-b border-slate-200 sticky top-0 z-30 px-6 sm:px-10 flex items-center transition-all duration-200">
             <div class="w-full flex items-center justify-between">
                 
                 <!-- Left Title & Mobile Menu -->
@@ -409,12 +409,12 @@
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
                     </button>
                     <div class="flex items-center gap-3">
-                        <span class="w-1.5 h-8 rounded-full bg-[#E4262A] shadow-xs shrink-0 hidden sm:inline-block"></span>
+                        <span class="w-1.5 h-10 rounded-full bg-[#E4262A] shadow-xs shrink-0 hidden sm:inline-block"></span>
                         <div>
                             <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight leading-tight flex items-center gap-2 font-display">
                                 <span>{{ $header ?? 'Dashboard' }}</span>
                             </h1>
-                            <p class="text-xs sm:text-sm text-slate-500 hidden sm:flex items-center gap-2 mt-1">
+                            <p class="text-xs sm:text-sm text-slate-500 hidden sm:flex items-center gap-2 mt-0.5">
                                 <span class="font-medium text-slate-600">INSCRIPT (PVT) LTD &bull; Attendance Command</span>
                                 <span class="text-slate-300">&bull;</span>
                                 <span class="font-mono text-slate-500 font-semibold">{{ \Carbon\Carbon::now()->format('l, M d, Y') }}</span>
@@ -569,55 +569,58 @@
             </div>
         </header>
 
-        <!-- FLASH NOTIFICATIONS -->
-        <div class="px-4 sm:px-8 pt-4">
-            <div class="w-full max-w-7xl mx-auto">
-                @if(session('success'))
-                    <div class="mb-4 rounded-2xl bg-emerald-50 border border-emerald-200 p-4 text-sm text-emerald-800 flex items-center justify-between shadow-xs">
-                        <div class="flex items-center gap-3">
-                            <div class="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold shadow-xs">
-                                ✓
+        <!-- SCROLLABLE PAGE CONTENT AREA -->
+        <div class="flex-1 overflow-y-auto">
+            <!-- FLASH NOTIFICATIONS -->
+            <div class="px-4 sm:px-8 pt-4">
+                <div class="w-full max-w-7xl mx-auto">
+                    @if(session('success'))
+                        <div class="mb-4 rounded-2xl bg-emerald-50 border border-emerald-200 p-4 text-sm text-emerald-800 flex items-center justify-between shadow-xs">
+                            <div class="flex items-center gap-3">
+                                <div class="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold shadow-xs">
+                                    ✓
+                                </div>
+                                <span class="font-semibold text-emerald-900">{{ session('success') }}</span>
                             </div>
-                            <span class="font-semibold text-emerald-900">{{ session('success') }}</span>
+                            <button onclick="this.parentElement.remove()" class="text-emerald-500 hover:text-emerald-800 text-lg font-bold p-1">&times;</button>
                         </div>
-                        <button onclick="this.parentElement.remove()" class="text-emerald-500 hover:text-emerald-800 text-lg font-bold p-1">&times;</button>
-                    </div>
-                @endif
+                    @endif
 
-                @if(session('error'))
-                    <div class="mb-4 rounded-2xl bg-red-50 border border-red-200 p-4 text-sm text-red-800 flex items-center justify-between shadow-xs">
-                        <div class="flex items-center gap-3">
-                            <div class="w-8 h-8 rounded-xl bg-[#E4262A] text-white flex items-center justify-center font-bold shadow-xs">
-                                !
+                    @if(session('error'))
+                        <div class="mb-4 rounded-2xl bg-red-50 border border-red-200 p-4 text-sm text-red-800 flex items-center justify-between shadow-xs">
+                            <div class="flex items-center gap-3">
+                                <div class="w-8 h-8 rounded-xl bg-[#E4262A] text-white flex items-center justify-center font-bold shadow-xs">
+                                    !
+                                </div>
+                                <span class="font-semibold text-red-900">{{ session('error') }}</span>
                             </div>
-                            <span class="font-semibold text-red-900">{{ session('error') }}</span>
+                            <button onclick="this.parentElement.remove()" class="text-red-500 hover:text-red-800 text-lg font-bold p-1">&times;</button>
                         </div>
-                        <button onclick="this.parentElement.remove()" class="text-red-500 hover:text-red-800 text-lg font-bold p-1">&times;</button>
-                    </div>
-                @endif
+                    @endif
 
-                @if($errors->any())
-                    <div class="mb-4 rounded-2xl bg-red-50 border border-red-200 p-4 text-sm text-red-800 shadow-xs">
-                        <p class="font-bold flex items-center gap-2 mb-2 text-red-900">
-                            <span class="w-5 h-5 rounded-lg bg-[#E4262A] text-white inline-flex items-center justify-center text-xs font-bold">!</span>
-                            Please address the following errors:
-                        </p>
-                        <ul class="list-disc list-inside text-xs space-y-1 ml-5 text-red-700">
-                            @foreach($errors->all() as $err)
-                                <li>{{ $err }}</li>
-                            @endforeach
-                        </ul>
-                    </div>
-                @endif
+                    @if($errors->any())
+                        <div class="mb-4 rounded-2xl bg-red-50 border border-red-200 p-4 text-sm text-red-800 shadow-xs">
+                            <p class="font-bold flex items-center gap-2 mb-2 text-red-900">
+                                <span class="w-5 h-5 rounded-lg bg-[#E4262A] text-white inline-flex items-center justify-center text-xs font-bold">!</span>
+                                Please address the following errors:
+                            </p>
+                            <ul class="list-disc list-inside text-xs space-y-1 ml-5 text-red-700">
+                                @foreach($errors->all() as $err)
+                                    <li>{{ $err }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
+                </div>
             </div>
+
+            <!-- MAIN PAGE CONTENT -->
+            <main class="flex-1 p-4 sm:p-8">
+                <div class="w-full max-w-7xl mx-auto space-y-8">
+                    {{ $slot }}
+                </div>
+            </main>
         </div>
-
-        <!-- MAIN PAGE CONTENT -->
-        <main class="flex-1 p-4 sm:p-8">
-            <div class="w-full max-w-7xl mx-auto space-y-8">
-                {{ $slot }}
-            </div>
-        </main>
     </div>
 
     <!-- Script to update topbar live clock -->
