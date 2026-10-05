@@ -572,8 +572,8 @@
         <!-- SCROLLABLE PAGE CONTENT AREA -->
         <div class="flex-1 overflow-y-auto">
             <!-- FLASH NOTIFICATIONS -->
-            <div class="px-4 sm:px-8 pt-4">
-                <div class="w-full max-w-7xl mx-auto">
+            <div class="px-6 sm:px-10 pt-6">
+                <div class="w-full">
                     @if(session('success'))
                         <div class="mb-4 rounded-2xl bg-emerald-50 border border-emerald-200 p-4 text-sm text-emerald-800 flex items-center justify-between shadow-xs">
                             <div class="flex items-center gap-3">
@@ -615,8 +615,8 @@
             </div>
 
             <!-- MAIN PAGE CONTENT -->
-            <main class="flex-1 p-4 sm:p-8">
-                <div class="w-full max-w-7xl mx-auto space-y-8">
+            <main class="flex-1 px-6 sm:px-10 py-6 sm:py-8">
+                <div class="w-full space-y-8">
                     {{ $slot }}
                 </div>
             </main>
