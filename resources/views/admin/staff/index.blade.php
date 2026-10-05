@@ -6,7 +6,7 @@
             <h2 class="text-xl font-extrabold text-slate-900 tracking-tight">Staff Monitoring Accounts</h2>
             <p class="text-xs text-slate-500">Staff members have display-only / read-only access to monitor live attendance and reports</p>
         </div>
-        <a href="{{ route('admin.staff.create') }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-bold shadow-md shadow-brand-500/20 transition-all">
+        <a href="{{ route('admin.staff.create') }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#E4262A] hover:bg-[#c91f23] text-white text-xs font-bold shadow-md shadow-[#E4262A]/20 transition-all">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
             Add Staff Member
         </a>
@@ -15,8 +15,8 @@
     <!-- Search bar -->
     <div class="bg-white p-5 rounded-3xl border border-slate-200 mb-6 shadow-sm">
         <form action="{{ route('admin.staff.index') }}" method="GET" class="flex items-center gap-3">
-            <input type="text" name="search" value="{{ request('search') }}" placeholder="Search by name, code, designation, email..." class="flex-1 px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500">
-            <button type="submit" class="py-2 px-5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition-colors">Search</button>
+            <input type="text" name="search" value="{{ request('search') }}" placeholder="Search by name, code, designation, email..." class="flex-1 px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#E4262A]">
+            <button type="submit" class="py-2 px-5 bg-[#E4262A] hover:bg-[#c91f23] text-white rounded-xl text-xs font-bold shadow-sm shadow-[#E4262A]/20 transition-colors">Search</button>
             @if(request('search'))
                 <a href="{{ route('admin.staff.index') }}" class="py-2 px-3 text-xs text-slate-500 hover:text-slate-800">Clear</a>
             @endif

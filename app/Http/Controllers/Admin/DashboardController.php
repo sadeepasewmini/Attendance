@@ -134,6 +134,7 @@ class DashboardController extends Controller
 
         $recentAttendance = $query->paginate(15)->withQueryString();
         $shifts = Shift::where('status', 'active')->get();
+        $employees = Employee::where('status', 'active')->with('shift')->get();
 
         return view('admin.dashboard', compact(
             'totalEmployees',
@@ -162,6 +163,7 @@ class DashboardController extends Controller
             'otTrendHours',
             'recentAttendance',
             'shifts',
+            'employees',
             'todayDateStr'
         ));
     }

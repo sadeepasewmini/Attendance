@@ -16,6 +16,8 @@ class Attendance extends Model
     protected $fillable = [
         'employee_id',
         'shift_id',
+        'worked_day_shift',
+        'worked_night_shift',
         'attendance_date',
         'check_in',
         'check_out',
@@ -30,6 +32,8 @@ class Attendance extends Model
     ];
 
     protected $casts = [
+        'worked_day_shift' => 'boolean',
+        'worked_night_shift' => 'boolean',
         'attendance_date' => 'date',
         'check_in' => 'datetime',
         'check_out' => 'datetime',
@@ -81,19 +85,42 @@ class Attendance extends Model
     public function getStatusBadgeAttribute(): array
     {
         return match ($this->status) {
-            'present' => ['label' => 'Present', 'color' => 'bg-emerald-100 text-emerald-800 border-emerald-300 dark:bg-emerald-900/30 dark:text-emerald-400', 'icon' => '🟢'],
-            'late' => ['label' => 'Late', 'color' => 'bg-amber-100 text-amber-800 border-amber-300 dark:bg-amber-900/30 dark:text-amber-400', 'icon' => '🟠'],
-            'absent' => ['label' => 'Absent', 'color' => 'bg-rose-100 text-rose-800 border-rose-300 dark:bg-rose-900/30 dark:text-rose-400', 'icon' => '🔴'],
-            'half_day' => ['label' => 'Half Day', 'color' => 'bg-yellow-100 text-yellow-800 border-yellow-300 dark:bg-yellow-900/30 dark:text-yellow-400', 'icon' => '🟡'],
-            'leave' => ['label' => 'Leave', 'color' => 'bg-blue-100 text-blue-800 border-blue-300 dark:bg-blue-900/30 dark:text-blue-400', 'icon' => '🔵'],
-            'holiday' => ['label' => 'Holiday', 'color' => 'bg-purple-100 text-purple-800 border-purple-300 dark:bg-purple-900/30 dark:text-purple-400', 'icon' => '🎉'],
-            'off_day' => ['label' => 'Weekend Off', 'color' => 'bg-slate-100 text-slate-700 border-slate-300 dark:bg-slate-800 dark:text-slate-400', 'icon' => '⚪'],
-            default => ['label' => ucfirst($this->status), 'color' => 'bg-gray-100 text-gray-800 border-gray-300', 'icon' => '⚪'],
+            'present' => ['label' => 'Present', 'color' => 'bg-emerald-50 text-emerald-700 border-emerald-200', 'icon' => '🟢'],
+            'late' => ['label' => 'Late', 'color' => 'bg-amber-50 text-amber-700 border-amber-200', 'icon' => '🟠'],
+            'absent' => ['label' => 'Absent', 'color' => 'bg-rose-50 text-rose-700 border-rose-200', 'icon' => '🔴'],
+            'half_day' => ['label' => 'Half Day', 'color' => 'bg-yellow-50 text-yellow-800 border-yellow-200', 'icon' => '🟡'],
+            'leave' => ['label' => 'Leave', 'color' => 'bg-blue-50 text-blue-700 border-blue-200', 'icon' => '🔵'],
+            'holiday' => ['label' => 'Holiday', 'color' => 'bg-purple-50 text-purple-700 border-purple-200', 'icon' => '🎉'],
+            'off_day' => ['label' => 'Weekend Off', 'color' => 'bg-slate-100 text-slate-700 border-slate-200', 'icon' => '⚪'],
+            default => ['label' => ucfirst($this->status), 'color' => 'bg-gray-100 text-gray-800 border-gray-200', 'icon' => '⚪'],
         };
     }
 
     public function isWeekend(): bool
     {
         return $this->attendance_date ? Carbon::parse($this->attendance_date)->isWeekend() : false;
+    }
+
+    public function getIsDayShiftAttribute(): bool
+    {
+        if ($this->worked_day_shift !== null) {
+            return (bool) $this->worked_day_shift;
+        }
+
+        return $this->shift?->type === 'day';
+    }
+
+    public function getIsNightShiftAttribute(): bool
+    {
+        if ($this->worked_night_shift !== null) {
+            return (bool) $this->worked_night_shift;
+        }
+
+        return $this->shift?->type === 'night';
+    }
+
+    public function getIsBothShiftsAttribute(): bool
+    {
+        return $this->is_day_shift && $this->is_night_shift;
     }
 }

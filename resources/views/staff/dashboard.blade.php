@@ -1,66 +1,69 @@
 <x-app-layout>
     <x-slot name="header">Staff Monitoring Dashboard</x-slot>
 
-    <!-- STAFF MONITORING HERO BANNER -->
-    <div class="bg-gradient-to-br from-slate-950 via-slate-900 to-sky-950 rounded-3xl p-6 sm:p-8 text-white shadow-2xl border border-slate-800/80 relative overflow-hidden">
-        <!-- Ambient decorative glow -->
-        <div class="absolute -top-24 -right-24 w-96 h-96 bg-sky-500/20 rounded-full blur-3xl pointer-events-none"></div>
-        <div class="absolute -bottom-24 -left-24 w-80 h-80 bg-indigo-500/15 rounded-full blur-3xl pointer-events-none"></div>
-        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full bg-[radial-gradient(#334155_1px,transparent_1px)] [background-size:16px_16px] opacity-15 pointer-events-none"></div>
+    <!-- STAFF MONITORING HERO BANNER (Inscript Red & White Theme - Scaled Prominent Header) -->
+    <div class="bg-gradient-to-r from-[#E4262A] via-[#C91F23] to-[#B91C1C] rounded-3xl p-8 sm:p-10 lg:p-12 text-white shadow-2xl shadow-red-500/20 border border-red-400/30 relative overflow-hidden">
+        <!-- Ambient decorative accents -->
+        <div class="absolute -top-24 -right-24 w-96 h-96 bg-white/10 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-24 -left-24 w-80 h-80 bg-black/10 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full bg-[radial-gradient(#ffffff_1px,transparent_1px)] [background-size:16px_16px] opacity-10 pointer-events-none"></div>
 
-        <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
             
             <!-- Left Info & Branding -->
-            <div class="space-y-3">
+            <div class="space-y-4">
                 <div class="flex flex-wrap items-center gap-2.5">
-                    <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-black tracking-wider uppercase bg-sky-500/20 text-sky-300 border border-sky-500/30 shadow-xs">
-                        <span class="w-2 h-2 rounded-full bg-sky-400 animate-ping"></span>
+                    <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-black tracking-wider uppercase bg-white/20 text-white border border-white/30 backdrop-blur-md shadow-xs">
+                        <span class="w-2.5 h-2.5 rounded-full bg-white animate-ping"></span>
                         Staff Supervisory Console
                     </span>
-                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs text-slate-300 font-mono bg-white/5 border border-white/10">
-                        <svg class="w-3.5 h-3.5 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                    <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs text-white/90 font-mono bg-black/20 border border-white/15 backdrop-blur-md">
+                        <svg class="w-4 h-4 text-white/90" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
                         <span>Display-Only Live Mode</span>
                     </span>
                 </div>
 
-                <h2 class="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight text-white flex flex-wrap items-center gap-2 font-display">
-                    <span>Shift Operations</span>
-                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-sky-400 via-cyan-300 to-indigo-300">&bull; Live Monitoring Center</span>
+                <h2 class="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-white flex flex-wrap items-center gap-3 font-display">
+                    <span>Staff Monitoring Dashboard</span>
+                    <span class="text-white/80 font-normal">&bull; Live Center</span>
                 </h2>
                 
-                <p class="text-xs sm:text-sm text-slate-300/90 max-w-2xl leading-relaxed">
+                <p class="text-sm sm:text-base text-white/95 max-w-2xl leading-relaxed font-normal">
                     Real-time read-only supervisory visibility into active shifts, daily employee punctuality, leave status, and overtime verification across day and night cycles.
                 </p>
             </div>
 
             <!-- Right Digital Clock & Quick Shift Shortcuts -->
-            <div class="flex flex-col sm:flex-row lg:flex-col items-start lg:items-end gap-3.5">
+            <div class="flex flex-col sm:flex-row lg:flex-col items-start lg:items-end gap-4">
                 
-                <!-- Live Active Staff Pill -->
-                <div class="px-5 py-3 rounded-2xl bg-white/10 backdrop-blur-xl border border-white/15 shadow-xl flex items-center gap-3.5">
-                    <div class="w-10 h-10 rounded-xl bg-sky-500/20 text-sky-400 flex items-center justify-center border border-sky-500/30 text-lg">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                <!-- Live Digital Clock Widget -->
+                <div class="px-6 py-3.5 rounded-2xl bg-white/15 backdrop-blur-xl border border-white/25 shadow-xl flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-2xl bg-white/20 text-white flex items-center justify-center border border-white/30 text-xl shadow-inner">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                     </div>
                     <div>
-                        <div class="text-xs font-extrabold uppercase tracking-wider text-slate-300">
-                            Currently Active on Duty
+                        <div id="liveClock" class="font-mono text-xl sm:text-2xl font-black tracking-widest text-white drop-shadow-sm">
+                            {{ \Carbon\Carbon::now()->format('h:i:s A') }}
                         </div>
-                        <div class="font-mono text-xl font-black text-sky-300 drop-shadow-sm flex items-center gap-2 mt-0.5">
-                            <span>{{ $currentlyWorking }} Workers</span>
-                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        <div class="text-[11px] uppercase font-bold text-white/80 tracking-wider font-mono">
+                            Sri Lanka Standard Time (UTC+5:30)
                         </div>
                     </div>
                 </div>
 
-                <!-- Shift Shortcut Buttons -->
-                <div class="flex flex-wrap items-center gap-2">
-                    <a href="{{ route('staff.attendance.dayShift') }}" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500/20 to-yellow-500/20 hover:from-amber-500/30 hover:to-yellow-500/30 text-amber-200 text-xs font-bold border border-amber-400/30 backdrop-blur-md transition-all duration-200 hover:scale-105">
+                <!-- Shift Shortcut Buttons & Actions -->
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <a href="{{ route('staff.attendance.dayShift') }}" class="inline-flex items-center gap-2 px-4 py-3 rounded-2xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold border border-white/25 backdrop-blur-md transition-all duration-200 hover:scale-105">
                         <span class="text-sm">🌞</span>
                         <span>Day Shift (09-17h)</span>
                     </a>
-                    <a href="{{ route('staff.attendance.nightShift') }}" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-500/20 to-violet-500/20 hover:from-indigo-500/30 hover:to-violet-500/30 text-indigo-200 text-xs font-bold border border-indigo-400/30 backdrop-blur-md transition-all duration-200 hover:scale-105">
+                    <a href="{{ route('staff.attendance.nightShift') }}" class="inline-flex items-center gap-2 px-4 py-3 rounded-2xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold border border-white/25 backdrop-blur-md transition-all duration-200 hover:scale-105">
                         <span class="text-sm">🌙</span>
                         <span>Night Shift (20-05h)</span>
+                    </a>
+                    <a href="{{ route('staff.reports.monthly') }}" class="inline-flex items-center gap-2 px-4 py-3 rounded-2xl bg-white hover:bg-slate-50 text-[#E4262A] text-xs font-black shadow-lg shadow-black/10 transition-all duration-200 hover:scale-105 active:scale-95 border border-white/80 cursor-pointer">
+                        <svg class="w-4 h-4 text-[#E4262A]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                        <span>Monthly Summary</span>
                     </a>
                 </div>
 
@@ -69,114 +72,175 @@
         </div>
     </div>
 
-    <!-- PRIMARY 6-PILLAR KPI STATS -->
+    <!-- PRIMARY 6-PILLAR KPI STATS (Matching Admin Style & Inscript Red Palette) -->
     <div class="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
         
         <!-- CARD 1: Total Staff -->
-        <div class="bg-white rounded-3xl p-5 border border-slate-200/90 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 relative overflow-hidden group">
-            <div class="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-slate-700 to-slate-900"></div>
+        <div class="bg-white rounded-3xl p-5 border border-slate-200/90 shadow-xs hover:shadow-md hover:border-red-200 hover:-translate-y-0.5 transition-all duration-300 relative overflow-hidden group">
+            <div class="absolute top-0 inset-x-0 h-1.5 bg-[#E4262A]"></div>
             <div class="flex items-center justify-between">
                 <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Total Staff</span>
-                <div class="w-10 h-10 rounded-2xl bg-slate-100 flex items-center justify-center text-slate-700 group-hover:scale-110 transition-transform">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+                <div class="w-10 h-10 rounded-2xl bg-red-50 border border-red-100 flex items-center justify-center text-[#E4262A] group-hover:scale-110 transition-transform">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
                 </div>
             </div>
             <div class="mt-4">
-                <div class="text-3xl font-black font-mono text-slate-900 tracking-tight">{{ $totalEmployees }}</div>
+                <div class="text-3xl sm:text-4xl font-black font-mono text-slate-900 tracking-tight">{{ $totalEmployees }}</div>
                 <div class="mt-1 flex items-center justify-between text-[11px]">
-                    <span class="text-slate-400">Headcount</span>
-                    <span class="font-bold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-full">Active</span>
+                    <span class="text-slate-500">Headcount</span>
+                    <span class="font-bold text-slate-700 bg-slate-100 px-2 py-0.5 rounded-full border border-slate-200">100% Active</span>
                 </div>
             </div>
         </div>
 
         <!-- CARD 2: Present Today -->
-        <div class="bg-white rounded-3xl p-5 border border-emerald-200/90 shadow-sm hover:shadow-xl hover:shadow-emerald-500/10 hover:-translate-y-1 transition-all duration-300 relative overflow-hidden group">
-            <div class="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-emerald-500 to-teal-400"></div>
+        <div class="bg-white rounded-3xl p-5 border border-slate-200/90 shadow-xs hover:shadow-md hover:border-emerald-200 hover:-translate-y-0.5 transition-all duration-300 relative overflow-hidden group">
+            <div class="absolute top-0 inset-x-0 h-1.5 bg-emerald-500"></div>
             <div class="flex items-center justify-between">
                 <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700">Present</span>
-                <div class="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center group-hover:scale-110 transition-transform">
+                <div class="w-10 h-10 rounded-2xl bg-emerald-50 border border-emerald-100 text-emerald-600 flex items-center justify-center group-hover:scale-110 transition-transform">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                 </div>
             </div>
             <div class="mt-4">
-                <div class="text-3xl font-black font-mono text-emerald-700 tracking-tight">{{ $presentCount }}</div>
+                <div class="text-3xl sm:text-4xl font-black font-mono text-emerald-700 tracking-tight">{{ $presentCount }}</div>
                 <div class="mt-1 flex items-center justify-between text-[11px]">
-                    <span class="text-emerald-600/80">On-Time</span>
-                    <span class="font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-100">Verified</span>
+                    <span class="text-emerald-600 font-medium">On-Time</span>
+                    <span class="font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">Verified</span>
                 </div>
             </div>
         </div>
 
         <!-- CARD 3: Late Arrivals -->
-        <div class="bg-white rounded-3xl p-5 border border-amber-200/90 shadow-sm hover:shadow-xl hover:shadow-amber-500/10 hover:-translate-y-1 transition-all duration-300 relative overflow-hidden group">
-            <div class="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-amber-500 to-orange-400"></div>
+        <div class="bg-white rounded-3xl p-5 border border-slate-200/90 shadow-xs hover:shadow-md hover:border-amber-200 hover:-translate-y-0.5 transition-all duration-300 relative overflow-hidden group">
+            <div class="absolute top-0 inset-x-0 h-1.5 bg-amber-500"></div>
             <div class="flex items-center justify-between">
                 <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-700">Late</span>
-                <div class="w-10 h-10 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center group-hover:scale-110 transition-transform">
+                <div class="w-10 h-10 rounded-2xl bg-amber-50 border border-amber-200 text-amber-600 flex items-center justify-center group-hover:scale-110 transition-transform">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
                 </div>
             </div>
             <div class="mt-4">
-                <div class="text-3xl font-black font-mono text-amber-700 tracking-tight">{{ $lateCount }}</div>
+                <div class="text-3xl sm:text-4xl font-black font-mono text-amber-700 tracking-tight">{{ $lateCount }}</div>
                 <div class="mt-1 flex items-center justify-between text-[11px]">
-                    <span class="text-amber-600/80">Past Grace</span>
+                    <span class="text-amber-600 font-medium">Past Grace</span>
                     <span class="font-bold text-amber-800 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">Late</span>
                 </div>
             </div>
         </div>
 
         <!-- CARD 4: Absent Workers -->
-        <div class="bg-white rounded-3xl p-5 border border-rose-200/90 shadow-sm hover:shadow-xl hover:shadow-rose-500/10 hover:-translate-y-1 transition-all duration-300 relative overflow-hidden group">
-            <div class="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-rose-500 to-red-600"></div>
+        <div class="bg-white rounded-3xl p-5 border border-slate-200/90 shadow-xs hover:shadow-md hover:border-rose-200 hover:-translate-y-0.5 transition-all duration-300 relative overflow-hidden group">
+            <div class="absolute top-0 inset-x-0 h-1.5 bg-[#E4262A]"></div>
             <div class="flex items-center justify-between">
                 <span class="text-[11px] font-extrabold uppercase tracking-wider text-rose-700">Absent</span>
-                <div class="w-10 h-10 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center group-hover:scale-110 transition-transform">
+                <div class="w-10 h-10 rounded-2xl bg-rose-50 border border-rose-200 text-rose-600 flex items-center justify-center group-hover:scale-110 transition-transform">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                 </div>
             </div>
             <div class="mt-4">
-                <div class="text-3xl font-black font-mono text-rose-700 tracking-tight">{{ $absentCount }}</div>
+                <div class="text-3xl sm:text-4xl font-black font-mono text-rose-700 tracking-tight">{{ $absentCount }}</div>
                 <div class="mt-1 flex items-center justify-between text-[11px]">
-                    <span class="text-rose-600/80">Unexcused</span>
-                    <span class="font-bold text-rose-700 bg-rose-50 px-2 py-0.5 rounded-full border border-rose-100">0.0 hrs</span>
+                    <span class="text-rose-600 font-medium">Unexcused</span>
+                    <span class="font-bold text-rose-800 bg-rose-50 px-2 py-0.5 rounded-full border border-rose-200">0.0 hrs</span>
                 </div>
             </div>
         </div>
 
         <!-- CARD 5: Day Shift -->
-        <div class="bg-white rounded-3xl p-5 border border-amber-200/90 shadow-sm hover:shadow-xl hover:shadow-amber-500/10 hover:-translate-y-1 transition-all duration-300 relative overflow-hidden group">
-            <div class="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-yellow-400 to-amber-500"></div>
+        <div class="bg-white rounded-3xl p-5 border border-slate-200/90 shadow-xs hover:shadow-md hover:border-amber-200 hover:-translate-y-0.5 transition-all duration-300 relative overflow-hidden group">
+            <div class="absolute top-0 inset-x-0 h-1.5 bg-amber-500"></div>
             <div class="flex items-center justify-between">
-                <span class="text-[11px] font-extrabold uppercase tracking-wider text-yellow-800">Day Shift</span>
-                <div class="w-10 h-10 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center group-hover:scale-110 transition-transform">
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-700">Day Shift</span>
+                <div class="w-10 h-10 rounded-2xl bg-amber-50 border border-amber-200 text-amber-600 flex items-center justify-center group-hover:scale-110 transition-transform">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
                 </div>
             </div>
             <div class="mt-4">
-                <div class="text-3xl font-black font-mono text-yellow-700 tracking-tight">{{ $dayShiftCount }}</div>
+                <div class="text-3xl sm:text-4xl font-black font-mono text-amber-800 tracking-tight">{{ $dayShiftCount }}</div>
                 <div class="mt-1 flex items-center justify-between text-[11px]">
-                    <span class="text-yellow-700/80">Scheduled</span>
-                    <span class="font-bold text-yellow-800 bg-yellow-50 px-2 py-0.5 rounded-full border border-yellow-200">09:00 - 17:00</span>
+                    <span class="text-amber-600 font-medium">Scheduled</span>
+                    <span class="font-bold text-amber-800 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">09:00 - 17:00</span>
                 </div>
             </div>
         </div>
 
         <!-- CARD 6: Night Shift -->
-        <div class="bg-white rounded-3xl p-5 border border-indigo-200/90 shadow-sm hover:shadow-xl hover:shadow-indigo-500/10 hover:-translate-y-1 transition-all duration-300 relative overflow-hidden group">
-            <div class="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-indigo-500 to-violet-600"></div>
+        <div class="bg-white rounded-3xl p-5 border border-slate-200/90 shadow-xs hover:shadow-md hover:border-indigo-200 hover:-translate-y-0.5 transition-all duration-300 relative overflow-hidden group">
+            <div class="absolute top-0 inset-x-0 h-1.5 bg-indigo-500"></div>
             <div class="flex items-center justify-between">
-                <span class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-800">Night Shift</span>
-                <div class="w-10 h-10 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center group-hover:scale-110 transition-transform">
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-700">Night Shift</span>
+                <div class="w-10 h-10 rounded-2xl bg-indigo-50 border border-indigo-200 text-indigo-600 flex items-center justify-center group-hover:scale-110 transition-transform">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
                 </div>
             </div>
             <div class="mt-4">
-                <div class="text-3xl font-black font-mono text-indigo-700 tracking-tight">{{ $nightShiftCount }}</div>
+                <div class="text-3xl sm:text-4xl font-black font-mono text-indigo-800 tracking-tight">{{ $nightShiftCount }}</div>
                 <div class="mt-1 flex items-center justify-between text-[11px]">
-                    <span class="text-indigo-700/80">Overnight</span>
+                    <span class="text-indigo-600 font-medium">Overnight</span>
                     <span class="font-bold text-indigo-800 bg-indigo-50 px-2 py-0.5 rounded-full border border-indigo-200">20:00 - 05:00</span>
                 </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- SECONDARY OPERATIONAL PULSE BENTO STRIP (Identical to Admin Style & Palette) -->
+    <div class="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-5 gap-4">
+        
+        <!-- Pulse 1: Currently Active -->
+        <div class="bg-white p-4.5 rounded-3xl border border-slate-200/90 shadow-xs flex items-center gap-3.5 hover:border-slate-300 transition-colors">
+            <div class="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 relative border border-emerald-200">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 absolute top-1 right-1 animate-ping"></span>
+            </div>
+            <div class="min-w-0">
+                <p class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Currently Active</p>
+                <p class="text-lg font-black text-slate-900 font-mono mt-0.5">{{ $currentlyWorking }} <span class="text-xs font-bold text-emerald-700 font-sans">On Duty</span></p>
+            </div>
+        </div>
+
+        <!-- Pulse 2: Punctuality Rate -->
+        <div class="bg-white p-4.5 rounded-3xl border border-slate-200/90 shadow-xs flex items-center gap-3.5 hover:border-slate-300 transition-colors">
+            <div class="w-11 h-11 rounded-2xl bg-red-50 text-[#E4262A] flex items-center justify-center shrink-0 border border-red-200">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </div>
+            <div class="min-w-0">
+                <p class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Attendance Rate</p>
+                <p class="text-lg font-black text-slate-900 font-mono mt-0.5">{{ $attendancePercentage }}%</p>
+            </div>
+        </div>
+
+        <!-- Pulse 3: Pending Leaves -->
+        <div class="bg-white p-4.5 rounded-3xl border border-slate-200/90 shadow-xs flex items-center gap-3.5 hover:border-slate-300 transition-colors">
+            <div class="w-11 h-11 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0 border border-amber-200">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+            </div>
+            <div class="min-w-0">
+                <p class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Pending Leaves</p>
+                <p class="text-lg font-black text-slate-900 font-mono mt-0.5">{{ $pendingLeaves }} <span class="text-xs font-bold text-amber-700 font-sans">Awaiting</span></p>
+            </div>
+        </div>
+
+        <!-- Pulse 4: Overtime -->
+        <div class="bg-white p-4.5 rounded-3xl border border-slate-200/90 shadow-xs flex items-center gap-3.5 hover:border-slate-300 transition-colors">
+            <div class="w-11 h-11 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center shrink-0 border border-purple-200">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </div>
+            <div class="min-w-0">
+                <p class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Today's Overtime</p>
+                <p class="text-lg font-black text-slate-900 font-mono mt-0.5">{{ $totalOvertimeHours }} <span class="text-xs font-bold text-purple-700 font-sans">Hours</span></p>
+            </div>
+        </div>
+
+        <!-- Pulse 5: Active Shifts -->
+        <div class="bg-white p-4.5 rounded-3xl border border-slate-200/90 shadow-xs flex items-center gap-3.5 hover:border-slate-300 transition-colors">
+            <div class="w-11 h-11 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0 border border-indigo-200">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+            </div>
+            <div class="min-w-0">
+                <p class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Shift Sync</p>
+                <p class="text-lg font-black text-slate-900 font-mono mt-0.5">2 <span class="text-xs font-bold text-indigo-700 font-sans">Dual Shift</span></p>
             </div>
         </div>
 
@@ -186,16 +250,17 @@
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         
         <!-- CHART 1: Today's Punctuality Breakdown -->
-        <div class="bg-white p-6 rounded-3xl border border-slate-200/90 shadow-sm hover:shadow-md transition-shadow">
+        <div class="bg-white p-6 sm:p-7 rounded-3xl border border-slate-200/90 shadow-sm hover:shadow-md transition-shadow">
             <div class="flex items-center justify-between mb-4">
                 <div>
-                    <h3 class="text-sm font-extrabold text-slate-900 uppercase tracking-wider flex items-center gap-2">
+                    <h3 class="text-base sm:text-lg font-black text-slate-900 font-display flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-[#E4262A]"></span>
                         <span>Attendance Punctuality Breakdown</span>
-                        <span class="text-xs font-normal text-slate-400">&bull; Live</span>
+                        <span class="text-xs font-semibold text-slate-400">&bull; Live</span>
                     </h3>
-                    <p class="text-xs text-slate-500 mt-0.5">Ratio of on-time, late arrivals, and absent staff members today</p>
+                    <p class="text-xs text-slate-500 mt-1">Ratio of on-time, late arrivals, and absent staff members today</p>
                 </div>
-                <div class="flex items-center gap-1.5 text-[11px] font-bold text-sky-700 bg-sky-50 px-3 py-1 rounded-full border border-sky-100">
+                <div class="flex items-center gap-1.5 text-xs font-bold text-[#E4262A] bg-red-50 px-3.5 py-1.5 rounded-full border border-red-100 shadow-2xs">
                     <span>{{ $presentCount + $lateCount }} / {{ $totalEmployees }} Active</span>
                 </div>
             </div>
@@ -205,16 +270,17 @@
         </div>
 
         <!-- CHART 2: Shift Deployment Balance -->
-        <div class="bg-white p-6 rounded-3xl border border-slate-200/90 shadow-sm hover:shadow-md transition-shadow">
+        <div class="bg-white p-6 sm:p-7 rounded-3xl border border-slate-200/90 shadow-sm hover:shadow-md transition-shadow">
             <div class="flex items-center justify-between mb-4">
                 <div>
-                    <h3 class="text-sm font-extrabold text-slate-900 uppercase tracking-wider flex items-center gap-2">
+                    <h3 class="text-base sm:text-lg font-black text-slate-900 font-display flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
                         <span>Shift Deployment Balance</span>
-                        <span class="text-xs font-normal text-slate-400">&bull; Distribution</span>
+                        <span class="text-xs font-semibold text-slate-400">&bull; Distribution</span>
                     </h3>
-                    <p class="text-xs text-slate-500 mt-0.5">Active workforce split across Day (09-17h) and Night (20-05h) rosters</p>
+                    <p class="text-xs text-slate-500 mt-1">Active workforce split across Day (09-17h) and Night (20-05h) rosters</p>
                 </div>
-                <div class="flex items-center gap-1.5 text-[11px] font-bold text-indigo-700 bg-indigo-50 px-3 py-1 rounded-full border border-indigo-100">
+                <div class="flex items-center gap-1.5 text-xs font-bold text-slate-700 bg-slate-100 px-3.5 py-1.5 rounded-full border border-slate-200 shadow-2xs">
                     <span>Dual Shift</span>
                 </div>
             </div>
@@ -226,20 +292,20 @@
     </div>
 
     <!-- FILTER BUTTONS (Period, Shift, Status) -->
-    <div class="bg-white p-6 rounded-3xl border border-slate-200/90 shadow-sm space-y-4">
+    <div class="bg-white p-6 sm:p-7 rounded-3xl border border-slate-200/90 shadow-sm space-y-4">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
                 <h3 class="text-xs font-black uppercase tracking-wider text-slate-400 flex items-center gap-2">
-                    <svg class="w-4 h-4 text-sky-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg>
+                    <svg class="w-4 h-4 text-[#E4262A]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg>
                     <span>Monitoring Filter Controls</span>
                 </h3>
-                <p class="text-sm font-black text-slate-900 mt-0.5">Showing records for: <span class="text-sky-600 font-mono">{{ $periodLabel }}</span></p>
+                <p class="text-base font-black text-slate-900 mt-0.5 font-display">Showing records for: <span class="text-[#E4262A] font-mono">{{ $periodLabel }}</span></p>
             </div>
             <div class="flex items-center gap-2">
-                <a href="{{ route('staff.attendance.dayShift') }}" class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold transition-all shadow-2xs">
+                <a href="{{ route('staff.attendance.dayShift') }}" class="px-4 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold transition-all shadow-2xs">
                     🌞 Day Shift Only
                 </a>
-                <a href="{{ route('staff.attendance.nightShift') }}" class="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs font-bold transition-all shadow-2xs">
+                <a href="{{ route('staff.attendance.nightShift') }}" class="px-4 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs font-bold transition-all shadow-2xs">
                     🌙 Night Shift Only
                 </a>
             </div>
@@ -249,14 +315,14 @@
         <div class="flex flex-wrap items-center gap-2 pt-3 border-t border-slate-100">
             <!-- Period Filters -->
             <span class="text-[11px] font-black uppercase tracking-wider text-slate-400 mr-1">Period:</span>
-            <a href="{{ route('staff.dashboard', array_merge(request()->query(), ['period' => 'today'])) }}" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all {{ $period === 'today' ? 'bg-sky-600 text-white shadow-md shadow-sky-500/30' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">Today</a>
-            <a href="{{ route('staff.dashboard', array_merge(request()->query(), ['period' => 'yesterday'])) }}" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all {{ $period === 'yesterday' ? 'bg-sky-600 text-white shadow-md shadow-sky-500/30' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">Yesterday</a>
-            <a href="{{ route('staff.dashboard', array_merge(request()->query(), ['period' => 'this_week'])) }}" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all {{ $period === 'this_week' ? 'bg-sky-600 text-white shadow-md shadow-sky-500/30' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">This Week</a>
-            <a href="{{ route('staff.dashboard', array_merge(request()->query(), ['period' => 'this_month'])) }}" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all {{ $period === 'this_month' ? 'bg-sky-600 text-white shadow-md shadow-sky-500/30' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">This Month</a>
+            <a href="{{ route('staff.dashboard', array_merge(request()->query(), ['period' => 'today'])) }}" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all {{ $period === 'today' ? 'bg-[#E4262A] text-white shadow-md shadow-[#E4262A]/20' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">Today</a>
+            <a href="{{ route('staff.dashboard', array_merge(request()->query(), ['period' => 'yesterday'])) }}" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all {{ $period === 'yesterday' ? 'bg-[#E4262A] text-white shadow-md shadow-[#E4262A]/20' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">Yesterday</a>
+            <a href="{{ route('staff.dashboard', array_merge(request()->query(), ['period' => 'this_week'])) }}" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all {{ $period === 'this_week' ? 'bg-[#E4262A] text-white shadow-md shadow-[#E4262A]/20' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">This Week</a>
+            <a href="{{ route('staff.dashboard', array_merge(request()->query(), ['period' => 'this_month'])) }}" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all {{ $period === 'this_month' ? 'bg-[#E4262A] text-white shadow-md shadow-[#E4262A]/20' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">This Month</a>
 
             <!-- Status Filters -->
             <span class="text-[11px] font-black uppercase tracking-wider text-slate-400 ml-4 mr-1">Status:</span>
-            <a href="{{ route('staff.dashboard', array_merge(request()->except('status'))) }}" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all {{ empty($statusFilter) ? 'bg-slate-900 text-white shadow-md shadow-slate-900/30' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">All</a>
+            <a href="{{ route('staff.dashboard', array_merge(request()->except('status'))) }}" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all {{ empty($statusFilter) ? 'bg-[#E4262A] text-white shadow-md shadow-[#E4262A]/20' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">All</a>
             <a href="{{ route('staff.dashboard', array_merge(request()->query(), ['status' => 'present'])) }}" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all {{ $statusFilter === 'present' ? 'bg-emerald-600 text-white shadow-md shadow-emerald-500/30' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">🟢 Present</a>
             <a href="{{ route('staff.dashboard', array_merge(request()->query(), ['status' => 'late'])) }}" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all {{ $statusFilter === 'late' ? 'bg-amber-600 text-white shadow-md shadow-amber-500/30' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">🟠 Late</a>
             <a href="{{ route('staff.dashboard', array_merge(request()->query(), ['status' => 'absent'])) }}" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all {{ $statusFilter === 'absent' ? 'bg-rose-600 text-white shadow-md shadow-rose-500/30' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">🔴 Absent</a>
@@ -265,15 +331,15 @@
 
     <!-- READ-ONLY ATTENDANCE TABLE -->
     <div class="bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden">
-        <div class="p-6 border-b border-slate-200 bg-gradient-to-r from-slate-50/90 via-white to-slate-50/90 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div class="p-6 sm:p-7 border-b border-slate-200 bg-gradient-to-r from-slate-50/90 via-white to-slate-50/90 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-                <h3 class="text-base font-black text-slate-900 tracking-tight font-display flex items-center gap-2">
-                    <span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span>
+                <h3 class="text-lg sm:text-xl font-black text-slate-900 tracking-tight font-display flex items-center gap-2.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-[#E4262A]"></span>
                     <span>Attendance Logs (Read-Only Supervision)</span>
                 </h3>
-                <p class="text-xs text-slate-500 mt-0.5">Real-time attendance timeline verified by staff observers</p>
+                <p class="text-xs text-slate-500 mt-1">Real-time attendance timeline verified by staff observers</p>
             </div>
-            <span class="text-xs font-mono font-bold text-slate-700 bg-slate-100 px-3 py-1.5 rounded-full border border-slate-200 shadow-2xs">
+            <span class="text-xs font-mono font-bold text-slate-700 bg-slate-100 px-3.5 py-1.5 rounded-full border border-slate-200 shadow-2xs">
                 Total: {{ $filteredAttendance->total() }} records
             </span>
         </div>
@@ -304,13 +370,13 @@
                                 <div class="flex items-center gap-3">
                                     <img src="{{ $att->employee->avatar_url }}" alt="" class="w-9 h-9 rounded-xl object-cover ring-2 ring-slate-200 shadow-2xs">
                                     <div>
-                                        <a href="{{ route('staff.employees.show', $att->employee) }}" class="font-black text-slate-900 hover:text-sky-600 block text-xs tracking-tight">
+                                        <a href="{{ route('staff.employees.show', $att->employee) }}" class="font-black text-slate-900 hover:text-[#E4262A] block text-xs tracking-tight">
                                             {{ $att->employee->full_name }}
                                         </a>
                                         <div class="flex items-center gap-1.5 mt-0.5">
                                             <span class="text-[10px] text-slate-400 font-mono font-bold">{{ $att->employee->employee_id }}</span>
                                             <span class="text-slate-300">&bull;</span>
-                                            <span class="text-[10px] font-bold text-sky-700 bg-sky-50 px-1.5 py-0.5 rounded border border-sky-100">
+                                            <span class="text-[10px] font-bold text-slate-700 bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200">
                                                 {{ $att->employee->job_position }}
                                             </span>
                                         </div>

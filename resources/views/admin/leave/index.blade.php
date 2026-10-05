@@ -7,7 +7,7 @@
             <h2 class="text-xl font-extrabold text-slate-900 tracking-tight">Leave Approvals & Records</h2>
             <p class="text-xs text-slate-500">Review employee time-off requests, approve leaves, and monitor leave balances</p>
         </div>
-        <button onclick="document.getElementById('recordLeaveModal').classList.remove('hidden')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-bold shadow-md shadow-brand-500/20 transition-all">
+        <button onclick="document.getElementById('recordLeaveModal').classList.remove('hidden')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#E4262A] hover:bg-[#C91F23] text-white text-xs font-bold shadow-md shadow-red-500/20 transition-all cursor-pointer">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
             Record Manual Leave
         </button>
@@ -67,9 +67,9 @@
             </div>
 
             <div class="flex items-end gap-2">
-                <button type="submit" class="flex-1 py-2 px-4 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold">Filter</button>
+                <button type="submit" class="flex-1 py-2 px-4 bg-[#E4262A] hover:bg-[#C91F23] text-white rounded-xl text-xs font-bold shadow-sm shadow-red-500/20 cursor-pointer">Filter</button>
                 @if(request()->hasAny(['status', 'leave_type_id', 'employee_id']))
-                    <a href="{{ route('admin.leave.index') }}" class="py-2 px-3 bg-slate-100 text-slate-600 rounded-xl text-xs font-semibold">Reset</a>
+                    <a href="{{ route('admin.leave.index') }}" class="py-2 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold">Reset</a>
                 @endif
             </div>
         </form>
@@ -219,7 +219,7 @@
 
                 <div class="pt-4 flex items-center justify-end gap-3">
                     <button type="button" onclick="document.getElementById('recordLeaveModal').classList.add('hidden')" class="px-4 py-2 bg-slate-100 text-slate-700 rounded-xl text-xs font-bold">Cancel</button>
-                    <button type="submit" class="px-5 py-2 bg-brand-600 text-white rounded-xl text-xs font-bold">Record Leave</button>
+                    <button type="submit" class="px-5 py-2 bg-[#E4262A] hover:bg-[#C91F23] text-white rounded-xl text-xs font-bold shadow-md shadow-red-500/20 cursor-pointer">Record Leave</button>
                 </div>
             </form>
         </div>

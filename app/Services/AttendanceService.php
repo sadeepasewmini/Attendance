@@ -454,9 +454,13 @@ class AttendanceService
                 ? 'On approved leave'
                 : ($isWeekend ? 'Weekend (Saturday/Sunday) - Non-working day' : null);
 
+            $isNightType = $employee->shift?->type === 'night';
+
             Attendance::create([
                 'employee_id' => $employee->id,
                 'shift_id' => $shiftId,
+                'worked_day_shift' => ! $isNightType,
+                'worked_night_shift' => $isNightType,
                 'attendance_date' => $dateStr,
                 'check_in' => null,
                 'check_out' => null,

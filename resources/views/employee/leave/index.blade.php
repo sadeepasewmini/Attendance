@@ -7,7 +7,7 @@
             <h2 class="text-xl font-extrabold text-slate-900 tracking-tight">Leave Balance & Requests</h2>
             <p class="text-xs text-slate-500">Track your available leave balance, submitted requests, and review statuses</p>
         </div>
-        <button onclick="document.getElementById('applyLeaveModal').classList.remove('hidden')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-md shadow-emerald-500/20 transition-all">
+        <button onclick="document.getElementById('applyLeaveModal').classList.remove('hidden')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#E4262A] hover:bg-[#c91f23] text-white text-xs font-bold shadow-md shadow-[#E4262A]/20 transition-all">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
             Submit Leave Request
         </button>
@@ -125,8 +125,8 @@
                 </div>
 
                 <div class="pt-4 flex items-center justify-end gap-3">
-                    <button type="button" onclick="document.getElementById('applyLeaveModal').classList.add('hidden')" class="px-4 py-2 bg-slate-100 text-slate-700 rounded-xl text-xs font-bold">Cancel</button>
-                    <button type="submit" class="px-5 py-2 bg-emerald-600 text-white rounded-xl text-xs font-bold shadow-md shadow-emerald-500/20">Submit Request</button>
+                    <button type="button" onclick="document.getElementById('applyLeaveModal').classList.add('hidden')" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition-all">Cancel</button>
+                    <button type="submit" class="px-5 py-2 bg-[#E4262A] hover:bg-[#c91f23] text-white rounded-xl text-xs font-bold shadow-md shadow-[#E4262A]/20 transition-all">Submit Request</button>
                 </div>
             </form>
         </div>

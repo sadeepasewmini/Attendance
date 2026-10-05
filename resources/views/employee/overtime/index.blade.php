@@ -38,7 +38,7 @@
         <form action="{{ route('employee.overtime.index') }}" method="GET" class="flex items-center gap-3">
             <label class="text-xs font-bold text-slate-500">Filter by Month:</label>
             <input type="month" name="month" value="{{ request('month') }}" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono">
-            <button type="submit" class="py-2 px-4 bg-purple-600 hover:bg-purple-500 text-white rounded-xl text-xs font-bold">Filter</button>
+            <button type="submit" class="py-2 px-4 bg-[#E4262A] hover:bg-[#c91f23] text-white rounded-xl text-xs font-bold shadow-sm shadow-[#E4262A]/20 transition-all">Filter</button>
             @if(request('month'))
                 <a href="{{ route('employee.overtime.index') }}" class="py-2 px-3 text-xs text-slate-500 hover:text-slate-800">Clear</a>
             @endif

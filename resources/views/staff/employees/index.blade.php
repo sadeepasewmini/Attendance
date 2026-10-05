@@ -32,9 +32,9 @@
             </div>
 
             <div class="flex items-end gap-2">
-                <button type="submit" class="flex-1 py-2 px-4 bg-sky-600 hover:bg-sky-500 text-white rounded-xl text-xs font-bold transition-colors">Search Roster</button>
+                <button type="submit" class="flex-1 py-2 px-4 bg-[#E4262A] hover:bg-[#c91f23] text-white rounded-xl text-xs font-bold shadow-sm shadow-[#E4262A]/20 transition-colors">Search Roster</button>
                 @if(request()->hasAny(['search', 'shift_id']))
-                    <a href="{{ route('staff.employees.index') }}" class="py-2 px-3 bg-slate-100 text-slate-600 rounded-xl text-xs font-semibold">Reset</a>
+                    <a href="{{ route('staff.employees.index') }}" class="py-2 px-3 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl text-xs font-semibold transition-colors">Reset</a>
                 @endif
             </div>
         </form>
@@ -87,7 +87,7 @@
                                 </span>
                             </td>
                             <td class="px-6 py-4 text-right align-middle">
-                                <a href="{{ route('staff.employees.show', $emp) }}" class="px-3 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors">
+                                <a href="{{ route('staff.employees.show', $emp) }}" class="px-3 py-1 rounded-xl bg-slate-100 hover:bg-[#E4262A] text-slate-700 hover:text-white text-xs font-bold transition-all shadow-2xs">
                                     Inspect &rarr;
                                 </a>
                             </td>

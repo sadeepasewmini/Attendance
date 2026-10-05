@@ -57,6 +57,8 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 
     // Attendance Management
     Route::post('attendance/quick-clock', [AdminAttendanceController::class, 'quickClock'])->name('attendance.quickClock');
+    Route::post('attendance/{attendance}/toggle-day-shift', [AdminAttendanceController::class, 'toggleDayShift'])->name('attendance.toggleDayShift');
+    Route::post('attendance/{attendance}/toggle-night-shift', [AdminAttendanceController::class, 'toggleNightShift'])->name('attendance.toggleNightShift');
     Route::resource('attendance', AdminAttendanceController::class);
 
     // Leave Management

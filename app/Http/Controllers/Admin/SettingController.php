@@ -22,6 +22,7 @@ class SettingController extends Controller
             'company_email' => 'required|email|max:191',
             'company_phone' => 'nullable|string|max:50',
             'company_address' => 'nullable|string|max:500',
+            'company_website' => 'nullable|string|max:191',
             'default_grace_period' => 'required|integer|min:0|max:120',
             'overtime_rate' => 'required|numeric|min:1.0|max:3.0',
             'allow_employee_web_clock' => 'nullable|boolean',

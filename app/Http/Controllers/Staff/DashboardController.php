@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Staff;
 use App\Http\Controllers\Controller;
 use App\Models\Attendance;
 use App\Models\Employee;
+use App\Models\LeaveRequest;
 use App\Services\AttendanceService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -81,6 +82,12 @@ class DashboardController extends Controller
             ->take(8)
             ->get();
 
+        $pendingLeaves = LeaveRequest::where('status', 'pending')->count();
+        $totalOvertimeHours = (float) $todayRecords->sum('overtime_hours');
+        $attendancePercentage = $dayShiftCount > 0
+            ? round((($presentCount + $lateCount) / $dayShiftCount) * 100, 1)
+            : 0;
+
         $statusDistribution = [
             'present' => $presentCount,
             'late' => $lateCount,
@@ -100,6 +107,9 @@ class DashboardController extends Controller
             'dayShiftCount',
             'nightShiftCount',
             'currentlyWorking',
+            'pendingLeaves',
+            'totalOvertimeHours',
+            'attendancePercentage',
             'recentAttendance',
             'todayDateStr',
             'statusDistribution'

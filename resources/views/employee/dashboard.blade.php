@@ -2,62 +2,62 @@
     <x-slot name="header">Employee Portal &bull; Personal Workspace</x-slot>
 
     <!-- EMPLOYEE WELCOME HERO BANNER -->
-    <div class="bg-gradient-to-br from-slate-950 via-slate-900 to-emerald-950 rounded-3xl p-6 sm:p-8 text-white shadow-2xl border border-slate-800/80 relative overflow-hidden">
-        <!-- Ambient decorative glow -->
-        <div class="absolute -top-24 -right-24 w-96 h-96 bg-emerald-500/20 rounded-full blur-3xl pointer-events-none"></div>
-        <div class="absolute -bottom-24 -left-24 w-80 h-80 bg-brand-500/15 rounded-full blur-3xl pointer-events-none"></div>
-        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full bg-[radial-gradient(#334155_1px,transparent_1px)] [background-size:16px_16px] opacity-15 pointer-events-none"></div>
+    <div class="bg-gradient-to-r from-[#E4262A] via-[#C91F23] to-[#B91C1C] rounded-3xl p-6 sm:p-8 text-white shadow-xl shadow-red-500/10 border border-red-400/30 relative overflow-hidden">
+        <!-- Ambient decorative accents -->
+        <div class="absolute -top-24 -right-24 w-96 h-96 bg-white/10 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-24 -left-24 w-80 h-80 bg-black/10 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full bg-[radial-gradient(#ffffff_1px,transparent_1px)] [background-size:16px_16px] opacity-10 pointer-events-none"></div>
 
         <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
             
             <!-- Employee Profile & Greeting -->
             <div class="flex items-center gap-4 sm:gap-5">
                 <div class="relative shrink-0">
-                    <img src="{{ $employee->avatar_url }}" alt="{{ $employee->full_name }}" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover ring-4 ring-emerald-500/40 shadow-xl">
-                    <span class="w-4 h-4 rounded-full absolute -bottom-1 -right-1 bg-emerald-500 ring-4 ring-slate-900 shadow-sm animate-pulse"></span>
+                    <img src="{{ $employee->avatar_url }}" alt="{{ $employee->full_name }}" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover ring-4 ring-white/40 shadow-xl">
+                    <span class="w-4 h-4 rounded-full absolute -bottom-1 -right-1 bg-emerald-400 ring-4 ring-[#C91F23] shadow-sm animate-pulse"></span>
                 </div>
                 <div class="space-y-1">
                     <div class="flex flex-wrap items-center gap-2">
-                        <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Personal Workspace</span>
-                        <span class="text-slate-500">&bull;</span>
-                        <span class="text-xs text-slate-300 font-mono font-bold">{{ $employee->employee_id }}</span>
+                        <span class="text-xs font-bold uppercase tracking-wider text-white/90">Personal Workspace</span>
+                        <span class="text-white/60">&bull;</span>
+                        <span class="text-xs text-white/90 font-mono font-bold">{{ $employee->employee_id }}</span>
                     </div>
                     <h2 class="text-2xl sm:text-3xl font-black tracking-tight text-white font-display">
                         {{ $employee->full_name }}
                     </h2>
                     <div class="flex items-center gap-2">
-                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-white/10 text-emerald-300 border border-emerald-400/20">
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-white/20 text-white border border-white/30 backdrop-blur-md">
                             {{ $employee->job_position }}
                         </span>
-                        <span class="text-slate-400 text-xs font-sans">&bull; {{ $employee->department ?? 'Engineering' }}</span>
+                        <span class="text-white/80 text-xs font-sans">&bull; {{ $employee->department ?? 'Engineering' }}</span>
                     </div>
                 </div>
             </div>
 
             <!-- Right: Today's Live Attendance Status Badge -->
-            <div class="bg-white/10 backdrop-blur-xl px-5 py-4 rounded-2xl border border-white/15 flex items-center gap-4 shadow-xl">
-                <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 {{ $todayAttendance ? ($todayAttendance->check_out ? 'bg-indigo-500/20 text-indigo-300 border border-indigo-500/30' : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30') : 'bg-slate-800 text-slate-400' }}">
+            <div class="bg-white/15 backdrop-blur-xl px-5 py-4 rounded-2xl border border-white/25 flex items-center gap-4 shadow-lg">
+                <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 {{ $todayAttendance ? ($todayAttendance->check_out ? 'bg-white/20 text-white border border-white/30' : 'bg-white/20 text-white border border-white/30') : 'bg-black/20 text-white/70' }}">
                     @if($todayAttendance && $todayAttendance->check_in && !$todayAttendance->check_out)
-                        <svg class="w-5 h-5 text-emerald-400 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                        <svg class="w-5 h-5 text-emerald-300 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
                     @elseif($todayAttendance && $todayAttendance->check_out)
-                        <svg class="w-5 h-5 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        <svg class="w-5 h-5 text-indigo-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                     @else
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                     @endif
                 </div>
                 <div>
-                    <p class="text-[10px] font-black uppercase tracking-wider text-slate-300">Today's Attendance Status</p>
+                    <p class="text-[10px] font-black uppercase tracking-wider text-white/80">Today's Attendance Status</p>
                     <p class="text-xs text-white font-mono font-bold mt-0.5">
                         @if(!$todayAttendance)
-                            <span class="text-slate-300">Shift Scheduled</span> &bull; <span class="text-slate-400 font-normal">Awaiting Check-In</span>
+                            <span class="text-white/90">Shift Scheduled</span> &bull; <span class="text-white/70 font-normal">Awaiting Check-In</span>
                         @elseif($todayAttendance->status === 'off_day')
-                            <span class="text-slate-200 font-bold">Weekend Off</span> &bull; <span class="text-slate-300 font-normal">Non-working Day</span>
+                            <span class="text-white font-bold">Weekend Off</span> &bull; <span class="text-white/80 font-normal">Non-working Day</span>
                         @elseif($todayAttendance->status === 'absent')
-                            <span class="text-rose-300 font-bold">Marked Absent</span> &bull; <span class="text-slate-300 font-normal">Unexcused</span>
+                            <span class="text-rose-200 font-bold">Marked Absent</span> &bull; <span class="text-white/80 font-normal">Unexcused</span>
                         @elseif($todayAttendance->check_out)
                             <span class="text-emerald-300 font-bold">Shift Completed</span> &bull; <span class="text-white">{{ $todayAttendance->formatted_duration }}</span>
                         @else
-                            <span class="text-emerald-400 font-bold">Clocked In at {{ $todayAttendance->formatted_check_in }}</span> &bull; <span class="text-emerald-300 font-normal">Active Duty</span>
+                            <span class="text-emerald-300 font-bold">Clocked In at {{ $todayAttendance->formatted_check_in }}</span> &bull; <span class="text-white font-normal">Active Duty</span>
                         @endif
                     </p>
                 </div>

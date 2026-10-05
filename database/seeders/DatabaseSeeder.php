@@ -24,10 +24,12 @@ class DatabaseSeeder extends Seeder
     {
         // 1. Settings
         $settings = [
-            ['key' => 'company_name', 'value' => 'Apex Technologies Corp', 'group' => 'general'],
-            ['key' => 'company_email', 'value' => 'admin@attendance.com', 'group' => 'general'],
-            ['key' => 'company_phone', 'value' => '+94 11 234 5678', 'group' => 'general'],
-            ['key' => 'company_address', 'value' => 'Colombo Business Tower, Level 14', 'group' => 'general'],
+            ['key' => 'company_name', 'value' => 'INSCRIPT (PRIVATE) LIMITED', 'group' => 'general'],
+            ['key' => 'company_email', 'value' => 'info@inscript.lk', 'group' => 'general'],
+            ['key' => 'company_phone', 'value' => '+94 70 7000 101', 'group' => 'general'],
+            ['key' => 'company_address', 'value' => 'Hudson Road, Waratanna, Halloluwa, Kandy, Sri Lanka', 'group' => 'general'],
+            ['key' => 'company_website', 'value' => 'https://inscript.lk', 'group' => 'general'],
+            ['key' => 'company_tagline', 'value' => 'Advanced Web Solutions. Custom Design. Proven Results.', 'group' => 'general'],
             ['key' => 'default_grace_period', 'value' => '15', 'group' => 'attendance'],
             ['key' => 'overtime_rate', 'value' => '1.5', 'group' => 'attendance'],
             ['key' => 'allow_employee_web_clock', 'value' => '0', 'group' => 'attendance'],
@@ -172,12 +174,16 @@ class DatabaseSeeder extends Seeder
 
         // Weekend Off Days: 2026-09-26 (Saturday) and 2026-09-27 (Sunday)
         // All employees are not working on Saturdays and Sundays in all months
-        foreach (['2026-09-26', '2026-09-27'] as $weekendDate) {
+        // Weekend Off Days: 2026-09-26, 2026-09-27, 2026-10-03, 2026-10-04
+        // All employees are not working on Saturdays and Sundays in all months
+        foreach (['2026-09-26', '2026-09-27', '2026-10-03', '2026-10-04'] as $weekendDate) {
             $dayName = Carbon::parse($weekendDate)->format('l');
             foreach ($employees as $emp) {
                 Attendance::create([
                     'employee_id' => $emp->id,
                     'shift_id' => $dayShift->id,
+                    'worked_day_shift' => false,
+                    'worked_night_shift' => false,
                     'attendance_date' => $weekendDate,
                     'check_in' => null,
                     'check_out' => null,
@@ -194,280 +200,595 @@ class DatabaseSeeder extends Seeder
         }
 
         // Day 1: 2026-09-28 (Monday)
-        // Ravindu
         Attendance::create([
             'employee_id' => $employees['Ravindu']->id,
             'shift_id' => $dayShift->id,
+            'worked_day_shift' => true,
+            'worked_night_shift' => false,
             'attendance_date' => '2026-09-28',
             'check_in' => '2026-09-28 09:00:00',
             'check_out' => '2026-09-28 17:00:00',
-            'working_hours' => 8.0,
+            'working_hours' => 8.00,
             'break_duration' => 0,
-            'overtime_hours' => 0,
+            'overtime_hours' => 0.00,
             'status' => 'present',
             'late_minutes' => 0,
             'early_departure_minutes' => 0,
-            'notes' => 'Day shift 9:00 AM - 5:00 PM completed',
+            'notes' => 'Day Shift (09:00 AM - 05:00 PM) completed',
             'created_by' => $adminUser->id,
         ]);
 
-        // Tharun (Checked in at 12:30 PM, late by 210 mins, out at 5:00 PM)
         Attendance::create([
             'employee_id' => $employees['Tharun']->id,
             'shift_id' => $dayShift->id,
+            'worked_day_shift' => true,
+            'worked_night_shift' => false,
             'attendance_date' => '2026-09-28',
             'check_in' => '2026-09-28 12:30:00',
             'check_out' => '2026-09-28 17:00:00',
-            'working_hours' => 4.5,
+            'working_hours' => 4.50,
             'break_duration' => 0,
-            'overtime_hours' => 0,
+            'overtime_hours' => 0.00,
             'status' => 'late',
-            'late_minutes' => 210, // 3h 30m past 09:00
+            'late_minutes' => 210,
             'early_departure_minutes' => 0,
-            'notes' => 'Late check-in at 12:30 PM',
+            'notes' => 'Day Shift - Checked in late at 12:30 PM (+210m)',
             'created_by' => $adminUser->id,
         ]);
 
-        // Jerry
         Attendance::create([
             'employee_id' => $employees['Jerry']->id,
             'shift_id' => $dayShift->id,
+            'worked_day_shift' => true,
+            'worked_night_shift' => false,
             'attendance_date' => '2026-09-28',
             'check_in' => '2026-09-28 09:00:00',
             'check_out' => '2026-09-28 17:00:00',
-            'working_hours' => 8.0,
+            'working_hours' => 8.00,
             'break_duration' => 0,
-            'overtime_hours' => 0,
+            'overtime_hours' => 0.00,
             'status' => 'present',
             'late_minutes' => 0,
             'early_departure_minutes' => 0,
-            'notes' => 'Day shift 9:00 AM - 5:00 PM completed',
+            'notes' => 'Day Shift (09:00 AM - 05:00 PM) completed',
             'created_by' => $adminUser->id,
         ]);
 
-        // Saduka
         Attendance::create([
             'employee_id' => $employees['Saduka']->id,
             'shift_id' => $dayShift->id,
+            'worked_day_shift' => true,
+            'worked_night_shift' => false,
             'attendance_date' => '2026-09-28',
             'check_in' => '2026-09-28 09:00:00',
             'check_out' => '2026-09-28 17:00:00',
-            'working_hours' => 8.0,
+            'working_hours' => 8.00,
             'break_duration' => 0,
-            'overtime_hours' => 0,
+            'overtime_hours' => 0.00,
             'status' => 'present',
             'late_minutes' => 0,
             'early_departure_minutes' => 0,
-            'notes' => 'Day shift 9:00 AM - 5:00 PM completed',
+            'notes' => 'Day Shift (09:00 AM - 05:00 PM) completed',
             'created_by' => $adminUser->id,
         ]);
 
-        // Sadeepa
         Attendance::create([
             'employee_id' => $employees['Sadeepa']->id,
             'shift_id' => $dayShift->id,
+            'worked_day_shift' => true,
+            'worked_night_shift' => false,
             'attendance_date' => '2026-09-28',
             'check_in' => '2026-09-28 09:00:00',
             'check_out' => '2026-09-28 17:00:00',
-            'working_hours' => 8.0,
+            'working_hours' => 8.00,
             'break_duration' => 0,
-            'overtime_hours' => 0,
+            'overtime_hours' => 0.00,
             'status' => 'present',
             'late_minutes' => 0,
             'early_departure_minutes' => 0,
-            'notes' => 'Day shift 9:00 AM - 5:00 PM completed',
+            'notes' => 'Day Shift (09:00 AM - 05:00 PM) completed',
             'created_by' => $adminUser->id,
         ]);
 
-        // Day 2: 2026-09-29 (Completed Shifts)
-        // Ravindu: Checked in at 9:00 AM, Checked out at 5:00 PM (8h 00m)
-        Attendance::create([
-            'employee_id' => $employees['Ravindu']->id,
-            'shift_id' => $dayShift->id,
-            'attendance_date' => '2026-09-29',
-            'check_in' => '2026-09-29 09:00:00',
-            'check_out' => '2026-09-29 17:00:00',
-            'working_hours' => 8.00,
-            'break_duration' => 0,
-            'overtime_hours' => 0,
-            'status' => 'present',
-            'late_minutes' => 0,
-            'early_departure_minutes' => 0,
-            'notes' => 'Day shift 9:00 AM - 5:00 PM completed',
-            'created_by' => $employees['Ravindu']->user_id,
-        ]);
-
-        // Tharun: Checked in at 11:58 AM, Checked out at 5:00 PM (5h 02m, Late by 178m)
+        // Day 2: 2026-09-29 (Tuesday) - Screenshot 5
+        // Tharun: In 11:58 AM (+178m late), Out 05:00 PM, Day checked, Night unchecked, Dur: 5h 02m, Late
+        // Jerry: In 10:50 AM (+110m late), Out 05:00 PM, Day checked, Night unchecked, Dur: 6h 10m, Late
+        // Ravindu: In 09:00 AM (On time), Out 05:00 PM, Day checked, Night unchecked, Dur: 8h 00m, Present
+        // Saduka: In 09:00 AM (On time), Out 05:00 PM, Day checked, Night unchecked, Dur: 8h 00m, Present
+        // Sadeepa: In 09:00 AM (On time), Out 05:00 PM, Day checked, Night unchecked, Dur: 8h 00m, Present
         Attendance::create([
             'employee_id' => $employees['Tharun']->id,
             'shift_id' => $dayShift->id,
+            'worked_day_shift' => true,
+            'worked_night_shift' => false,
             'attendance_date' => '2026-09-29',
             'check_in' => '2026-09-29 11:58:00',
             'check_out' => '2026-09-29 17:00:00',
-            'working_hours' => 5.03,
+            'working_hours' => 5.03, // 5h 02m
             'break_duration' => 0,
-            'overtime_hours' => 0,
+            'overtime_hours' => 0.00,
             'status' => 'late',
             'late_minutes' => 178,
             'early_departure_minutes' => 0,
-            'notes' => 'Checked in late at 11:58 AM (+178m) - Shift completed at 5:00 PM',
+            'notes' => 'Day Shift - Checked in late at 11:58 AM (+178m) - Shift completed at 05:00 PM',
             'created_by' => $adminUser->id,
         ]);
 
-        // Jerry: Checked in at 10:50 AM, Checked out at 5:00 PM (6h 10m, Late by 110m)
         Attendance::create([
             'employee_id' => $employees['Jerry']->id,
             'shift_id' => $dayShift->id,
+            'worked_day_shift' => true,
+            'worked_night_shift' => false,
             'attendance_date' => '2026-09-29',
             'check_in' => '2026-09-29 10:50:00',
             'check_out' => '2026-09-29 17:00:00',
-            'working_hours' => 6.17,
+            'working_hours' => 6.17, // 6h 10m
             'break_duration' => 0,
-            'overtime_hours' => 0,
+            'overtime_hours' => 0.00,
             'status' => 'late',
             'late_minutes' => 110,
             'early_departure_minutes' => 0,
-            'notes' => 'Checked in late at 10:50 AM (+110m) - Shift completed at 5:00 PM',
-            'created_by' => $employees['Jerry']->user_id,
-        ]);
-
-        // Saduka: Checked in at 9:00 AM, Checked out at 5:00 PM (8h 00m)
-        Attendance::create([
-            'employee_id' => $employees['Saduka']->id,
-            'shift_id' => $dayShift->id,
-            'attendance_date' => '2026-09-29',
-            'check_in' => '2026-09-29 09:00:00',
-            'check_out' => '2026-09-29 17:00:00',
-            'working_hours' => 8.00,
-            'break_duration' => 0,
-            'overtime_hours' => 0,
-            'status' => 'present',
-            'late_minutes' => 0,
-            'early_departure_minutes' => 0,
-            'notes' => 'Day shift 9:00 AM - 5:00 PM completed',
-            'created_by' => $employees['Saduka']->user_id,
-        ]);
-
-        // Sadeepa: Checked in at 9:00 AM, Checked out at 5:00 PM (8h 00m)
-        Attendance::create([
-            'employee_id' => $employees['Sadeepa']->id,
-            'shift_id' => $dayShift->id,
-            'attendance_date' => '2026-09-29',
-            'check_in' => '2026-09-29 09:00:00',
-            'check_out' => '2026-09-29 17:00:00',
-            'working_hours' => 8.00,
-            'break_duration' => 0,
-            'overtime_hours' => 0,
-            'status' => 'present',
-            'late_minutes' => 0,
-            'early_departure_minutes' => 0,
-            'notes' => 'Day shift 9:00 AM - 5:00 PM completed',
-            'created_by' => $employees['Sadeepa']->user_id,
-        ]);
-
-        // Day 3: 2026-09-30 (Today's Live Attendance Records - Active Shifts In Progress)
-        // Ravindu: Checked in at 9:00 AM, shift in progress
-        Attendance::create([
-            'employee_id' => $employees['Ravindu']->id,
-            'shift_id' => $dayShift->id,
-            'attendance_date' => '2026-09-30',
-            'check_in' => '2026-09-30 09:00:00',
-            'check_out' => null,
-            'working_hours' => 0,
-            'break_duration' => 0,
-            'overtime_hours' => 0,
-            'status' => 'present',
-            'late_minutes' => 0,
-            'early_departure_minutes' => 0,
-            'notes' => 'Checked in at 9:00 AM - Shift in progress',
-            'created_by' => $employees['Ravindu']->user_id,
-        ]);
-
-        // Tharun: Checked in late at 11:33 AM (+153m late), shift in progress
-        Attendance::create([
-            'employee_id' => $employees['Tharun']->id,
-            'shift_id' => $dayShift->id,
-            'attendance_date' => '2026-09-30',
-            'check_in' => '2026-09-30 11:33:00',
-            'check_out' => null,
-            'working_hours' => 0,
-            'break_duration' => 0,
-            'overtime_hours' => 0,
-            'status' => 'late',
-            'late_minutes' => 153,
-            'early_departure_minutes' => 0,
-            'notes' => 'Checked in late at 11:33 AM (+153m) - Shift in progress',
+            'notes' => 'Day Shift - Checked in late at 10:50 AM (+110m) - Shift completed at 05:00 PM',
             'created_by' => $adminUser->id,
         ]);
 
-        // Jerry: Checked in late at 11:10 AM (+130m late), shift in progress
         Attendance::create([
-            'employee_id' => $employees['Jerry']->id,
+            'employee_id' => $employees['Ravindu']->id,
             'shift_id' => $dayShift->id,
-            'attendance_date' => '2026-09-30',
-            'check_in' => '2026-09-30 11:10:00',
-            'check_out' => null,
-            'working_hours' => 0,
+            'worked_day_shift' => true,
+            'worked_night_shift' => false,
+            'attendance_date' => '2026-09-29',
+            'check_in' => '2026-09-29 09:00:00',
+            'check_out' => '2026-09-29 17:00:00',
+            'working_hours' => 8.00,
             'break_duration' => 0,
-            'overtime_hours' => 0,
-            'status' => 'late',
-            'late_minutes' => 130,
+            'overtime_hours' => 0.00,
+            'status' => 'present',
+            'late_minutes' => 0,
             'early_departure_minutes' => 0,
-            'notes' => 'Checked in late at 11:10 AM (+130m) - Shift in progress',
-            'created_by' => $employees['Jerry']->user_id,
+            'notes' => 'Day Shift (09:00 AM - 05:00 PM) completed',
+            'created_by' => $adminUser->id,
         ]);
 
-        // Saduka: Checked in at 9:00 AM, shift in progress
         Attendance::create([
             'employee_id' => $employees['Saduka']->id,
             'shift_id' => $dayShift->id,
-            'attendance_date' => '2026-09-30',
-            'check_in' => '2026-09-30 09:00:00',
-            'check_out' => null,
-            'working_hours' => 0,
+            'worked_day_shift' => true,
+            'worked_night_shift' => false,
+            'attendance_date' => '2026-09-29',
+            'check_in' => '2026-09-29 09:00:00',
+            'check_out' => '2026-09-29 17:00:00',
+            'working_hours' => 8.00,
             'break_duration' => 0,
-            'overtime_hours' => 0,
+            'overtime_hours' => 0.00,
             'status' => 'present',
             'late_minutes' => 0,
             'early_departure_minutes' => 0,
-            'notes' => 'Checked in at 9:00 AM - Shift in progress',
-            'created_by' => $employees['Saduka']->user_id,
+            'notes' => 'Day Shift (09:00 AM - 05:00 PM) completed',
+            'created_by' => $adminUser->id,
         ]);
 
-        // Sadeepa: Checked in at 9:00 AM, shift in progress
         Attendance::create([
             'employee_id' => $employees['Sadeepa']->id,
             'shift_id' => $dayShift->id,
-            'attendance_date' => '2026-09-30',
-            'check_in' => '2026-09-30 09:00:00',
-            'check_out' => null,
-            'working_hours' => 0,
+            'worked_day_shift' => true,
+            'worked_night_shift' => false,
+            'attendance_date' => '2026-09-29',
+            'check_in' => '2026-09-29 09:00:00',
+            'check_out' => '2026-09-29 17:00:00',
+            'working_hours' => 8.00,
             'break_duration' => 0,
-            'overtime_hours' => 0,
+            'overtime_hours' => 0.00,
             'status' => 'present',
             'late_minutes' => 0,
             'early_departure_minutes' => 0,
-            'notes' => 'Checked in at 9:00 AM - Shift in progress',
-            'created_by' => $employees['Sadeepa']->user_id,
+            'notes' => 'Day Shift (09:00 AM - 05:00 PM) completed',
+            'created_by' => $adminUser->id,
         ]);
 
-        // Sample pending leave request for Tharun
-        LeaveRequest::create([
+        // Day 3: 2026-09-30 (Wednesday) - Screenshot 4
+        // Tharun: In 11:33 AM (+153m late), Out 05:00 PM, Day checked, Night unchecked, Dur: 5h 27m, Late
+        // Jerry: In 11:10 AM (+130m late), Out 05:30 PM, Day checked, Night unchecked, Dur: 6h 20m, Late
+        // Ravindu: In 09:00 AM (On time), Out 05:00 PM, Day checked, Night unchecked, Dur: 8h 00m, Present
+        // Saduka: In 09:00 AM (On time), Out 05:00 PM, Day checked, Night unchecked, Dur: 8h 00m, Present
+        // Sadeepa: In 09:00 AM (On time), Out 05:00 PM, Day checked, Night unchecked, Dur: 8h 00m, Present
+        Attendance::create([
             'employee_id' => $employees['Tharun']->id,
+            'shift_id' => $dayShift->id,
+            'worked_day_shift' => true,
+            'worked_night_shift' => false,
+            'attendance_date' => '2026-09-30',
+            'check_in' => '2026-09-30 11:33:00',
+            'check_out' => '2026-09-30 17:00:00',
+            'working_hours' => 5.45, // 5h 27m
+            'break_duration' => 0,
+            'overtime_hours' => 0.00,
+            'status' => 'late',
+            'late_minutes' => 153,
+            'early_departure_minutes' => 0,
+            'notes' => 'Day Shift - Checked in late at 11:33 AM (+153m) - Shift completed at 05:00 PM',
+            'created_by' => $adminUser->id,
+        ]);
+
+        Attendance::create([
+            'employee_id' => $employees['Jerry']->id,
+            'shift_id' => $dayShift->id,
+            'worked_day_shift' => true,
+            'worked_night_shift' => false,
+            'attendance_date' => '2026-09-30',
+            'check_in' => '2026-09-30 11:10:00',
+            'check_out' => '2026-09-30 17:30:00',
+            'working_hours' => 6.33, // 6h 20m
+            'break_duration' => 0,
+            'overtime_hours' => 0.00,
+            'status' => 'late',
+            'late_minutes' => 130,
+            'early_departure_minutes' => 0,
+            'notes' => 'Day Shift - Checked in late at 11:10 AM (+130m) - Shift completed at 05:30 PM',
+            'created_by' => $adminUser->id,
+        ]);
+
+        Attendance::create([
+            'employee_id' => $employees['Ravindu']->id,
+            'shift_id' => $dayShift->id,
+            'worked_day_shift' => true,
+            'worked_night_shift' => false,
+            'attendance_date' => '2026-09-30',
+            'check_in' => '2026-09-30 09:00:00',
+            'check_out' => '2026-09-30 17:00:00',
+            'working_hours' => 8.00,
+            'break_duration' => 0,
+            'overtime_hours' => 0.00,
+            'status' => 'present',
+            'late_minutes' => 0,
+            'early_departure_minutes' => 0,
+            'notes' => 'Day Shift (09:00 AM - 05:00 PM) completed',
+            'created_by' => $adminUser->id,
+        ]);
+
+        Attendance::create([
+            'employee_id' => $employees['Saduka']->id,
+            'shift_id' => $dayShift->id,
+            'worked_day_shift' => true,
+            'worked_night_shift' => false,
+            'attendance_date' => '2026-09-30',
+            'check_in' => '2026-09-30 09:00:00',
+            'check_out' => '2026-09-30 17:00:00',
+            'working_hours' => 8.00,
+            'break_duration' => 0,
+            'overtime_hours' => 0.00,
+            'status' => 'present',
+            'late_minutes' => 0,
+            'early_departure_minutes' => 0,
+            'notes' => 'Day Shift (09:00 AM - 05:00 PM) completed',
+            'created_by' => $adminUser->id,
+        ]);
+
+        Attendance::create([
+            'employee_id' => $employees['Sadeepa']->id,
+            'shift_id' => $dayShift->id,
+            'worked_day_shift' => true,
+            'worked_night_shift' => false,
+            'attendance_date' => '2026-09-30',
+            'check_in' => '2026-09-30 09:00:00',
+            'check_out' => '2026-09-30 17:00:00',
+            'working_hours' => 8.00,
+            'break_duration' => 0,
+            'overtime_hours' => 0.00,
+            'status' => 'present',
+            'late_minutes' => 0,
+            'early_departure_minutes' => 0,
+            'notes' => 'Day Shift (09:00 AM - 05:00 PM) completed',
+            'created_by' => $adminUser->id,
+        ]);
+
+        // Day 4: 2026-10-01 (Thursday) - Screenshot 3
+        // Tharun: In 12:15 PM (+195m late), Out 06:00 PM, Day checked, Night unchecked, Dur: 5h 45m, Late
+        // Jerry: In 10:30 AM (+90m late), Out 06:00 PM, Day checked, Night unchecked, Dur: 7h 30m, Late
+        // Ravindu: In 09:00 AM (On time), Out 05:00 PM, Day checked, Night unchecked, Dur: 8h 00m, Present
+        // Saduka: In 09:00 AM (On time), Out 05:00 PM, Day checked, Night unchecked, Dur: 8h 00m, Present
+        // Sadeepa: In 09:00 AM (On time), Out 05:00 PM, Day checked, Night unchecked, Dur: 8h 00m, Present
+        Attendance::create([
+            'employee_id' => $employees['Tharun']->id,
+            'shift_id' => $dayShift->id,
+            'worked_day_shift' => true,
+            'worked_night_shift' => false,
+            'attendance_date' => '2026-10-01',
+            'check_in' => '2026-10-01 12:15:00',
+            'check_out' => '2026-10-01 18:00:00',
+            'working_hours' => 5.75, // 5h 45m
+            'break_duration' => 0,
+            'overtime_hours' => 0.00,
+            'status' => 'late',
+            'late_minutes' => 195,
+            'early_departure_minutes' => 0,
+            'notes' => 'Day Shift - Checked in late at 12:15 PM (+195m) - Shift completed at 06:00 PM',
+            'created_by' => $adminUser->id,
+        ]);
+
+        Attendance::create([
+            'employee_id' => $employees['Jerry']->id,
+            'shift_id' => $dayShift->id,
+            'worked_day_shift' => true,
+            'worked_night_shift' => false,
+            'attendance_date' => '2026-10-01',
+            'check_in' => '2026-10-01 10:30:00',
+            'check_out' => '2026-10-01 18:00:00',
+            'working_hours' => 7.50, // 7h 30m
+            'break_duration' => 0,
+            'overtime_hours' => 0.00,
+            'status' => 'late',
+            'late_minutes' => 90,
+            'early_departure_minutes' => 0,
+            'notes' => 'Day Shift - Checked in late at 10:30 AM (+90m) - Shift completed at 06:00 PM',
+            'created_by' => $adminUser->id,
+        ]);
+
+        Attendance::create([
+            'employee_id' => $employees['Ravindu']->id,
+            'shift_id' => $dayShift->id,
+            'worked_day_shift' => true,
+            'worked_night_shift' => false,
+            'attendance_date' => '2026-10-01',
+            'check_in' => '2026-10-01 09:00:00',
+            'check_out' => '2026-10-01 17:00:00',
+            'working_hours' => 8.00,
+            'break_duration' => 0,
+            'overtime_hours' => 0.00,
+            'status' => 'present',
+            'late_minutes' => 0,
+            'early_departure_minutes' => 0,
+            'notes' => 'Day Shift (09:00 AM - 05:00 PM) completed',
+            'created_by' => $adminUser->id,
+        ]);
+
+        Attendance::create([
+            'employee_id' => $employees['Saduka']->id,
+            'shift_id' => $dayShift->id,
+            'worked_day_shift' => true,
+            'worked_night_shift' => false,
+            'attendance_date' => '2026-10-01',
+            'check_in' => '2026-10-01 09:00:00',
+            'check_out' => '2026-10-01 17:00:00',
+            'working_hours' => 8.00,
+            'break_duration' => 0,
+            'overtime_hours' => 0.00,
+            'status' => 'present',
+            'late_minutes' => 0,
+            'early_departure_minutes' => 0,
+            'notes' => 'Day Shift (09:00 AM - 05:00 PM) completed',
+            'created_by' => $adminUser->id,
+        ]);
+
+        Attendance::create([
+            'employee_id' => $employees['Sadeepa']->id,
+            'shift_id' => $dayShift->id,
+            'worked_day_shift' => true,
+            'worked_night_shift' => false,
+            'attendance_date' => '2026-10-01',
+            'check_in' => '2026-10-01 09:00:00',
+            'check_out' => '2026-10-01 17:00:00',
+            'working_hours' => 8.00,
+            'break_duration' => 0,
+            'overtime_hours' => 0.00,
+            'status' => 'present',
+            'late_minutes' => 0,
+            'early_departure_minutes' => 0,
+            'notes' => 'Day Shift (09:00 AM - 05:00 PM) completed',
+            'created_by' => $adminUser->id,
+        ]);
+
+        // Day 5: 2026-10-02 (Friday) - Screenshot 1
+        // Tharun: In 01:11 PM (+251m late), Out 06:00 PM, Day checked, Night unchecked, Dur: 4h 49m, Late
+        // Jerry: In 10:59 AM (+119m late), Out 06:00 PM, Day checked, Night unchecked, Dur: 7h 01m, Late
+        // Ravindu: In 09:00 AM (On time), Out 05:00 PM, Day checked, Night unchecked, Dur: 8h 00m, Present
+        // Sadeepa: In 09:00 AM (On time), Out 05:00 PM, Day checked, Night unchecked, Dur: 8h 00m, Present
+        // Saduka: No check-in, Out: —, Day: unchecked, Night: unchecked, Dur: —, Status: Leave (On Leave)
+        Attendance::create([
+            'employee_id' => $employees['Tharun']->id,
+            'shift_id' => $dayShift->id,
+            'worked_day_shift' => true,
+            'worked_night_shift' => false,
+            'attendance_date' => '2026-10-02',
+            'check_in' => '2026-10-02 13:11:00',
+            'check_out' => '2026-10-02 18:00:00',
+            'working_hours' => 4.82, // 4h 49m
+            'break_duration' => 0,
+            'overtime_hours' => 0.00,
+            'status' => 'late',
+            'late_minutes' => 251,
+            'early_departure_minutes' => 0,
+            'notes' => 'Day Shift - Checked in late at 01:11 PM (+251m) - Shift completed at 06:00 PM',
+            'created_by' => $adminUser->id,
+        ]);
+
+        Attendance::create([
+            'employee_id' => $employees['Jerry']->id,
+            'shift_id' => $dayShift->id,
+            'worked_day_shift' => true,
+            'worked_night_shift' => false,
+            'attendance_date' => '2026-10-02',
+            'check_in' => '2026-10-02 10:59:00',
+            'check_out' => '2026-10-02 18:00:00',
+            'working_hours' => 7.02, // 7h 01m
+            'break_duration' => 0,
+            'overtime_hours' => 0.00,
+            'status' => 'late',
+            'late_minutes' => 119,
+            'early_departure_minutes' => 0,
+            'notes' => 'Day Shift - Checked in late at 10:59 AM (+119m) - Shift completed at 06:00 PM',
+            'created_by' => $adminUser->id,
+        ]);
+
+        Attendance::create([
+            'employee_id' => $employees['Ravindu']->id,
+            'shift_id' => $dayShift->id,
+            'worked_day_shift' => true,
+            'worked_night_shift' => false,
+            'attendance_date' => '2026-10-02',
+            'check_in' => '2026-10-02 09:00:00',
+            'check_out' => '2026-10-02 17:00:00',
+            'working_hours' => 8.00,
+            'break_duration' => 0,
+            'overtime_hours' => 0.00,
+            'status' => 'present',
+            'late_minutes' => 0,
+            'early_departure_minutes' => 0,
+            'notes' => 'Day Shift (09:00 AM - 05:00 PM) completed',
+            'created_by' => $adminUser->id,
+        ]);
+
+        Attendance::create([
+            'employee_id' => $employees['Sadeepa']->id,
+            'shift_id' => $dayShift->id,
+            'worked_day_shift' => true,
+            'worked_night_shift' => false,
+            'attendance_date' => '2026-10-02',
+            'check_in' => '2026-10-02 09:00:00',
+            'check_out' => '2026-10-02 17:00:00',
+            'working_hours' => 8.00,
+            'break_duration' => 0,
+            'overtime_hours' => 0.00,
+            'status' => 'present',
+            'late_minutes' => 0,
+            'early_departure_minutes' => 0,
+            'notes' => 'Day Shift (09:00 AM - 05:00 PM) completed',
+            'created_by' => $adminUser->id,
+        ]);
+
+        // Saduka: On Approved Leave (Casual Leave)
+        Attendance::create([
+            'employee_id' => $employees['Saduka']->id,
+            'shift_id' => $dayShift->id,
+            'worked_day_shift' => false,
+            'worked_night_shift' => false,
+            'attendance_date' => '2026-10-02',
+            'check_in' => null,
+            'check_out' => null,
+            'working_hours' => 0.00,
+            'break_duration' => 0,
+            'overtime_hours' => 0.00,
+            'status' => 'leave',
+            'late_minutes' => 0,
+            'early_departure_minutes' => 0,
+            'notes' => 'On Approved Casual Leave',
+            'created_by' => $adminUser->id,
+        ]);
+
+        // Approved Casual Leave for Saduka on 2026-10-02
+        LeaveRequest::create([
+            'employee_id' => $employees['Saduka']->id,
             'leave_type_id' => $createdLeaveTypes['Casual Leave']->id,
             'start_date' => '2026-10-02',
             'end_date' => '2026-10-02',
             'days' => 1.0,
             'reason' => 'Personal urgent matter',
-            'status' => 'pending',
+            'status' => 'approved',
+            'actioned_by' => $adminUser->id,
+        ]);
+
+        // Day 6: 2026-10-05 (Monday - Today) - Screenshot 2
+        // Tharun: In 12:08 PM (+188m late), Out: In progress, Day: in progress (●), Night: unchecked (☐), Dur: 0h 00m, Late, Punch Out
+        // Jerry: In 10:50 AM (+110m late), Out: In progress, Day: in progress (●), Night: unchecked (☐), Dur: 0h 00m, Late, Punch Out
+        // Ravindu: In 09:00 AM (On time), Out: In progress, Day: in progress (●), Night: unchecked (☐), Dur: 0h 00m, Present, Punch Out
+        // Saduka: In 09:00 AM (On time), Out: In progress, Day: in progress (●), Night: unchecked (☐), Dur: 0h 00m, Present, Punch Out
+        // Sadeepa: In 09:00 AM (On time), Out: In progress, Day: in progress (●), Night: unchecked (☐), Dur: 0h 00m, Present, Punch Out
+        Attendance::create([
+            'employee_id' => $employees['Tharun']->id,
+            'shift_id' => $dayShift->id,
+            'worked_day_shift' => true,
+            'worked_night_shift' => false,
+            'attendance_date' => '2026-10-05',
+            'check_in' => '2026-10-05 12:08:00',
+            'check_out' => null,
+            'working_hours' => 0.00,
+            'break_duration' => 0,
+            'overtime_hours' => 0.00,
+            'status' => 'late',
+            'late_minutes' => 188,
+            'early_departure_minutes' => 0,
+            'notes' => 'Day Shift in progress - Checked in late at 12:08 PM (+188m)',
+            'created_by' => $adminUser->id,
+        ]);
+
+        Attendance::create([
+            'employee_id' => $employees['Jerry']->id,
+            'shift_id' => $dayShift->id,
+            'worked_day_shift' => true,
+            'worked_night_shift' => false,
+            'attendance_date' => '2026-10-05',
+            'check_in' => '2026-10-05 10:50:00',
+            'check_out' => null,
+            'working_hours' => 0.00,
+            'break_duration' => 0,
+            'overtime_hours' => 0.00,
+            'status' => 'late',
+            'late_minutes' => 110,
+            'early_departure_minutes' => 0,
+            'notes' => 'Day Shift in progress - Checked in late at 10:50 AM (+110m)',
+            'created_by' => $adminUser->id,
+        ]);
+
+        Attendance::create([
+            'employee_id' => $employees['Ravindu']->id,
+            'shift_id' => $dayShift->id,
+            'worked_day_shift' => true,
+            'worked_night_shift' => false,
+            'attendance_date' => '2026-10-05',
+            'check_in' => '2026-10-05 09:00:00',
+            'check_out' => null,
+            'working_hours' => 0.00,
+            'break_duration' => 0,
+            'overtime_hours' => 0.00,
+            'status' => 'present',
+            'late_minutes' => 0,
+            'early_departure_minutes' => 0,
+            'notes' => 'Day Shift in progress - Checked in on time at 09:00 AM',
+            'created_by' => $adminUser->id,
+        ]);
+
+        Attendance::create([
+            'employee_id' => $employees['Saduka']->id,
+            'shift_id' => $dayShift->id,
+            'worked_day_shift' => true,
+            'worked_night_shift' => false,
+            'attendance_date' => '2026-10-05',
+            'check_in' => '2026-10-05 09:00:00',
+            'check_out' => null,
+            'working_hours' => 0.00,
+            'break_duration' => 0,
+            'overtime_hours' => 0.00,
+            'status' => 'present',
+            'late_minutes' => 0,
+            'early_departure_minutes' => 0,
+            'notes' => 'Day Shift in progress - Checked in on time at 09:00 AM',
+            'created_by' => $adminUser->id,
+        ]);
+
+        Attendance::create([
+            'employee_id' => $employees['Sadeepa']->id,
+            'shift_id' => $dayShift->id,
+            'worked_day_shift' => true,
+            'worked_night_shift' => false,
+            'attendance_date' => '2026-10-05',
+            'check_in' => '2026-10-05 09:00:00',
+            'check_out' => null,
+            'working_hours' => 0.00,
+            'break_duration' => 0,
+            'overtime_hours' => 0.00,
+            'status' => 'present',
+            'late_minutes' => 0,
+            'early_departure_minutes' => 0,
+            'notes' => 'Day Shift in progress - Checked in on time at 09:00 AM',
+            'created_by' => $adminUser->id,
         ]);
 
         // System Notification
         SystemNotification::create([
             'user_id' => $adminUser->id,
             'type' => 'attendance',
-            'title' => 'Shift Attendance Updated',
-            'message' => 'Attendance data for 28/09/2026 and 29/09/2026 has been synchronized.',
+            'title' => 'Attendance Records Synchronized',
+            'message' => 'Attendance records from September 28 to October 05, 2026 have been synchronized.',
             'is_read' => false,
         ]);
 

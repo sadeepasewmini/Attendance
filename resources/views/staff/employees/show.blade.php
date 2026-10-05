@@ -24,7 +24,7 @@
                             {{ ucfirst($employee->status) }}
                         </span>
                     </div>
-                    <p class="text-sm font-semibold text-sky-600 mt-0.5">{{ $employee->job_position }}</p>
+                    <p class="text-sm font-semibold text-[#E4262A] mt-0.5">{{ $employee->job_position }}</p>
                     <div class="flex items-center gap-4 text-xs text-slate-500 mt-2 font-mono">
                         <span>ID: <strong class="text-slate-700">{{ $employee->employee_id }}</strong></span>
                         <span>&bull;</span>

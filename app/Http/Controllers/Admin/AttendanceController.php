@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Attendance;
 use App\Models\Employee;
+use App\Models\EmployeeShift;
 use App\Models\Overtime;
 use App\Models\Shift;
 use App\Services\AttendanceService;
@@ -248,6 +249,139 @@ class AttendanceController extends Controller
             }
         } catch (\Exception $e) {
             return back()->withErrors(['clock' => $e->getMessage()]);
+        }
+    }
+
+    public function toggleDayShift(Attendance $attendance)
+    {
+        $dayShift = Shift::where('type', 'day')->first() ?? Shift::where('name', 'like', '%Day%')->first();
+        $nightShift = Shift::where('type', 'night')->first() ?? Shift::where('name', 'like', '%Night%')->first();
+
+        if (! $dayShift || ! $nightShift) {
+            return back()->withErrors(['shift' => 'Shift configurations could not be found.']);
+        }
+
+        $newDayState = ! $attendance->is_day_shift;
+        $nightState = $attendance->is_night_shift;
+
+        $this->updateShiftStates($attendance, $newDayState, $nightState, $dayShift, $nightShift);
+
+        $employee = $attendance->employee;
+        $msg = $newDayState
+            ? ($nightState ? "🌞 & 🌙 {$employee->full_name} is now working BOTH Day and Night shifts!" : "🌞 {$employee->full_name} has been assigned to Day Shift.")
+            : ($nightState ? "🌙 {$employee->full_name} is now working Night Shift only." : "⚪ {$employee->full_name} Day Shift removed.");
+
+        return back()->with('success', $msg);
+    }
+
+    public function toggleNightShift(Attendance $attendance)
+    {
+        $dayShift = Shift::where('type', 'day')->first() ?? Shift::where('name', 'like', '%Day%')->first();
+        $nightShift = Shift::where('type', 'night')->first() ?? Shift::where('name', 'like', '%Night%')->first();
+
+        if (! $dayShift || ! $nightShift) {
+            return back()->withErrors(['shift' => 'Shift configurations could not be found.']);
+        }
+
+        $dayState = $attendance->is_day_shift;
+        $newNightState = ! $attendance->is_night_shift;
+
+        $this->updateShiftStates($attendance, $dayState, $newNightState, $dayShift, $nightShift);
+
+        $employee = $attendance->employee;
+        $msg = $newNightState
+            ? ($dayState ? "🌞 & 🌙 {$employee->full_name} is now working BOTH Day and Night shifts!" : "🌙 {$employee->full_name} has been assigned to Night Shift.")
+            : ($dayState ? "🌞 {$employee->full_name} is now working Day Shift only." : "⚪ {$employee->full_name} Night Shift removed.");
+
+        return back()->with('success', $msg);
+    }
+
+    protected function updateShiftStates(Attendance $attendance, bool $dayState, bool $nightState, Shift $dayShift, Shift $nightShift): void
+    {
+        $primaryShift = ($nightState && ! $dayState) ? $nightShift : $dayShift;
+
+        $workingHours = $attendance->working_hours;
+        $overtimeHours = $attendance->overtime_hours;
+        $breakDuration = $primaryShift->break_duration ?? 0;
+        $status = $attendance->status;
+        $lateMinutes = $attendance->late_minutes;
+        $earlyDeparture = $attendance->early_departure_minutes;
+
+        if ($attendance->check_in) {
+            $metrics = $this->attendanceService->calculateMetrics(
+                $primaryShift,
+                $attendance->attendance_date,
+                $attendance->check_in,
+                $attendance->check_out,
+                $breakDuration
+            );
+
+            $status = $metrics['status'];
+            $lateMinutes = $metrics['late_minutes'];
+            $earlyDeparture = $metrics['early_departure_minutes'];
+            $workingHours = $metrics['working_hours'];
+            $overtimeHours = $metrics['overtime_hours'];
+            $breakDuration = $metrics['break_duration'];
+
+            if ($dayState && $nightState && $attendance->check_out) {
+                // If both shifts completed, standard 8h day + 8h night = 16h total, 8h OT
+                $workingHours = max(16.00, $workingHours);
+                $overtimeHours = max(8.00, $workingHours - 8.00);
+            }
+        } elseif ($dayState && $nightState) {
+            $breakDuration = 60;
+        }
+
+        $attendance->update([
+            'worked_day_shift' => $dayState,
+            'worked_night_shift' => $nightState,
+            'shift_id' => $primaryShift->id,
+            'status' => $status,
+            'late_minutes' => $lateMinutes,
+            'early_departure_minutes' => $earlyDeparture,
+            'working_hours' => $workingHours,
+            'overtime_hours' => $overtimeHours,
+            'break_duration' => $breakDuration,
+        ]);
+
+        $employee = $attendance->employee;
+        if ($employee) {
+            EmployeeShift::where('employee_id', $employee->id)
+                ->where('is_active', true)
+                ->update([
+                    'is_active' => false,
+                    'end_date' => $attendance->attendance_date->copy()->subDay()->toDateString(),
+                ]);
+
+            $shiftNameDesc = ($dayState && $nightState) ? 'Day & Night Shifts' : $primaryShift->name;
+
+            EmployeeShift::create([
+                'employee_id' => $employee->id,
+                'shift_id' => $primaryShift->id,
+                'start_date' => $attendance->attendance_date->toDateString(),
+                'is_active' => true,
+                'notes' => "Shift updated to {$shiftNameDesc} via Attendance table",
+            ]);
+
+            $employee->update([
+                'assigned_shift_id' => $primaryShift->id,
+            ]);
+        }
+
+        if ($overtimeHours > 0) {
+            Overtime::updateOrCreate(
+                ['employee_id' => $attendance->employee_id, 'attendance_id' => $attendance->id],
+                [
+                    'shift_id' => $primaryShift->id,
+                    'date' => $attendance->attendance_date,
+                    'regular_hours' => round(max(0, $workingHours - $overtimeHours), 2),
+                    'overtime_hours' => $overtimeHours,
+                    'status' => 'approved',
+                    'actioned_by' => auth()->id(),
+                ]
+            );
+        } else {
+            Overtime::where('attendance_id', $attendance->id)->delete();
         }
     }
 }

@@ -70,7 +70,7 @@
                 </div>
 
                 <div class="pt-4 flex items-center justify-end">
-                    <button type="submit" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-md shadow-emerald-500/20 transition-all">Save Changes</button>
+                    <button type="submit" class="px-6 py-2.5 rounded-xl bg-[#E4262A] hover:bg-[#c91f23] text-white text-xs font-bold shadow-md shadow-[#E4262A]/20 transition-all">Save Changes</button>
                 </div>
             </form>
         </div>

@@ -26,7 +26,7 @@
         @endphp
         @foreach($tabs as $k => $label)
             <a href="{{ route('staff.reports.index', array_merge(request()->query(), ['type' => $k])) }}" 
-               class="px-4 py-2 rounded-xl text-xs font-bold transition-all {{ $type === $k ? 'bg-slate-900 text-white shadow-md' : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200' }}">
+               class="px-4 py-2 rounded-xl text-xs font-bold transition-all {{ $type === $k ? 'bg-[#E4262A] text-white shadow-md shadow-[#E4262A]/20' : 'bg-white text-slate-600 hover:bg-red-50 hover:text-[#E4262A] border border-slate-200' }}">
                 {{ $label }}
             </a>
         @endforeach
@@ -58,8 +58,8 @@
             </div>
 
             <div class="flex items-end gap-2">
-                <button type="submit" class="flex-1 py-2 px-4 bg-sky-600 hover:bg-sky-500 text-white rounded-xl text-xs font-bold">Generate</button>
-                <a href="{{ route('staff.reports.index', ['type' => $type]) }}" class="py-2 px-3 bg-slate-100 text-slate-600 rounded-xl text-xs font-semibold">Reset</a>
+                <button type="submit" class="flex-1 py-2 px-4 bg-[#E4262A] hover:bg-[#c91f23] text-white rounded-xl text-xs font-bold shadow-sm shadow-[#E4262A]/20 transition-all">Generate</button>
+                <a href="{{ route('staff.reports.index', ['type' => $type]) }}" class="py-2 px-3 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl text-xs font-semibold transition-all">Reset</a>
             </div>
         </form>
     </div>

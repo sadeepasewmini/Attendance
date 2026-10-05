@@ -23,12 +23,16 @@
     <!-- PRINT-ONLY AUDIT HEADER (Visible only on print) -->
     <div class="print-only mb-6 p-6 border-b-2 border-slate-900 bg-white">
         <div class="flex items-center justify-between">
-            <div>
-                <h1 class="text-2xl font-black text-slate-950 uppercase tracking-tight">AttendancePro Enterprise</h1>
-                <p class="text-xs text-slate-600 font-bold uppercase tracking-wider mt-0.5">Staff Supervisory Monthly Attendance & Hours Monitoring Report</p>
+            <div class="flex items-center gap-4">
+                <img src="{{ asset('images/inscript-logo.svg') }}" alt="Inscript Logo" class="h-10 w-auto">
+                <div>
+                    <h1 class="text-xl font-black text-slate-950 uppercase tracking-tight">INSCRIPT (PRIVATE) LIMITED</h1>
+                    <p class="text-xs text-slate-600 font-semibold tracking-wide">Hudson Road, Waratanna, Halloluwa, Kandy &bull; +94 70 7000 101 &bull; inscript.lk</p>
+                    <p class="text-[11px] text-slate-500 font-medium mt-0.5">Staff Supervisory Monthly Attendance & Hours Monitoring Report</p>
+                </div>
             </div>
             <div class="text-right">
-                <span class="text-sm font-black font-mono text-slate-900">{{ $parsedDate->format('F Y') }}</span>
+                <span class="text-base font-black font-mono text-slate-900">{{ $parsedDate->format('F Y') }}</span>
                 <span class="block text-[10px] text-slate-500 font-mono mt-0.5">Generated: {{ \Carbon\Carbon::now()->format('d/m/Y H:i') }}</span>
             </div>
         </div>
@@ -54,39 +58,39 @@
     </div>
 
     <!-- Display Only Notice Banner with READ-ONLY Tag -->
-    <div class="no-print p-4 sm:p-5 rounded-2xl bg-sky-500/10 border border-sky-500/20 text-sky-950 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs backdrop-blur-md">
+    <div class="no-print p-4 sm:p-5 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-950 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs backdrop-blur-md">
         <div class="flex items-center gap-3">
-            <div class="w-9 h-9 rounded-xl bg-sky-500 text-white flex items-center justify-center font-bold shadow-md shadow-sky-500/30 shrink-0">
+            <div class="w-9 h-9 rounded-xl bg-[#E4262A] text-white flex items-center justify-center font-bold shadow-md shadow-red-500/30 shrink-0">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
             </div>
             <div>
-                <strong class="font-black text-sky-900 text-sm">Staff Read-Only Monitoring View:</strong>
-                <p class="text-sky-800 text-xs mt-0.5">You have real-time supervisory visibility into all staff monthly attendance, total days worked, and logged hours. Administrative modifications are restricted.</p>
+                <strong class="font-black text-slate-900 text-sm">Staff Read-Only Monitoring View:</strong>
+                <p class="text-slate-600 text-xs mt-0.5">You have real-time supervisory visibility into all staff monthly attendance, total days worked, and logged hours. Administrative modifications are restricted.</p>
             </div>
         </div>
-        <span class="px-3.5 py-1.5 rounded-full bg-sky-600 text-white font-black uppercase text-[11px] tracking-wider shadow-sm self-start sm:self-auto shrink-0">
+        <span class="px-3.5 py-1.5 rounded-full bg-[#E4262A] text-white font-black uppercase text-[11px] tracking-wider shadow-sm self-start sm:self-auto shrink-0">
             READ-ONLY
         </span>
     </div>
 
     <!-- STAFF MONTHLY MONITORING HEADER & MONTH STEPPER -->
-    <div class="no-print bg-gradient-to-br from-slate-950 via-slate-900 to-sky-950 rounded-3xl p-6 sm:p-8 text-white shadow-2xl border border-slate-800/80 relative overflow-hidden">
-        <!-- Ambient decorative glow -->
-        <div class="absolute -top-24 -right-24 w-96 h-96 bg-sky-500/20 rounded-full blur-3xl pointer-events-none"></div>
-        <div class="absolute -bottom-24 -left-24 w-80 h-80 bg-indigo-500/15 rounded-full blur-3xl pointer-events-none"></div>
-        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full bg-[radial-gradient(#334155_1px,transparent_1px)] [background-size:16px_16px] opacity-15 pointer-events-none"></div>
+    <div class="no-print bg-gradient-to-r from-[#E4262A] via-[#C91F23] to-[#B91C1C] rounded-3xl p-6 sm:p-8 text-white shadow-xl shadow-red-500/10 border border-red-400/30 relative overflow-hidden">
+        <!-- Ambient decorative accents -->
+        <div class="absolute -top-24 -right-24 w-96 h-96 bg-white/10 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-24 -left-24 w-80 h-80 bg-black/10 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full bg-[radial-gradient(#ffffff_1px,transparent_1px)] [background-size:16px_16px] opacity-10 pointer-events-none"></div>
 
         <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             
             <!-- Left Info -->
             <div class="space-y-3">
                 <div class="flex flex-wrap items-center gap-2.5">
-                    <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-black tracking-wider uppercase bg-sky-500/20 text-sky-300 border border-sky-500/30 shadow-xs">
-                        <span class="w-2 h-2 rounded-full bg-sky-400 animate-pulse"></span>
+                    <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-black tracking-wider uppercase bg-white/20 text-white border border-white/30 backdrop-blur-md shadow-xs">
+                        <span class="w-2 h-2 rounded-full bg-white animate-pulse"></span>
                         Monthly Performance Report
                     </span>
-                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs text-slate-300 font-mono bg-white/5 border border-white/10">
-                        <svg class="w-3.5 h-3.5 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs text-white/90 font-mono bg-black/15 border border-white/15 backdrop-blur-md">
+                        <svg class="w-3.5 h-3.5 text-white/80" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
                         <span>{{ $totalWorkingDaysInMonth ?? 22 }} Working Days &bull; {{ $totalWeekendDaysInMonth ?? 8 }} Weekend Off</span>
                     </span>
                 </div>
@@ -95,7 +99,7 @@
                     End of Month Work Summary
                 </h2>
                 
-                <p class="text-xs sm:text-sm text-slate-300/90 max-w-2xl leading-relaxed">
+                <p class="text-xs sm:text-sm text-white/90 max-w-2xl leading-relaxed">
                     Supervisory monitoring of all staff working days and total logged hours for <strong class="text-white">{{ $parsedDate->format('F Y') }}</strong> (Mon &ndash; Fri schedule, Saturdays &amp; Sundays off).
                 </p>
             </div>
@@ -104,9 +108,9 @@
             <div class="flex flex-col sm:flex-row lg:flex-col items-start lg:items-end gap-3.5">
                 
                 <!-- Month Stepper Card -->
-                <div class="bg-white/10 backdrop-blur-xl p-2 rounded-2xl border border-white/15 shadow-xl flex items-center gap-2">
+                <div class="bg-white/15 backdrop-blur-xl p-2 rounded-2xl border border-white/25 shadow-lg flex items-center gap-2">
                     <a href="{{ route('staff.reports.monthly', array_merge(request()->query(), ['month' => $prevMonth])) }}" 
-                       class="p-2 rounded-xl text-slate-300 hover:text-white hover:bg-white/10 transition-colors" title="Previous Month ({{ \Carbon\Carbon::parse($prevMonth.'-01')->format('M Y') }})">
+                       class="p-2 rounded-xl text-white/80 hover:text-white hover:bg-white/15 transition-colors" title="Previous Month ({{ \Carbon\Carbon::parse($prevMonth.'-01')->format('M Y') }})">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
                     </a>
 
@@ -122,7 +126,7 @@
                     </form>
 
                     <a href="{{ route('staff.reports.monthly', array_merge(request()->query(), ['month' => $nextMonth])) }}" 
-                       class="p-2 rounded-xl text-slate-300 hover:text-white hover:bg-white/10 transition-colors" title="Next Month ({{ \Carbon\Carbon::parse($nextMonth.'-01')->format('M Y') }})">
+                       class="p-2 rounded-xl text-white/80 hover:text-white hover:bg-white/15 transition-colors" title="Next Month ({{ \Carbon\Carbon::parse($nextMonth.'-01')->format('M Y') }})">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                     </a>
                 </div>
@@ -130,14 +134,14 @@
                 <div class="flex items-center gap-2">
                     @if(!$isCurrentMonth)
                         <a href="{{ route('staff.reports.monthly', ['month' => \Carbon\Carbon::now()->format('Y-m')]) }}" 
-                           class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold backdrop-blur-md border border-white/15 transition-all">
+                           class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold backdrop-blur-md border border-white/25 transition-all">
                             <span>Today's Month</span>
                         </a>
                     @endif
 
                     <button onclick="window.print()" type="button" 
-                            class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold backdrop-blur-md border border-white/20 transition-all">
-                        <svg class="w-4 h-4 text-slate-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                            class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white text-[#E4262A] hover:bg-white/95 text-xs font-black shadow-lg transition-all">
+                        <svg class="w-4 h-4 text-[#E4262A]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
                         <span>Print Sheet</span>
                     </button>
                 </div>
@@ -166,32 +170,32 @@
         </div>
 
         <!-- Month Working Days -->
-        <div class="bg-white p-5 rounded-3xl border border-sky-200/90 shadow-sm hover:shadow-xl hover:shadow-sky-500/10 hover:-translate-y-1 transition-all duration-300 relative overflow-hidden group">
-            <div class="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-sky-500 to-cyan-400"></div>
+        <div class="bg-white p-5 rounded-3xl border border-slate-200/90 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 relative overflow-hidden group">
+            <div class="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-slate-600 to-slate-800"></div>
             <div class="flex items-center justify-between">
-                <span class="text-[11px] font-extrabold uppercase tracking-wider text-sky-800">Workdays</span>
-                <div class="w-10 h-10 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center group-hover:scale-110 transition-transform">
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-700">Workdays</span>
+                <div class="w-10 h-10 rounded-2xl bg-slate-50 text-slate-700 flex items-center justify-center group-hover:scale-110 transition-transform">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
                 </div>
             </div>
             <div class="mt-4">
-                <span class="text-3xl font-black font-mono text-sky-700 tracking-tight">{{ $totalWorkingDaysInMonth ?? 22 }}</span>
-                <span class="block text-[11px] text-sky-600/80 mt-1 font-semibold">{{ $totalWeekendDaysInMonth ?? 8 }} Weekend Days Off</span>
+                <span class="text-3xl font-black font-mono text-slate-900 tracking-tight">{{ $totalWorkingDaysInMonth ?? 22 }}</span>
+                <span class="block text-[11px] text-slate-500 mt-1 font-semibold">{{ $totalWeekendDaysInMonth ?? 8 }} Weekend Days Off</span>
             </div>
         </div>
 
         <!-- Cumulative Hours Worked -->
-        <div class="bg-white p-5 rounded-3xl border border-sky-200/90 shadow-sm hover:shadow-xl hover:shadow-sky-500/10 hover:-translate-y-1 transition-all duration-300 relative overflow-hidden group">
-            <div class="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-sky-600 to-indigo-600"></div>
+        <div class="bg-white p-5 rounded-3xl border border-red-200/90 shadow-sm hover:shadow-xl hover:shadow-red-500/10 hover:-translate-y-1 transition-all duration-300 relative overflow-hidden group">
+            <div class="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-[#E4262A] to-rose-600"></div>
             <div class="flex items-center justify-between">
-                <span class="text-[11px] font-extrabold uppercase tracking-wider text-sky-900">Total Hours</span>
-                <div class="w-10 h-10 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center group-hover:scale-110 transition-transform">
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#E4262A]">Total Hours</span>
+                <div class="w-10 h-10 rounded-2xl bg-red-50 text-[#E4262A] flex items-center justify-center group-hover:scale-110 transition-transform">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                 </div>
             </div>
             <div class="mt-4">
-                <span class="text-3xl font-black font-mono text-sky-700 tracking-tight">{{ number_format($totalCumulativeHours, 1) }}</span>
-                <span class="block text-[11px] text-sky-600/80 mt-1 font-semibold">Cumulative Hours</span>
+                <span class="text-3xl font-black font-mono text-[#E4262A] tracking-tight">{{ number_format($totalCumulativeHours, 1) }}</span>
+                <span class="block text-[11px] text-red-600/80 mt-1 font-semibold">Cumulative Hours</span>
             </div>
         </div>
 
@@ -246,14 +250,14 @@
     <div class="no-print grid grid-cols-1 sm:grid-cols-3 gap-4">
         
         <!-- Attendance Completion Rate -->
-        <div class="bg-white p-4.5 rounded-2xl border border-sky-100 shadow-xs flex items-center justify-between">
+        <div class="bg-white p-4.5 rounded-2xl border border-emerald-100 shadow-xs flex items-center justify-between">
             <div class="flex items-center gap-3.5">
-                <div class="w-11 h-11 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center font-bold text-lg">
+                <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold text-lg">
                     📊
                 </div>
                 <div>
                     <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 block">Staff Attendance Rate</span>
-                    <span class="text-xl font-black font-mono text-sky-700">{{ $workforceAttendanceRate }}%</span>
+                    <span class="text-xl font-black font-mono text-emerald-700">{{ $workforceAttendanceRate }}%</span>
                 </div>
             </div>
             <span class="text-xs font-mono font-bold text-slate-500 bg-slate-50 px-2.5 py-1 rounded-lg border border-slate-200/80">
@@ -308,7 +312,7 @@
                     </h3>
                     <p class="text-xs text-slate-500 mt-0.5">Days worked across employees in the active monthly cycle</p>
                 </div>
-                <div class="flex items-center gap-1.5 text-[11px] font-bold text-sky-700 bg-sky-50 px-3 py-1 rounded-full border border-sky-100">
+                <div class="flex items-center gap-1.5 text-[11px] font-bold text-[#E4262A] bg-red-50 px-3 py-1 rounded-full border border-red-100">
                     <span>Target: {{ $totalWorkingDaysInMonth ?? 22 }} Days</span>
                 </div>
             </div>
@@ -368,7 +372,7 @@
                 <!-- Instant Filter Pills -->
                 <div class="flex flex-wrap items-center gap-1.5 text-xs">
                     <button @click="activeFilter = 'all'" 
-                            :class="activeFilter === 'all' ? 'bg-slate-900 text-white shadow-2xs font-black' : 'bg-slate-100 text-slate-600 hover:bg-slate-200 font-semibold'"
+                            :class="activeFilter === 'all' ? 'bg-[#E4262A] text-white shadow-md shadow-[#E4262A]/20 font-black' : 'bg-slate-100 text-slate-600 hover:bg-slate-200 font-semibold'"
                             class="px-3 py-1.5 rounded-xl transition-all">
                         All Staff ({{ $summary->count() }})
                     </button>
@@ -399,11 +403,11 @@
                     <input type="text" name="search" value="{{ request('search') }}" 
                            x-model="quickSearch"
                            placeholder="Filter staff or ID..." 
-                           class="w-48 sm:w-56 px-3.5 py-2 pl-9 bg-slate-50 hover:bg-white focus:bg-white border border-slate-300 rounded-xl text-xs font-bold focus:ring-2 focus:ring-sky-500 shadow-2xs transition-all">
+                           class="w-48 sm:w-56 px-3.5 py-2 pl-9 bg-slate-50 hover:bg-white focus:bg-white border border-slate-300 rounded-xl text-xs font-bold focus:ring-2 focus:ring-[#E4262A] shadow-2xs transition-all">
                     <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
                 </div>
 
-                <select name="shift_id" onchange="this.form.submit()" class="px-3 py-2 bg-slate-50 hover:bg-white border border-slate-300 rounded-xl text-xs font-bold text-slate-700 shadow-2xs focus:ring-2 focus:ring-sky-500">
+                <select name="shift_id" onchange="this.form.submit()" class="px-3 py-2 bg-slate-50 hover:bg-white border border-slate-300 rounded-xl text-xs font-bold text-slate-700 shadow-2xs focus:ring-2 focus:ring-[#E4262A]">
                     <option value="">All Shifts</option>
                     @foreach($shifts as $s)
                         <option value="{{ $s->id }}" {{ request('shift_id') == $s->id ? 'selected' : '' }}>
@@ -432,7 +436,7 @@
                             <th class="px-6 py-4 text-center align-middle bg-emerald-50/60 text-emerald-900 border-x border-emerald-100">
                                 Days Worked
                             </th>
-                            <th class="px-6 py-4 text-center align-middle bg-sky-50/60 text-sky-900 border-r border-sky-100">
+                            <th class="px-6 py-4 text-center align-middle bg-brand-50/60 text-brand-900 border-r border-brand-100">
                                 Total Hours Worked
                             </th>
                             <th class="px-4 py-4 text-center align-middle">On-Time</th>
@@ -464,7 +468,7 @@
                                 <td class="px-6 py-4 align-middle">
                                     <div class="flex items-center gap-3">
                                         <div class="relative shrink-0">
-                                            <img src="{{ $emp->avatar_url }}" alt="{{ $emp->full_name }}" class="w-10 h-10 rounded-2xl object-cover ring-2 ring-slate-200 shadow-2xs group-hover:ring-sky-400 transition-all">
+                                            <img src="{{ $emp->avatar_url }}" alt="{{ $emp->full_name }}" class="w-10 h-10 rounded-2xl object-cover ring-2 ring-slate-200 shadow-2xs group-hover:ring-red-400 transition-all">
                                         </div>
                                         <div>
                                             <span class="font-black text-slate-900 block text-xs tracking-tight">
@@ -473,7 +477,7 @@
                                             <div class="flex items-center gap-1.5 mt-0.5">
                                                 <span class="text-[10px] text-slate-400 font-mono font-bold">{{ $emp->employee_id }}</span>
                                                 <span class="text-slate-300">&bull;</span>
-                                                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-sky-50 text-sky-700 border border-sky-200/60">
+                                                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200">
                                                     {{ $emp->job_position }}
                                                 </span>
                                             </div>
@@ -505,8 +509,8 @@
                                 </td>
 
                                 <!-- TOTAL HOURS WORKED -->
-                                <td class="px-6 py-4 text-center align-middle bg-sky-50/30 border-r border-sky-100">
-                                    <span class="font-mono text-sm font-black text-sky-800 block">
+                                <td class="px-6 py-4 text-center align-middle bg-brand-50/30 border-r border-brand-100">
+                                    <span class="font-mono text-sm font-black text-brand-800 block">
                                         {{ number_format($row['total_hours'], 1) }} hrs
                                     </span>
                                     <span class="text-[10px] text-slate-400 font-mono block mt-0.5">
@@ -609,7 +613,7 @@
                                 <td class="px-6 py-4 text-center font-mono text-emerald-800 bg-emerald-100/50">
                                     {{ $totalDaysWorkedAll }} Days
                                 </td>
-                                <td class="px-6 py-4 text-center font-mono text-sky-800 bg-sky-100/50">
+                                <td class="px-6 py-4 text-center font-mono text-brand-800 bg-brand-100/50">
                                     {{ number_format($totalCumulativeHours, 1) }} hrs
                                 </td>
                                 <td class="px-4 py-4 text-center font-mono text-emerald-700">
@@ -661,9 +665,9 @@
                         <!-- Employee Header -->
                         <div class="flex items-start justify-between gap-3">
                             <div class="flex items-center gap-3">
-                                <img src="{{ $emp->avatar_url }}" alt="{{ $emp->full_name }}" class="w-12 h-12 rounded-2xl object-cover ring-2 ring-slate-100 group-hover:ring-sky-400 transition-all shadow-2xs">
+                                <img src="{{ $emp->avatar_url }}" alt="{{ $emp->full_name }}" class="w-12 h-12 rounded-2xl object-cover ring-2 ring-slate-100 group-hover:ring-red-400 transition-all shadow-2xs">
                                 <div>
-                                    <h4 class="font-black text-slate-900 text-sm tracking-tight group-hover:text-sky-600 transition-colors">
+                                    <h4 class="font-black text-slate-900 text-sm tracking-tight group-hover:text-[#E4262A] transition-colors">
                                         {{ $emp->full_name }}
                                     </h4>
                                     <p class="text-[11px] text-slate-500 font-semibold">{{ $emp->job_position }}</p>
@@ -689,9 +693,9 @@
 
                         <!-- Metric Pills Grid -->
                         <div class="grid grid-cols-3 gap-2 mt-4 text-center text-xs">
-                            <div class="p-2.5 rounded-xl bg-sky-50/60 border border-sky-100">
-                                <span class="text-[10px] font-extrabold uppercase text-sky-800 block">Hours</span>
-                                <span class="font-mono font-black text-sky-700 text-sm">{{ number_format($row['total_hours'], 1) }}h</span>
+                            <div class="p-2.5 rounded-xl bg-brand-50/60 border border-brand-100">
+                                <span class="text-[10px] font-extrabold uppercase text-brand-800 block">Hours</span>
+                                <span class="font-mono font-black text-brand-700 text-sm">{{ number_format($row['total_hours'], 1) }}h</span>
                             </div>
                             <div class="p-2.5 rounded-xl bg-emerald-50/60 border border-emerald-100">
                                 <span class="text-[10px] font-extrabold uppercase text-emerald-800 block">On-Time</span>
@@ -724,7 +728,7 @@
                     <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between">
                         <span class="text-[11px] text-slate-400 font-mono">{{ $row['days_off'] ?? 0 }} Weekend Off</span>
                         <a href="{{ route('staff.attendance.index', ['search' => $emp->full_name, 'month' => $month]) }}" 
-                           class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-900 text-slate-700 hover:text-white font-black text-xs transition-all shadow-2xs">
+                           class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-red-50 hover:bg-[#E4262A] text-[#E4262A] hover:text-white font-black text-xs transition-all shadow-2xs">
                             <span>Inspect</span>
                             <span>&rarr;</span>
                         </a>
