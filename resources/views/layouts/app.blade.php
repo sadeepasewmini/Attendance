@@ -623,7 +623,7 @@
         </div>
     </div>
 
-    <!-- Script to update topbar live clock -->
+    <!-- Script to update live clocks -->
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             function updateTopbarClock() {
@@ -637,8 +637,26 @@
                 hours = hours ? String(hours).padStart(2, '0') : '12';
                 el.textContent = `${hours}:${minutes} ${ampm}`;
             }
-            setInterval(updateTopbarClock, 1000);
+
+            function updateHeroLiveClock() {
+                const el = document.getElementById('liveClock');
+                if (!el) return;
+                const now = new Date();
+                let hours = now.getHours();
+                const minutes = String(now.getMinutes()).padStart(2, '0');
+                const seconds = String(now.getSeconds()).padStart(2, '0');
+                const ampm = hours >= 12 ? 'PM' : 'AM';
+                hours = hours % 12;
+                hours = hours ? String(hours).padStart(2, '0') : '12';
+                el.textContent = `${hours}:${minutes}:${seconds} ${ampm}`;
+            }
+
+            setInterval(function () {
+                updateTopbarClock();
+                updateHeroLiveClock();
+            }, 1000);
             updateTopbarClock();
+            updateHeroLiveClock();
         });
     </script>
 

@@ -1,66 +1,97 @@
 <x-app-layout>
     <x-slot name="header">Employee Portal &bull; Personal Workspace</x-slot>
 
-    <!-- EMPLOYEE WELCOME HERO BANNER (Inscript Red & White Theme - Slim Compact Banner) -->
+    <!-- EMPLOYEE PORTAL HERO BANNER (Inscript Red & White Theme - Executive Style Banner) -->
     <div class="bg-gradient-to-r from-[#E4262A] via-[#C91F23] to-[#B91C1C] rounded-2xl p-5 sm:py-5 sm:px-8 text-white shadow-xl shadow-red-500/15 border border-red-400/30 relative overflow-hidden">
         <!-- Ambient decorative accents -->
         <div class="absolute -top-24 -right-24 w-96 h-96 bg-white/10 rounded-full blur-3xl pointer-events-none"></div>
         <div class="absolute -bottom-24 -left-24 w-80 h-80 bg-black/10 rounded-full blur-3xl pointer-events-none"></div>
         <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full bg-[radial-gradient(#ffffff_1px,transparent_1px)] [background-size:16px_16px] opacity-10 pointer-events-none"></div>
 
-        <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             
-            <!-- Employee Profile & Greeting -->
-            <div class="flex items-center gap-4 sm:gap-5">
-                <div class="relative shrink-0">
-                    <img src="{{ $employee->avatar_url }}" alt="{{ $employee->full_name }}" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover ring-4 ring-white/40 shadow-xl">
-                    <span class="w-4 h-4 rounded-full absolute -bottom-1 -right-1 bg-emerald-400 ring-4 ring-[#C91F23] shadow-sm animate-pulse"></span>
+            <!-- Left Info & Branding -->
+            <div class="space-y-1.5">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-black tracking-wider uppercase bg-white/20 text-white border border-white/30 backdrop-blur-md shadow-xs">
+                        <span class="w-2 h-2 rounded-full bg-white animate-ping"></span>
+                        Employee Portal Workspace
+                    </span>
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs text-white/90 font-mono bg-black/20 border border-white/15 backdrop-blur-md">
+                        <svg class="w-3.5 h-3.5 text-white/90" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                        <span>Shift Date: <strong class="text-white font-sans font-bold">{{ \Carbon\Carbon::now()->format('l, F d, Y') }}</strong></span>
+                    </span>
+                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs text-white/90 font-mono bg-black/20 border border-white/15 backdrop-blur-md">
+                        <span>ID: <strong class="text-white font-mono font-bold">{{ $employee->employee_id }}</strong></span>
+                    </span>
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold backdrop-blur-md border {{ $todayAttendance && $todayAttendance->check_in && !$todayAttendance->check_out ? 'bg-emerald-500/25 border-emerald-300/40 text-emerald-200' : ($todayAttendance && $todayAttendance->check_out ? 'bg-white/20 border-white/30 text-white' : 'bg-black/20 border-white/15 text-white/90') }}">
+                        @if(!$todayAttendance)
+                            <span class="w-1.5 h-1.5 rounded-full bg-white/60"></span>
+                            <span>Shift Scheduled &bull; Pending Check-In</span>
+                        @elseif($todayAttendance->status === 'off_day')
+                            <span>Weekend Off</span>
+                        @elseif($todayAttendance->status === 'absent')
+                            <span class="text-rose-200 font-bold">Marked Absent</span>
+                        @elseif($todayAttendance->check_out)
+                            <span>Shift Completed ({{ $todayAttendance->formatted_duration }})</span>
+                        @else
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                            <span>Clocked In: {{ $todayAttendance->formatted_check_in }}</span>
+                        @endif
+                    </span>
                 </div>
-                <div class="space-y-1">
-                    <div class="flex flex-wrap items-center gap-2">
-                        <span class="text-xs font-bold uppercase tracking-wider text-white/90">Personal Workspace</span>
-                        <span class="text-white/60">&bull;</span>
-                        <span class="text-xs text-white/90 font-mono font-bold">{{ $employee->employee_id }}</span>
+
+                <div class="flex items-center gap-3.5 pt-0.5">
+                    <div class="relative shrink-0">
+                        <img src="{{ $employee->avatar_url }}" alt="{{ $employee->full_name }}" class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl object-cover ring-2 ring-white/60 shadow-lg">
+                        <span class="w-3.5 h-3.5 rounded-full absolute -bottom-0.5 -right-0.5 bg-emerald-400 ring-2 ring-[#C91F23] shadow-sm animate-pulse"></span>
                     </div>
-                    <h2 class="text-2xl sm:text-3xl font-black tracking-tight text-white font-display">
-                        {{ $employee->full_name }}
-                    </h2>
-                    <div class="flex items-center gap-2">
-                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-white/20 text-white border border-white/30 backdrop-blur-md">
-                            {{ $employee->job_position }}
-                        </span>
-                        <span class="text-white/80 text-xs font-sans">&bull; {{ $employee->department ?? 'Engineering' }}</span>
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-black tracking-tight text-white flex flex-wrap items-center gap-2 font-display">
+                            <span>{{ $employee->full_name }}</span>
+                            <span class="text-white/80 font-normal">&bull; {{ $employee->job_position }}</span>
+                        </h2>
+                        <p class="text-xs sm:text-sm text-white/90 max-w-2xl leading-relaxed font-normal">
+                            {{ $employee->department ?? 'Engineering' }} &bull; Personal attendance monitoring, shift hours, overtime ledger, and leave management.
+                        </p>
                     </div>
                 </div>
             </div>
 
-            <!-- Right: Today's Live Attendance Status Badge -->
-            <div class="bg-white/15 backdrop-blur-xl px-5 py-4 rounded-2xl border border-white/25 flex items-center gap-4 shadow-lg">
-                <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 {{ $todayAttendance ? ($todayAttendance->check_out ? 'bg-white/20 text-white border border-white/30' : 'bg-white/20 text-white border border-white/30') : 'bg-black/20 text-white/70' }}">
-                    @if($todayAttendance && $todayAttendance->check_in && !$todayAttendance->check_out)
-                        <svg class="w-5 h-5 text-emerald-300 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-                    @elseif($todayAttendance && $todayAttendance->check_out)
-                        <svg class="w-5 h-5 text-indigo-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                    @else
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                    @endif
+            <!-- Right Digital Clock & Quick Actions -->
+            <div class="flex flex-col sm:flex-row lg:flex-col items-start lg:items-end gap-2.5">
+                
+                <!-- Live Digital Clock Widget -->
+                <div class="px-4 py-2 rounded-xl bg-white/15 backdrop-blur-xl border border-white/25 shadow-md flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-lg bg-white/20 text-white flex items-center justify-center border border-white/30 text-base shadow-inner">
+                        <svg class="w-4.5 h-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    </div>
+                    <div>
+                        <div id="liveClock" class="font-mono text-base sm:text-lg font-black tracking-widest text-white drop-shadow-sm">
+                            {{ \Carbon\Carbon::now()->format('h:i:s A') }}
+                        </div>
+                        <div class="text-[10px] uppercase font-bold text-white/80 tracking-wider font-mono">
+                            Sri Lanka Standard Time (UTC+5:30)
+                        </div>
+                    </div>
                 </div>
-                <div>
-                    <p class="text-[10px] font-black uppercase tracking-wider text-white/80">Today's Attendance Status</p>
-                    <p class="text-xs text-white font-mono font-bold mt-0.5">
-                        @if(!$todayAttendance)
-                            <span class="text-white/90">Shift Scheduled</span> &bull; <span class="text-white/70 font-normal">Awaiting Check-In</span>
-                        @elseif($todayAttendance->status === 'off_day')
-                            <span class="text-white font-bold">Weekend Off</span> &bull; <span class="text-white/80 font-normal">Non-working Day</span>
-                        @elseif($todayAttendance->status === 'absent')
-                            <span class="text-rose-200 font-bold">Marked Absent</span> &bull; <span class="text-white/80 font-normal">Unexcused</span>
-                        @elseif($todayAttendance->check_out)
-                            <span class="text-emerald-300 font-bold">Shift Completed</span> &bull; <span class="text-white">{{ $todayAttendance->formatted_duration }}</span>
-                        @else
-                            <span class="text-emerald-300 font-bold">Clocked In at {{ $todayAttendance->formatted_check_in }}</span> &bull; <span class="text-white font-normal">Active Duty</span>
-                        @endif
-                    </p>
+
+                <!-- Action Button Group -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <a href="{{ route('employee.attendance.index') }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-[#E4262A] text-xs font-black shadow-md shadow-black/10 transition-all duration-200 hover:scale-105 active:scale-95 border border-white/80 cursor-pointer">
+                        <svg class="w-3.5 h-3.5 text-[#E4262A]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+                        <span>Attendance History</span>
+                    </a>
+                    <a href="{{ route('employee.attendance.monthlySummary') }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold backdrop-blur-md border border-white/25 transition-all duration-200 hover:border-white/40">
+                        <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                        <span>Monthly Summary</span>
+                    </a>
+                    <a href="{{ route('employee.leave.index') }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold backdrop-blur-md border border-white/25 transition-all duration-200 hover:border-white/40">
+                        <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                        <span>Request Leave</span>
+                    </a>
                 </div>
+
             </div>
 
         </div>
