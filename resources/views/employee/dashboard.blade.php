@@ -1,8 +1,8 @@
 <x-app-layout>
     <x-slot name="header">Employee Portal &bull; Personal Workspace</x-slot>
 
-    <!-- EMPLOYEE WELCOME HERO BANNER -->
-    <div class="bg-gradient-to-r from-[#E4262A] via-[#C91F23] to-[#B91C1C] rounded-3xl p-6 sm:p-8 text-white shadow-xl shadow-red-500/10 border border-red-400/30 relative overflow-hidden">
+    <!-- EMPLOYEE WELCOME HERO BANNER (Refined Width) -->
+    <div class="max-w-5xl mx-auto w-full bg-gradient-to-r from-[#E4262A] via-[#C91F23] to-[#B91C1C] rounded-3xl p-6 sm:p-7 text-white shadow-xl shadow-red-500/10 border border-red-400/30 relative overflow-hidden">
         <!-- Ambient decorative accents -->
         <div class="absolute -top-24 -right-24 w-96 h-96 bg-white/10 rounded-full blur-3xl pointer-events-none"></div>
         <div class="absolute -bottom-24 -left-24 w-80 h-80 bg-black/10 rounded-full blur-3xl pointer-events-none"></div>

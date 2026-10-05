@@ -1,8 +1,8 @@
 <x-app-layout>
     <x-slot name="header">Executive Attendance & Live Operations Center</x-slot>
 
-    <!-- EXECUTIVE COMMAND HERO BANNER (Inscript Red & White Theme - Scaled Prominent Header) -->
-    <div class="bg-gradient-to-r from-[#E4262A] via-[#C91F23] to-[#B91C1C] rounded-3xl p-8 sm:p-10 lg:p-12 text-white shadow-2xl shadow-red-500/20 border border-red-400/30 relative overflow-hidden">
+    <!-- EXECUTIVE COMMAND HERO BANNER (Inscript Red & White Theme - Refined Width) -->
+    <div class="max-w-5xl mx-auto w-full bg-gradient-to-r from-[#E4262A] via-[#C91F23] to-[#B91C1C] rounded-3xl p-6 sm:p-8 lg:p-9 text-white shadow-2xl shadow-red-500/20 border border-red-400/30 relative overflow-hidden">
         <!-- Ambient decorative accents -->
         <div class="absolute -top-24 -right-24 w-96 h-96 bg-white/10 rounded-full blur-3xl pointer-events-none"></div>
         <div class="absolute -bottom-24 -left-24 w-80 h-80 bg-black/10 rounded-full blur-3xl pointer-events-none"></div>

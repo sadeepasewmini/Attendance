@@ -399,9 +399,9 @@
     <!-- MAIN CONTENT WRAPPER -->
     <div class="flex-1 flex flex-col min-w-0 overflow-y-auto">
         
-        <!-- MODERN TOPBAR (Prominent H-24 Size with Red Brand Accent) -->
-        <header class="h-24 bg-white/95 backdrop-blur-xl border-b border-slate-200/90 sticky top-0 z-30 px-6 sm:px-10 flex items-center transition-all duration-200 shadow-xs">
-            <div class="w-full max-w-7xl mx-auto flex items-center justify-between">
+        <!-- MODERN TOPBAR (Full Width H-24 Header with Red Brand Accent) -->
+        <header class="h-24 bg-white/95 backdrop-blur-xl border-b border-slate-200/90 sticky top-0 z-30 px-6 sm:px-10 lg:px-12 flex items-center transition-all duration-200 shadow-xs">
+            <div class="w-full flex items-center justify-between">
                 
                 <!-- Left Title & Mobile Menu -->
                 <div class="flex items-center gap-4 sm:gap-5">
@@ -570,8 +570,8 @@
         </header>
 
         <!-- FLASH NOTIFICATIONS -->
-        <div class="px-4 sm:px-8 pt-4">
-            <div class="w-full max-w-7xl mx-auto">
+        <div class="px-4 sm:px-8 lg:px-12 pt-4">
+            <div class="w-full max-w-[1600px] mx-auto">
                 @if(session('success'))
                     <div class="mb-4 rounded-2xl bg-emerald-50 border border-emerald-200 p-4 text-sm text-emerald-800 flex items-center justify-between shadow-xs">
                         <div class="flex items-center gap-3">
@@ -613,8 +613,8 @@
         </div>
 
         <!-- MAIN PAGE CONTENT -->
-        <main class="flex-1 p-4 sm:p-8">
-            <div class="w-full max-w-7xl mx-auto space-y-8">
+        <main class="flex-1 p-4 sm:p-6 lg:p-8">
+            <div class="w-full max-w-[1600px] mx-auto space-y-8">
                 {{ $slot }}
             </div>
         </main>
