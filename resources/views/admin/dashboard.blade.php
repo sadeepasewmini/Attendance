@@ -339,13 +339,13 @@
 
     </div>
 
-    <!-- REMOTE & EXTRA WORK SECTION (DUAL LEDGER) -->
+    <!-- REMOTE & EXTRA WORK SECTION (DUAL WORK HOURS TRAJECTORY GRAPH) -->
     <div class="bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-7 shadow-sm">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-100 mb-5 gap-3">
             <div>
-                <div class="flex items-center gap-2.5">
+                <div class="flex items-center gap-2.5 flex-wrap">
                     <span class="w-2.5 h-2.5 rounded-full bg-[#E4262A]"></span>
-                    <h3 class="text-base font-black text-slate-900 tracking-tight font-display">Remote & Extra Work Ledger &bull; Dual Work Tracking</h3>
+                    <h3 class="text-base font-black text-slate-900 tracking-tight font-display">Dual Work Trajectory &bull; Office vs. Remote & Extra Work</h3>
                     @if($pendingExtraWorksCount > 0)
                         <span class="px-2.5 py-0.5 rounded-full text-xs font-black bg-amber-100 text-amber-800 border border-amber-200 animate-pulse">
                             {{ $pendingExtraWorksCount }} Pending Approval
@@ -353,7 +353,7 @@
                     @endif
                 </div>
                 <p class="text-xs text-slate-500 mt-1 max-w-2xl">
-                    Tracks work performed outside standard scheduled office presence (e.g. employee works at office 8am–5pm and from home 8pm–10pm). Extra hours remain strictly isolated from normal office attendance until approved.
+                    7-day comparative analysis of physical office presence vs. remote work sessions vs. approved overtime. Hours remain strictly isolated from standard office attendance.
                 </p>
             </div>
             <div class="flex items-center gap-2">
@@ -364,164 +364,53 @@
             </div>
         </div>
 
-        @if($todayExtraWorks->isNotEmpty())
-            <!-- Employee Work Breakdown Cards -->
-            <div class="grid grid-cols-1 xl:grid-cols-2 gap-5">
-                @foreach($todayExtraWorks->groupBy('employee_id') as $empId => $works)
-                    @php
-                        $emp = $works->first()->employee;
-                        $officeAtt = \App\Models\Attendance::where('employee_id', $empId)
-                            ->whereDate('attendance_date', $todayDateStr)
-                            ->first();
-                        $officeHours = (float) ($officeAtt?->working_hours ?? 0);
-                        $totalExtraHours = (float) $works->sum('duration_hours');
-                        $approvedExtraHours = (float) $works->where('status', 'approved')->sum('duration_hours');
-                        $hasPending = $works->contains('status', 'pending');
-                    @endphp
-                    <div class="bg-slate-50/70 rounded-2xl border border-slate-200 p-5 flex flex-col justify-between">
-                        <!-- Employee Header -->
-                        <div class="flex items-center justify-between pb-3 border-b border-slate-200">
-                            <div class="flex items-center gap-3">
-                                <img src="{{ $emp->avatar_url }}" alt="{{ $emp->full_name }}" class="w-10 h-10 rounded-xl object-cover ring-1 ring-slate-200">
-                                <div>
-                                    <h4 class="font-bold text-slate-900 text-sm">{{ $emp->full_name }}</h4>
-                                    <p class="text-[11px] text-slate-400 font-mono">{{ $emp->employee_id }} &bull; {{ $emp->job_position }}</p>
-                                </div>
-                            </div>
-                            <span class="px-2.5 py-1 rounded-full text-xs font-bold {{ $hasPending ? 'bg-amber-100 text-amber-800 border border-amber-200' : 'bg-emerald-100 text-emerald-800' }}">
-                                {{ $hasPending ? 'Action Required' : 'Reviewed' }}
-                            </span>
-                        </div>
-
-                        <!-- Side by Side Breakdown Table -->
-                        <div class="mt-3 overflow-x-auto">
-                            <table class="w-full text-left text-xs">
-                                <thead class="text-slate-400 font-bold uppercase text-[10px] border-b border-slate-200">
-                                    <tr>
-                                        <th class="py-2">Work Type</th>
-                                        <th class="py-2">Time</th>
-                                        <th class="py-2 text-right">Hours</th>
-                                        <th class="py-2 text-center">Status</th>
-                                        <th class="py-2 text-right">Action</th>
-                                    </tr>
-                                </thead>
-                                <tbody class="divide-y divide-slate-100 font-mono">
-                                    <!-- Office Row -->
-                                    <tr class="text-slate-700">
-                                        <td class="py-2.5 font-sans font-bold flex items-center gap-1.5">
-                                            <span>🏢</span> Office
-                                        </td>
-                                        <td class="py-2.5">
-                                            {{ $officeAtt && $officeAtt->check_in ? \Carbon\Carbon::parse($officeAtt->check_in)->format('g:i A') : '8:00 AM' }} &ndash; {{ $officeAtt && $officeAtt->check_out ? \Carbon\Carbon::parse($officeAtt->check_out)->format('g:i A') : ($officeAtt && $officeAtt->check_in ? 'In Progress' : '5:00 PM') }}
-                                        </td>
-                                        <td class="py-2.5 text-right font-black text-slate-900">
-                                            {{ number_format($officeHours, 1) }}h
-                                        </td>
-                                        <td class="py-2.5 text-center font-sans">
-                                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">
-                                                {{ $officeAtt ? ucfirst($officeAtt->status) : 'Present' }}
-                                            </span>
-                                        </td>
-                                        <td class="py-2.5 text-right font-sans text-slate-400 text-[11px]">
-                                            Office Log
-                                        </td>
-                                    </tr>
-
-                                    <!-- Extra Work Rows -->
-                                    @foreach($works as $ew)
-                                        @php
-                                            $tb = $ew->type_badge;
-                                            $sb = $ew->status_badge;
-                                        @endphp
-                                        <tr class="text-slate-700 bg-white/70">
-                                            <td class="py-2.5 font-sans font-bold flex items-center gap-1.5">
-                                                <span>{{ $tb['icon'] }}</span> {{ $tb['label'] }}
-                                            </td>
-                                            <td class="py-2.5">
-                                                {{ \Carbon\Carbon::parse($ew->start_time)->format('g:i A') }} &ndash; {{ \Carbon\Carbon::parse($ew->end_time)->format('g:i A') }}
-                                            </td>
-                                            <td class="py-2.5 text-right font-black {{ $ew->status === 'approved' ? 'text-emerald-700' : 'text-amber-700' }}">
-                                                {{ number_format($ew->duration_hours, 1) }}h
-                                            </td>
-                                            <td class="py-2.5 text-center font-sans">
-                                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold {{ $sb['bg'] }} {{ $sb['text'] }} border {{ $sb['border'] }}">
-                                                    {{ $sb['label'] }}
-                                                </span>
-                                            </td>
-                                            <td class="py-2.5 text-right font-sans">
-                                                @if($ew->status === 'pending')
-                                                    <div class="flex items-center justify-end gap-1">
-                                                        <form action="{{ route('admin.extra-work.updateStatus', $ew) }}" method="POST">
-                                                            @csrf
-                                                            @method('PATCH')
-                                                            <input type="hidden" name="status" value="approved">
-                                                            <button type="submit" class="px-2 py-0.5 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold cursor-pointer">
-                                                                Approve
-                                                            </button>
-                                                        </form>
-                                                        <form action="{{ route('admin.extra-work.updateStatus', $ew) }}" method="POST">
-                                                            @csrf
-                                                            @method('PATCH')
-                                                            <input type="hidden" name="status" value="rejected">
-                                                            <button type="submit" class="px-2 py-0.5 rounded bg-rose-100 hover:bg-rose-200 text-rose-800 text-[10px] font-bold cursor-pointer">
-                                                                Reject
-                                                            </button>
-                                                        </form>
-                                                    </div>
-                                                @else
-                                                    <span class="text-[11px] text-slate-400 font-sans italic">Actioned</span>
-                                                @endif
-                                            </td>
-                                        </tr>
-                                    @endforeach
-
-                                    <!-- Total Row -->
-                                    <tr class="border-t-2 border-slate-300 font-bold bg-slate-100/80">
-                                        <td class="py-2.5 font-sans font-black text-slate-900 uppercase text-[11px]">
-                                            Total
-                                        </td>
-                                        <td class="py-2.5 font-sans text-[11px] text-slate-500">
-                                            Combined Workforce
-                                        </td>
-                                        <td class="py-2.5 text-right font-black text-slate-900 text-sm">
-                                            {{ number_format($officeHours + $totalExtraHours, 1) }}h
-                                        </td>
-                                        <td colspan="2" class="py-2.5 text-right font-sans text-[10px] text-slate-500">
-                                            <span>{{ number_format($officeHours, 1) }}h Office + {{ number_format($totalExtraHours, 1) }}h Extra</span>
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-
-                        <!-- Rule Notice -->
-                        <div class="mt-3 pt-2 border-t border-slate-200/80 flex items-center justify-between text-[10px] text-slate-400">
-                            <span>🛡️ Extra hours are isolated from normal office attendance</span>
-                            <span class="font-bold text-slate-600">{{ $approvedExtraHours > 0 ? number_format($approvedExtraHours, 1) . 'h Approved' : 'Awaiting Approval' }}</span>
-                        </div>
-                    </div>
-                @endforeach
-            </div>
-        @else
-            <!-- Explanatory Empty State with Sample Rule Matrix -->
-            <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200 text-center">
-                <div class="max-w-md mx-auto space-y-2">
-                    <div class="w-10 h-10 rounded-xl bg-red-50 text-[#E4262A] flex items-center justify-center mx-auto text-lg">
-                        🏠
-                    </div>
-                    <h4 class="text-sm font-bold text-slate-800">No Extra Work Logged For This Date</h4>
-                    <p class="text-xs text-slate-500 leading-relaxed">
-                        When employees work after office hours from home (e.g. 8:00 PM &ndash; 10:00 PM), their records appear here separated from physical office attendance until approved.
-                    </p>
-                    <div class="pt-2">
-                        <a href="{{ route('admin.extra-work.index') }}" class="inline-flex items-center gap-1.5 text-xs font-bold text-[#E4262A] hover:underline">
-                            <span>Open Remote & Extra Work Management</span>
-                            <span>&rarr;</span>
-                        </a>
-                    </div>
+        <!-- 4-Stat Metric Pills (7-Day Overview) -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3.5 mb-6">
+            <div class="p-3.5 rounded-2xl bg-sky-50/70 border border-sky-100 flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-sky-500 text-white flex items-center justify-center shrink-0 text-base shadow-sm shadow-sky-500/20">
+                    🏢
+                </div>
+                <div class="min-w-0">
+                    <p class="text-[10px] font-bold text-sky-800 uppercase tracking-wider">Office Hours</p>
+                    <p class="text-base font-black text-slate-900 font-mono mt-0.5">{{ number_format($dualTotalOffice, 1) }} <span class="text-xs font-semibold text-slate-500 font-sans">hrs</span></p>
                 </div>
             </div>
-        @endif
+
+            <div class="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-100 flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-emerald-500 text-white flex items-center justify-center shrink-0 text-base shadow-sm shadow-emerald-500/20">
+                    🏠
+                </div>
+                <div class="min-w-0">
+                    <p class="text-[10px] font-bold text-emerald-800 uppercase tracking-wider">Remote Work</p>
+                    <p class="text-base font-black text-emerald-700 font-mono mt-0.5">{{ number_format($dualTotalRemote, 1) }} <span class="text-xs font-semibold text-emerald-600 font-sans">hrs</span></p>
+                </div>
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-red-50/70 border border-red-100 flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-[#E4262A] text-white flex items-center justify-center shrink-0 text-base shadow-sm shadow-red-500/20">
+                    ⚡
+                </div>
+                <div class="min-w-0">
+                    <p class="text-[10px] font-bold text-red-800 uppercase tracking-wider">Overtime</p>
+                    <p class="text-base font-black text-red-700 font-mono mt-0.5">{{ number_format($dualTotalOvertime, 1) }} <span class="text-xs font-semibold text-red-600 font-sans">hrs</span></p>
+                </div>
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-slate-800 text-white flex items-center justify-center shrink-0 text-base shadow-sm">
+                    🛡️
+                </div>
+                <div class="min-w-0">
+                    <p class="text-[10px] font-bold text-slate-600 uppercase tracking-wider">Ledger Isolation</p>
+                    <p class="text-xs font-black text-slate-900 font-sans mt-0.5">Strictly Isolated</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- The Interactive Dual Work Chart -->
+        <div class="h-72 sm:h-80 relative">
+            <canvas id="dualWorkChart"></canvas>
+        </div>
     </div>
 
     <!-- LIVE ATTENDANCE MONITOR TABLE (Pure White Paper Container with Red Accents) -->
@@ -1142,6 +1031,101 @@
                             },
                             x: {
                                 ticks: { color: '#64748B', font: { family: 'Plus Jakarta Sans', size: 10, weight: '600' } },
+                                grid: { display: false }
+                            }
+                        }
+                    }
+                });
+            // CHART 5: Dual Work & Remote Hours Comparison (7 Days)
+            const dualWorkCtx = document.getElementById('dualWorkChart');
+            if (dualWorkCtx) {
+                new Chart(dualWorkCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: {!! json_encode($dualTrendLabels) !!},
+                        datasets: [
+                            {
+                                label: 'Office Hours',
+                                data: {!! json_encode($dualOfficeHours) !!},
+                                backgroundColor: '#0284c7',
+                                hoverBackgroundColor: '#0369a1',
+                                borderRadius: 8,
+                                borderSkipped: false,
+                                barPercentage: 0.8,
+                                categoryPercentage: 0.65
+                            },
+                            {
+                                label: 'Remote Work',
+                                data: {!! json_encode($dualRemoteHours) !!},
+                                backgroundColor: '#10b981',
+                                hoverBackgroundColor: '#059669',
+                                borderRadius: 8,
+                                borderSkipped: false,
+                                barPercentage: 0.8,
+                                categoryPercentage: 0.65
+                            },
+                            {
+                                label: 'Overtime',
+                                data: {!! json_encode($dualOvertimeHours) !!},
+                                backgroundColor: '#e4262a',
+                                hoverBackgroundColor: '#c91f23',
+                                borderRadius: 8,
+                                borderSkipped: false,
+                                barPercentage: 0.8,
+                                categoryPercentage: 0.65
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        interaction: {
+                            mode: 'index',
+                            intersect: false
+                        },
+                        plugins: {
+                            legend: {
+                                position: 'top',
+                                align: 'end',
+                                labels: {
+                                    boxWidth: 10,
+                                    usePointStyle: true,
+                                    color: '#475569',
+                                    font: { family: 'Plus Jakarta Sans', weight: '700', size: 11 }
+                                }
+                            },
+                            tooltip: {
+                                backgroundColor: '#FFFFFF',
+                                borderColor: '#E2E8F0',
+                                borderWidth: 1,
+                                titleColor: '#0F172A',
+                                bodyColor: '#475569',
+                                cornerRadius: 12,
+                                padding: 12,
+                                titleFont: { family: 'Plus Jakarta Sans', weight: 'bold' },
+                                bodyFont: { family: 'Plus Jakarta Sans', weight: '600' },
+                                callbacks: {
+                                    label: function(context) {
+                                        return context.dataset.label + ': ' + Number(context.parsed.y).toFixed(1) + ' hrs';
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    color: '#64748B',
+                                    font: { family: 'Plus Jakarta Sans', weight: '600' },
+                                    callback: function(value) { return value + 'h'; }
+                                },
+                                grid: { color: 'rgba(0, 0, 0, 0.05)' }
+                            },
+                            x: {
+                                ticks: {
+                                    color: '#64748B',
+                                    font: { family: 'Plus Jakarta Sans', size: 11, weight: '600' }
+                                },
                                 grid: { display: false }
                             }
                         }

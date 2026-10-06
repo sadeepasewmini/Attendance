@@ -137,6 +137,38 @@ class DashboardController extends Controller
         $shifts = Shift::where('status', 'active')->get();
         $employees = Employee::where('status', 'active')->with('shift')->get();
 
+        // Chart 5: 7-Day Dual Work Trajectory (Office Hours vs Remote Work vs Overtime)
+        $dualTrendLabels = [];
+        $dualOfficeHours = [];
+        $dualRemoteHours = [];
+        $dualOvertimeHours = [];
+
+        for ($i = 6; $i >= 0; $i--) {
+            $d = $today->copy()->subDays($i);
+            $dStr = $d->toDateString();
+            $dualTrendLabels[] = $d->format('D (M d)');
+            $dualOfficeHours[] = (float) round(Attendance::where('attendance_date', $dStr)->sum('working_hours'), 1);
+            $dualRemoteHours[] = (float) round(
+                ExtraWork::whereDate('work_date', $dStr)
+                    ->where('work_type', 'remote_work')
+                    ->whereIn('status', ['approved', 'pending'])
+                    ->sum('duration_hours'),
+                1
+            );
+            $extraOt = (float) ExtraWork::whereDate('work_date', $dStr)
+                ->where('work_type', 'overtime')
+                ->whereIn('status', ['approved', 'pending'])
+                ->sum('duration_hours');
+            $regularOt = (float) Overtime::where('date', $dStr)
+                ->where('status', 'approved')
+                ->sum('overtime_hours');
+            $dualOvertimeHours[] = (float) round($extraOt + $regularOt, 1);
+        }
+
+        $dualTotalOffice = (float) round(array_sum($dualOfficeHours), 1);
+        $dualTotalRemote = (float) round(array_sum($dualRemoteHours), 1);
+        $dualTotalOvertime = (float) round(array_sum($dualOvertimeHours), 1);
+
         $todayExtraWorks = ExtraWork::with(['employee', 'actionedByUser'])
             ->whereDate('work_date', $todayDateStr)
             ->get();
@@ -172,7 +204,14 @@ class DashboardController extends Controller
             'employees',
             'todayDateStr',
             'todayExtraWorks',
-            'pendingExtraWorksCount'
+            'pendingExtraWorksCount',
+            'dualTrendLabels',
+            'dualOfficeHours',
+            'dualRemoteHours',
+            'dualOvertimeHours',
+            'dualTotalOffice',
+            'dualTotalRemote',
+            'dualTotalOvertime'
         ));
     }
 }
