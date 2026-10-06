@@ -98,7 +98,7 @@ class ExtraWork extends Model
     }
 
     /**
-     * @return array{label: string, icon: string, class: string, text_color: string, bg_color: string}
+     * @return array{label: string, icon: string, bg: string, text: string, border: string, class: string, text_color: string, bg_color: string}
      */
     public function getTypeBadgeAttribute(): array
     {
@@ -106,13 +106,19 @@ class ExtraWork extends Model
             'remote_work' => [
                 'label' => 'Remote Work',
                 'icon' => '🏠',
+                'bg' => 'bg-sky-50',
+                'text' => 'text-sky-700',
+                'border' => 'border-sky-200',
                 'class' => 'bg-sky-50 text-sky-700 border-sky-200',
                 'text_color' => 'text-sky-700',
                 'bg_color' => 'bg-sky-50',
             ],
             default => [
                 'label' => 'Overtime',
-                'icon' => '⏱️',
+                'icon' => '⚡',
+                'bg' => 'bg-purple-50',
+                'text' => 'text-purple-700',
+                'border' => 'border-purple-200',
                 'class' => 'bg-purple-50 text-purple-700 border-purple-200',
                 'text_color' => 'text-purple-700',
                 'bg_color' => 'bg-purple-50',
@@ -121,7 +127,7 @@ class ExtraWork extends Model
     }
 
     /**
-     * @return array{label: string, icon: string, class: string}
+     * @return array{label: string, icon: string, bg: string, text: string, border: string, class: string}
      */
     public function getStatusBadgeAttribute(): array
     {
@@ -129,16 +135,25 @@ class ExtraWork extends Model
             'approved' => [
                 'label' => 'Approved',
                 'icon' => '✓',
+                'bg' => 'bg-emerald-50',
+                'text' => 'text-emerald-700',
+                'border' => 'border-emerald-200',
                 'class' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
             ],
             'rejected' => [
                 'label' => 'Rejected',
                 'icon' => '✕',
+                'bg' => 'bg-rose-50',
+                'text' => 'text-rose-700',
+                'border' => 'border-rose-200',
                 'class' => 'bg-rose-50 text-rose-700 border-rose-200',
             ],
             default => [
                 'label' => 'Pending Approval',
                 'icon' => '⏳',
+                'bg' => 'bg-amber-50',
+                'text' => 'text-amber-700',
+                'border' => 'border-amber-200',
                 'class' => 'bg-amber-50 text-amber-700 border-amber-200',
             ],
         };
