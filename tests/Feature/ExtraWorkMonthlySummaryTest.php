@@ -2,27 +2,23 @@
 
 namespace Tests\Feature;
 
-use App\Models\Employee;
-use App\Models\ExtraWork;
 use App\Models\User;
-use Carbon\Carbon;
 use Tests\TestCase;
 
 class ExtraWorkMonthlySummaryTest extends TestCase
 {
-    public function test_admin_can_view_monthly_work_summary_in_extra_work(): void
+    public function test_admin_can_view_extra_work_registry(): void
     {
         $admin = User::where('role', 'admin')->first();
         $this->assertNotNull($admin);
 
-        $response = $this->actingAs($admin)->get('/admin/extra-work?tab=summary&month=2026-10');
+        $response = $this->actingAs($admin)->get('/admin/extra-work');
         $response->assertStatus(200);
-        $response->assertSee('Monthly Work Summary');
-        $response->assertSee('Workforce Work Distribution Ratio');
-        $response->assertSee('Employee Monthly Work Breakdown');
+        $response->assertSee('Remote & Extra Work Registry', false);
+        $response->assertSee('Dual Ledger');
     }
 
-    public function test_staff_can_view_monthly_work_summary_in_extra_work(): void
+    public function test_staff_can_view_extra_work_monitoring(): void
     {
         $staff = User::where('role', 'staff')->first();
         if (! $staff) {
@@ -34,9 +30,9 @@ class ExtraWorkMonthlySummaryTest extends TestCase
             ]);
         }
 
-        $response = $this->actingAs($staff)->get('/staff/extra-work?tab=summary&month=2026-10');
+        $response = $this->actingAs($staff)->get('/staff/extra-work');
         $response->assertStatus(200);
-        $response->assertSee('Monthly Work Summary');
+        $response->assertSee('Remote & Extra Work Logs', false);
         $response->assertSee('Read-Only Monitoring');
     }
 
@@ -47,30 +43,63 @@ class ExtraWorkMonthlySummaryTest extends TestCase
 
         $response = $this->actingAs($employeeUser)->get('/employee/extra-work?month=2026-10');
         $response->assertStatus(200);
-        $response->assertSee('My Monthly Work Summary');
-        $response->assertSee('Monthly Hours Composition');
+        $response->assertSee('Remote Work & Overtime Records', false);
+        $response->assertSee('Submitted Extra Work History');
     }
 
-    public function test_extra_work_monthly_calculation_accuracy(): void
+    public function test_admin_monthly_report_includes_remote_and_extra_work(): void
     {
-        $employee = Employee::first();
-        $this->assertNotNull($employee);
+        $admin = User::where('role', 'admin')->first();
+        $this->assertNotNull($admin);
 
-        // Create approved test extra work in current month
-        $extra = ExtraWork::create([
-            'employee_id' => $employee->id,
-            'work_date' => Carbon::now()->toDateString(),
-            'work_type' => 'remote_work',
-            'start_time' => '19:00',
-            'end_time' => '21:00',
-            'duration_hours' => 2.0,
-            'reason' => 'Unit test remote work verification',
-            'status' => 'approved',
-        ]);
+        $response = $this->actingAs($admin)->get(route('admin.reports.monthly', ['month' => '2026-09']));
+        $response->assertStatus(200);
+        $response->assertSee('Office Hours');
+        $response->assertSee('Total Productive Hours');
+        $response->assertSee('Remote & Extra', false);
+    }
 
-        $this->assertEquals(2.0, (float) $extra->duration_hours);
-        $this->assertEquals('remote_work', $extra->work_type);
+    public function test_staff_monthly_report_includes_remote_and_extra_work(): void
+    {
+        $staff = User::where('role', 'staff')->first();
+        if (! $staff) {
+            $staff = User::create([
+                'name' => 'Test Staff',
+                'email' => 'staff_test@attendance.com',
+                'password' => bcrypt('password'),
+                'role' => 'staff',
+            ]);
+        }
 
-        $extra->delete();
+        $response = $this->actingAs($staff)->get(route('staff.reports.monthly', ['month' => '2026-09']));
+        $response->assertStatus(200);
+        $response->assertSee('Office Hours');
+        $response->assertSee('Total Productive Hours');
+        $response->assertSee('Remote & Extra', false);
+    }
+
+    public function test_employee_monthly_summary_includes_remote_and_extra_work(): void
+    {
+        $employeeUser = User::where('role', 'employee')->first();
+        $this->assertNotNull($employeeUser);
+
+        $response = $this->actingAs($employeeUser)->get(route('employee.attendance.monthlySummary', ['month' => '2026-09']));
+        $response->assertStatus(200);
+        $response->assertSee('Monthly Productive Hours Completion');
+        $response->assertSee('Remote &amp; Extra', false);
+    }
+
+    public function test_admin_monthly_csv_export_contains_extra_work_headers(): void
+    {
+        $admin = User::where('role', 'admin')->first();
+        $this->assertNotNull($admin);
+
+        $response = $this->actingAs($admin)->get(route('admin.reports.monthly.export', ['month' => '2026-09']));
+        $response->assertStatus(200);
+        $response->assertHeader('content-type', 'text/csv; charset=UTF-8');
+        $content = $response->streamedContent();
+        $this->assertStringContainsString('Approved Remote Work Hours', $content);
+        $this->assertStringContainsString('Approved Extra OT Hours', $content);
+        $this->assertStringContainsString('Combined Productive Hours', $content);
     }
 }

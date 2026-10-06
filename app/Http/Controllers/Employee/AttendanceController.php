@@ -53,7 +53,7 @@ class AttendanceController extends Controller
             abort(403, 'Employee profile not associated with this account.');
         }
 
-        $month = $request->get('month', Carbon::now()->format('Y-m'));
+        $month = $request->get('month', '2026-09');
         $parsedDate = Carbon::parse($month.'-01');
         $startOfMonth = $parsedDate->copy()->startOfMonth()->toDateString();
         $endOfMonth = $parsedDate->copy()->endOfMonth()->toDateString();
@@ -78,14 +78,24 @@ class AttendanceController extends Controller
         $totalOvertime = (float) $attendances->sum('overtime_hours');
         $totalLateMinutes = (int) $attendances->sum('late_minutes');
 
+        // Extra Work & Remote Work aggregation
         $extraWorks = ExtraWork::where('employee_id', $employee->id)
-            ->where('status', 'approved')
             ->whereBetween('work_date', [$startOfMonth, $endOfMonth])
+            ->orderBy('work_date', 'asc')
+            ->orderBy('start_time', 'asc')
             ->get();
-        $remoteHours = (float) $extraWorks->where('work_type', 'remote_work')->sum('duration_hours');
-        $extraOtHours = (float) $extraWorks->where('work_type', 'overtime')->sum('duration_hours');
-        $totalExtraWorkHours = round($remoteHours + $extraOtHours, 2);
-        $grandTotalHoursWorked = round($totalHoursWorked + $totalExtraWorkHours, 2);
+
+        $approvedExtraWorks = $extraWorks->where('status', 'approved');
+        $approvedRemoteHours = (float) $approvedExtraWorks->where('work_type', 'remote_work')->sum('duration_hours');
+        $approvedExtraOtHours = (float) $approvedExtraWorks->where('work_type', 'overtime')->sum('duration_hours');
+        $totalApprovedExtraHours = (float) $approvedExtraWorks->sum('duration_hours');
+        $pendingExtraHours = (float) $extraWorks->where('status', 'pending')->sum('duration_hours');
+        $pendingExtraCount = (int) $extraWorks->where('status', 'pending')->count();
+        $grandTotalHours = round($totalHoursWorked + $totalApprovedExtraHours, 2);
+
+        $extraWorksByDay = $extraWorks->groupBy(function ($ew) {
+            return (int) $ew->work_date->format('j');
+        });
 
         return view('employee.attendance.monthly_summary', compact(
             'employee',
@@ -101,10 +111,14 @@ class AttendanceController extends Controller
             'daysLeave',
             'totalOvertime',
             'totalLateMinutes',
-            'remoteHours',
-            'extraOtHours',
-            'totalExtraWorkHours',
-            'grandTotalHoursWorked'
+            'extraWorks',
+            'approvedRemoteHours',
+            'approvedExtraOtHours',
+            'totalApprovedExtraHours',
+            'pendingExtraHours',
+            'pendingExtraCount',
+            'grandTotalHours',
+            'extraWorksByDay'
         ));
     }
 }

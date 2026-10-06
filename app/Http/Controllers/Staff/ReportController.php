@@ -159,13 +159,11 @@ class ReportController extends Controller
 
         $employees = $query->orderBy('full_name')->get();
 
-        $monthlyExtraWorks = ExtraWork::whereIn('employee_id', $employees->pluck('id'))
-            ->where('status', 'approved')
-            ->whereBetween('work_date', [$startOfMonth, $endOfMonth])
+        $extraWorksInMonth = ExtraWork::whereBetween('work_date', [$startOfMonth, $endOfMonth])
             ->get()
             ->groupBy('employee_id');
 
-        $summary = $employees->map(function ($emp) use ($startOfMonth, $endOfMonth, $monthlyExtraWorks) {
+        $summary = $employees->map(function ($emp) use ($startOfMonth, $endOfMonth, $extraWorksInMonth) {
             $attendances = Attendance::where('employee_id', $emp->id)
                 ->whereBetween('attendance_date', [$startOfMonth, $endOfMonth])
                 ->get();
@@ -185,10 +183,16 @@ class ReportController extends Controller
             $totalOvertime = (float) $attendances->sum('overtime_hours');
             $totalLateMinutes = (int) $attendances->sum('late_minutes');
 
-            $empExtraWorks = $monthlyExtraWorks->get($emp->id, collect());
-            $remoteHours = (float) $empExtraWorks->where('work_type', 'remote_work')->sum('duration_hours');
-            $extraWorkHours = (float) $empExtraWorks->sum('duration_hours');
-            $grandTotalHours = round($totalHours + $extraWorkHours, 2);
+            // Remote & Extra Work aggregation
+            $empExtraWorks = $extraWorksInMonth->get($emp->id, collect());
+            $approvedExtraWorks = $empExtraWorks->where('status', 'approved');
+            $remoteWorkHours = (float) $approvedExtraWorks->where('work_type', 'remote_work')->sum('duration_hours');
+            $remoteWorkDays = $approvedExtraWorks->where('work_type', 'remote_work')->pluck('work_date')->unique()->count();
+            $extraOtHours = (float) $approvedExtraWorks->where('work_type', 'overtime')->sum('duration_hours');
+            $totalApprovedExtraHours = (float) $approvedExtraWorks->sum('duration_hours');
+            $pendingExtraHours = (float) $empExtraWorks->where('status', 'pending')->sum('duration_hours');
+            $pendingExtraCount = (int) $empExtraWorks->where('status', 'pending')->count();
+            $combinedTotalHours = round($totalHours + $totalApprovedExtraHours, 2);
 
             return [
                 'employee' => $emp,
@@ -202,10 +206,15 @@ class ReportController extends Controller
                 'total_hours' => $totalHours,
                 'total_overtime' => $totalOvertime,
                 'total_late_minutes' => $totalLateMinutes,
-                'remote_hours' => $remoteHours,
-                'extra_work_hours' => $extraWorkHours,
-                'grand_total_hours' => $grandTotalHours,
                 'total_records' => $attendances->count(),
+                'remote_work_hours' => $remoteWorkHours,
+                'remote_work_days' => $remoteWorkDays,
+                'extra_ot_hours' => $extraOtHours,
+                'total_approved_extra_hours' => $totalApprovedExtraHours,
+                'pending_extra_hours' => $pendingExtraHours,
+                'pending_extra_count' => $pendingExtraCount,
+                'combined_total_hours' => $combinedTotalHours,
+                'extra_works' => $empExtraWorks,
             ];
         });
 
@@ -215,6 +224,15 @@ class ReportController extends Controller
         $totalOvertimeAll = $summary->sum('total_overtime');
         $avgDaysWorked = $totalWorkforce > 0 ? round($totalDaysWorkedAll / $totalWorkforce, 1) : 0;
         $avgHoursPerEmp = $totalWorkforce > 0 ? round($totalCumulativeHours / $totalWorkforce, 1) : 0;
+
+        // Workforce Extra Work Totals
+        $totalApprovedRemoteHoursAll = (float) $summary->sum('remote_work_hours');
+        $totalApprovedExtraOtHoursAll = (float) $summary->sum('extra_ot_hours');
+        $totalApprovedExtraHoursAll = (float) $summary->sum('total_approved_extra_hours');
+        $totalPendingExtraCountAll = (int) $summary->sum('pending_extra_count');
+        $totalPendingExtraHoursAll = (float) $summary->sum('pending_extra_hours');
+        $grandTotalHoursAll = round($totalCumulativeHours + $totalApprovedExtraHoursAll, 2);
+        $employeesWithExtraWork = $summary->filter(fn ($r) => $r['extra_works']->isNotEmpty())->count();
 
         $shifts = Shift::all();
 
@@ -232,6 +250,13 @@ class ReportController extends Controller
             'totalOvertimeAll',
             'avgDaysWorked',
             'avgHoursPerEmp',
+            'totalApprovedRemoteHoursAll',
+            'totalApprovedExtraOtHoursAll',
+            'totalApprovedExtraHoursAll',
+            'totalPendingExtraCountAll',
+            'totalPendingExtraHoursAll',
+            'grandTotalHoursAll',
+            'employeesWithExtraWork',
             'search',
             'shiftId'
         ));
