@@ -494,7 +494,7 @@
                                         || (activeFilter === 'attention' && {{ $hasAttention ? 'true' : 'false' }})
                                         || (activeFilter === 'overtime' && {{ $hasOT ? 'true' : 'false' }})
                                         || (activeFilter === 'extrawork' && {{ $hasExtraWork ? 'true' : 'false' }}))
-                                        && (quickSearch === '' || '{{ strtolower($emp->full_name) }} {{ strtolower($emp->employee_id) }}'.includes(quickSearch.toLowerCase()))" 
+                                        && (quickSearch === '' || {{ json_encode(strtolower($emp->full_name . ' ' . $emp->employee_id)) }}.includes(quickSearch.toLowerCase()))" 
                                 class="hover:bg-slate-50/80 transition-colors group">
                                 
                                 <!-- Employee Column -->
@@ -740,6 +740,7 @@
                         </tfoot>
                     @endif
                 </table>
+            </div>
         </div>
 
         <!-- VIEW 2: EMPLOYEE CARDS BENTO GRID -->
@@ -758,7 +759,7 @@
                             || (activeFilter === 'attention' && {{ $hasAttention ? 'true' : 'false' }})
                             || (activeFilter === 'overtime' && {{ $hasOT ? 'true' : 'false' }})
                             || (activeFilter === 'extrawork' && {{ $hasExtraWork ? 'true' : 'false' }}))
-                            && (quickSearch === '' || '{{ strtolower($emp->full_name) }} {{ strtolower($emp->employee_id) }}'.includes(quickSearch.toLowerCase()))"
+                            && (quickSearch === '' || {{ json_encode(strtolower($emp->full_name . ' ' . $emp->employee_id)) }}.includes(quickSearch.toLowerCase()))"
                      class="bg-white rounded-3xl p-6 border border-slate-200/90 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between group">
                     
                     <div>

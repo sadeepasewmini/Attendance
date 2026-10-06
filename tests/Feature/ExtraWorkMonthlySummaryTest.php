@@ -57,6 +57,8 @@ class ExtraWorkMonthlySummaryTest extends TestCase
         $response->assertSee('Office Hours');
         $response->assertSee('Total Productive Hours');
         $response->assertSee('Remote & Extra', false);
+        $response->assertSee('Card Grid');
+        $response->assertSee("viewMode === 'grid'", false);
     }
 
     public function test_staff_monthly_report_includes_remote_and_extra_work(): void
@@ -76,6 +78,8 @@ class ExtraWorkMonthlySummaryTest extends TestCase
         $response->assertSee('Office Hours');
         $response->assertSee('Total Productive Hours');
         $response->assertSee('Remote & Extra', false);
+        $response->assertSee('Card Grid');
+        $response->assertSee("viewMode === 'grid'", false);
     }
 
     public function test_employee_monthly_summary_includes_remote_and_extra_work(): void
