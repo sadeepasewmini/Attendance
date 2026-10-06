@@ -57,6 +57,10 @@
                         <svg class="w-3.5 h-3.5 text-[#E4262A]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
                         <span>Add Attendance</span>
                     </a>
+                    <a href="{{ route('admin.extra-work.index') }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold backdrop-blur-md border border-white/25 transition-all duration-200 hover:border-white/40">
+                        <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                        <span>Extra Work @if($pendingExtraWorksCount > 0)<span class="px-1.5 py-0.2 bg-white text-[#E4262A] rounded-full text-[10px] font-black">{{ $pendingExtraWorksCount }}</span>@endif</span>
+                    </a>
                     <a href="{{ route('admin.reports.monthly') }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold backdrop-blur-md border border-white/25 transition-all duration-200 hover:border-white/40">
                         <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
                         <span>Monthly Summary</span>
@@ -335,6 +339,191 @@
 
     </div>
 
+    <!-- REMOTE & EXTRA WORK SECTION (DUAL LEDGER) -->
+    <div class="bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-7 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-100 mb-5 gap-3">
+            <div>
+                <div class="flex items-center gap-2.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-[#E4262A]"></span>
+                    <h3 class="text-base font-black text-slate-900 tracking-tight font-display">Remote & Extra Work Ledger &bull; Dual Work Tracking</h3>
+                    @if($pendingExtraWorksCount > 0)
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-black bg-amber-100 text-amber-800 border border-amber-200 animate-pulse">
+                            {{ $pendingExtraWorksCount }} Pending Approval
+                        </span>
+                    @endif
+                </div>
+                <p class="text-xs text-slate-500 mt-1 max-w-2xl">
+                    Tracks work performed outside standard scheduled office presence (e.g. employee works at office 8am–5pm and from home 8pm–10pm). Extra hours remain strictly isolated from normal office attendance until approved.
+                </p>
+            </div>
+            <div class="flex items-center gap-2">
+                <a href="{{ route('admin.extra-work.index') }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#E4262A] hover:bg-[#C91F23] text-white text-xs font-bold shadow-sm shadow-red-500/20 transition-all cursor-pointer">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                    <span>Manage Extra Work ({{ $pendingExtraWorksCount }})</span>
+                </a>
+            </div>
+        </div>
+
+        @if($todayExtraWorks->isNotEmpty())
+            <!-- Employee Work Breakdown Cards -->
+            <div class="grid grid-cols-1 xl:grid-cols-2 gap-5">
+                @foreach($todayExtraWorks->groupBy('employee_id') as $empId => $works)
+                    @php
+                        $emp = $works->first()->employee;
+                        $officeAtt = \App\Models\Attendance::where('employee_id', $empId)
+                            ->whereDate('attendance_date', $todayDateStr)
+                            ->first();
+                        $officeHours = (float) ($officeAtt?->working_hours ?? 0);
+                        $totalExtraHours = (float) $works->sum('duration_hours');
+                        $approvedExtraHours = (float) $works->where('status', 'approved')->sum('duration_hours');
+                        $hasPending = $works->contains('status', 'pending');
+                    @endphp
+                    <div class="bg-slate-50/70 rounded-2xl border border-slate-200 p-5 flex flex-col justify-between">
+                        <!-- Employee Header -->
+                        <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+                            <div class="flex items-center gap-3">
+                                <img src="{{ $emp->avatar_url }}" alt="{{ $emp->full_name }}" class="w-10 h-10 rounded-xl object-cover ring-1 ring-slate-200">
+                                <div>
+                                    <h4 class="font-bold text-slate-900 text-sm">{{ $emp->full_name }}</h4>
+                                    <p class="text-[11px] text-slate-400 font-mono">{{ $emp->employee_id }} &bull; {{ $emp->job_position }}</p>
+                                </div>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-full text-xs font-bold {{ $hasPending ? 'bg-amber-100 text-amber-800 border border-amber-200' : 'bg-emerald-100 text-emerald-800' }}">
+                                {{ $hasPending ? 'Action Required' : 'Reviewed' }}
+                            </span>
+                        </div>
+
+                        <!-- Side by Side Breakdown Table -->
+                        <div class="mt-3 overflow-x-auto">
+                            <table class="w-full text-left text-xs">
+                                <thead class="text-slate-400 font-bold uppercase text-[10px] border-b border-slate-200">
+                                    <tr>
+                                        <th class="py-2">Work Type</th>
+                                        <th class="py-2">Time</th>
+                                        <th class="py-2 text-right">Hours</th>
+                                        <th class="py-2 text-center">Status</th>
+                                        <th class="py-2 text-right">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100 font-mono">
+                                    <!-- Office Row -->
+                                    <tr class="text-slate-700">
+                                        <td class="py-2.5 font-sans font-bold flex items-center gap-1.5">
+                                            <span>🏢</span> Office
+                                        </td>
+                                        <td class="py-2.5">
+                                            {{ $officeAtt && $officeAtt->check_in ? \Carbon\Carbon::parse($officeAtt->check_in)->format('g:i A') : '8:00 AM' }} &ndash; {{ $officeAtt && $officeAtt->check_out ? \Carbon\Carbon::parse($officeAtt->check_out)->format('g:i A') : ($officeAtt && $officeAtt->check_in ? 'In Progress' : '5:00 PM') }}
+                                        </td>
+                                        <td class="py-2.5 text-right font-black text-slate-900">
+                                            {{ number_format($officeHours, 1) }}h
+                                        </td>
+                                        <td class="py-2.5 text-center font-sans">
+                                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">
+                                                {{ $officeAtt ? ucfirst($officeAtt->status) : 'Present' }}
+                                            </span>
+                                        </td>
+                                        <td class="py-2.5 text-right font-sans text-slate-400 text-[11px]">
+                                            Office Log
+                                        </td>
+                                    </tr>
+
+                                    <!-- Extra Work Rows -->
+                                    @foreach($works as $ew)
+                                        @php
+                                            $tb = $ew->type_badge;
+                                            $sb = $ew->status_badge;
+                                        @endphp
+                                        <tr class="text-slate-700 bg-white/70">
+                                            <td class="py-2.5 font-sans font-bold flex items-center gap-1.5">
+                                                <span>{{ $tb['icon'] }}</span> {{ $tb['label'] }}
+                                            </td>
+                                            <td class="py-2.5">
+                                                {{ \Carbon\Carbon::parse($ew->start_time)->format('g:i A') }} &ndash; {{ \Carbon\Carbon::parse($ew->end_time)->format('g:i A') }}
+                                            </td>
+                                            <td class="py-2.5 text-right font-black {{ $ew->status === 'approved' ? 'text-emerald-700' : 'text-amber-700' }}">
+                                                {{ number_format($ew->duration_hours, 1) }}h
+                                            </td>
+                                            <td class="py-2.5 text-center font-sans">
+                                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold {{ $sb['bg'] }} {{ $sb['text'] }} border {{ $sb['border'] }}">
+                                                    {{ $sb['label'] }}
+                                                </span>
+                                            </td>
+                                            <td class="py-2.5 text-right font-sans">
+                                                @if($ew->status === 'pending')
+                                                    <div class="flex items-center justify-end gap-1">
+                                                        <form action="{{ route('admin.extra-work.updateStatus', $ew) }}" method="POST">
+                                                            @csrf
+                                                            @method('PATCH')
+                                                            <input type="hidden" name="status" value="approved">
+                                                            <button type="submit" class="px-2 py-0.5 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold cursor-pointer">
+                                                                Approve
+                                                            </button>
+                                                        </form>
+                                                        <form action="{{ route('admin.extra-work.updateStatus', $ew) }}" method="POST">
+                                                            @csrf
+                                                            @method('PATCH')
+                                                            <input type="hidden" name="status" value="rejected">
+                                                            <button type="submit" class="px-2 py-0.5 rounded bg-rose-100 hover:bg-rose-200 text-rose-800 text-[10px] font-bold cursor-pointer">
+                                                                Reject
+                                                            </button>
+                                                        </form>
+                                                    </div>
+                                                @else
+                                                    <span class="text-[11px] text-slate-400 font-sans italic">Actioned</span>
+                                                @endif
+                                            </td>
+                                        </tr>
+                                    @endforeach
+
+                                    <!-- Total Row -->
+                                    <tr class="border-t-2 border-slate-300 font-bold bg-slate-100/80">
+                                        <td class="py-2.5 font-sans font-black text-slate-900 uppercase text-[11px]">
+                                            Total
+                                        </td>
+                                        <td class="py-2.5 font-sans text-[11px] text-slate-500">
+                                            Combined Workforce
+                                        </td>
+                                        <td class="py-2.5 text-right font-black text-slate-900 text-sm">
+                                            {{ number_format($officeHours + $totalExtraHours, 1) }}h
+                                        </td>
+                                        <td colspan="2" class="py-2.5 text-right font-sans text-[10px] text-slate-500">
+                                            <span>{{ number_format($officeHours, 1) }}h Office + {{ number_format($totalExtraHours, 1) }}h Extra</span>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Rule Notice -->
+                        <div class="mt-3 pt-2 border-t border-slate-200/80 flex items-center justify-between text-[10px] text-slate-400">
+                            <span>🛡️ Extra hours are isolated from normal office attendance</span>
+                            <span class="font-bold text-slate-600">{{ $approvedExtraHours > 0 ? number_format($approvedExtraHours, 1) . 'h Approved' : 'Awaiting Approval' }}</span>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        @else
+            <!-- Explanatory Empty State with Sample Rule Matrix -->
+            <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200 text-center">
+                <div class="max-w-md mx-auto space-y-2">
+                    <div class="w-10 h-10 rounded-xl bg-red-50 text-[#E4262A] flex items-center justify-center mx-auto text-lg">
+                        🏠
+                    </div>
+                    <h4 class="text-sm font-bold text-slate-800">No Extra Work Logged For This Date</h4>
+                    <p class="text-xs text-slate-500 leading-relaxed">
+                        When employees work after office hours from home (e.g. 8:00 PM &ndash; 10:00 PM), their records appear here separated from physical office attendance until approved.
+                    </p>
+                    <div class="pt-2">
+                        <a href="{{ route('admin.extra-work.index') }}" class="inline-flex items-center gap-1.5 text-xs font-bold text-[#E4262A] hover:underline">
+                            <span>Open Remote & Extra Work Management</span>
+                            <span>&rarr;</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        @endif
+    </div>
+
     <!-- LIVE ATTENDANCE MONITOR TABLE (Pure White Paper Container with Red Accents) -->
     <div class="bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden">
         
@@ -442,6 +631,19 @@
                                                 {{ $att->employee->job_position }}
                                             </span>
                                         </div>
+
+                                        @if($att->extraWorks->isNotEmpty())
+                                            <div class="mt-1 flex items-center gap-1.5 flex-wrap">
+                                                @foreach($att->extraWorks as $ew)
+                                                    @php $ewBadge = $ew->type_badge; @endphp
+                                                    <a href="{{ route('admin.extra-work.index', ['employee_id' => $att->employee_id]) }}" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold {{ $ew->status === 'approved' ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : ($ew->status === 'rejected' ? 'bg-rose-50 text-rose-800 border border-rose-200' : 'bg-amber-50 text-amber-800 border border-amber-200') }}" title="{{ $ewBadge['label'] }}: {{ \Carbon\Carbon::parse($ew->start_time)->format('h:i A') }} - {{ \Carbon\Carbon::parse($ew->end_time)->format('h:i A') }} ({{ $ew->formatted_duration }})">
+                                                        <span>{{ $ewBadge['icon'] }}</span>
+                                                        <span>{{ $ewBadge['label'] }} +{{ $ew->formatted_duration }}</span>
+                                                        <span class="text-[9px] uppercase font-mono">({{ $ew->status }})</span>
+                                                    </a>
+                                                @endforeach
+                                            </div>
+                                        @endif
                                     </div>
                                 </div>
                             </td>
@@ -557,6 +759,20 @@
                                      <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-black text-purple-700 bg-purple-50 border border-purple-200 mt-0.5">
                                          +{{ $att->overtime_hours }}h OT
                                      </span>
+                                @endif
+                                @if($att->extraWorks->isNotEmpty())
+                                    @php
+                                        $approvedExtra = $att->extraWorks->where('status', 'approved')->sum('duration_hours');
+                                        $pendingExtra = $att->extraWorks->where('status', 'pending')->sum('duration_hours');
+                                    @endphp
+                                    <div class="mt-1 pt-1 border-t border-slate-100 text-[10px]">
+                                        @if($approvedExtra > 0)
+                                            <span class="block text-emerald-700 font-bold">+{{ number_format($approvedExtra, 1) }}h Appr Extra</span>
+                                        @endif
+                                        @if($pendingExtra > 0)
+                                            <span class="block text-amber-700 font-bold">+{{ number_format($pendingExtra, 1) }}h Pending Extra</span>
+                                        @endif
+                                    </div>
                                 @endif
                             </td>
 

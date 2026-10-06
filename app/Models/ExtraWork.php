@@ -1,0 +1,160 @@
+<?php
+
+namespace App\Models;
+
+use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class ExtraWork extends Model
+{
+    use HasFactory;
+
+    protected $table = 'extra_works';
+
+    protected $fillable = [
+        'employee_id',
+        'attendance_id',
+        'work_date',
+        'work_type',
+        'start_time',
+        'end_time',
+        'duration_hours',
+        'reason',
+        'status',
+        'actioned_by',
+        'actioned_at',
+        'admin_notes',
+    ];
+
+    protected $casts = [
+        'work_date' => 'date',
+        'duration_hours' => 'decimal:2',
+        'actioned_at' => 'datetime',
+    ];
+
+    public function employee(): BelongsTo
+    {
+        return $this->belongsTo(Employee::class);
+    }
+
+    public function attendance(): BelongsTo
+    {
+        return $this->belongsTo(Attendance::class);
+    }
+
+    public function actionedByUser(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'actioned_by');
+    }
+
+    public function scopePending(Builder $query): Builder
+    {
+        return $query->where('status', 'pending');
+    }
+
+    public function scopeApproved(Builder $query): Builder
+    {
+        return $query->where('status', 'approved');
+    }
+
+    public function scopeRejected(Builder $query): Builder
+    {
+        return $query->where('status', 'rejected');
+    }
+
+    public function scopeForDate(Builder $query, $date): Builder
+    {
+        return $query->whereDate('work_date', $date);
+    }
+
+    public function getFormattedStartTimeAttribute(): string
+    {
+        if (! $this->start_time) {
+            return '--:--';
+        }
+
+        return Carbon::parse($this->start_time)->format('h:i A');
+    }
+
+    public function getFormattedEndTimeAttribute(): string
+    {
+        if (! $this->end_time) {
+            return '--:--';
+        }
+
+        return Carbon::parse($this->end_time)->format('h:i A');
+    }
+
+    public function getFormattedDurationAttribute(): string
+    {
+        $totalMinutes = (int) round(((float) $this->duration_hours) * 60);
+        $hours = intdiv($totalMinutes, 60);
+        $minutes = $totalMinutes % 60;
+
+        return sprintf('%02dh %02dm', $hours, $minutes);
+    }
+
+    /**
+     * @return array{label: string, icon: string, class: string, text_color: string, bg_color: string}
+     */
+    public function getTypeBadgeAttribute(): array
+    {
+        return match ($this->work_type) {
+            'remote_work' => [
+                'label' => 'Remote Work',
+                'icon' => '🏠',
+                'class' => 'bg-sky-50 text-sky-700 border-sky-200',
+                'text_color' => 'text-sky-700',
+                'bg_color' => 'bg-sky-50',
+            ],
+            default => [
+                'label' => 'Overtime',
+                'icon' => '⏱️',
+                'class' => 'bg-purple-50 text-purple-700 border-purple-200',
+                'text_color' => 'text-purple-700',
+                'bg_color' => 'bg-purple-50',
+            ],
+        };
+    }
+
+    /**
+     * @return array{label: string, icon: string, class: string}
+     */
+    public function getStatusBadgeAttribute(): array
+    {
+        return match ($this->status) {
+            'approved' => [
+                'label' => 'Approved',
+                'icon' => '✓',
+                'class' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
+            ],
+            'rejected' => [
+                'label' => 'Rejected',
+                'icon' => '✕',
+                'class' => 'bg-rose-50 text-rose-700 border-rose-200',
+            ],
+            default => [
+                'label' => 'Pending Approval',
+                'icon' => '⏳',
+                'class' => 'bg-amber-50 text-amber-700 border-amber-200',
+            ],
+        };
+    }
+
+    public static function calculateDuration(string $startTime, string $endTime): float
+    {
+        $start = Carbon::parse($startTime);
+        $end = Carbon::parse($endTime);
+
+        if ($end->lessThan($start)) {
+            $end->addDay();
+        }
+
+        $minutes = $start->diffInMinutes($end);
+
+        return round($minutes / 60, 2);
+    }
+}

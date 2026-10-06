@@ -78,13 +78,17 @@
 
                 <!-- Action Button Group -->
                 <div class="flex flex-wrap items-center gap-2">
-                    <a href="{{ route('employee.attendance.index') }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-[#E4262A] text-xs font-black shadow-md shadow-black/10 transition-all duration-200 hover:scale-105 active:scale-95 border border-white/80 cursor-pointer">
-                        <svg class="w-3.5 h-3.5 text-[#E4262A]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
-                        <span>Attendance History</span>
+                    <button type="button" onclick="document.getElementById('dashboardExtraWorkModal').classList.remove('hidden')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-[#E4262A] text-xs font-black shadow-md shadow-black/10 transition-all duration-200 hover:scale-105 active:scale-95 border border-white/80 cursor-pointer">
+                        <svg class="w-3.5 h-3.5 text-[#E4262A]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
+                        <span>+ Add Extra Work</span>
+                    </button>
+                    <a href="{{ route('employee.extra-work.index') }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold backdrop-blur-md border border-white/25 transition-all duration-200 hover:border-white/40">
+                        <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                        <span>Extra Work Ledger</span>
                     </a>
-                    <a href="{{ route('employee.attendance.monthlySummary') }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold backdrop-blur-md border border-white/25 transition-all duration-200 hover:border-white/40">
-                        <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
-                        <span>Monthly Summary</span>
+                    <a href="{{ route('employee.attendance.index') }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold backdrop-blur-md border border-white/25 transition-all duration-200 hover:border-white/40">
+                        <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+                        <span>Attendance History</span>
                     </a>
                     <a href="{{ route('employee.leave.index') }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold backdrop-blur-md border border-white/25 transition-all duration-200 hover:border-white/40">
                         <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
@@ -252,6 +256,159 @@
 
     </div>
 
+    <!-- MY WORK: OFFICE ATTENDANCE & REMOTE / EXTRA WORK PANEL -->
+    <div class="bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-7 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-100 mb-5 gap-3">
+            <div>
+                <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-[#E4262A]"></span>
+                    <h3 class="text-base font-black text-slate-900 tracking-tight font-display">My Work &bull; Office & Extra Work Breakdown</h3>
+                </div>
+                <p class="text-xs text-slate-500 mt-0.5">
+                    Office attendance and work done outside scheduled hours (Remote Work / Overtime) are kept strictly separate.
+                </p>
+            </div>
+            <div class="flex items-center gap-2">
+                <button type="button" onclick="document.getElementById('dashboardExtraWorkModal').classList.remove('hidden')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#E4262A] hover:bg-[#C91F23] text-white text-xs font-bold shadow-sm shadow-red-500/20 transition-all cursor-pointer">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
+                    <span>+ Add Extra Work</span>
+                </button>
+                <a href="{{ route('employee.extra-work.index') }}" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors">
+                    View All &rarr;
+                </a>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-5">
+            <!-- Today's Office Attendance Box -->
+            <div class="p-5 rounded-2xl bg-slate-50/80 border border-slate-200 flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-black uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+                            <span class="text-base">🏢</span>
+                            <span>Today's Office Attendance</span>
+                        </span>
+                        @if($todayAttendance)
+                            @php $badge = $todayAttendance->status_badge; @endphp
+                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold {{ $badge['color'] }}">
+                                <span>{{ $badge['icon'] }}</span>
+                                <span>{{ $badge['label'] }}</span>
+                            </span>
+                        @else
+                            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-200 text-slate-600">
+                                Not Clocked In
+                            </span>
+                        @endif
+                    </div>
+
+                    <div class="p-3.5 bg-white rounded-xl border border-slate-200/80 font-mono text-xs flex items-center justify-between">
+                        <div>
+                            <span class="text-slate-400 text-[10px] uppercase font-sans font-bold block">Office Window</span>
+                            <span class="font-black text-slate-900 text-sm">
+                                {{ $todayAttendance?->formatted_check_in ?? '08:00 AM' }} &rarr; {{ $todayAttendance?->formatted_check_out ?? ($todayAttendance?->check_in ? 'In Progress' : '05:00 PM') }}
+                            </span>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-slate-400 text-[10px] uppercase font-sans font-bold block">Office Hours</span>
+                            <span class="font-black text-[#E4262A] text-sm font-mono">
+                                {{ $todayAttendance ? number_format($todayAttendance->working_hours, 1) . 'h' : '0.0h' }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-3 pt-3 border-t border-slate-200/60 flex items-center justify-between text-[11px] text-slate-400">
+                    <span>Physical workplace attendance</span>
+                    <span class="font-bold text-slate-600">Standard Shift</span>
+                </div>
+            </div>
+
+            <!-- Remote Work / Extra Work Box -->
+            <div class="p-5 rounded-2xl bg-red-50/30 border border-red-200/60 flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-black uppercase tracking-wider text-slate-900 flex items-center gap-1.5">
+                            <span class="text-base">🏠</span>
+                            <span>Today's Extra Work Log</span>
+                        </span>
+                        @php
+                            $todayExtraCount = $todayExtraWorks->count();
+                            $todayPendingExtra = $todayExtraWorks->where('status', 'pending')->count();
+                        @endphp
+                        @if($todayExtraCount > 0)
+                            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold {{ $todayPendingExtra > 0 ? 'bg-amber-100 text-amber-800 border border-amber-200' : 'bg-emerald-100 text-emerald-800' }}">
+                                {{ $todayExtraCount }} Logged ({{ $todayPendingExtra }} Pending)
+                            </span>
+                        @else
+                            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-500">
+                                None Logged Today
+                            </span>
+                        @endif
+                    </div>
+
+                    @if($todayExtraWorks->isNotEmpty())
+                        <div class="space-y-2">
+                            @foreach($todayExtraWorks as $ew)
+                                @php
+                                    $tb = $ew->type_badge;
+                                    $sb = $ew->status_badge;
+                                @endphp
+                                <div class="p-3 bg-white rounded-xl border border-red-100 flex items-center justify-between text-xs">
+                                    <div class="flex items-center gap-2">
+                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-bold text-[10px] {{ $tb['bg'] }} {{ $tb['text'] }} border {{ $tb['border'] }}">
+                                            <span>{{ $tb['icon'] }}</span>
+                                            <span>{{ $tb['label'] }}</span>
+                                        </span>
+                                        <span class="font-mono font-bold text-slate-800">
+                                            {{ \Carbon\Carbon::parse($ew->start_time)->format('h:i A') }} &rarr; {{ \Carbon\Carbon::parse($ew->end_time)->format('h:i A') }}
+                                        </span>
+                                    </div>
+                                    <div class="flex items-center gap-2">
+                                        <span class="font-mono font-black text-slate-900">{{ $ew->formatted_duration }}</span>
+                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-bold text-[10px] {{ $sb['bg'] }} {{ $sb['text'] }} border {{ $sb['border'] }}">
+                                            <span>{{ $sb['icon'] }}</span>
+                                            <span>{{ $sb['label'] }}</span>
+                                        </span>
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                    @else
+                        <div class="p-4 bg-white/80 rounded-xl border border-red-100/80 text-center py-4">
+                            <p class="text-xs text-slate-600 font-medium">Worked late or from home tonight?</p>
+                            <button type="button" onclick="document.getElementById('dashboardExtraWorkModal').classList.remove('hidden')" class="mt-2 text-xs font-bold text-[#E4262A] hover:underline cursor-pointer">
+                                + Submit Extra Work Entry
+                            </button>
+                        </div>
+                    @endif
+                </div>
+
+                <div class="mt-3 pt-3 border-t border-red-200/50 flex items-center justify-between text-[11px] text-slate-500">
+                    <span class="flex items-center gap-1">
+                        <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                        Approval Required
+                    </span>
+                    <span class="italic text-slate-400">Isolated from office hours</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Workflow Visual Banner -->
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div class="flex items-center gap-2 text-slate-600 font-medium">
+                <span class="font-bold text-slate-900">Approval Lifecycle:</span>
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-semibold text-[11px]">1. Pending</span>
+                <span class="text-slate-400">&rarr;</span>
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-semibold text-[11px]">2. Admin Review</span>
+                <span class="text-slate-400">&rarr;</span>
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-semibold text-[11px]">3. Approved Extra Work / OT</span>
+            </div>
+            <div class="text-[11px] text-slate-400 italic">
+                Prevents automatic unauthorized hours accumulation
+            </div>
+        </div>
+    </div>
+
     <!-- RECENT ATTENDANCE HISTORY TABLE -->
     <div class="bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden">
         <div class="p-6 border-b border-slate-200 bg-gradient-to-r from-slate-50/90 via-white to-slate-50/90 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -343,6 +500,92 @@
                     @endforelse
                 </tbody>
             </table>
+        </div>
+    </div>
+
+    <!-- MODAL: ADD EXTRA WORK FROM DASHBOARD -->
+    <div id="dashboardExtraWorkModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-lg w-full shadow-2xl border border-slate-200 animate-in fade-in zoom-in duration-200">
+            <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+                <div>
+                    <h3 class="text-lg font-black text-slate-900 tracking-tight">Record Extra Work</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">Submit hours completed outside scheduled office hours</p>
+                </div>
+                <button type="button" onclick="document.getElementById('dashboardExtraWorkModal').classList.add('hidden')" class="text-slate-400 hover:text-slate-700 p-1.5 rounded-xl hover:bg-slate-100">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <!-- Workflow Visualizer -->
+            <div class="my-4 p-3 rounded-2xl bg-amber-50/70 border border-amber-200/80 flex items-center justify-between text-[11px] text-amber-900 font-bold">
+                <span class="flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                    Pending Submission
+                </span>
+                <span class="text-amber-400">&rarr;</span>
+                <span>Admin Review</span>
+                <span class="text-amber-400">&rarr;</span>
+                <span class="text-emerald-700">Approved</span>
+            </div>
+
+            <form action="{{ route('employee.extra-work.store') }}" method="POST" class="space-y-4">
+                @csrf
+
+                <!-- Work Type (Radio selection) -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Work Type *</label>
+                    <div class="grid grid-cols-2 gap-3">
+                        <label class="flex items-center gap-3 p-3.5 rounded-2xl border border-slate-200 cursor-pointer hover:border-red-300 has-checked:border-[#E4262A] has-checked:bg-red-50/30 transition-all">
+                            <input type="radio" name="work_type" value="remote_work" checked class="text-[#E4262A] focus:ring-[#E4262A]">
+                            <div>
+                                <p class="text-xs font-bold text-slate-900">🏠 Remote Work</p>
+                                <p class="text-[10px] text-slate-400">Work from home</p>
+                            </div>
+                        </label>
+
+                        <label class="flex items-center gap-3 p-3.5 rounded-2xl border border-slate-200 cursor-pointer hover:border-red-300 has-checked:border-[#E4262A] has-checked:bg-red-50/30 transition-all">
+                            <input type="radio" name="work_type" value="overtime" class="text-[#E4262A] focus:ring-[#E4262A]">
+                            <div>
+                                <p class="text-xs font-bold text-slate-900">⚡ Overtime</p>
+                                <p class="text-[10px] text-slate-400">Shift extension</p>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Date -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Work Date *</label>
+                    <input type="date" name="work_date" value="{{ date('Y-m-d') }}" max="{{ date('Y-m-d') }}" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:bg-white focus:ring-2 focus:ring-red-500/20">
+                </div>
+
+                <!-- Start & End Time -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Start Time *</label>
+                        <input type="time" name="start_time" value="20:00" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono font-bold focus:bg-white focus:ring-2 focus:ring-red-500/20">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">End Time *</label>
+                        <input type="time" name="end_time" value="22:00" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono font-bold focus:bg-white focus:ring-2 focus:ring-red-500/20">
+                    </div>
+                </div>
+
+                <!-- Reason -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Reason / Description of Work *</label>
+                    <textarea name="reason" rows="3" required placeholder="e.g. Completed project work from home" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:ring-2 focus:ring-red-500/20"></textarea>
+                </div>
+
+                <div class="pt-4 flex items-center justify-end gap-3 border-t border-slate-100">
+                    <button type="button" onclick="document.getElementById('dashboardExtraWorkModal').classList.add('hidden')" class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-bold cursor-pointer">
+                        Cancel
+                    </button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#E4262A] hover:bg-[#C91F23] text-white text-xs font-bold shadow-md shadow-red-500/20 cursor-pointer">
+                        Submit
+                    </button>
+                </div>
+            </form>
         </div>
     </div>
 </x-app-layout>

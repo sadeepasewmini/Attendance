@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ $title ?? 'Attendance Management' }} | INSCRIPT (PVT) LTD</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/inscript-logo-official.png') }}">
 
     <!-- Google Fonts: Plus Jakarta Sans & Outfit -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -135,20 +136,13 @@
         
         <!-- Logo & Brand Header -->
         <div class="h-24 shrink-0 flex items-center justify-between px-6 border-b border-slate-200 bg-white">
-            <a href="#" class="flex items-center gap-3.5 group">
-                <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-[#E4262A] to-[#B91C1C] p-2.5 flex items-center justify-center shadow-lg shadow-red-500/25 group-hover:scale-105 transition-all duration-300 ring-2 ring-red-100 shrink-0">
-                    <img src="{{ asset('images/inscript-mark.svg') }}" alt="Inscript" class="w-full h-full object-contain brightness-0 invert">
-                </div>
-                <div>
-                    <span class="text-xl font-black text-slate-900 tracking-wider flex items-center gap-0.5 font-display leading-none">
-                        INSCRIPT<span class="text-[#E4262A]">.</span>
+            <a href="{{ auth()->check() ? route(auth()->user()->role . '.dashboard') : '#' }}" class="flex flex-col justify-center gap-1.5 group">
+                <img src="{{ asset('images/inscript-logo-official.png') }}" alt="INSCRIPT" class="h-9.5 w-auto max-w-[195px] object-contain group-hover:scale-102 transition-transform duration-200">
+                <div class="flex items-center gap-1.5 pl-0.5">
+                    <span class="w-1.5 h-1.5 rounded-full {{ (auth()->user()->role ?? '') === 'admin' ? 'bg-[#E4262A]' : ((auth()->user()->role ?? '') === 'staff' ? 'bg-slate-700' : 'bg-emerald-500') }} animate-pulse"></span>
+                    <span class="text-[9px] uppercase font-black tracking-widest px-2 py-0.5 rounded-full {{ (auth()->user()->role ?? '') === 'admin' ? 'bg-red-50 text-[#E4262A] border border-red-200' : ((auth()->user()->role ?? '') === 'staff' ? 'bg-slate-100 text-slate-700 border border-slate-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200') }}">
+                        {{ strtoupper(auth()->user()->role ?? 'USER') }} PORTAL
                     </span>
-                    <div class="flex items-center gap-1.5 mt-1.5">
-                        <span class="w-1.5 h-1.5 rounded-full {{ auth()->user()->role === 'admin' ? 'bg-[#E4262A]' : (auth()->user()->role === 'staff' ? 'bg-slate-700' : 'bg-emerald-500') }} animate-pulse"></span>
-                        <span class="text-[10px] uppercase font-bold tracking-widest px-2 py-0.5 rounded-full {{ auth()->user()->role === 'admin' ? 'bg-red-50 text-[#E4262A] border border-red-200' : (auth()->user()->role === 'staff' ? 'bg-slate-100 text-slate-700 border border-slate-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200') }}">
-                            {{ strtoupper(auth()->user()->role) }} PORTAL
-                        </span>
-                    </div>
                 </div>
             </a>
             <button @click="sidebarOpen = false" class="lg:hidden text-slate-400 hover:text-slate-700 p-1.5 rounded-xl hover:bg-slate-100 transition-colors">
@@ -222,6 +216,21 @@
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
                         </div>
                         <span>Overtime Tracker</span>
+                    </a>
+
+                    <a href="{{ route('admin.extra-work.index') }}" class="flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold transition-all duration-150 {{ request()->routeIs('admin.extra-work.*') ? 'bg-[#E4262A] text-white shadow-md shadow-red-500/25 font-bold' : 'text-slate-600 hover:bg-red-50/70 hover:text-[#E4262A] hover:translate-x-1' }}">
+                        <div class="flex items-center gap-3">
+                            <div class="w-8 h-8 rounded-lg flex items-center justify-center {{ request()->routeIs('admin.extra-work.*') ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500' }}">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                            </div>
+                            <span>Remote & Extra Work</span>
+                        </div>
+                        @php $pendingExtraCount = \App\Models\ExtraWork::where('status', 'pending')->count(); @endphp
+                        @if($pendingExtraCount > 0)
+                            <span class="px-2 py-0.5 text-[10px] font-black rounded-full {{ request()->routeIs('admin.extra-work.*') ? 'bg-white text-[#E4262A]' : 'bg-red-100 text-[#E4262A]' }}">
+                                {{ $pendingExtraCount }}
+                            </span>
+                        @endif
                     </a>
 
                     <a href="{{ route('admin.reports.monthly') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all duration-150 {{ request()->routeIs('admin.reports.monthly*') ? 'bg-[#E4262A] text-white shadow-md shadow-red-500/25 font-bold' : 'text-slate-600 hover:bg-red-50/70 hover:text-[#E4262A] hover:translate-x-1' }}">
@@ -303,6 +312,13 @@
                         <span>Overtime Ledger</span>
                     </a>
 
+                    <a href="{{ route('staff.extra-work.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all duration-150 {{ request()->routeIs('staff.extra-work.*') ? 'bg-[#E4262A] text-white shadow-md shadow-red-500/25 font-bold' : 'text-slate-600 hover:bg-red-50/70 hover:text-[#E4262A] hover:translate-x-1' }}">
+                        <div class="w-8 h-8 rounded-lg flex items-center justify-center {{ request()->routeIs('staff.extra-work.*') ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500' }}">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                        </div>
+                        <span>Remote & Extra Work</span>
+                    </a>
+
                     <a href="{{ route('staff.reports.monthly') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all duration-150 {{ request()->routeIs('staff.reports.monthly*') ? 'bg-[#E4262A] text-white shadow-md shadow-red-500/25 font-bold' : 'text-slate-600 hover:bg-red-50/70 hover:text-[#E4262A] hover:translate-x-1' }}">
                         <div class="w-8 h-8 rounded-lg flex items-center justify-center {{ request()->routeIs('staff.reports.monthly*') ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500' }}">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
@@ -352,6 +368,13 @@
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
                         </div>
                         <span>My Leaves & Quotas</span>
+                    </a>
+
+                    <a href="{{ route('employee.extra-work.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all duration-150 {{ request()->routeIs('employee.extra-work.*') ? 'bg-[#E4262A] text-white shadow-md shadow-red-500/25 font-bold' : 'text-slate-600 hover:bg-red-50/70 hover:text-[#E4262A] hover:translate-x-1' }}">
+                        <div class="w-8 h-8 rounded-lg flex items-center justify-center {{ request()->routeIs('employee.extra-work.*') ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500' }}">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                        </div>
+                        <span>Remote & Extra Work</span>
                     </a>
 
                     <a href="{{ route('employee.profile.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all duration-150 {{ request()->routeIs('employee.profile.*') ? 'bg-[#E4262A] text-white shadow-md shadow-red-500/25 font-bold' : 'text-slate-600 hover:bg-red-50/70 hover:text-[#E4262A] hover:translate-x-1' }}">
@@ -404,10 +427,13 @@
             <div class="w-full flex items-center justify-between">
                 
                 <!-- Left Title & Mobile Menu -->
-                <div class="flex items-center gap-4 sm:gap-5">
+                <div class="flex items-center gap-3 sm:gap-5">
                     <button @click="sidebarOpen = true" class="lg:hidden p-2.5 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-2xl transition-colors">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
                     </button>
+                    <a href="{{ auth()->check() ? route(auth()->user()->role . '.dashboard') : '#' }}" class="lg:hidden flex items-center">
+                        <img src="{{ asset('images/inscript-logo-official.png') }}" alt="INSCRIPT" class="h-7 w-auto object-contain">
+                    </a>
                     <div class="flex items-center gap-3">
                         <span class="w-1.5 h-10 rounded-full bg-[#E4262A] shadow-xs shrink-0 hidden sm:inline-block"></span>
                         <div>

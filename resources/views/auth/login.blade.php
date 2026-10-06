@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sign In | INSCRIPT (PRIVATE) LIMITED</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/inscript-logo-official.png') }}">
     <!-- Google Fonts: Plus Jakarta Sans & Outfit -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -50,18 +51,14 @@
 
     <div class="w-full max-w-lg relative z-10 py-8">
         
-        <!-- Header: Inscript Red Mark & Pure White Typography on Black -->
+        <!-- Header: Official Inscript Logo Badge on Black Contrast Theme -->
         <div class="text-center mb-8">
-            <div class="inline-flex w-16 h-16 rounded-2xl bg-gradient-to-br from-[#E4262A] to-[#B91C1C] p-3.5 items-center justify-center shadow-2xl shadow-red-600/40 ring-4 ring-black/60 mb-4 transform hover:scale-105 transition-all duration-300">
-                <img src="{{ asset('images/inscript-mark.svg') }}" alt="Inscript Mark" class="w-full h-full object-contain brightness-0 invert">
+            <div class="inline-flex bg-white px-7 py-4 rounded-3xl shadow-2xl shadow-black/80 border border-white/20 items-center justify-center mb-4 transform hover:scale-105 transition-all duration-300">
+                <img src="{{ asset('images/inscript-logo-official.png') }}" alt="INSCRIPT" class="h-11 sm:h-12 w-auto object-contain">
             </div>
             
-            <h1 class="text-3xl sm:text-4xl font-black text-white tracking-tight font-display">
-                INSCRIPT<span class="text-[#E4262A]">.</span>
-            </h1>
-            
-            <div class="flex items-center justify-center gap-2 mt-2">
-                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/10 text-white/90 border border-white/15 text-[11px] font-mono font-bold tracking-wider uppercase">
+            <div class="flex items-center justify-center gap-2 mt-1">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-white/90 border border-white/15 text-xs font-mono font-bold tracking-wider uppercase backdrop-blur-md">
                     <span class="w-1.5 h-1.5 rounded-full bg-[#E4262A] animate-pulse"></span>
                     Attendance &amp; Shift System
                 </span>

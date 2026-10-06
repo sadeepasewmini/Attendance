@@ -66,6 +66,11 @@ class Employee extends Model
         return $this->hasMany(EmployeeShift::class);
     }
 
+    public function extraWorks(): HasMany
+    {
+        return $this->hasMany(ExtraWork::class);
+    }
+
     public function getUsedLeaveDaysAttribute(): float
     {
         return (float) $this->leaveRequests()

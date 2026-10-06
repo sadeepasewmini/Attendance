@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AttendanceController as AdminAttendanceController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\EmployeeController as AdminEmployeeController;
+use App\Http\Controllers\Admin\ExtraWorkController as AdminExtraWorkController;
 use App\Http\Controllers\Admin\LeaveController as AdminLeaveController;
 use App\Http\Controllers\Admin\OvertimeController as AdminOvertimeController;
 use App\Http\Controllers\Admin\ReportController as AdminReportController;
@@ -12,6 +13,7 @@ use App\Http\Controllers\Admin\StaffController as AdminStaffController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Employee\AttendanceController as EmployeeAttendanceController;
 use App\Http\Controllers\Employee\DashboardController as EmployeeDashboardController;
+use App\Http\Controllers\Employee\ExtraWorkController as EmployeeExtraWorkController;
 use App\Http\Controllers\Employee\LeaveController as EmployeeLeaveController;
 use App\Http\Controllers\Employee\OvertimeController as EmployeeOvertimeController;
 use App\Http\Controllers\Employee\ProfileController as EmployeeProfileController;
@@ -20,6 +22,7 @@ use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Staff\AttendanceController as StaffAttendanceController;
 use App\Http\Controllers\Staff\DashboardController as StaffDashboardController;
 use App\Http\Controllers\Staff\EmployeeController as StaffEmployeeController;
+use App\Http\Controllers\Staff\ExtraWorkController as StaffExtraWorkController;
 use App\Http\Controllers\Staff\LeaveController as StaffLeaveController;
 use App\Http\Controllers\Staff\OvertimeController as StaffOvertimeController;
 use App\Http\Controllers\Staff\ReportController as StaffReportController;
@@ -69,6 +72,10 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::patch('overtime/{overtime}/status', [AdminOvertimeController::class, 'updateStatus'])->name('overtime.updateStatus');
     Route::resource('overtime', AdminOvertimeController::class)->only(['index', 'store', 'destroy']);
 
+    // Remote / Extra Work Management
+    Route::patch('extra-work/{extraWork}/status', [AdminExtraWorkController::class, 'updateStatus'])->name('extra-work.updateStatus');
+    Route::resource('extra-work', AdminExtraWorkController::class)->only(['index', 'store', 'destroy']);
+
     // Reports & Exports
     Route::get('reports', [AdminReportController::class, 'index'])->name('reports.index');
     Route::get('reports/monthly', [AdminReportController::class, 'monthly'])->name('reports.monthly');
@@ -100,6 +107,10 @@ Route::middleware(['auth', 'role:staff', 'staff.readonly'])->prefix('staff')->na
     // Overtime (View only)
     Route::get('overtime', [StaffOvertimeController::class, 'index'])->name('overtime.index');
 
+    // Remote / Extra Work (View only)
+    Route::get('extra-work', [StaffExtraWorkController::class, 'index'])->name('extra-work.index');
+    Route::get('extra-work/{extraWork}', [StaffExtraWorkController::class, 'show'])->name('extra-work.show');
+
     // Reports (View only)
     Route::get('reports', [StaffReportController::class, 'index'])->name('reports.index');
     Route::get('reports/monthly', [StaffReportController::class, 'monthly'])->name('reports.monthly');
@@ -117,6 +128,8 @@ Route::middleware(['auth', 'role:employee'])->prefix('employee')->name('employee
     Route::get('/leave', [EmployeeLeaveController::class, 'index'])->name('leave.index');
     Route::post('/leave', [EmployeeLeaveController::class, 'store'])->name('leave.store');
     Route::get('/overtime', [EmployeeOvertimeController::class, 'index'])->name('overtime.index');
+    Route::get('/extra-work', [EmployeeExtraWorkController::class, 'index'])->name('extra-work.index');
+    Route::post('/extra-work', [EmployeeExtraWorkController::class, 'store'])->name('extra-work.store');
     Route::get('/profile', [EmployeeProfileController::class, 'index'])->name('profile.index');
     Route::post('/profile', [EmployeeProfileController::class, 'update'])->name('profile.update');
 });

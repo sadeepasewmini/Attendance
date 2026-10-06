@@ -22,7 +22,7 @@ class DashboardController extends Controller
         $shiftFilter = $request->get('shift_type'); // day, night
         $statusFilter = $request->get('status');     // present, late, absent
 
-        $query = Attendance::with(['employee.shift', 'shift']);
+        $query = Attendance::with(['employee.shift', 'shift', 'extraWorks']);
 
         switch ($period) {
             case 'yesterday':

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Attendance;
 use App\Models\Employee;
+use App\Models\ExtraWork;
 use App\Models\LeaveRequest;
 use App\Models\Overtime;
 use App\Models\Shift;
@@ -119,7 +120,7 @@ class DashboardController extends Controller
         }
 
         // Recent Today's Attendance Table (Filtered if needed)
-        $query = Attendance::with(['employee', 'shift'])
+        $query = Attendance::with(['employee', 'shift', 'extraWorks'])
             ->where('attendance_date', $todayDateStr)
             ->orderByRaw('CASE WHEN check_in IS NOT NULL THEN 0 ELSE 1 END')
             ->latest('check_in')
@@ -135,6 +136,11 @@ class DashboardController extends Controller
         $recentAttendance = $query->paginate(15)->withQueryString();
         $shifts = Shift::where('status', 'active')->get();
         $employees = Employee::where('status', 'active')->with('shift')->get();
+
+        $todayExtraWorks = ExtraWork::with(['employee', 'actionedByUser'])
+            ->whereDate('work_date', $todayDateStr)
+            ->get();
+        $pendingExtraWorksCount = ExtraWork::where('status', 'pending')->count();
 
         return view('admin.dashboard', compact(
             'totalEmployees',
@@ -164,7 +170,9 @@ class DashboardController extends Controller
             'recentAttendance',
             'shifts',
             'employees',
-            'todayDateStr'
+            'todayDateStr',
+            'todayExtraWorks',
+            'pendingExtraWorksCount'
         ));
     }
 }

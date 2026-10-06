@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Employee;
 
 use App\Http\Controllers\Controller;
 use App\Models\Attendance;
+use App\Models\ExtraWork;
 use App\Models\Overtime;
 use App\Models\Setting;
 use App\Services\AttendanceService;
@@ -84,6 +85,15 @@ class DashboardController extends Controller
             ->take(5)
             ->get();
 
+        $todayExtraWorks = ExtraWork::where('employee_id', $employee->id)
+            ->whereDate('work_date', $todayStr)
+            ->get();
+
+        $recentExtraWorks = ExtraWork::where('employee_id', $employee->id)
+            ->latest('work_date')
+            ->take(5)
+            ->get();
+
         $allowWebClock = (bool) Setting::get('allow_employee_web_clock', '1');
 
         return view('employee.dashboard', compact(
@@ -97,6 +107,8 @@ class DashboardController extends Controller
             'totalOvertime',
             'monthlyOvertime',
             'recentOvertimes',
+            'todayExtraWorks',
+            'recentExtraWorks',
             'allowWebClock',
             'todayStr'
         ));
