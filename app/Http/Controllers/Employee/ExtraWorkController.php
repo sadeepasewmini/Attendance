@@ -14,25 +14,90 @@ use Illuminate\View\View;
 
 class ExtraWorkController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
         $employee = auth()->user()->employee;
         if (! $employee) {
             abort(403, 'Employee profile not associated with this account.');
         }
 
-        $extraWorks = ExtraWork::with('actionedByUser')
+        $today = Carbon::today();
+        $selectedMonth = $request->get('month', $today->format('Y-m'));
+        try {
+            $monthCarbon = Carbon::createFromFormat('Y-m', $selectedMonth)->startOfMonth();
+        } catch (\Throwable $e) {
+            $selectedMonth = $today->format('Y-m');
+            $monthCarbon = $today->copy()->startOfMonth();
+        }
+
+        $startOfMonth = $monthCarbon->copy()->startOfMonth()->toDateString();
+        $endOfMonth = $monthCarbon->copy()->endOfMonth()->toDateString();
+
+        $query = ExtraWork::with('actionedByUser')
             ->where('employee_id', $employee->id)
             ->latest('work_date')
-            ->latest('id')
-            ->paginate(10);
+            ->latest('id');
 
-        $today = Carbon::today();
+        if ($request->filled('filter_month')) {
+            $query->whereBetween('work_date', [$startOfMonth, $endOfMonth]);
+        }
+
+        $extraWorks = $query->paginate(10)->withQueryString();
 
         // Today's office attendance for quick reference
         $todayAttendance = Attendance::where('employee_id', $employee->id)
             ->whereDate('attendance_date', $today)
             ->first();
+
+        // Employee's attendances in selected month
+        $monthlyAttendances = Attendance::where('employee_id', $employee->id)
+            ->whereBetween('attendance_date', [$startOfMonth, $endOfMonth])
+            ->get();
+
+        $monthlyOfficeHours = (float) $monthlyAttendances->sum('working_hours');
+        $monthlyOfficeDays = $monthlyAttendances->filter(function ($a) {
+            return in_array($a->status, ['present', 'late', 'half_day']) || (float) $a->working_hours > 0;
+        })->count();
+
+        // Employee's extra works in selected month
+        $monthlyExtraWorks = ExtraWork::where('employee_id', $employee->id)
+            ->whereBetween('work_date', [$startOfMonth, $endOfMonth])
+            ->get();
+
+        $monthlyApprovedRemote = $monthlyExtraWorks->where('work_type', 'remote_work')->where('status', 'approved');
+        $monthlyRemoteHours = (float) $monthlyApprovedRemote->sum('duration_hours');
+        $monthlyRemoteDays = $monthlyApprovedRemote->pluck('work_date')->map(fn ($d) => Carbon::parse($d)->toDateString())->unique()->count();
+
+        $monthlyApprovedOt = $monthlyExtraWorks->where('work_type', 'overtime')->where('status', 'approved');
+        $monthlyOvertimeHours = (float) $monthlyApprovedOt->sum('duration_hours');
+        $monthlyOvertimeDays = $monthlyApprovedOt->pluck('work_date')->map(fn ($d) => Carbon::parse($d)->toDateString())->unique()->count();
+
+        $monthlyTotalExtraHours = round($monthlyRemoteHours + $monthlyOvertimeHours, 2);
+        $monthlyCombinedHours = round($monthlyOfficeHours + $monthlyTotalExtraHours, 2);
+
+        $monthlyPendingWorks = $monthlyExtraWorks->where('status', 'pending');
+        $monthlyPendingCount = $monthlyPendingWorks->count();
+        $monthlyPendingHours = (float) $monthlyPendingWorks->sum('duration_hours');
+
+        $monthlyStats = [
+            'selected_month' => $selectedMonth,
+            'month_label' => $monthCarbon->format('F Y'),
+            'prev_month' => $monthCarbon->copy()->subMonth()->format('Y-m'),
+            'next_month' => $monthCarbon->copy()->addMonth()->format('Y-m'),
+            'is_current_month' => $selectedMonth === $today->format('Y-m'),
+            'office_hours' => $monthlyOfficeHours,
+            'office_days' => $monthlyOfficeDays,
+            'remote_hours' => $monthlyRemoteHours,
+            'remote_days' => $monthlyRemoteDays,
+            'overtime_hours' => $monthlyOvertimeHours,
+            'overtime_days' => $monthlyOvertimeDays,
+            'total_extra_hours' => $monthlyTotalExtraHours,
+            'combined_hours' => $monthlyCombinedHours,
+            'pending_count' => $monthlyPendingCount,
+            'pending_hours' => $monthlyPendingHours,
+            'submissions_count' => $monthlyExtraWorks->count(),
+            'monthly_extra_works' => $monthlyExtraWorks,
+        ];
 
         $stats = [
             'pending_count' => ExtraWork::where('employee_id', $employee->id)->where('status', 'pending')->count(),
@@ -49,7 +114,14 @@ class ExtraWorkController extends Controller
                 ->sum('duration_hours'),
         ];
 
-        return view('employee.extra_work.index', compact('employee', 'extraWorks', 'todayAttendance', 'stats'));
+        return view('employee.extra_work.index', compact(
+            'employee',
+            'extraWorks',
+            'todayAttendance',
+            'stats',
+            'monthlyStats',
+            'selectedMonth'
+        ));
     }
 
     public function store(Request $request): RedirectResponse

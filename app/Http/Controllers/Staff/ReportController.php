@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Staff;
 use App\Http\Controllers\Controller;
 use App\Models\Attendance;
 use App\Models\Employee;
+use App\Models\ExtraWork;
 use App\Models\LeaveRequest;
 use App\Models\Overtime;
 use App\Models\Shift;
@@ -158,7 +159,13 @@ class ReportController extends Controller
 
         $employees = $query->orderBy('full_name')->get();
 
-        $summary = $employees->map(function ($emp) use ($startOfMonth, $endOfMonth) {
+        $monthlyExtraWorks = ExtraWork::whereIn('employee_id', $employees->pluck('id'))
+            ->where('status', 'approved')
+            ->whereBetween('work_date', [$startOfMonth, $endOfMonth])
+            ->get()
+            ->groupBy('employee_id');
+
+        $summary = $employees->map(function ($emp) use ($startOfMonth, $endOfMonth, $monthlyExtraWorks) {
             $attendances = Attendance::where('employee_id', $emp->id)
                 ->whereBetween('attendance_date', [$startOfMonth, $endOfMonth])
                 ->get();
@@ -178,6 +185,11 @@ class ReportController extends Controller
             $totalOvertime = (float) $attendances->sum('overtime_hours');
             $totalLateMinutes = (int) $attendances->sum('late_minutes');
 
+            $empExtraWorks = $monthlyExtraWorks->get($emp->id, collect());
+            $remoteHours = (float) $empExtraWorks->where('work_type', 'remote_work')->sum('duration_hours');
+            $extraWorkHours = (float) $empExtraWorks->sum('duration_hours');
+            $grandTotalHours = round($totalHours + $extraWorkHours, 2);
+
             return [
                 'employee' => $emp,
                 'days_worked' => $daysWorked,
@@ -190,6 +202,9 @@ class ReportController extends Controller
                 'total_hours' => $totalHours,
                 'total_overtime' => $totalOvertime,
                 'total_late_minutes' => $totalLateMinutes,
+                'remote_hours' => $remoteHours,
+                'extra_work_hours' => $extraWorkHours,
+                'grand_total_hours' => $grandTotalHours,
                 'total_records' => $attendances->count(),
             ];
         });

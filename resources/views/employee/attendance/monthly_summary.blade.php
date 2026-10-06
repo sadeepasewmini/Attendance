@@ -146,7 +146,24 @@
             </div>
 
         </div>
-    </div>
+    @if(isset($totalExtraWorkHours) && $totalExtraWorkHours > 0)
+        <div class="bg-gradient-to-r from-sky-50 to-indigo-50 border border-sky-200 rounded-3xl p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
+            <div class="flex items-center gap-3.5">
+                <span class="w-10 h-10 rounded-2xl bg-sky-100 text-sky-700 flex items-center justify-center text-lg shrink-0">🏠</span>
+                <div>
+                    <h4 class="text-sm font-black text-slate-900">Approved Remote & Extra Work Recorded for {{ $parsedDate->format('F Y') }}</h4>
+                    <p class="text-xs text-slate-600 mt-0.5">
+                        You have <strong class="text-sky-800 font-mono">+{{ number_format($totalExtraWorkHours, 1) }}h</strong> of approved extra work (Remote: {{ number_format($remoteHours, 1) }}h, Overtime: {{ number_format($extraOtHours, 1) }}h).
+                        Combined Grand Total: <strong class="text-slate-950 font-mono">{{ number_format($grandTotalHoursWorked, 1) }}h</strong>
+                    </p>
+                </div>
+            </div>
+            <a href="{{ route('employee.extra-work.index', ['month' => $month]) }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold transition-all shrink-0">
+                <span>View Extra Work Ledger</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+            </a>
+        </div>
+    @endif
 
     <!-- MONTHLY COMPLETION METERS (2 PROGRESS METERS) -->
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">

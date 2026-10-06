@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Employee;
 
 use App\Http\Controllers\Controller;
 use App\Models\Attendance;
+use App\Models\ExtraWork;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 
@@ -52,7 +53,7 @@ class AttendanceController extends Controller
             abort(403, 'Employee profile not associated with this account.');
         }
 
-        $month = $request->get('month', '2026-09');
+        $month = $request->get('month', Carbon::now()->format('Y-m'));
         $parsedDate = Carbon::parse($month.'-01');
         $startOfMonth = $parsedDate->copy()->startOfMonth()->toDateString();
         $endOfMonth = $parsedDate->copy()->endOfMonth()->toDateString();
@@ -77,6 +78,15 @@ class AttendanceController extends Controller
         $totalOvertime = (float) $attendances->sum('overtime_hours');
         $totalLateMinutes = (int) $attendances->sum('late_minutes');
 
+        $extraWorks = ExtraWork::where('employee_id', $employee->id)
+            ->where('status', 'approved')
+            ->whereBetween('work_date', [$startOfMonth, $endOfMonth])
+            ->get();
+        $remoteHours = (float) $extraWorks->where('work_type', 'remote_work')->sum('duration_hours');
+        $extraOtHours = (float) $extraWorks->where('work_type', 'overtime')->sum('duration_hours');
+        $totalExtraWorkHours = round($remoteHours + $extraOtHours, 2);
+        $grandTotalHoursWorked = round($totalHoursWorked + $totalExtraWorkHours, 2);
+
         return view('employee.attendance.monthly_summary', compact(
             'employee',
             'month',
@@ -90,7 +100,11 @@ class AttendanceController extends Controller
             'daysAbsent',
             'daysLeave',
             'totalOvertime',
-            'totalLateMinutes'
+            'totalLateMinutes',
+            'remoteHours',
+            'extraOtHours',
+            'totalExtraWorkHours',
+            'grandTotalHoursWorked'
         ));
     }
 }
