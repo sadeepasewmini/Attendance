@@ -58,7 +58,20 @@
 
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1.5">Avatar Image</label>
+                    @if($staff->user->avatar && file_exists(public_path('uploads/'.$staff->user->avatar)))
+                        <div class="mb-3 p-3 bg-slate-50 rounded-2xl border border-slate-200 flex items-center gap-3">
+                            <img src="{{ asset('uploads/'.$staff->user->avatar) }}" alt="{{ $staff->user->name }}" class="w-12 h-12 rounded-xl object-cover ring-2 ring-slate-200 shadow-2xs shrink-0">
+                            <div>
+                                <p class="text-xs font-bold text-slate-800">Current Avatar</p>
+                                <label class="inline-flex items-center gap-1.5 mt-1 cursor-pointer text-xs font-bold text-rose-600 hover:text-rose-700">
+                                    <input type="checkbox" name="remove_avatar" value="1" class="rounded border-slate-300 text-rose-600 focus:ring-rose-500">
+                                    <span>Remove avatar on save</span>
+                                </label>
+                            </div>
+                        </div>
+                    @endif
                     <input type="file" name="avatar" accept="image/*" class="w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200">
+                    <p class="text-[11px] text-slate-400 mt-1">Upload a JPG, PNG or WEBP image up to 2MB to replace</p>
                 </div>
             </div>
 

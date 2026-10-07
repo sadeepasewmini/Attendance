@@ -96,11 +96,20 @@ class StaffController extends Controller
             'designation' => 'required|string|max:100',
             'status' => 'required|in:active,inactive,suspended',
             'avatar' => 'nullable|image|max:2048',
+            'remove_avatar' => 'nullable|boolean',
         ]);
 
         DB::transaction(function () use ($validated, $request, $staff) {
             $photoPath = $staff->user->avatar;
-            if ($request->hasFile('avatar')) {
+            if ($request->boolean('remove_avatar')) {
+                if ($photoPath && file_exists(public_path('uploads/'.$photoPath))) {
+                    @unlink(public_path('uploads/'.$photoPath));
+                }
+                $photoPath = null;
+            } elseif ($request->hasFile('avatar')) {
+                if ($photoPath && file_exists(public_path('uploads/'.$photoPath))) {
+                    @unlink(public_path('uploads/'.$photoPath));
+                }
                 $file = $request->file('avatar');
                 $filename = time().'_'.$file->getClientOriginalName();
                 $file->move(public_path('uploads'), $filename);
@@ -131,9 +140,25 @@ class StaffController extends Controller
         return redirect()->route('admin.staff.index')->with('success', 'Staff account updated successfully.');
     }
 
+    public function removeAvatar(Staff $staff)
+    {
+        if ($staff->user && $staff->user->avatar && file_exists(public_path('uploads/'.$staff->user->avatar))) {
+            @unlink(public_path('uploads/'.$staff->user->avatar));
+        }
+
+        if ($staff->user) {
+            $staff->user->update(['avatar' => null]);
+        }
+
+        return back()->with('success', 'Staff avatar removed successfully.');
+    }
+
     public function destroy(Staff $staff)
     {
         DB::transaction(function () use ($staff) {
+            if ($staff->user && $staff->user->avatar && file_exists(public_path('uploads/'.$staff->user->avatar))) {
+                @unlink(public_path('uploads/'.$staff->user->avatar));
+            }
             $user = $staff->user;
             $staff->delete();
             if ($user) {

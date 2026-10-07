@@ -49,9 +49,11 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
 
     // Employees Management
+    Route::post('employees/{employee}/remove-photo', [AdminEmployeeController::class, 'removePhoto'])->name('employees.removePhoto');
     Route::resource('employees', AdminEmployeeController::class);
 
     // Staff Management
+    Route::post('staff/{staff}/remove-avatar', [AdminStaffController::class, 'removeAvatar'])->name('staff.removeAvatar');
     Route::resource('staff', AdminStaffController::class);
 
     // Shifts Management
@@ -132,4 +134,5 @@ Route::middleware(['auth', 'role:employee'])->prefix('employee')->name('employee
     Route::post('/extra-work', [EmployeeExtraWorkController::class, 'store'])->name('extra-work.store');
     Route::get('/profile', [EmployeeProfileController::class, 'index'])->name('profile.index');
     Route::post('/profile', [EmployeeProfileController::class, 'update'])->name('profile.update');
+    Route::post('/profile/remove-photo', [EmployeeProfileController::class, 'removePhoto'])->name('profile.removePhoto');
 });

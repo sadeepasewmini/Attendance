@@ -8,6 +8,7 @@ use App\Models\EmployeeShift;
 use App\Models\Shift;
 use App\Models\User;
 use Carbon\Carbon;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -150,11 +151,20 @@ class EmployeeController extends Controller
             'sick_leave_quota' => 'required|integer|min:0',
             'casual_leave_quota' => 'required|integer|min:0',
             'profile_photo' => 'nullable|image|max:2048',
+            'remove_profile_photo' => 'nullable|boolean',
         ]);
 
         DB::transaction(function () use ($validated, $request, $employee) {
             $photoPath = $employee->profile_photo;
-            if ($request->hasFile('profile_photo')) {
+            if ($request->boolean('remove_profile_photo')) {
+                if ($photoPath && file_exists(public_path('uploads/'.$photoPath))) {
+                    @unlink(public_path('uploads/'.$photoPath));
+                }
+                $photoPath = null;
+            } elseif ($request->hasFile('profile_photo')) {
+                if ($photoPath && file_exists(public_path('uploads/'.$photoPath))) {
+                    @unlink(public_path('uploads/'.$photoPath));
+                }
                 $file = $request->file('profile_photo');
                 $filename = time().'_'.$file->getClientOriginalName();
                 $file->move(public_path('uploads'), $filename);
@@ -211,9 +221,26 @@ class EmployeeController extends Controller
         return redirect()->route('admin.employees.show', $employee)->with('success', 'Employee updated successfully.');
     }
 
+    public function removePhoto(Employee $employee): RedirectResponse
+    {
+        if ($employee->profile_photo && file_exists(public_path('uploads/'.$employee->profile_photo))) {
+            @unlink(public_path('uploads/'.$employee->profile_photo));
+        }
+
+        $employee->update(['profile_photo' => null]);
+        if ($employee->user) {
+            $employee->user->update(['avatar' => null]);
+        }
+
+        return back()->with('success', 'Profile photo removed successfully. Default initials avatar restored.');
+    }
+
     public function destroy(Employee $employee)
     {
         DB::transaction(function () use ($employee) {
+            if ($employee->profile_photo && file_exists(public_path('uploads/'.$employee->profile_photo))) {
+                @unlink(public_path('uploads/'.$employee->profile_photo));
+            }
             $user = $employee->user;
             $employee->delete();
             if ($user) {
