@@ -119,7 +119,7 @@ class ReportController extends Controller
     }
 
     /**
-     * End of Month Report: Total days worked & total hours worked per employee.
+     * End of Month Report: Complete Monthly Work Summary of all employees in one sheet.
      */
     public function monthly(Request $request)
     {
@@ -160,32 +160,57 @@ class ReportController extends Controller
 
         $employees = $query->orderBy('full_name')->get();
 
+        $attendancesInMonth = Attendance::whereBetween('attendance_date', [$startOfMonth, $endOfMonth])
+            ->get()
+            ->groupBy('employee_id');
+
         $extraWorksInMonth = ExtraWork::whereBetween('work_date', [$startOfMonth, $endOfMonth])
             ->get()
             ->groupBy('employee_id');
 
-        $summary = $employees->map(function ($emp) use ($startOfMonth, $endOfMonth, $extraWorksInMonth) {
-            $attendances = Attendance::where('employee_id', $emp->id)
-                ->whereBetween('attendance_date', [$startOfMonth, $endOfMonth])
-                ->get();
+        $leaveRequestsInMonth = LeaveRequest::where('status', 'approved')
+            ->where(function ($q) use ($startOfMonth, $endOfMonth) {
+                $q->whereBetween('start_date', [$startOfMonth, $endOfMonth])
+                    ->orWhereBetween('end_date', [$startOfMonth, $endOfMonth])
+                    ->orWhere(function ($sub) use ($startOfMonth, $endOfMonth) {
+                        $sub->where('start_date', '<=', $startOfMonth)
+                            ->where('end_date', '>=', $endOfMonth);
+                    });
+            })
+            ->get()
+            ->groupBy('employee_id');
+
+        $summary = $employees->map(function ($emp) use ($parsedDate, $totalWorkingDaysInMonth, $attendancesInMonth, $extraWorksInMonth, $leaveRequestsInMonth) {
+            $attendances = $attendancesInMonth->get($emp->id, collect());
+            $empExtraWorks = $extraWorksInMonth->get($emp->id, collect());
+            $empLeaves = $leaveRequestsInMonth->get($emp->id, collect());
+
+            $shift = $emp->shift;
+            $shiftDuration = $shift ? (float) $shift->expected_work_hours : 8.0;
+            if ($shiftDuration <= 0) {
+                $shiftDuration = 8.0;
+            }
+            $expectedHours = round($totalWorkingDaysInMonth * $shiftDuration, 1);
 
             $daysPresent = $attendances->where('status', 'present')->count();
             $daysLate = $attendances->where('status', 'late')->count();
             $daysHalfDay = $attendances->where('status', 'half_day')->count();
             $daysAbsent = $attendances->where('status', 'absent')->count();
-            $daysLeave = $attendances->where('status', 'leave')->count();
             $daysOff = $attendances->where('status', 'off_day')->count();
+
+            $attLeaveCount = $attendances->where('status', 'leave')->count();
+            $reqLeaveDays = (float) $empLeaves->sum('days');
+            $daysLeave = max($attLeaveCount, (int) round($reqLeaveDays));
 
             $daysWorked = $attendances->filter(function ($a) {
                 return in_array($a->status, ['present', 'late', 'half_day']) || ! is_null($a->check_in) || (float) $a->working_hours > 0;
             })->count();
 
-            $totalHours = (float) $attendances->sum('working_hours');
-            $totalOvertime = (float) $attendances->sum('overtime_hours');
+            $totalHours = round((float) $attendances->sum('working_hours'), 2);
+            $shiftOvertime = round((float) $attendances->sum('overtime_hours'), 2);
             $totalLateMinutes = (int) $attendances->sum('late_minutes');
 
             // Remote & Extra Work aggregation
-            $empExtraWorks = $extraWorksInMonth->get($emp->id, collect());
             $approvedExtraWorks = $empExtraWorks->where('status', 'approved');
             $remoteWorkHours = (float) $approvedExtraWorks->where('work_type', 'remote_work')->sum('duration_hours');
             $remoteWorkDays = $approvedExtraWorks->where('work_type', 'remote_work')->pluck('work_date')->unique()->count();
@@ -194,9 +219,93 @@ class ReportController extends Controller
             $pendingExtraHours = (float) $empExtraWorks->where('status', 'pending')->sum('duration_hours');
             $pendingExtraCount = (int) $empExtraWorks->where('status', 'pending')->count();
             $combinedTotalHours = round($totalHours + $totalApprovedExtraHours, 2);
+            $totalOvertime = round($shiftOvertime + $extraOtHours, 2);
+
+            // Detailed daily records for Section 9 Modal / Side Drawer
+            $dailyRecords = [];
+            $cur = $parsedDate->copy()->startOfMonth();
+            $end = $parsedDate->copy()->endOfMonth();
+            $attByDate = $attendances->keyBy(function ($a) {
+                return Carbon::parse($a->attendance_date)->toDateString();
+            });
+            $extraByDate = $empExtraWorks->groupBy(function ($ew) {
+                return Carbon::parse($ew->work_date)->toDateString();
+            });
+
+            while ($cur->lte($end)) {
+                $dateStr = $cur->toDateString();
+                $isWeekend = $cur->isWeekend();
+                $att = $attByDate->get($dateStr);
+                $dayExtra = $extraByDate->get($dateStr, collect());
+
+                if ($att) {
+                    $status = $att->status;
+                    $checkIn = $att->formatted_check_in;
+                    $checkOut = $att->formatted_check_out;
+                    $wHours = (float) $att->working_hours;
+                    $otHours = (float) $att->overtime_hours;
+                    $lateMin = (int) $att->late_minutes;
+                    $notes = $att->notes;
+                } elseif ($isWeekend) {
+                    $status = 'off_day';
+                    $checkIn = null;
+                    $checkOut = null;
+                    $wHours = 0;
+                    $otHours = 0;
+                    $lateMin = 0;
+                    $notes = 'Weekend Off';
+                } else {
+                    $onLeave = $empLeaves->contains(function ($lr) use ($dateStr) {
+                        return $dateStr >= Carbon::parse($lr->start_date)->toDateString()
+                            && $dateStr <= Carbon::parse($lr->end_date)->toDateString();
+                    });
+                    if ($onLeave) {
+                        $status = 'leave';
+                        $notes = 'Approved Leave';
+                    } elseif ($cur->isPast()) {
+                        $status = 'absent';
+                        $notes = 'Unexcused Absence';
+                    } else {
+                        $status = 'scheduled';
+                        $notes = 'Upcoming Scheduled Workday';
+                    }
+                    $checkIn = null;
+                    $checkOut = null;
+                    $wHours = 0;
+                    $otHours = 0;
+                    $lateMin = 0;
+                }
+
+                $dayRemote = (float) $dayExtra->where('status', 'approved')->where('work_type', 'remote_work')->sum('duration_hours');
+                $dayExtraOt = (float) $dayExtra->where('status', 'approved')->where('work_type', 'overtime')->sum('duration_hours');
+
+                $dailyRecords[] = [
+                    'date' => $dateStr,
+                    'day' => $cur->format('d'),
+                    'day_name' => $cur->format('D'),
+                    'full_date' => $cur->format('M d, Y'),
+                    'is_weekend' => $isWeekend,
+                    'status' => $status,
+                    'check_in' => $checkIn,
+                    'check_out' => $checkOut,
+                    'working_hours' => $wHours,
+                    'remote_hours' => $dayRemote,
+                    'overtime_hours' => round($otHours + $dayExtraOt, 2),
+                    'late_minutes' => $lateMin,
+                    'notes' => $notes,
+                ];
+
+                $cur->addDay();
+            }
 
             return [
                 'employee' => $emp,
+                'shift_name' => $shift ? $shift->name : 'Unassigned',
+                'shift_type' => $shift ? $shift->type : 'day',
+                'shift_time' => $shift ? "{$shift->formatted_start_time} - {$shift->formatted_end_time}" : '09:00 AM - 05:00 PM',
+                'shift_duration' => $shiftDuration,
+                'working_days' => $totalWorkingDaysInMonth,
+                'expected_hours' => $expectedHours,
                 'days_worked' => $daysWorked,
                 'days_present' => $daysPresent,
                 'days_late' => $daysLate,
@@ -205,6 +314,7 @@ class ReportController extends Controller
                 'days_leave' => $daysLeave,
                 'days_off' => $daysOff,
                 'total_hours' => $totalHours,
+                'shift_overtime' => $shiftOvertime,
                 'total_overtime' => $totalOvertime,
                 'total_late_minutes' => $totalLateMinutes,
                 'total_records' => $attendances->count(),
@@ -216,23 +326,28 @@ class ReportController extends Controller
                 'pending_extra_count' => $pendingExtraCount,
                 'combined_total_hours' => $combinedTotalHours,
                 'extra_works' => $empExtraWorks,
+                'daily_records' => $dailyRecords,
             ];
         });
 
         $totalWorkforce = $employees->count();
-        $totalCumulativeHours = $summary->sum('total_hours');
+        $totalWorkforceExpectedHours = round($summary->sum('expected_hours'), 1);
+        $totalCumulativeHours = round($summary->sum('total_hours'), 1);
         $totalDaysWorkedAll = $summary->sum('days_worked');
-        $totalOvertimeAll = $summary->sum('total_overtime');
+        $totalLateDaysAll = $summary->sum('days_late');
+        $totalAbsentDaysAll = $summary->sum('days_absent');
+        $totalLeaveDaysAll = $summary->sum('days_leave');
+        $totalOvertimeAll = round($summary->sum('total_overtime'), 1);
         $avgDaysWorked = $totalWorkforce > 0 ? round($totalDaysWorkedAll / $totalWorkforce, 1) : 0;
         $avgHoursPerEmp = $totalWorkforce > 0 ? round($totalCumulativeHours / $totalWorkforce, 1) : 0;
 
         // Workforce Extra Work Totals
-        $totalApprovedRemoteHoursAll = (float) $summary->sum('remote_work_hours');
-        $totalApprovedExtraOtHoursAll = (float) $summary->sum('extra_ot_hours');
-        $totalApprovedExtraHoursAll = (float) $summary->sum('total_approved_extra_hours');
+        $totalApprovedRemoteHoursAll = round((float) $summary->sum('remote_work_hours'), 1);
+        $totalApprovedExtraOtHoursAll = round((float) $summary->sum('extra_ot_hours'), 1);
+        $totalApprovedExtraHoursAll = round((float) $summary->sum('total_approved_extra_hours'), 1);
         $totalPendingExtraCountAll = (int) $summary->sum('pending_extra_count');
-        $totalPendingExtraHoursAll = (float) $summary->sum('pending_extra_hours');
-        $grandTotalHoursAll = round($totalCumulativeHours + $totalApprovedExtraHoursAll, 2);
+        $totalPendingExtraHoursAll = round((float) $summary->sum('pending_extra_hours'), 1);
+        $grandTotalHoursAll = round($totalCumulativeHours + $totalApprovedExtraHoursAll, 1);
         $employeesWithExtraWork = $summary->filter(fn ($r) => $r['extra_works']->isNotEmpty())->count();
 
         $shifts = Shift::all();
@@ -246,8 +361,12 @@ class ReportController extends Controller
             'summary',
             'shifts',
             'totalWorkforce',
+            'totalWorkforceExpectedHours',
             'totalCumulativeHours',
             'totalDaysWorkedAll',
+            'totalLateDaysAll',
+            'totalAbsentDaysAll',
+            'totalLeaveDaysAll',
             'totalOvertimeAll',
             'avgDaysWorked',
             'avgHoursPerEmp',
@@ -279,11 +398,24 @@ class ReportController extends Controller
             $handle = fopen('php://output', 'w');
             fwrite($handle, chr(0xEF).chr(0xBB).chr(0xBF)); // UTF-8 BOM
 
+            $daysInMonth = $parsedDate->daysInMonth;
+            $totalWorkingDaysInMonth = 0;
+            $curDate = $parsedDate->copy()->startOfMonth();
+            $endOfMonthObj = $parsedDate->copy()->endOfMonth();
+            while ($curDate->lte($endOfMonthObj)) {
+                if (! $curDate->isWeekend()) {
+                    $totalWorkingDaysInMonth++;
+                }
+                $curDate->addDay();
+            }
+
             fputcsv($handle, [
                 'Employee ID',
                 'Employee Name',
                 'Assigned Shift',
                 'Month',
+                'Working Days',
+                'Expected Hours',
                 'Days Worked',
                 'Office Hours Worked',
                 'Approved Remote Work Hours',
@@ -306,6 +438,13 @@ class ReportController extends Controller
                 $attendances = Attendance::where('employee_id', $emp->id)
                     ->whereBetween('attendance_date', [$startOfMonth, $endOfMonth])
                     ->get();
+
+                $shift = $emp->shift;
+                $shiftDuration = $shift ? (float) $shift->expected_work_hours : 8.0;
+                if ($shiftDuration <= 0) {
+                    $shiftDuration = 8.0;
+                }
+                $expectedHours = round($totalWorkingDaysInMonth * $shiftDuration, 1);
 
                 $daysWorked = $attendances->filter(function ($a) {
                     return in_array($a->status, ['present', 'late', 'half_day']) || ! is_null($a->check_in) || (float) $a->working_hours > 0;
@@ -335,6 +474,8 @@ class ReportController extends Controller
                     $emp->full_name,
                     $emp->shift ? $emp->shift->name : 'N/A',
                     $parsedDate->format('F Y'),
+                    $totalWorkingDaysInMonth,
+                    number_format($expectedHours, 1),
                     $daysWorked,
                     number_format($totalHours, 2),
                     number_format($remoteWorkHours, 2),

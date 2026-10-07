@@ -67,7 +67,7 @@ class Shift extends Model
         if ($end->lessThanOrEqualTo($start)) {
             $end->addDay();
         }
-        $totalMinutes = $end->diffInMinutes($start) - ($this->break_duration ?? 0);
+        $totalMinutes = $end->diffInMinutes($start, true) - ($this->break_duration ?? 0);
 
         return round(max(0, $totalMinutes) / 60, 2);
     }
