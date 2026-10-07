@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use Carbon\Carbon;
 use Tests\TestCase;
 
 class ExtraWorkMonthlySummaryTest extends TestCase
@@ -105,5 +106,70 @@ class ExtraWorkMonthlySummaryTest extends TestCase
         $this->assertStringContainsString('Approved Remote Work Hours', $content);
         $this->assertStringContainsString('Approved Extra OT Hours', $content);
         $this->assertStringContainsString('Combined Productive Hours', $content);
+    }
+
+    public function test_admin_dashboard_loads_cleanly(): void
+    {
+        $admin = User::where('role', 'admin')->first();
+        $this->assertNotNull($admin);
+
+        $response = $this->actingAs($admin)->get('/admin/dashboard');
+
+        $response->assertStatus(200);
+        $response->assertDontSee('Workforce Monthly Summary', false);
+        $response->assertSee('Monthly Summary', false);
+    }
+
+    public function test_staff_dashboard_displays_monthly_work_summary_for_current_month(): void
+    {
+        $staff = User::where('role', 'staff')->first();
+        if (! $staff) {
+            $staff = User::create([
+                'name' => 'Test Staff',
+                'email' => 'staff_test@attendance.com',
+                'password' => bcrypt('password'),
+                'role' => 'staff',
+            ]);
+        }
+
+        $currentMonthLabel = Carbon::now()->format('F Y');
+        $response = $this->actingAs($staff)->get('/staff/dashboard');
+
+        $response->assertStatus(200);
+        $response->assertSee('Staff Supervisory Monthly Summary', false);
+        $response->assertSee($currentMonthLabel, false);
+    }
+
+    public function test_employee_dashboard_displays_personal_monthly_work_summary_for_current_month(): void
+    {
+        $employeeUser = User::where('role', 'employee')->first();
+        $this->assertNotNull($employeeUser);
+
+        $currentMonthLabel = Carbon::now()->format('F Y');
+        $response = $this->actingAs($employeeUser)->get('/employee/dashboard');
+
+        $response->assertStatus(200);
+        $response->assertSee('My Monthly Work Summary', false);
+        $response->assertSee($currentMonthLabel, false);
+        $response->assertSee('Grand Total Productive', false);
+    }
+
+    public function test_reports_default_to_current_month_without_query_param(): void
+    {
+        $admin = User::where('role', 'admin')->first();
+        $this->assertNotNull($admin);
+
+        $employeeUser = User::where('role', 'employee')->first();
+        $this->assertNotNull($employeeUser);
+
+        $currentMonthLabel = Carbon::now()->format('F Y');
+
+        $adminResponse = $this->actingAs($admin)->get('/admin/reports/monthly');
+        $adminResponse->assertStatus(200);
+        $adminResponse->assertSee($currentMonthLabel, false);
+
+        $employeeResponse = $this->actingAs($employeeUser)->get('/employee/monthly-summary');
+        $employeeResponse->assertStatus(200);
+        $employeeResponse->assertSee($currentMonthLabel, false);
     }
 }

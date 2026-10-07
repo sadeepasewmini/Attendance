@@ -123,7 +123,7 @@ class ReportController extends Controller
      */
     public function monthly(Request $request)
     {
-        $month = $request->get('month', '2026-09');
+        $month = $request->get('month', Carbon::now()->format('Y-m'));
         $parsedDate = Carbon::parse($month.'-01');
         $startOfMonth = $parsedDate->copy()->startOfMonth()->toDateString();
         $endOfMonth = $parsedDate->copy()->endOfMonth()->toDateString();
@@ -268,7 +268,7 @@ class ReportController extends Controller
      */
     public function exportMonthly(Request $request): StreamedResponse
     {
-        $month = $request->get('month', '2026-09');
+        $month = $request->get('month', Carbon::now()->format('Y-m'));
         $parsedDate = Carbon::parse($month.'-01');
         $startOfMonth = $parsedDate->copy()->startOfMonth()->toDateString();
         $endOfMonth = $parsedDate->copy()->endOfMonth()->toDateString();

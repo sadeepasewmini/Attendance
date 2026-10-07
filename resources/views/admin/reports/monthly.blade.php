@@ -692,53 +692,6 @@
                             </tr>
                         @endforelse
                     </tbody>
-
-                    @if($summary->count() > 0)
-                        <!-- Summary Totals Footer Row -->
-                        <tfoot class="bg-slate-100/80 font-black text-slate-900 border-t-2 border-slate-300">
-                            <tr>
-                                <td class="px-6 py-4" colspan="2">
-                                    <span class="uppercase tracking-wider text-xs">Workforce Total Summary:</span>
-                                </td>
-                                <td class="px-4 py-4 text-center font-mono text-emerald-800 bg-emerald-100/50">
-                                    {{ $totalDaysWorkedAll }} Days
-                                </td>
-                                <td class="px-4 py-4 text-center font-mono text-slate-800 bg-slate-200/50">
-                                    {{ number_format($totalCumulativeHours, 1) }}h
-                                </td>
-                                <td class="px-4 py-4 text-center font-mono text-sky-900 bg-sky-100/60">
-                                    +{{ number_format($totalApprovedExtraHoursAll, 1) }}h
-                                    @if($totalPendingExtraCountAll > 0)
-                                        <span class="block text-[9px] text-amber-700 font-sans font-bold">({{ $totalPendingExtraCountAll }} pending)</span>
-                                    @endif
-                                </td>
-                                <td class="px-4 py-4 text-center font-mono text-brand-800 bg-brand-100/50">
-                                    {{ number_format($grandTotalHoursAll, 1) }}h
-                                </td>
-                                <td class="px-3 py-4 text-center font-mono text-emerald-700">
-                                    {{ $summary->sum('days_present') }}
-                                </td>
-                                <td class="px-3 py-4 text-center font-mono text-amber-700">
-                                    {{ $summary->sum('days_late') }}
-                                </td>
-                                <td class="px-3 py-4 text-center font-mono text-rose-700">
-                                    {{ $summary->sum('days_absent') }}
-                                </td>
-                                <td class="px-3 py-4 text-center font-mono text-slate-700">
-                                    {{ $summary->sum('days_off') }}
-                                </td>
-                                <td class="px-3 py-4 text-center font-mono text-blue-700">
-                                    {{ $summary->sum('days_leave') }}
-                                </td>
-                                <td class="px-3 py-4 text-center font-mono text-purple-700">
-                                    +{{ number_format($totalOvertimeAll, 1) }}h
-                                </td>
-                                <td class="no-print px-6 py-4 text-right">
-                                    <span class="text-xs text-slate-500 font-normal">{{ $totalWorkforce }} Employees</span>
-                                </td>
-                            </tr>
-                        </tfoot>
-                    @endif
                 </table>
             </div>
         </div>

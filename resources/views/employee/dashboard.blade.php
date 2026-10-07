@@ -256,6 +256,205 @@
 
     </div>
 
+    <!-- PERSONAL MONTHLY WORK SUMMARY (Dynamic Month Selection - Defaults to October) -->
+    <div class="bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-7 shadow-sm relative overflow-hidden group">
+        <div class="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-[#E4262A] via-rose-500 to-amber-500"></div>
+        
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between pb-5 border-b border-slate-100 gap-4">
+            <div>
+                <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-black uppercase tracking-wider bg-red-50 text-[#E4262A] border border-red-200">
+                        <span class="w-1.5 h-1.5 rounded-full bg-[#E4262A] animate-pulse"></span>
+                        My Monthly Work Summary
+                    </span>
+                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-slate-100 text-slate-700 border border-slate-200">
+                        <span>Active Month: <strong class="text-slate-900 font-sans">{{ $employeeMonthlySummary['label'] }}</strong></span>
+                    </span>
+                    @if($employeeMonthlySummary['month'] === \Carbon\Carbon::now()->format('Y-m'))
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            Current Month
+                        </span>
+                    @endif
+                </div>
+
+                <h3 class="text-xl font-black text-slate-900 tracking-tight font-display flex items-center gap-2">
+                    <span>Monthly Work &amp; Hours Summary &bull; {{ $employeeMonthlySummary['label'] }}</span>
+                </h3>
+                <p class="text-xs text-slate-500 mt-0.5 max-w-2xl">
+                    Your personal days worked, standard office hours, and separate remote & extra work records for {{ $employeeMonthlySummary['label'] }}.
+                </p>
+            </div>
+
+            <!-- Month Switcher & Deep Links -->
+            <div class="flex flex-wrap items-center gap-2.5">
+                <!-- Stepper Form -->
+                <form action="{{ route('employee.dashboard') }}" method="GET" class="inline-flex items-center bg-slate-50 p-1 rounded-2xl border border-slate-200 shadow-2xs">
+                    <a href="{{ route('employee.dashboard', ['month' => $employeeMonthlySummary['prev_month']]) }}" 
+                       class="p-1.5 rounded-xl text-slate-500 hover:text-slate-900 hover:bg-white transition-colors" title="Previous Month">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/></svg>
+                    </a>
+
+                    <div class="px-2">
+                        <input type="month" name="month" value="{{ $employeeMonthlySummary['month'] }}" onchange="this.form.submit()" 
+                               class="bg-transparent text-xs font-mono font-black text-slate-800 border-none focus:ring-0 cursor-pointer p-0 text-center">
+                    </div>
+
+                    <a href="{{ route('employee.dashboard', ['month' => $employeeMonthlySummary['next_month']]) }}" 
+                       class="p-1.5 rounded-xl text-slate-500 hover:text-slate-900 hover:bg-white transition-colors" title="Next Month">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
+                    </a>
+                </form>
+
+                @if($employeeMonthlySummary['month'] !== \Carbon\Carbon::now()->format('Y-m'))
+                    <a href="{{ route('employee.dashboard') }}" class="px-3 py-2 rounded-xl text-xs font-bold text-[#E4262A] bg-red-50 hover:bg-red-100 border border-red-200 transition-colors">
+                        Reset to This Month
+                    </a>
+                @endif
+
+                <a href="{{ route('employee.attendance.monthlySummary', ['month' => $employeeMonthlySummary['month']]) }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#E4262A] hover:bg-[#C91F23] text-white text-xs font-black shadow-sm shadow-red-500/20 transition-all hover:scale-105 active:scale-95">
+                    <span>Full Time Card &amp; Calendar</span>
+                    <span>&rarr;</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- 4-Stat Core Monthly Pillars -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-5">
+            <!-- Pillar 1: Days Worked -->
+            <div class="p-4.5 rounded-2xl bg-slate-50 border border-slate-200/80 hover:border-slate-300 transition-colors">
+                <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Days Worked</span>
+                    <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-white text-slate-600 border border-slate-200">
+                        {{ $employeeMonthlySummary['days_worked'] }} / {{ $employeeMonthlySummary['working_days'] }} Days
+                    </span>
+                </div>
+                <div class="mt-3">
+                    <div class="text-2xl sm:text-3xl font-black font-mono text-slate-900 tracking-tight">
+                        {{ $employeeMonthlySummary['days_worked'] }}
+                        <span class="text-xs font-sans text-slate-500 font-semibold">/ {{ $employeeMonthlySummary['working_days'] }}</span>
+                    </div>
+                    <div class="mt-2 flex items-center justify-between text-xs text-slate-500">
+                        <span>Attendance Target:</span>
+                        <span class="font-bold font-mono text-slate-800">{{ $employeeMonthlySummary['completion_pct'] }}%</span>
+                    </div>
+                    <div class="w-full bg-slate-200 rounded-full h-1.5 mt-1.5 overflow-hidden">
+                        <div class="bg-slate-800 h-1.5 rounded-full" style="width: {{ min(100, $employeeMonthlySummary['completion_pct']) }}%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pillar 2: Standard Office Hours -->
+            <div class="p-4.5 rounded-2xl bg-slate-50 border border-slate-200/80 hover:border-slate-300 transition-colors">
+                <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Office Hours</span>
+                    <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-white text-slate-600 border border-slate-200">
+                        Biometric / Check-In
+                    </span>
+                </div>
+                <div class="mt-3">
+                    <div class="text-2xl sm:text-3xl font-black font-mono text-slate-900 tracking-tight">
+                        {{ number_format($employeeMonthlySummary['office_hours'], 1) }}<span class="text-xs font-sans text-slate-500 font-semibold">h</span>
+                    </div>
+                    <div class="mt-2 flex items-center justify-between text-xs text-slate-500">
+                        <span>Shift Overtime:</span>
+                        <span class="font-bold font-mono text-purple-700">+{{ number_format($employeeMonthlySummary['overtime_hours'], 1) }}h</span>
+                    </div>
+                    <div class="w-full bg-slate-200 rounded-full h-1.5 mt-1.5 overflow-hidden">
+                        <div class="bg-emerald-600 h-1.5 rounded-full" style="width: {{ min(100, $employeeMonthlySummary['hours_pct']) }}%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pillar 3: Remote & Extra Work (Isolated Ledger) -->
+            <div class="p-4.5 rounded-2xl bg-sky-50/60 border border-sky-100 hover:border-sky-200 transition-colors">
+                <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-sky-800">Remote &amp; Extra Work</span>
+                    @if($employeeMonthlySummary['pending_extra_count'] > 0)
+                        <span class="px-2 py-0.5 rounded-md text-[10px] font-black bg-amber-100 text-amber-800 border border-amber-200 animate-pulse">
+                            {{ $employeeMonthlySummary['pending_extra_count'] }} Pending
+                        </span>
+                    @else
+                        <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-white text-sky-700 border border-sky-200">
+                            Approved Ledger
+                        </span>
+                    @endif
+                </div>
+                <div class="mt-3">
+                    <div class="text-2xl sm:text-3xl font-black font-mono text-sky-800 tracking-tight">
+                        +{{ number_format($employeeMonthlySummary['extra_hours'], 1) }}<span class="text-xs font-sans text-sky-600 font-semibold">h</span>
+                    </div>
+                    <div class="mt-2 flex items-center justify-between text-xs text-sky-700">
+                        <span>Remote: {{ number_format($employeeMonthlySummary['remote_hours'], 1) }}h</span>
+                        <span>Extra OT: {{ number_format($employeeMonthlySummary['extra_ot_hours'], 1) }}h</span>
+                    </div>
+                    <div class="w-full bg-sky-200 rounded-full h-1.5 mt-1.5 overflow-hidden">
+                        @php
+                            $extraRatio = $employeeMonthlySummary['expected_hours'] > 0 
+                                ? round(($employeeMonthlySummary['extra_hours'] / $employeeMonthlySummary['expected_hours']) * 100, 1) 
+                                : 0;
+                        @endphp
+                        <div class="bg-sky-600 h-1.5 rounded-full" style="width: {{ min(100, $extraRatio) }}%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pillar 4: Grand Total Productive Hours -->
+            <div class="p-4.5 rounded-2xl bg-red-50/50 border border-red-100 hover:border-red-200 transition-colors">
+                <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-rose-800">Grand Total Productive</span>
+                    <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-white text-[#E4262A] border border-red-200">
+                        Combined Total
+                    </span>
+                </div>
+                <div class="mt-3">
+                    <div class="text-2xl sm:text-3xl font-black font-mono text-[#E4262A] tracking-tight">
+                        {{ number_format($employeeMonthlySummary['grand_total_hours'], 1) }}<span class="text-xs font-sans text-rose-600 font-semibold">h</span>
+                    </div>
+                    <div class="mt-2 flex items-center justify-between text-xs text-slate-600">
+                        <span>Target: {{ number_format($employeeMonthlySummary['expected_hours'], 1) }}h</span>
+                        <span class="font-bold font-mono text-emerald-700">{{ $employeeMonthlySummary['grand_hours_pct'] }}%</span>
+                    </div>
+                    <div class="w-full bg-red-200 rounded-full h-1.5 mt-1.5 overflow-hidden">
+                        <div class="bg-[#E4262A] h-1.5 rounded-full" style="width: {{ min(100, $employeeMonthlySummary['grand_hours_pct']) }}%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Breakdown Footer Strip -->
+        <div class="mt-4 pt-3.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500">
+            <div class="flex flex-wrap items-center gap-3">
+                <span class="font-bold text-slate-700">Attendance Breakdown:</span>
+                <span class="inline-flex items-center gap-1 font-mono text-emerald-700 font-bold">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                    {{ $employeeMonthlySummary['days_present'] }} Present
+                </span>
+                <span class="inline-flex items-center gap-1 font-mono text-amber-700 font-bold">
+                    <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                    {{ $employeeMonthlySummary['days_late'] }} Late
+                </span>
+                <span class="inline-flex items-center gap-1 font-mono text-rose-700 font-bold">
+                    <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+                    {{ $employeeMonthlySummary['days_absent'] }} Absent
+                </span>
+                <span class="inline-flex items-center gap-1 font-mono text-sky-700 font-bold">
+                    <span class="w-2 h-2 rounded-full bg-sky-500"></span>
+                    {{ $employeeMonthlySummary['days_leave'] }} Leave
+                </span>
+                <span class="text-slate-300">|</span>
+                <span class="font-semibold text-slate-600 font-sans">
+                    Punctuality: <strong class="text-emerald-700 font-mono">{{ $employeeMonthlySummary['punctuality_rate'] }}%</strong>
+                </span>
+            </div>
+            <div>
+                <a href="{{ route('employee.attendance.monthlySummary', ['month' => $employeeMonthlySummary['month']]) }}" class="text-[#E4262A] font-bold hover:underline inline-flex items-center gap-1">
+                    <span>View Calendar Time Card &amp; Daily Breakdown</span>
+                    <span>&rarr;</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
     <!-- MY WORK: OFFICE ATTENDANCE & REMOTE / EXTRA WORK PANEL -->
     <div class="bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-7 shadow-sm">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-100 mb-5 gap-3">

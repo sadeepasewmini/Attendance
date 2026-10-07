@@ -53,7 +53,7 @@ class AttendanceController extends Controller
             abort(403, 'Employee profile not associated with this account.');
         }
 
-        $month = $request->get('month', '2026-09');
+        $month = $request->get('month', Carbon::now()->format('Y-m'));
         $parsedDate = Carbon::parse($month.'-01');
         $startOfMonth = $parsedDate->copy()->startOfMonth()->toDateString();
         $endOfMonth = $parsedDate->copy()->endOfMonth()->toDateString();
