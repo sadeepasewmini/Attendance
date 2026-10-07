@@ -138,7 +138,7 @@
         <!-- Logo & Brand Header -->
         <div class="h-24 shrink-0 flex items-center justify-between px-6 border-b border-slate-200 bg-white">
             <a href="{{ auth()->check() ? route(auth()->user()->role . '.dashboard') : '#' }}" class="flex flex-col justify-center gap-1.5 group">
-                <img src="{{ asset('images/inscript-logo-official.png') }}" alt="INSCRIPT" class="h-9.5 w-auto max-w-[195px] object-contain group-hover:scale-102 transition-transform duration-200">
+                <img src="{{ asset('images/inscript-logo-official.png') }}" alt="INSCRIPT" class="h-9 sm:h-10 w-auto max-w-[195px] object-contain group-hover:scale-102 transition-transform duration-200">
                 <div class="flex items-center gap-1.5 pl-0.5">
                     <span class="w-1.5 h-1.5 rounded-full {{ (auth()->user()->role ?? '') === 'admin' ? 'bg-[#E4262A]' : ((auth()->user()->role ?? '') === 'staff' ? 'bg-slate-700' : 'bg-emerald-500') }} animate-pulse"></span>
                     <span class="text-[9px] uppercase font-black tracking-widest px-2 py-0.5 rounded-full {{ (auth()->user()->role ?? '') === 'admin' ? 'bg-red-50 text-[#E4262A] border border-red-200' : ((auth()->user()->role ?? '') === 'staff' ? 'bg-slate-100 text-slate-700 border border-slate-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200') }}">

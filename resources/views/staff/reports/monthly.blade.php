@@ -169,106 +169,106 @@
     <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3 sm:gap-3.5">
         
         <!-- Card 1: Total Employees -->
-        <div class="bg-white p-4.5 rounded-3xl border border-slate-200/90 shadow-2xs hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300 relative overflow-hidden group">
-            <div class="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-slate-700 to-slate-900"></div>
-            <div class="flex items-center justify-between">
-                <span class="text-[10px] font-black uppercase tracking-wider text-slate-500">Total Employees</span>
-                <span class="text-base">👥</span>
+        <div class="bg-white px-3.5 py-3 pt-4 sm:px-4 sm:py-3.5 sm:pt-5 rounded-2xl border border-slate-200/90 shadow-2xs hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300 relative overflow-hidden group flex flex-col justify-between min-h-[105px]">
+            <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-slate-700 to-slate-900"></div>
+            <div class="flex items-center justify-between gap-1 mb-1">
+                <span class="text-[10px] font-black uppercase tracking-wider text-slate-500 truncate" title="Total Employees">Total Employees</span>
+                <span class="text-xs sm:text-sm shrink-0">👥</span>
             </div>
-            <div class="mt-3">
-                <span class="text-2xl sm:text-3xl font-black font-mono text-slate-900 tracking-tight">{{ $totalWorkforce }}</span>
-                <span class="block text-[10px] text-slate-400 font-semibold mt-0.5">Active Staff</span>
+            <div class="mt-auto">
+                <span class="text-2xl sm:text-3xl font-black font-mono text-slate-900 tracking-tight block truncate">{{ $totalWorkforce }}</span>
+                <span class="block text-[10px] sm:text-[11px] text-slate-400 font-semibold mt-0.5 truncate" title="Active Staff">Active Staff</span>
             </div>
         </div>
 
         <!-- Card 2: Working Days -->
-        <div class="bg-white p-4.5 rounded-3xl border border-sky-200/90 shadow-2xs hover:shadow-lg hover:shadow-sky-500/10 hover:-translate-y-0.5 transition-all duration-300 relative overflow-hidden group">
-            <div class="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-sky-500 to-cyan-400"></div>
-            <div class="flex items-center justify-between">
-                <span class="text-[10px] font-black uppercase tracking-wider text-sky-800">Working Days</span>
-                <span class="text-base">📅</span>
+        <div class="bg-white px-3.5 py-3 pt-4 sm:px-4 sm:py-3.5 sm:pt-5 rounded-2xl border border-sky-200/90 shadow-2xs hover:shadow-lg hover:shadow-sky-500/10 hover:-translate-y-0.5 transition-all duration-300 relative overflow-hidden group flex flex-col justify-between min-h-[105px]">
+            <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-sky-500 to-cyan-400"></div>
+            <div class="flex items-center justify-between gap-1 mb-1">
+                <span class="text-[10px] font-black uppercase tracking-wider text-sky-800 truncate" title="Working Days">Working Days</span>
+                <span class="text-xs sm:text-sm shrink-0">📅</span>
             </div>
-            <div class="mt-3">
-                <span class="text-2xl sm:text-3xl font-black font-mono text-sky-700 tracking-tight">{{ $totalWorkingDaysInMonth ?? 22 }}</span>
-                <span class="block text-[10px] text-sky-600/80 font-bold mt-0.5">{{ $totalWeekendDaysInMonth ?? 8 }} Weekend Off</span>
+            <div class="mt-auto">
+                <span class="text-2xl sm:text-3xl font-black font-mono text-sky-700 tracking-tight block truncate">{{ $totalWorkingDaysInMonth ?? 22 }}</span>
+                <span class="block text-[10px] sm:text-[11px] text-sky-600/90 font-bold mt-0.5 truncate" title="{{ $totalWeekendDaysInMonth ?? 8 }} Weekend Off">{{ $totalWeekendDaysInMonth ?? 8 }} Weekend Off</span>
             </div>
         </div>
 
         <!-- Card 3: Expected Hours -->
-        <div class="bg-white p-4.5 rounded-3xl border border-indigo-200/90 shadow-2xs hover:shadow-lg hover:shadow-indigo-500/10 hover:-translate-y-0.5 transition-all duration-300 relative overflow-hidden group">
-            <div class="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-indigo-500 to-blue-600"></div>
-            <div class="flex items-center justify-between">
-                <span class="text-[10px] font-black uppercase tracking-wider text-indigo-800">Expected Hours</span>
-                <span class="text-base">⏱️</span>
+        <div class="bg-white px-3.5 py-3 pt-4 sm:px-4 sm:py-3.5 sm:pt-5 rounded-2xl border border-indigo-200/90 shadow-2xs hover:shadow-lg hover:shadow-indigo-500/10 hover:-translate-y-0.5 transition-all duration-300 relative overflow-hidden group flex flex-col justify-between min-h-[105px]">
+            <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-indigo-500 to-blue-600"></div>
+            <div class="flex items-center justify-between gap-1 mb-1">
+                <span class="text-[10px] font-black uppercase tracking-wider text-indigo-800 truncate" title="Expected Hours">Expected Hours</span>
+                <span class="text-xs sm:text-sm shrink-0">⏱️</span>
             </div>
-            <div class="mt-3">
-                <span class="text-2xl sm:text-3xl font-black font-mono text-indigo-700 tracking-tight">{{ number_format($totalWorkforceExpectedHours, 0) }}h</span>
-                <span class="block text-[10px] text-indigo-600/80 font-bold mt-0.5">Org Work Target</span>
+            <div class="mt-auto">
+                <span class="text-2xl sm:text-3xl font-black font-mono text-indigo-700 tracking-tight block truncate">{{ number_format($totalWorkforceExpectedHours, 0) }}h</span>
+                <span class="block text-[10px] sm:text-[11px] text-indigo-600/90 font-bold mt-0.5 truncate" title="Org Work Target">Org Work Target</span>
             </div>
         </div>
 
         <!-- Card 4: Worked Days -->
-        <div class="bg-white p-4.5 rounded-3xl border border-emerald-200/90 shadow-2xs hover:shadow-lg hover:shadow-emerald-500/10 hover:-translate-y-0.5 transition-all duration-300 relative overflow-hidden group">
-            <div class="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-emerald-500 to-teal-400"></div>
-            <div class="flex items-center justify-between">
-                <span class="text-[10px] font-black uppercase tracking-wider text-emerald-800">Worked Days</span>
-                <span class="text-base">✅</span>
+        <div class="bg-white px-3.5 py-3 pt-4 sm:px-4 sm:py-3.5 sm:pt-5 rounded-2xl border border-emerald-200/90 shadow-2xs hover:shadow-lg hover:shadow-emerald-500/10 hover:-translate-y-0.5 transition-all duration-300 relative overflow-hidden group flex flex-col justify-between min-h-[105px]">
+            <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-emerald-500 to-teal-400"></div>
+            <div class="flex items-center justify-between gap-1 mb-1">
+                <span class="text-[10px] font-black uppercase tracking-wider text-emerald-800 truncate" title="Worked Days">Worked Days</span>
+                <span class="text-xs sm:text-sm shrink-0">✅</span>
             </div>
-            <div class="mt-3">
-                <span class="text-2xl sm:text-3xl font-black font-mono text-emerald-700 tracking-tight">{{ $totalDaysWorkedAll }}</span>
-                <span class="block text-[10px] text-emerald-600/80 font-bold mt-0.5">Cumulative Shifts</span>
+            <div class="mt-auto">
+                <span class="text-2xl sm:text-3xl font-black font-mono text-emerald-700 tracking-tight block truncate">{{ $totalDaysWorkedAll }}</span>
+                <span class="block text-[10px] sm:text-[11px] text-emerald-600/90 font-bold mt-0.5 truncate" title="Cumulative Shifts">Cumulative Shifts</span>
             </div>
         </div>
 
         <!-- Card 5: Worked Hours (Total Hours Worked) -->
-        <div class="bg-white p-4.5 rounded-3xl border border-brand-200/90 shadow-2xs hover:shadow-lg hover:shadow-brand-500/10 hover:-translate-y-0.5 transition-all duration-300 relative overflow-hidden group">
-            <div class="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-[#E4262A] to-rose-600"></div>
-            <div class="flex items-center justify-between">
-                <span class="text-[10px] font-black uppercase tracking-wider text-rose-800" title="Total Hours Worked">Worked Hours</span>
-                <span class="text-base">🏢</span>
+        <div class="bg-white px-3.5 py-3 pt-4 sm:px-4 sm:py-3.5 sm:pt-5 rounded-2xl border border-red-200/90 shadow-2xs hover:shadow-lg hover:shadow-red-500/10 hover:-translate-y-0.5 transition-all duration-300 relative overflow-hidden group flex flex-col justify-between min-h-[105px]">
+            <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-[#E4262A] to-rose-600"></div>
+            <div class="flex items-center justify-between gap-1 mb-1">
+                <span class="text-[10px] font-black uppercase tracking-wider text-rose-800 truncate" title="Worked Hours">Worked Hours</span>
+                <span class="text-xs sm:text-sm shrink-0">🏢</span>
             </div>
-            <div class="mt-3">
-                <span class="text-2xl sm:text-3xl font-black font-mono text-[#E4262A] tracking-tight">{{ number_format($totalCumulativeHours, 0) }}h</span>
-                <span class="block text-[10px] text-slate-500 font-bold mt-0.5">Total Hours Worked</span>
+            <div class="mt-auto">
+                <span class="text-2xl sm:text-3xl font-black font-mono text-[#E4262A] tracking-tight block truncate">{{ number_format($totalCumulativeHours, 0) }}h</span>
+                <span class="block text-[10px] sm:text-[11px] text-slate-500 font-bold mt-0.5 truncate" title="Total Hours Worked">Total Hours Worked</span>
             </div>
         </div>
 
         <!-- Card 6: Late Days -->
-        <div class="bg-white p-4.5 rounded-3xl border border-amber-200/90 shadow-2xs hover:shadow-lg hover:shadow-amber-500/10 hover:-translate-y-0.5 transition-all duration-300 relative overflow-hidden group">
-            <div class="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-amber-500 to-yellow-400"></div>
-            <div class="flex items-center justify-between">
-                <span class="text-[10px] font-black uppercase tracking-wider text-amber-800">Late Days</span>
-                <span class="text-base">⚠️</span>
+        <div class="bg-white px-3.5 py-3 pt-4 sm:px-4 sm:py-3.5 sm:pt-5 rounded-2xl border border-amber-200/90 shadow-2xs hover:shadow-lg hover:shadow-amber-500/10 hover:-translate-y-0.5 transition-all duration-300 relative overflow-hidden group flex flex-col justify-between min-h-[105px]">
+            <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-amber-500 to-yellow-400"></div>
+            <div class="flex items-center justify-between gap-1 mb-1">
+                <span class="text-[10px] font-black uppercase tracking-wider text-amber-800 truncate" title="Late Days">Late Days</span>
+                <span class="text-xs sm:text-sm shrink-0">⚠️</span>
             </div>
-            <div class="mt-3">
-                <span class="text-2xl sm:text-3xl font-black font-mono text-amber-700 tracking-tight">{{ $totalLateDaysAll }}</span>
-                <span class="block text-[10px] text-amber-600/80 font-bold mt-0.5">Late Clock-Ins</span>
+            <div class="mt-auto">
+                <span class="text-2xl sm:text-3xl font-black font-mono text-amber-700 tracking-tight block truncate">{{ $totalLateDaysAll }}</span>
+                <span class="block text-[10px] sm:text-[11px] text-amber-600/90 font-bold mt-0.5 truncate" title="Late Clock-Ins">Late Clock-Ins</span>
             </div>
         </div>
 
         <!-- Card 7: Absent Days -->
-        <div class="bg-white p-4.5 rounded-3xl border border-rose-200/90 shadow-2xs hover:shadow-lg hover:shadow-rose-500/10 hover:-translate-y-0.5 transition-all duration-300 relative overflow-hidden group">
-            <div class="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-rose-500 to-red-600"></div>
-            <div class="flex items-center justify-between">
-                <span class="text-[10px] font-black uppercase tracking-wider text-rose-800">Absent Days</span>
-                <span class="text-base">🔴</span>
+        <div class="bg-white px-3.5 py-3 pt-4 sm:px-4 sm:py-3.5 sm:pt-5 rounded-2xl border border-rose-200/90 shadow-2xs hover:shadow-lg hover:shadow-rose-500/10 hover:-translate-y-0.5 transition-all duration-300 relative overflow-hidden group flex flex-col justify-between min-h-[105px]">
+            <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-rose-500 to-red-600"></div>
+            <div class="flex items-center justify-between gap-1 mb-1">
+                <span class="text-[10px] font-black uppercase tracking-wider text-rose-800 truncate" title="Absent Days">Absent Days</span>
+                <span class="text-xs sm:text-sm shrink-0">🔴</span>
             </div>
-            <div class="mt-3">
-                <span class="text-2xl sm:text-3xl font-black font-mono text-rose-700 tracking-tight">{{ $totalAbsentDaysAll }}</span>
-                <span class="block text-[10px] text-rose-600/80 font-bold mt-0.5">Unexcused Misses</span>
+            <div class="mt-auto">
+                <span class="text-2xl sm:text-3xl font-black font-mono text-rose-700 tracking-tight block truncate">{{ $totalAbsentDaysAll }}</span>
+                <span class="block text-[10px] sm:text-[11px] text-rose-600/90 font-bold mt-0.5 truncate" title="Unexcused Misses">Unexcused Misses</span>
             </div>
         </div>
 
         <!-- Card 8: Leave Days -->
-        <div class="bg-white p-4.5 rounded-3xl border border-blue-200/90 shadow-2xs hover:shadow-lg hover:shadow-blue-500/10 hover:-translate-y-0.5 transition-all duration-300 relative overflow-hidden group">
-            <div class="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-blue-500 to-indigo-500"></div>
-            <div class="flex items-center justify-between">
-                <span class="text-[10px] font-black uppercase tracking-wider text-blue-800">Leave Days</span>
-                <span class="text-base">🌴</span>
+        <div class="bg-white px-3.5 py-3 pt-4 sm:px-4 sm:py-3.5 sm:pt-5 rounded-2xl border border-blue-200/90 shadow-2xs hover:shadow-lg hover:shadow-blue-500/10 hover:-translate-y-0.5 transition-all duration-300 relative overflow-hidden group flex flex-col justify-between min-h-[105px]">
+            <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-blue-500 to-indigo-500"></div>
+            <div class="flex items-center justify-between gap-1 mb-1">
+                <span class="text-[10px] font-black uppercase tracking-wider text-blue-800 truncate" title="Leave Days">Leave Days</span>
+                <span class="text-xs sm:text-sm shrink-0">🌴</span>
             </div>
-            <div class="mt-3">
-                <span class="text-2xl sm:text-3xl font-black font-mono text-blue-700 tracking-tight">{{ $totalLeaveDaysAll }}</span>
-                <span class="block text-[10px] text-blue-600/80 font-bold mt-0.5">Approved Leaves</span>
+            <div class="mt-auto">
+                <span class="text-2xl sm:text-3xl font-black font-mono text-blue-700 tracking-tight block truncate">{{ $totalLeaveDaysAll }}</span>
+                <span class="block text-[10px] sm:text-[11px] text-blue-600/90 font-bold mt-0.5 truncate" title="Approved Leaves">Approved Leaves</span>
             </div>
         </div>
 

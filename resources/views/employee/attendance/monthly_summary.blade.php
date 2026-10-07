@@ -214,7 +214,7 @@
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         
         <!-- Punctuality Index -->
-        <div class="bg-white p-4.5 rounded-2xl border border-emerald-100 shadow-xs flex items-center gap-3.5">
+        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-emerald-100 shadow-xs flex items-center gap-3.5">
             <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold text-lg">
                 🎯
             </div>
@@ -226,7 +226,7 @@
         </div>
 
         <!-- Average Daily Shift Hours -->
-        <div class="bg-white p-4.5 rounded-2xl border border-brand-100 shadow-xs flex items-center gap-3.5">
+        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-brand-100 shadow-xs flex items-center gap-3.5">
             <div class="w-11 h-11 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center font-bold text-lg">
                 ⏱️
             </div>
@@ -238,7 +238,7 @@
         </div>
 
         <!-- Shift Overtime Contribution -->
-        <div class="bg-white p-4.5 rounded-2xl border border-purple-100 shadow-xs flex items-center gap-3.5">
+        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-purple-100 shadow-xs flex items-center gap-3.5">
             <div class="w-11 h-11 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center font-bold text-lg">
                 ⚡
             </div>
@@ -250,7 +250,7 @@
         </div>
 
         <!-- Remote & Extra Work Contribution -->
-        <div class="bg-white p-4.5 rounded-2xl border border-sky-100 shadow-xs flex items-center gap-3.5">
+        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-sky-100 shadow-xs flex items-center gap-3.5">
             <div class="w-11 h-11 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center font-bold text-lg">
                 🏠
             </div>
@@ -260,7 +260,7 @@
                 <div class="flex items-center gap-1.5 mt-0.5 text-[10px]">
                     <span class="text-slate-500">{{ number_format($approvedRemoteHours, 1) }}h remote</span>
                     @if($pendingExtraCount > 0)
-                        <span class="px-1.5 py-0.2 rounded-full bg-amber-100 text-amber-900 font-bold border border-amber-300 text-[9px]">
+                        <span class="px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-900 font-bold border border-amber-300 text-[9px]">
                             ⏳ {{ $pendingExtraCount }} pending
                         </span>
                     @endif
@@ -314,7 +314,7 @@
                 <div class="flex flex-wrap items-center gap-1 mt-1 text-[10px]">
                     <span class="text-sky-800 font-bold">{{ number_format($approvedRemoteHours, 1) }}h Remote</span>
                     @if($pendingExtraCount > 0)
-                        <span class="px-1.5 py-0.2 rounded-full bg-amber-100 text-amber-900 font-bold border border-amber-300 text-[9px]">
+                        <span class="px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-900 font-bold border border-amber-300 text-[9px]">
                             ⏳ {{ $pendingExtraCount }}
                         </span>
                     @endif
