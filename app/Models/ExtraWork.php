@@ -18,6 +18,7 @@ class ExtraWork extends Model
         'employee_id',
         'attendance_id',
         'work_date',
+        'work_location',
         'work_type',
         'start_time',
         'end_time',
@@ -113,6 +114,16 @@ class ExtraWork extends Model
                 'text_color' => 'text-sky-700',
                 'bg_color' => 'bg-sky-50',
             ],
+            'night_work' => [
+                'label' => 'Night Work',
+                'icon' => '🌙',
+                'bg' => 'bg-indigo-50',
+                'text' => 'text-indigo-700',
+                'border' => 'border-indigo-200',
+                'class' => 'bg-indigo-50 text-indigo-700 border-indigo-200',
+                'text_color' => 'text-indigo-700',
+                'bg_color' => 'bg-indigo-50',
+            ],
             default => [
                 'label' => 'Overtime',
                 'icon' => '⚡',
@@ -122,6 +133,25 @@ class ExtraWork extends Model
                 'class' => 'bg-purple-50 text-purple-700 border-purple-200',
                 'text_color' => 'text-purple-700',
                 'bg_color' => 'bg-purple-50',
+            ],
+        };
+    }
+
+    /**
+     * @return array{label: string, icon: string, class: string}
+     */
+    public function getLocationBadgeAttribute(): array
+    {
+        return match ($this->work_location) {
+            'remote' => [
+                'label' => 'Remote / Home',
+                'icon' => '🏠',
+                'class' => 'bg-sky-50 text-sky-700 border-sky-200',
+            ],
+            default => [
+                'label' => 'Office',
+                'icon' => '🏢',
+                'class' => 'bg-slate-100 text-slate-700 border-slate-200',
             ],
         };
     }

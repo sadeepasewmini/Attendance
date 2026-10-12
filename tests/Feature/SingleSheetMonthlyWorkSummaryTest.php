@@ -82,9 +82,10 @@ class SingleSheetMonthlyWorkSummaryTest extends TestCase
 
         $response->assertStatus(200);
         // Check that separate columns and summary banner badges are present
-        $response->assertSee('Office Hours:');
-        $response->assertSee('Remote & Extra:');
-        $response->assertSee('Overtime:');
+        $response->assertSee('Regular Office:');
+        $response->assertSee('Overtime (OT):');
+        $response->assertSee('Night Work:');
+        $response->assertSee('Remote Work:');
     }
 
     public function test_admin_can_export_monthly_work_summary_csv(): void
@@ -102,10 +103,12 @@ class SingleSheetMonthlyWorkSummaryTest extends TestCase
         $this->assertStringContainsString('Shift', $content);
         $this->assertStringContainsString('Working Days', $content);
         $this->assertStringContainsString('Expected Hours', $content);
-        $this->assertStringContainsString('Days Worked', $content);
-        $this->assertStringContainsString('Office Hours Worked', $content);
-        $this->assertStringContainsString('Approved Remote Work Hours', $content);
-        $this->assertStringContainsString('Approved Extra OT Hours', $content);
+        $this->assertStringContainsString('Worked Days', $content);
+        $this->assertStringContainsString('Regular Office Hours', $content);
+        $this->assertStringContainsString('Overtime (OT) Hours', $content);
+        $this->assertStringContainsString('Night Work (Days)', $content);
+        $this->assertStringContainsString('Remote Work Hours', $content);
+        $this->assertStringContainsString('Combined Productive Hours', $content);
     }
 
     public function test_staff_can_view_single_sheet_monthly_work_summary_in_read_only(): void

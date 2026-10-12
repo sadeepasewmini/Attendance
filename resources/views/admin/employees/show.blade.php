@@ -17,6 +17,10 @@
                     </button>
                 </form>
             @endif
+            <a href="{{ route('admin.reports.analytics', ['employee_id' => $employee->id]) }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-red-50 hover:bg-[#E4262A] text-[#E4262A] hover:text-white text-xs font-bold transition-all shadow-2xs">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z"/></svg>
+                Attendance Analytics
+            </a>
             <a href="{{ route('admin.employees.edit', $employee) }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-all">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
                 Edit Profile

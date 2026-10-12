@@ -20,74 +20,33 @@ class AttendanceService
         Carbon $attendanceDate,
         ?Carbon $checkIn,
         ?Carbon $checkOut,
-        ?int $breakDuration = null
+        ?int $breakDuration = null,
+        string $workLocation = 'office'
     ): array {
+        $classification = app(WorkTimeClassificationService::class)->classifyInterval(
+            $attendanceDate,
+            $checkIn,
+            $checkOut,
+            $workLocation,
+            $shift,
+            $breakDuration
+        );
+
         $breakMinutes = $breakDuration !== null ? $breakDuration : ($shift->break_duration ?? 0);
 
-        // Calculate scheduled start & end timestamps
-        $scheduledStart = $attendanceDate->copy()->setTimeFromTimeString($shift->start_time);
-        $scheduledEnd = $attendanceDate->copy()->setTimeFromTimeString($shift->end_time);
-
-        if ($shift->crossesMidnight()) {
-            $scheduledEnd->addDay();
-        }
-
-        $scheduledTotalMinutes = max(0, abs($scheduledEnd->diffInMinutes($scheduledStart)) - $breakMinutes);
-        $scheduledWorkHours = round($scheduledTotalMinutes / 60, 2);
-
-        $lateMinutes = 0;
-        $earlyDepartureMinutes = 0;
-        $workingHours = 0.00;
-        $overtimeHours = 0.00;
-        $status = 'present';
-
-        if (! $checkIn) {
-            return [
-                'status' => 'absent',
-                'late_minutes' => 0,
-                'early_departure_minutes' => 0,
-                'working_hours' => 0.00,
-                'break_duration' => $breakMinutes,
-                'overtime_hours' => 0.00,
-            ];
-        }
-
-        // Late calculation (taking grace period into account)
-        $graceThreshold = $scheduledStart->copy()->addMinutes($shift->grace_period ?? 0);
-        if ($checkIn->greaterThan($graceThreshold)) {
-            $lateMinutes = (int) abs($checkIn->diffInMinutes($scheduledStart));
-            $status = 'late';
-        }
-
-        // If checked out
-        if ($checkOut) {
-            // Early departure calculation
-            if ($checkOut->lessThan($scheduledEnd)) {
-                $earlyDepartureMinutes = (int) abs($scheduledEnd->diffInMinutes($checkOut));
-            }
-
-            // Total worked minutes
-            $totalWorkedMinutes = max(0, abs($checkOut->diffInMinutes($checkIn)) - $breakMinutes);
-            $workingHours = round($totalWorkedMinutes / 60, 2);
-
-            // Overtime: hours worked beyond the scheduled shift hours
-            if ($workingHours > $scheduledWorkHours) {
-                $overtimeHours = round($workingHours - $scheduledWorkHours, 2);
-            }
-
-            // Half-day logic: worked less than half the expected shift hours
-            if ($scheduledWorkHours > 0 && $workingHours < ($scheduledWorkHours / 2)) {
-                $status = 'half_day';
-            }
-        }
-
         return [
-            'status' => $status,
-            'late_minutes' => $lateMinutes,
-            'early_departure_minutes' => $earlyDepartureMinutes,
-            'working_hours' => $workingHours,
+            'status' => $classification['status'],
+            'late_minutes' => $classification['late_minutes'],
+            'early_departure_minutes' => $classification['early_departure_minutes'],
+            'regular_hours' => $classification['regular_hours'],
+            'working_hours' => $classification['regular_hours'],
+            'overtime_hours' => $classification['overtime_hours'],
+            'night_hours' => 0.00,
+            'night_days' => $classification['night_days'] ?? 0,
+            'is_night_day' => $classification['is_night_day'] ?? false,
+            'remote_hours' => $classification['remote_hours'],
+            'total_hours' => $classification['total_hours'],
             'break_duration' => $breakMinutes,
-            'overtime_hours' => $overtimeHours,
         ];
     }
 
@@ -169,7 +128,12 @@ class AttendanceService
         $metrics = $this->calculateMetrics($shift, $shiftDate, $recordedTime, null, $shift->break_duration);
 
         $attendance->shift_id = $shift->id;
+        $attendance->work_location = $attendance->work_location ?? 'office';
         $attendance->check_in = $recordedTime;
+        $attendance->regular_hours = 0.00;
+        $attendance->working_hours = 0.00;
+        $attendance->overtime_hours = 0.00;
+        $attendance->night_hours = 0.00;
         $attendance->status = $metrics['status'];
         $attendance->late_minutes = $metrics['late_minutes'];
         $attendance->break_duration = $shift->break_duration;
@@ -184,8 +148,8 @@ class AttendanceService
     /**
      * Adjust punch-in timestamp according to company shift rules.
      * For Day Shift (09:00 - 17:00):
-     * - Tapped at or before 10:00 AM (including before 9:00 AM and 9:00-10:00 AM) => 9:00 AM
-     * - Tapped after 10:00 AM => actual punch time
+     * - Tapped before or at 9:00 AM (early arrival) => 9:00 AM
+     * - Tapped after 9:00 AM => actual punch time (preserves late arrival minutes)
      */
     public function adjustPunchInTime(Shift $shift, Carbon $shiftDate, Carbon $time): Carbon
     {
@@ -194,11 +158,11 @@ class AttendanceService
             return $time->copy();
         }
 
-        $tenAm = $shiftDate->copy()->setTime(10, 0, 0);
+        $nineAm = $shiftDate->copy()->setTime(9, 0, 0);
         $timeOnShiftDate = $shiftDate->copy()->setTime($time->hour, $time->minute, $time->second);
 
-        if ($timeOnShiftDate->lessThanOrEqualTo($tenAm)) {
-            return $shiftDate->copy()->setTime(9, 0, 0);
+        if ($timeOnShiftDate->lessThanOrEqualTo($nineAm)) {
+            return $nineAm;
         }
 
         return $timeOnShiftDate;
@@ -207,8 +171,9 @@ class AttendanceService
     /**
      * Adjust punch-out timestamp according to company shift rules.
      * For Day Shift (09:00 - 17:00):
-     * - Tapped at or after 4:00 PM (16:00) => 5:00 PM (17:00)
-     * - Tapped before 4:00 PM (< 16:00) => actual punch time
+     * - Tapped between 4:45 PM and 5:00 PM => snaps to 5:00 PM
+     * - Tapped after 5:00 PM => actual punch time (preserves Overtime and Night Work)
+     * - Tapped before 4:45 PM => actual punch time (early departure)
      */
     public function adjustPunchOutTime(Shift $shift, Carbon $shiftDate, Carbon $time): Carbon
     {
@@ -217,11 +182,12 @@ class AttendanceService
             return $time->copy();
         }
 
-        $fourPm = $shiftDate->copy()->setTime(16, 0, 0);
+        $fourFortyFivePm = $shiftDate->copy()->setTime(16, 45, 0);
+        $fivePm = $shiftDate->copy()->setTime(17, 0, 0);
         $timeOnShiftDate = $shiftDate->copy()->setTime($time->hour, $time->minute, $time->second);
 
-        if ($timeOnShiftDate->greaterThanOrEqualTo($fourPm)) {
-            return $shiftDate->copy()->setTime(17, 0, 0);
+        if ($timeOnShiftDate->greaterThanOrEqualTo($fourFortyFivePm) && $timeOnShiftDate->lessThanOrEqualTo($fivePm)) {
+            return $fivePm;
         }
 
         return $timeOnShiftDate;
@@ -273,12 +239,15 @@ class AttendanceService
             $attendanceDate,
             $checkInTime,
             $recordedTime,
-            $attendance->break_duration
+            $attendance->break_duration,
+            $attendance->work_location ?? 'office'
         );
 
         $attendance->check_out = $recordedTime;
-        $attendance->working_hours = $metrics['working_hours'];
+        $attendance->regular_hours = $metrics['regular_hours'];
+        $attendance->working_hours = $metrics['regular_hours'];
         $attendance->overtime_hours = $metrics['overtime_hours'];
+        $attendance->night_hours = $metrics['night_hours'];
         $attendance->early_departure_minutes = $metrics['early_departure_minutes'];
         $attendance->status = $metrics['status'];
         if ($notes) {
@@ -286,7 +255,7 @@ class AttendanceService
         }
         $attendance->save();
 
-        // If overtime detected, record overtime
+        // If overtime detected, record in Overtime
         if ($metrics['overtime_hours'] > 0) {
             Overtime::updateOrCreate(
                 [
@@ -295,11 +264,13 @@ class AttendanceService
                 ],
                 [
                     'shift_id' => $shift->id,
+                    'work_location' => $attendance->work_location ?? 'office',
                     'date' => $attendance->attendance_date,
-                    'regular_hours' => round(max(0, $metrics['working_hours'] - $metrics['overtime_hours']), 2),
+                    'regular_hours' => $metrics['regular_hours'],
                     'overtime_hours' => $metrics['overtime_hours'],
+                    'night_hours' => 0.00,
                     'status' => 'approved',
-                    'reason' => 'Calculated automatically from shift end',
+                    'reason' => 'Calculated automatically from shift timestamps',
                 ]
             );
         } else {
@@ -339,8 +310,10 @@ class AttendanceService
 
         // Revert check-out and reset duration metrics
         $attendance->check_out = null;
+        $attendance->regular_hours = 0.00;
         $attendance->working_hours = 0.00;
         $attendance->overtime_hours = 0.00;
+        $attendance->night_hours = 0.00;
         $attendance->early_departure_minutes = 0;
 
         // Re-evaluate arrival status (late vs present)

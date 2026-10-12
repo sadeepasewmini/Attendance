@@ -73,6 +73,7 @@
                     <option value="">All Work Types</option>
                     <option value="remote_work" {{ request('work_type') === 'remote_work' ? 'selected' : '' }}>🏠 Remote Work</option>
                     <option value="overtime" {{ request('work_type') === 'overtime' ? 'selected' : '' }}>⚡ Overtime</option>
+                    <option value="night_work" {{ request('work_type') === 'night_work' ? 'selected' : '' }}>🌙 Night Work</option>
                 </select>
             </div>
 
@@ -309,18 +310,27 @@
                     </select>
                 </div>
 
-                <!-- Date & Work Type -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <!-- Date, Work Location & Work Type -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
                         <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Work Date *</label>
                         <input type="date" name="work_date" value="{{ date('Y-m-d') }}" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:bg-white focus:ring-2 focus:ring-red-500/20">
                     </div>
 
                     <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Location *</label>
+                        <select name="work_location" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:bg-white focus:ring-2 focus:ring-red-500/20">
+                            <option value="office">🏢 Physical Office</option>
+                            <option value="remote">🏠 Remote / Home</option>
+                        </select>
+                    </div>
+
+                    <div>
                         <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Work Type *</label>
                         <select name="work_type" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:bg-white focus:ring-2 focus:ring-red-500/20">
                             <option value="remote_work">🏠 Remote Work</option>
-                            <option value="overtime">⚡ Overtime</option>
+                            <option value="overtime">⚡ Overtime (5-7 PM)</option>
+                            <option value="night_work">🌙 Night Work (7PM+)</option>
                         </select>
                     </div>
                 </div>

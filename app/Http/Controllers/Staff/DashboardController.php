@@ -5,15 +5,15 @@ namespace App\Http\Controllers\Staff;
 use App\Http\Controllers\Controller;
 use App\Models\Attendance;
 use App\Models\Employee;
-use App\Models\ExtraWork;
 use App\Models\LeaveRequest;
 use App\Services\AttendanceService;
+use App\Services\WorkTimeClassificationService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 
 class DashboardController extends Controller
 {
-    public function index(Request $request, AttendanceService $attendanceService)
+    public function index(Request $request, AttendanceService $attendanceService, WorkTimeClassificationService $classificationService)
     {
         $today = Carbon::today();
         $attendanceService->ensureDailyAttendanceRecords($today);
@@ -97,69 +97,7 @@ class DashboardController extends Controller
 
         // Active Month for Monthly Work Summary on Dashboard (defaults to current month, e.g. October)
         $selectedMonth = $request->get('month', $today->format('Y-m'));
-        $parsedMonth = Carbon::parse($selectedMonth.'-01');
-        $startOfMonth = $parsedMonth->copy()->startOfMonth()->toDateString();
-        $endOfMonth = $parsedMonth->copy()->endOfMonth()->toDateString();
-
-        // Month working days (Mon-Fri)
-        $monthWorkingDays = 0;
-        $monthWeekendDays = 0;
-        $curMDate = $parsedMonth->copy()->startOfMonth();
-        $endMDateObj = $parsedMonth->copy()->endOfMonth();
-        while ($curMDate->lte($endMDateObj)) {
-            if ($curMDate->isWeekend()) {
-                $monthWeekendDays++;
-            } else {
-                $monthWorkingDays++;
-            }
-            $curMDate->addDay();
-        }
-
-        $monthAttendances = Attendance::whereBetween('attendance_date', [$startOfMonth, $endOfMonth])->get();
-        $monthDaysWorked = $monthAttendances->filter(function ($a) {
-            return in_array($a->status, ['present', 'late', 'half_day']) || ! is_null($a->check_in) || (float) $a->working_hours > 0;
-        })->count();
-        $monthOfficeHours = (float) $monthAttendances->sum('working_hours');
-        $monthOvertimeHours = (float) $monthAttendances->sum('overtime_hours');
-        $monthPresent = $monthAttendances->where('status', 'present')->count();
-        $monthLate = $monthAttendances->where('status', 'late')->count();
-        $monthAbsent = $monthAttendances->where('status', 'absent')->count();
-        $monthLeave = $monthAttendances->where('status', 'leave')->count();
-
-        // Extra & Remote Work in Month
-        $monthExtraWorks = ExtraWork::whereBetween('work_date', [$startOfMonth, $endOfMonth])->get();
-        $monthRemoteHours = (float) $monthExtraWorks->where('status', 'approved')->where('work_type', 'remote_work')->sum('duration_hours');
-        $monthExtraOtHours = (float) $monthExtraWorks->where('status', 'approved')->where('work_type', 'overtime')->sum('duration_hours');
-        $monthApprovedExtraHours = $monthRemoteHours + $monthExtraOtHours;
-        $monthPendingExtraCount = $monthExtraWorks->where('status', 'pending')->count();
-        $monthGrandTotalHours = $monthOfficeHours + $monthApprovedExtraHours;
-
-        $workforceCapacity = max(1, $totalEmployees * $monthWorkingDays);
-        $monthAttendanceRate = round(($monthDaysWorked / $workforceCapacity) * 100, 1);
-        $monthPunctualityRate = $monthDaysWorked > 0 ? round(($monthPresent / $monthDaysWorked) * 100, 1) : 0;
-
-        $dashboardMonthlySummary = [
-            'month' => $selectedMonth,
-            'label' => $parsedMonth->format('F Y'),
-            'prev_month' => $parsedMonth->copy()->subMonth()->format('Y-m'),
-            'next_month' => $parsedMonth->copy()->addMonth()->format('Y-m'),
-            'working_days' => $monthWorkingDays,
-            'weekend_days' => $monthWeekendDays,
-            'days_worked' => $monthDaysWorked,
-            'office_hours' => $monthOfficeHours,
-            'remote_hours' => $monthRemoteHours,
-            'extra_ot_hours' => $monthExtraOtHours,
-            'extra_hours' => $monthApprovedExtraHours,
-            'pending_extra_count' => $monthPendingExtraCount,
-            'grand_total_hours' => $monthGrandTotalHours,
-            'overtime_hours' => $monthOvertimeHours,
-            'present_count' => $monthPresent,
-            'late_count' => $monthLate,
-            'absent_count' => $monthAbsent,
-            'leave_count' => $monthLeave,
-            'attendance_rate' => $monthAttendanceRate,
-            'punctuality_rate' => $monthPunctualityRate,
-        ];
+        $dashboardMonthlySummary = $classificationService->getDashboardMonthlySummary($selectedMonth);
 
         return view('staff.dashboard', compact(
             'period',

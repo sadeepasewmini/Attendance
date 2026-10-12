@@ -1,0 +1,854 @@
+<x-app-layout>
+    <x-slot name="header">Employee Attendance Analytics</x-slot>
+
+<div class="space-y-8 pb-12" x-data="employeeAnalyticsApp()">
+
+    <!-- PRINT STYLED HEADER -->
+    <div class="hidden print:block mb-6 border-b-2 border-slate-900 pb-4">
+        <div class="flex items-center justify-between">
+            <div>
+                <h1 class="text-2xl font-black text-slate-900 font-display">INSCRIPT (PVT) LTD</h1>
+                <p class="text-xs text-slate-600 font-medium">Employee Attendance Analytics &amp; Monthly Breakdown</p>
+            </div>
+            <div class="text-right">
+                <p class="text-sm font-bold text-slate-900">{{ $selectedEmployee?->full_name }} ({{ $selectedEmployee?->employee_id }})</p>
+                <p class="text-xs text-slate-600">{{ $analytics['month_name'] ?? $monthStr }}</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 1. TOP HEADER & EXECUTIVE ACTION BAR -->
+    <div class="no-print flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-3xl border border-slate-200 shadow-2xs">
+        <div class="space-y-1">
+            <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-lg bg-red-100 text-[#E4262A] text-[11px] font-black uppercase tracking-wider">
+                    Executive Analytics
+                </span>
+                <span class="text-xs font-semibold text-slate-400">&bull;</span>
+                <span class="text-xs font-bold text-slate-600">Strict Work Time Classification</span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight font-display flex items-center gap-2">
+                <span>Employee Attendance Analytics</span>
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-500 font-medium">
+                Deep-dive monthly breakdown of regular office work, overtime, remote work, leave, late arrivals, and night work.
+            </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+            <a href="{{ route('admin.reports.monthly', ['month' => $monthStr]) }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                <span>Workforce Sheet</span>
+            </a>
+            <button type="button" onclick="window.print()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition-colors shadow-2xs">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                <span>Print Report</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- 2. FILTER & SELECTION TOOLBAR (SECTION 1) -->
+    <div class="no-print bg-white p-5 sm:p-6 rounded-3xl border border-slate-200/90 shadow-2xs space-y-4">
+        <form method="GET" action="{{ route('admin.reports.analytics') }}" id="analyticsFilterForm" class="space-y-4">
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 sm:gap-4 items-end">
+                
+                <!-- 1. Search Employee -->
+                <div class="lg:col-span-3 space-y-1.5">
+                    <label for="search" class="text-xs font-black uppercase tracking-wider text-slate-600 block">
+                        Search Employee
+                    </label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                        </span>
+                        <input type="text" 
+                               name="search" 
+                               id="search" 
+                               value="{{ $search }}" 
+                               placeholder="Type name or ID..." 
+                               class="w-full pl-9 pr-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-medium focus:ring-2 focus:ring-[#E4262A] focus:border-[#E4262A] outline-hidden transition-all bg-slate-50/50">
+                    </div>
+                </div>
+
+                <!-- 2. Employee Dropdown -->
+                <div class="lg:col-span-3 space-y-1.5">
+                    <label for="employee_id" class="text-xs font-black uppercase tracking-wider text-slate-600 block">
+                        Select Employee <span class="text-[#E4262A]">*</span>
+                    </label>
+                    <select name="employee_id" 
+                            id="employee_id" 
+                            onchange="document.getElementById('analyticsFilterForm').submit()"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-900 focus:ring-2 focus:ring-[#E4262A] focus:border-[#E4262A] outline-hidden transition-all bg-white">
+                        @foreach($employees as $emp)
+                            <option value="{{ $emp->id }}" {{ $selectedEmployee && $selectedEmployee->id === $emp->id ? 'selected' : '' }}>
+                                {{ $emp->full_name }} ({{ $emp->employee_id }})
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <!-- 3. Month Selector -->
+                <div class="lg:col-span-2 space-y-1.5">
+                    <label for="month" class="text-xs font-black uppercase tracking-wider text-slate-600 block">
+                        Month
+                    </label>
+                    <select name="month" 
+                            id="month" 
+                            onchange="document.getElementById('analyticsFilterForm').submit()"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-900 focus:ring-2 focus:ring-[#E4262A] focus:border-[#E4262A] outline-hidden transition-all bg-white">
+                        @foreach($availableMonths as $m)
+                            <option value="{{ $m['value'] }}" {{ (int)$m['value'] === $monthNum ? 'selected' : '' }}>
+                                {{ $m['name'] }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <!-- 4. Year Selector -->
+                <div class="lg:col-span-2 space-y-1.5">
+                    <label for="year" class="text-xs font-black uppercase tracking-wider text-slate-600 block">
+                        Year
+                    </label>
+                    <select name="year" 
+                            id="year" 
+                            onchange="document.getElementById('analyticsFilterForm').submit()"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-900 focus:ring-2 focus:ring-[#E4262A] focus:border-[#E4262A] outline-hidden transition-all bg-white">
+                        @foreach($availableYears as $y)
+                            <option value="{{ $y }}" {{ $y === $year ? 'selected' : '' }}>
+                                {{ $y }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <!-- 5. Actions: Apply & Reset -->
+                <div class="lg:col-span-2 flex items-center gap-2">
+                    <button type="submit" class="flex-1 py-2.5 px-3 rounded-xl bg-[#E4262A] hover:bg-[#c71d21] text-white font-bold text-xs transition-colors shadow-xs">
+                        Filter
+                    </button>
+                    <a href="{{ route('admin.reports.analytics') }}" 
+                       title="Reset Filters to Current Month" 
+                       class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-900 font-bold text-xs transition-colors"
+                       aria-label="Reset Filters">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                    </a>
+                </div>
+
+            </div>
+
+            <!-- Quick Month Step Navigators -->
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100 text-xs">
+                <div class="flex items-center gap-2">
+                    <span class="text-slate-400 font-semibold">Quick Month Navigation:</span>
+                    <a href="{{ route('admin.reports.analytics', ['employee_id' => $selectedEmployee?->id, 'month' => $analytics['prev_month'] ?? '']) }}" 
+                       class="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold transition-colors">
+                        &larr; Previous Month
+                    </a>
+                    <a href="{{ route('admin.reports.analytics', ['employee_id' => $selectedEmployee?->id, 'month' => $analytics['next_month'] ?? '']) }}" 
+                       class="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold transition-colors">
+                        Next Month &rarr;
+                    </a>
+                </div>
+
+                <div class="flex items-center gap-2 text-slate-500 font-medium">
+                    <span>Active Employees Filtered: <strong class="text-slate-900 font-mono">{{ $employees->count() }}</strong></span>
+                </div>
+            </div>
+
+        </form>
+    </div>
+
+    @if($selectedEmployee && $analytics)
+
+        <!-- 3. SELECTED EMPLOYEE PROFILE BANNER -->
+        <div class="bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 text-white p-6 sm:p-7 rounded-3xl border border-slate-800 shadow-xl relative overflow-hidden">
+            <div class="absolute -right-8 -bottom-8 w-64 h-64 bg-[#E4262A]/15 rounded-full blur-3xl pointer-events-none"></div>
+
+            <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+                
+                <!-- Left Employee Info -->
+                <div class="flex items-center gap-4 sm:gap-5">
+                    <div class="relative">
+                        <img src="{{ $selectedEmployee->avatar_url }}" alt="{{ $selectedEmployee->full_name }}" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover ring-4 ring-white/10 shadow-lg">
+                        <span class="absolute -bottom-1 -right-1 px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider {{ $selectedEmployee->status === 'active' ? 'bg-emerald-500 text-white' : 'bg-slate-500 text-white' }}">
+                            {{ $selectedEmployee->status }}
+                        </span>
+                    </div>
+
+                    <div class="space-y-1">
+                        <div class="flex items-center gap-2">
+                            <span class="px-2.5 py-0.5 rounded-md bg-white/15 text-white text-[11px] font-mono font-bold">
+                                {{ $selectedEmployee->employee_id }}
+                            </span>
+                            <span class="text-slate-400 text-xs font-semibold">&bull;</span>
+                            <span class="text-slate-300 text-xs font-medium">{{ $selectedEmployee->job_position }}</span>
+                        </div>
+                        <h2 class="text-xl sm:text-2xl font-black tracking-tight text-white font-display">
+                            {{ $selectedEmployee->full_name }}
+                        </h2>
+                        <div class="flex flex-wrap items-center gap-3 text-xs text-slate-300 font-medium">
+                            <span class="flex items-center gap-1">
+                                <span class="text-amber-400">☀️</span>
+                                <span>Shift: <strong class="text-white">{{ $selectedEmployee->shift?->name ?? 'Default Office' }}</strong> ({{ $selectedEmployee->shift?->formatted_start_time ?? '09:00 AM' }} - {{ $selectedEmployee->shift?->formatted_end_time ?? '05:00 PM' }})</span>
+                            </span>
+                            <span class="text-slate-500">&bull;</span>
+                            <span class="text-slate-400">Target Month: <strong class="text-white font-bold">{{ $analytics['month_name'] }}</strong></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Attendance Percentage Pulse (Section 11) -->
+                <div class="bg-white/10 backdrop-blur-md px-5 py-4 sm:px-6 sm:py-5 rounded-2xl border border-white/15 flex items-center gap-5 sm:gap-6 shrink-0">
+                    <div class="text-right">
+                        <span class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-300">
+                            Overall Attendance
+                        </span>
+                        <div class="flex items-baseline justify-end gap-1 mt-0.5">
+                            <span class="text-3xl sm:text-4xl font-black font-mono tracking-tight text-white">
+                                {{ number_format($analytics['attendance_percentage'], 2) }}%
+                            </span>
+                        </div>
+                        <span class="block text-[11px] text-slate-300 font-medium mt-0.5">
+                            {{ number_format($analytics['regular_office']['hours'], 1) }}h / {{ number_format($analytics['expected_regular_hours'], 1) }}h expected
+                        </span>
+                    </div>
+
+                    <!-- Circular / Radial Progress Badge -->
+                    <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl flex items-center justify-center font-mono font-black text-lg border-2 {{ $analytics['attendance_percentage'] >= 90 ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400' : ($analytics['attendance_percentage'] >= 75 ? 'bg-amber-500/20 text-amber-300 border-amber-400' : 'bg-rose-500/20 text-rose-300 border-rose-400') }}">
+                        {{ round($analytics['attendance_percentage']) }}%
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- 4. SIX KPI CARDS (SECTION 10) -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5 sm:gap-4">
+            
+            <!-- Card 1 — Regular Office -->
+            <div class="bg-white p-4 rounded-2xl border border-slate-200/90 shadow-2xs hover:shadow-md transition-all flex flex-col justify-between relative overflow-hidden group">
+                <div class="absolute top-0 inset-x-0 h-1 bg-slate-900"></div>
+                <div class="flex items-center justify-between gap-1 mb-1.5">
+                    <span class="text-[10px] font-black uppercase tracking-wider text-slate-700 truncate" title="Regular Office">Regular Office</span>
+                    <span class="text-sm shrink-0">🏢</span>
+                </div>
+                <div>
+                    <span class="text-2xl font-black font-mono text-slate-900 tracking-tight block">
+                        {{ $analytics['regular_office']['days'] }} <span class="text-xs font-bold font-sans text-slate-500">{{ $analytics['regular_office']['days'] === 1 ? 'Day' : 'Days' }}</span>
+                    </span>
+                    <div class="flex items-center justify-between text-xs font-bold mt-1 text-slate-700">
+                        <span class="font-mono">{{ number_format($analytics['regular_office']['hours'], 1) }}h</span>
+                        <span class="px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-900 text-[10px] font-black">{{ $analytics['regular_office']['percentage'] }}%</span>
+                    </div>
+                </div>
+                <div class="mt-2 pt-2 border-t border-slate-100 text-[10px] text-slate-400 font-medium truncate" title="9:00 AM – 5:00 PM Office Only">
+                    9 AM – 5 PM Office
+                </div>
+            </div>
+
+            <!-- Card 2 — Overtime -->
+            <div class="bg-white p-4 rounded-2xl border border-purple-200/90 shadow-2xs hover:shadow-md transition-all flex flex-col justify-between relative overflow-hidden group">
+                <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-purple-600 to-indigo-600"></div>
+                <div class="flex items-center justify-between gap-1 mb-1.5">
+                    <span class="text-[10px] font-black uppercase tracking-wider text-purple-900 truncate" title="Overtime">Overtime</span>
+                    <span class="text-sm shrink-0">⚡</span>
+                </div>
+                <div>
+                    <span class="text-2xl font-black font-mono text-purple-700 tracking-tight block">
+                        {{ $analytics['overtime']['days'] }} <span class="text-xs font-bold font-sans text-purple-500">{{ $analytics['overtime']['days'] === 1 ? 'Day' : 'Days' }}</span>
+                    </span>
+                    <div class="flex items-center justify-between text-xs font-bold mt-1 text-purple-800">
+                        <span class="font-mono">{{ number_format($analytics['overtime']['hours'], 1) }}h</span>
+                        <span class="px-1.5 py-0.5 rounded-md bg-purple-100 text-purple-900 text-[10px] font-black">{{ $analytics['overtime']['percentage'] }}%</span>
+                    </div>
+                </div>
+                <div class="mt-2 pt-2 border-t border-purple-100 text-[10px] text-purple-600/80 font-medium truncate" title="5:00 PM – 7:00 PM Office Only">
+                    Office After 5 PM
+                </div>
+            </div>
+
+            <!-- Card 3 — Remote Work -->
+            <div class="bg-white p-4 rounded-2xl border border-sky-200/90 shadow-2xs hover:shadow-md transition-all flex flex-col justify-between relative overflow-hidden group">
+                <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-sky-500 to-blue-500"></div>
+                <div class="flex items-center justify-between gap-1 mb-1.5">
+                    <span class="text-[10px] font-black uppercase tracking-wider text-sky-900 truncate" title="Remote Work">Remote Work</span>
+                    <span class="text-sm shrink-0">🏠</span>
+                </div>
+                <div>
+                    <span class="text-2xl font-black font-mono text-sky-700 tracking-tight block">
+                        {{ $analytics['remote_work']['days'] }} <span class="text-xs font-bold font-sans text-sky-500">{{ $analytics['remote_work']['days'] === 1 ? 'Day' : 'Days' }}</span>
+                    </span>
+                    <div class="flex items-center justify-between text-xs font-bold mt-1 text-sky-800">
+                        <span class="font-mono">{{ number_format($analytics['remote_work']['hours'], 1) }}h</span>
+                        <span class="px-1.5 py-0.5 rounded-md bg-sky-100 text-sky-900 text-[10px] font-black">{{ $analytics['remote_work']['percentage'] }}%</span>
+                    </div>
+                </div>
+                <div class="mt-2 pt-2 border-t border-sky-100 text-[10px] text-sky-600/80 font-medium truncate" title="Home/Remote after 5 PM">
+                    Home / Remote Work
+                </div>
+            </div>
+
+            <!-- Card 4 — Leave -->
+            <div class="bg-white p-4 rounded-2xl border border-blue-200/90 shadow-2xs hover:shadow-md transition-all flex flex-col justify-between relative overflow-hidden group">
+                <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-blue-500 to-indigo-500"></div>
+                <div class="flex items-center justify-between gap-1 mb-1.5">
+                    <span class="text-[10px] font-black uppercase tracking-wider text-blue-900 truncate" title="Approved Leave">Leave</span>
+                    <span class="text-sm shrink-0">🌴</span>
+                </div>
+                <div>
+                    <span class="text-2xl font-black font-mono text-blue-700 tracking-tight block">
+                        {{ $analytics['leave']['days'] }} <span class="text-xs font-bold font-sans text-blue-500">{{ $analytics['leave']['days'] === 1 ? 'Day' : 'Days' }}</span>
+                    </span>
+                    <div class="flex items-center justify-between text-xs font-bold mt-1 text-blue-800">
+                        <span class="text-slate-400 font-mono">&mdash;</span>
+                        <span class="px-1.5 py-0.5 rounded-md bg-blue-100 text-blue-900 text-[10px] font-black">{{ $analytics['leave']['percentage'] }}%</span>
+                    </div>
+                </div>
+                <div class="mt-2 pt-2 border-t border-blue-100 text-[10px] text-blue-600/80 font-medium truncate" title="Approved Leaves Excluded from Absent">
+                    Approved Absence
+                </div>
+            </div>
+
+            <!-- Card 5 — Late Attendance -->
+            <div class="bg-white p-4 rounded-2xl border border-amber-200/90 shadow-2xs hover:shadow-md transition-all flex flex-col justify-between relative overflow-hidden group">
+                <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-amber-500 to-orange-500"></div>
+                <div class="flex items-center justify-between gap-1 mb-1.5">
+                    <span class="text-[10px] font-black uppercase tracking-wider text-amber-900 truncate" title="Late Attendance">Late</span>
+                    <span class="text-sm shrink-0">⏰</span>
+                </div>
+                <div>
+                    <span class="text-2xl font-black font-mono text-amber-700 tracking-tight block">
+                        {{ $analytics['late']['days'] }} <span class="text-xs font-bold font-sans text-amber-500">{{ $analytics['late']['days'] === 1 ? 'Day' : 'Days' }}</span>
+                    </span>
+                    <div class="flex items-center justify-between text-xs font-bold mt-1 text-amber-800">
+                        <span class="font-mono text-[11px]">{{ $analytics['late']['total_minutes'] }} mins</span>
+                        <span class="px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-900 text-[10px] font-black">{{ number_format($analytics['late']['percentage'], 2) }}%</span>
+                    </div>
+                </div>
+                <div class="mt-2 pt-2 border-t border-amber-100 text-[10px] text-amber-600/80 font-medium truncate" title="Status flag only - Does not shift 5 PM window">
+                    Flag only &bull; No OT shift
+                </div>
+            </div>
+
+            <!-- Card 6 — Night Work (Section 4 & 10: Days ONLY, NEVER Hours!) -->
+            <div class="bg-white p-4 rounded-2xl border border-indigo-200/90 shadow-2xs hover:shadow-md transition-all flex flex-col justify-between relative overflow-hidden group">
+                <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-indigo-600 to-purple-800"></div>
+                <div class="flex items-center justify-between gap-1 mb-1.5">
+                    <span class="text-[10px] font-black uppercase tracking-wider text-indigo-900 truncate" title="Night Work Days">Night Work</span>
+                    <span class="text-sm shrink-0">🌙</span>
+                </div>
+                <div>
+                    <span class="text-2xl font-black font-mono text-indigo-700 tracking-tight block">
+                        {{ $analytics['night_work']['days'] }} <span class="text-xs font-bold font-sans text-indigo-500">{{ $analytics['night_work']['days'] === 1 ? 'Day' : 'Days' }}</span>
+                    </span>
+                    <div class="flex items-center justify-between text-xs font-bold mt-1 text-indigo-800">
+                        <span class="text-[11px] text-slate-400 font-medium italic">Hours: N/A</span>
+                        <span class="px-1.5 py-0.5 rounded-md bg-indigo-100 text-indigo-900 text-[10px] font-black">Days only</span>
+                    </div>
+                </div>
+                <div class="mt-2 pt-2 border-t border-indigo-100 text-[10px] text-indigo-600/80 font-medium truncate" title="Office after 7:00 PM • Max 1 Night Work Day per date">
+                    Office After 7 PM
+                </div>
+            </div>
+
+        </div>
+
+        <!-- 5. MONTHLY WORK & ATTENDANCE BREAKDOWN (SECTION 8, 9, 10, 15) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            
+            <!-- Left Chart & Table Card (8 Cols) -->
+            <div class="lg:col-span-7 bg-white p-6 sm:p-7 rounded-3xl border border-slate-200/90 shadow-2xs space-y-6">
+                
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-100">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-[#E4262A]"></span>
+                            <h3 class="text-lg font-black text-slate-900 tracking-tight font-display">
+                                Monthly Work &amp; Attendance Breakdown
+                            </h3>
+                        </div>
+                        <p class="text-xs text-slate-500 font-medium mt-0.5">
+                            Mutually exclusive proportions: Regular Office + Overtime + Remote Work + Leave
+                        </p>
+                    </div>
+                    <span class="px-3 py-1 rounded-xl bg-slate-100 text-slate-800 font-bold text-xs">
+                        {{ $analytics['month_name'] }}
+                    </span>
+                </div>
+
+                <!-- Interactive Donut / Pie Chart with Center Stats -->
+                <div class="flex flex-col md:flex-row items-center justify-center gap-8 py-2">
+                    
+                    <div class="relative w-64 h-64 sm:w-72 sm:h-72 shrink-0">
+                        <canvas id="monthlyBreakdownChart"></canvas>
+                        
+                        <!-- Center Cutout Label -->
+                        <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center">
+                            <span class="text-[10px] font-black uppercase tracking-wider text-slate-400">Total Accounted</span>
+                            <span class="text-2xl font-black font-mono text-slate-900 tracking-tight">
+                                {{ number_format($analytics['total_accounted_units'], 1) }}h
+                            </span>
+                            <span class="text-[11px] font-bold text-slate-500 mt-0.5">
+                                {{ $analytics['working_days'] }} Workdays
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Side Chart Summary Mini Pills -->
+                    <div class="space-y-3 w-full md:w-auto text-xs font-semibold">
+                        <div class="flex items-center justify-between gap-4 p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                            <div class="flex items-center gap-2">
+                                <span class="w-3 h-3 rounded-md bg-slate-900 shrink-0"></span>
+                                <span class="text-slate-800 font-bold">Regular Office</span>
+                            </div>
+                            <span class="font-mono text-slate-900 font-black">{{ $analytics['regular_office']['percentage'] }}%</span>
+                        </div>
+
+                        <div class="flex items-center justify-between gap-4 p-2.5 rounded-xl bg-purple-50/60 border border-purple-100">
+                            <div class="flex items-center gap-2">
+                                <span class="w-3 h-3 rounded-md bg-purple-600 shrink-0"></span>
+                                <span class="text-purple-900 font-bold">Overtime</span>
+                            </div>
+                            <span class="font-mono text-purple-700 font-black">{{ $analytics['overtime']['percentage'] }}%</span>
+                        </div>
+
+                        <div class="flex items-center justify-between gap-4 p-2.5 rounded-xl bg-sky-50/60 border border-sky-100">
+                            <div class="flex items-center gap-2">
+                                <span class="w-3 h-3 rounded-md bg-sky-600 shrink-0"></span>
+                                <span class="text-sky-900 font-bold">Remote Work</span>
+                            </div>
+                            <span class="font-mono text-sky-700 font-black">{{ $analytics['remote_work']['percentage'] }}%</span>
+                        </div>
+
+                        <div class="flex items-center justify-between gap-4 p-2.5 rounded-xl bg-blue-50/60 border border-blue-100">
+                            <div class="flex items-center gap-2">
+                                <span class="w-3 h-3 rounded-md bg-blue-600 shrink-0"></span>
+                                <span class="text-blue-900 font-bold">Leave</span>
+                            </div>
+                            <span class="font-mono text-blue-700 font-black">{{ $analytics['leave']['percentage'] }}%</span>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- SECTION 8 BREAKDOWN TABLE (EXACT SECTION 8 TABLE LAYOUT) -->
+                <div class="overflow-x-auto rounded-2xl border border-slate-200">
+                    <table class="w-full text-left text-xs border-collapse">
+                        <thead class="bg-slate-50 text-slate-700 font-black uppercase tracking-wider border-b border-slate-200">
+                            <tr>
+                                <th class="px-4 py-3 text-left">Category</th>
+                                <th class="px-4 py-3 text-center">Days</th>
+                                <th class="px-4 py-3 text-center">Hours</th>
+                                <th class="px-4 py-3 text-center">Percentage</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 font-medium">
+                            <tr class="hover:bg-slate-50/50 transition-colors">
+                                <td class="px-4 py-3 font-bold text-slate-900 flex items-center gap-2">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-slate-900"></span>
+                                    <span>Regular Office Work</span>
+                                </td>
+                                <td class="px-4 py-3 text-center font-mono font-bold text-slate-700">{{ $analytics['regular_office']['days'] }}</td>
+                                <td class="px-4 py-3 text-center font-mono font-bold text-slate-900">{{ number_format($analytics['regular_office']['hours'], 1) }}h</td>
+                                <td class="px-4 py-3 text-center font-mono font-black text-slate-900">
+                                    <span class="px-2 py-0.5 rounded-md bg-slate-100">{{ $analytics['regular_office']['percentage'] }}%</span>
+                                </td>
+                            </tr>
+                            <tr class="hover:bg-purple-50/30 transition-colors">
+                                <td class="px-4 py-3 font-bold text-purple-950 flex items-center gap-2">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-purple-600"></span>
+                                    <span>Overtime</span>
+                                </td>
+                                <td class="px-4 py-3 text-center font-mono font-bold text-purple-800">{{ $analytics['overtime']['days'] }}</td>
+                                <td class="px-4 py-3 text-center font-mono font-bold text-purple-900">{{ number_format($analytics['overtime']['hours'], 1) }}h</td>
+                                <td class="px-4 py-3 text-center font-mono font-black text-purple-900">
+                                    <span class="px-2 py-0.5 rounded-md bg-purple-100 text-purple-900">{{ $analytics['overtime']['percentage'] }}%</span>
+                                </td>
+                            </tr>
+                            <tr class="hover:bg-sky-50/30 transition-colors">
+                                <td class="px-4 py-3 font-bold text-sky-950 flex items-center gap-2">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-sky-600"></span>
+                                    <span>Remote Work</span>
+                                </td>
+                                <td class="px-4 py-3 text-center font-mono font-bold text-sky-800">{{ $analytics['remote_work']['days'] }}</td>
+                                <td class="px-4 py-3 text-center font-mono font-bold text-sky-900">{{ number_format($analytics['remote_work']['hours'], 1) }}h</td>
+                                <td class="px-4 py-3 text-center font-mono font-black text-sky-900">
+                                    <span class="px-2 py-0.5 rounded-md bg-sky-100 text-sky-900">{{ $analytics['remote_work']['percentage'] }}%</span>
+                                </td>
+                            </tr>
+                            <tr class="hover:bg-blue-50/30 transition-colors">
+                                <td class="px-4 py-3 font-bold text-blue-950 flex items-center gap-2">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
+                                    <span>Leave</span>
+                                </td>
+                                <td class="px-4 py-3 text-center font-mono font-bold text-blue-800">{{ $analytics['leave']['days'] }}</td>
+                                <td class="px-4 py-3 text-center text-slate-400 font-mono">&mdash;</td>
+                                <td class="px-4 py-3 text-center font-mono font-black text-blue-900">
+                                    <span class="px-2 py-0.5 rounded-md bg-blue-100 text-blue-900">{{ $analytics['leave']['percentage'] }}%</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+
+            <!-- Right Supplementary Insights & Invariant Callouts (5 Cols) -->
+            <div class="lg:col-span-5 space-y-5">
+                
+                <!-- SECTION 9 SEPARATE KPI METRICS CALLOUTS -->
+                <div class="bg-white p-6 rounded-3xl border border-slate-200/90 shadow-2xs space-y-4">
+                    <h4 class="text-xs font-black uppercase tracking-wider text-slate-400 flex items-center gap-2">
+                        <span>Distinct Metric Callouts</span>
+                        <span class="h-px bg-slate-200 flex-1"></span>
+                    </h4>
+
+                    <!-- Late Days Card -->
+                    <div class="p-4 rounded-2xl bg-amber-50/70 border border-amber-200 flex items-center justify-between gap-4">
+                        <div class="space-y-0.5">
+                            <span class="text-xs font-black uppercase tracking-wider text-amber-900 flex items-center gap-1.5">
+                                <span>⏰</span>
+                                <span>Late Attendance</span>
+                            </span>
+                            <p class="text-[11px] text-amber-800 font-medium">
+                                {{ $analytics['late']['days'] }} late days out of {{ $analytics['working_days'] }} scheduled workdays.
+                            </p>
+                        </div>
+                        <div class="text-right shrink-0">
+                            <span class="text-2xl font-black font-mono text-amber-800">{{ $analytics['late']['days'] }}</span>
+                            <span class="block text-[10px] font-bold text-amber-700 font-mono">{{ number_format($analytics['late']['percentage'], 2) }}%</span>
+                        </div>
+                    </div>
+
+                    <!-- Night Work Days Card (CRITICAL: NEVER DISPLAY HOURS) -->
+                    <div class="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-200 flex items-center justify-between gap-4">
+                        <div class="space-y-0.5">
+                            <span class="text-xs font-black uppercase tracking-wider text-indigo-900 flex items-center gap-1.5">
+                                <span>🌙</span>
+                                <span>Night Work Days</span>
+                            </span>
+                            <p class="text-[11px] text-indigo-800 font-medium">
+                                Work at office after 7:00 PM (max 1 night day per shift date).
+                            </p>
+                        </div>
+                        <div class="text-right shrink-0">
+                            <span class="text-2xl font-black font-mono text-indigo-800">{{ $analytics['night_work']['days'] }}</span>
+                            <span class="block text-[10px] font-bold text-indigo-600 font-mono">Hours: N/A</span>
+                        </div>
+                    </div>
+
+                    <!-- Absent Days Card -->
+                    <div class="p-4 rounded-2xl bg-rose-50/70 border border-rose-200 flex items-center justify-between gap-4">
+                        <div class="space-y-0.5">
+                            <span class="text-xs font-black uppercase tracking-wider text-rose-900 flex items-center gap-1.5">
+                                <span>🔴</span>
+                                <span>Absent Days</span>
+                            </span>
+                            <p class="text-[11px] text-rose-800 font-medium">
+                                Unexcused workday misses (approved leaves excluded).
+                            </p>
+                        </div>
+                        <div class="text-right shrink-0">
+                            <span class="text-2xl font-black font-mono text-rose-800">{{ $analytics['absent_days'] }}</span>
+                            <span class="block text-[10px] font-bold text-rose-600">Unexcused</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- WORK TIME CLASSIFICATION RULES AUDIT BOX -->
+                <div class="bg-slate-900 text-white p-6 rounded-3xl border border-slate-800 shadow-xl space-y-4">
+                    <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+                        <h4 class="text-xs font-black uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
+                            <span>⚡</span>
+                            <span>Enforced System Rules</span>
+                        </h4>
+                        <span class="px-2 py-0.5 rounded text-[10px] font-mono bg-emerald-950 text-emerald-400 border border-emerald-800">
+                            Zero Double-Counting
+                        </span>
+                    </div>
+
+                    <div class="space-y-2.5 text-xs text-slate-300">
+                        <div class="flex items-start gap-2.5">
+                            <span class="text-emerald-400 shrink-0 font-bold">&check;</span>
+                            <span><strong>9:00 AM &ndash; 5:00 PM:</strong> Exclusively Regular Office Work. Overtime &amp; remote work never inflate regular hours.</span>
+                        </div>
+                        <div class="flex items-start gap-2.5">
+                            <span class="text-emerald-400 shrink-0 font-bold">&check;</span>
+                            <span><strong>Late arrival:</strong> Flagged as late, does NOT shift 5:00 PM regular end time to compensate.</span>
+                        </div>
+                        <div class="flex items-start gap-2.5">
+                            <span class="text-emerald-400 shrink-0 font-bold">&check;</span>
+                            <span><strong>Office after 5 PM:</strong> Separated into Overtime (5-7 PM) and Night Work (after 7 PM).</span>
+                        </div>
+                        <div class="flex items-start gap-2.5">
+                            <span class="text-emerald-400 shrink-0 font-bold">&check;</span>
+                            <span><strong>Home after 5 PM:</strong> Strictly Remote Work. Home work after 7 PM is Remote Work, never Night Work.</span>
+                        </div>
+                        <div class="flex items-start gap-2.5">
+                            <span class="text-emerald-400 shrink-0 font-bold">&check;</span>
+                            <span><strong>Night Work:</strong> Counted strictly as <strong>Days</strong>, never as hours. Max 1 day per date.</span>
+                        </div>
+                    </div>
+
+                    @if($analytics['pending_extra']['count'] > 0)
+                        <div class="pt-3 border-t border-slate-800 flex items-center justify-between text-xs">
+                            <span class="text-amber-400 font-bold">Pending Review:</span>
+                            <a href="{{ route('admin.extra-work.index') }}" class="px-2.5 py-1 rounded-lg bg-amber-400/20 text-amber-300 hover:bg-amber-400/30 font-bold transition-colors">
+                                ⏳ {{ $analytics['pending_extra']['count'] }} Request(s) Awaiting Approval &rarr;
+                            </a>
+                        </div>
+                    @endif
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- 6. DAY-BY-DAY ATTENDANCE LEDGER / AUDIT MATRIX -->
+        <div class="bg-white p-6 sm:p-7 rounded-3xl border border-slate-200/90 shadow-2xs space-y-4">
+            
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+                <div>
+                    <h3 class="text-base font-black text-slate-900 tracking-tight font-display flex items-center gap-2">
+                        <span>Daily Attendance &amp; Classification Ledger</span>
+                        <span class="text-xs font-mono font-bold text-slate-400">({{ count($analytics['daily_records']) }} Days)</span>
+                    </h3>
+                    <p class="text-xs text-slate-500 font-medium mt-0.5">
+                        Audit each date's punch times, classification window, overtime, night work flag, and remote hours.
+                    </p>
+                </div>
+
+                <div class="flex items-center gap-2 text-xs">
+                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 font-bold border border-emerald-200">
+                        Present
+                    </span>
+                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 font-bold border border-amber-200">
+                        Late
+                    </span>
+                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-800 font-bold border border-indigo-200">
+                        🌙 Night Work Day
+                    </span>
+                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-50 text-blue-800 font-bold border border-blue-200">
+                        Leave
+                    </span>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto max-h-[600px] rounded-2xl border border-slate-200">
+                <table class="w-full text-left text-xs border-collapse">
+                    <thead class="sticky top-0 z-10 bg-slate-100 text-slate-700 font-black uppercase tracking-wider border-b border-slate-200 shadow-2xs">
+                        <tr>
+                            <th class="px-4 py-3.5 text-center min-w-[60px]">Day</th>
+                            <th class="px-4 py-3.5 min-w-[130px]">Date</th>
+                            <th class="px-4 py-3.5 text-center min-w-[100px]">Status</th>
+                            <th class="px-4 py-3.5 text-center min-w-[100px]">Check-In</th>
+                            <th class="px-4 py-3.5 text-center min-w-[100px]">Check-Out</th>
+                            <th class="px-4 py-3.5 text-center min-w-[100px] bg-slate-200/50">Regular Office</th>
+                            <th class="px-4 py-3.5 text-center min-w-[90px] bg-purple-50/80 text-purple-950">Overtime</th>
+                            <th class="px-4 py-3.5 text-center min-w-[120px] bg-indigo-50/80 text-indigo-950">Night Work Day</th>
+                            <th class="px-4 py-3.5 text-center min-w-[90px] bg-sky-50/80 text-sky-950">Remote</th>
+                            <th class="px-4 py-3.5 text-center min-w-[90px] bg-slate-900 text-white">Total</th>
+                            <th class="px-4 py-3.5 min-w-[160px]">Notes / Flags</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 font-medium">
+                        @foreach($analytics['daily_records'] as $day)
+                            <tr class="hover:bg-red-50/20 transition-colors {{ $day['is_weekend'] ? 'bg-slate-50/60 text-slate-400' : '' }}">
+                                
+                                <!-- Day Num -->
+                                <td class="px-4 py-3 text-center font-mono font-bold text-slate-600">
+                                    {{ sprintf('%02d', $day['day']) }}
+                                </td>
+
+                                <!-- Date & Day Name -->
+                                <td class="px-4 py-3">
+                                    <div class="font-bold text-slate-900">{{ $day['full_date'] }}</div>
+                                    <div class="text-[10px] text-slate-400 font-semibold">{{ $day['day_name'] }}</div>
+                                </td>
+
+                                <!-- Status Badge -->
+                                <td class="px-4 py-3 text-center">
+                                    @if($day['status'] === 'present')
+                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 text-emerald-800 border border-emerald-200">
+                                            Present
+                                        </span>
+                                    @elseif($day['status'] === 'late')
+                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-100 text-amber-900 border border-amber-200">
+                                            Late ({{ $day['late_minutes'] }}m)
+                                        </span>
+                                    @elseif($day['status'] === 'half_day')
+                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-orange-100 text-orange-900 border border-orange-200">
+                                            Half Day
+                                        </span>
+                                    @elseif($day['status'] === 'leave')
+                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-blue-100 text-blue-800 border border-blue-200">
+                                            Leave
+                                        </span>
+                                    @elseif($day['status'] === 'off_day')
+                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-slate-100 text-slate-500 border border-slate-200">
+                                            Off Day
+                                        </span>
+                                    @elseif($day['status'] === 'absent')
+                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-100 text-rose-800 border border-rose-200">
+                                            Absent
+                                        </span>
+                                    @else
+                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-400">
+                                            Scheduled
+                                        </span>
+                                    @endif
+                                </td>
+
+                                <!-- Check In -->
+                                <td class="px-4 py-3 text-center font-mono">
+                                    {{ $day['check_in'] ?? '—' }}
+                                </td>
+
+                                <!-- Check Out -->
+                                <td class="px-4 py-3 text-center font-mono">
+                                    {{ $day['check_out'] ?? '—' }}
+                                </td>
+
+                                <!-- Regular Office Hours -->
+                                <td class="px-4 py-3 text-center font-mono font-bold bg-slate-100/40 text-slate-900">
+                                    {{ $day['regular_hours'] > 0 ? number_format($day['regular_hours'], 2).'h' : '—' }}
+                                </td>
+
+                                <!-- Overtime Hours -->
+                                <td class="px-4 py-3 text-center font-mono font-bold bg-purple-50/40 text-purple-900">
+                                    {{ $day['overtime_hours'] > 0 ? '+'.number_format($day['overtime_hours'], 2).'h' : '—' }}
+                                </td>
+
+                                <!-- Night Work Flag (SECTION 4: 1 NIGHT WORK DAY FLAG, NO HOURS) -->
+                                <td class="px-4 py-3 text-center font-mono bg-indigo-50/40">
+                                    @if($day['is_night_work_day'])
+                                        <span class="px-2.5 py-1 rounded-xl bg-indigo-600 text-white text-[11px] font-black inline-flex items-center gap-1 shadow-2xs">
+                                            <span>🌙</span>
+                                            <span>1 Night Day</span>
+                                        </span>
+                                    @else
+                                        <span class="text-slate-300">&mdash;</span>
+                                    @endif
+                                </td>
+
+                                <!-- Remote Hours -->
+                                <td class="px-4 py-3 text-center font-mono font-bold bg-sky-50/40 text-sky-900">
+                                    {{ $day['remote_hours'] > 0 ? '+'.number_format($day['remote_hours'], 2).'h' : '—' }}
+                                </td>
+
+                                <!-- Total Day Hours -->
+                                <td class="px-4 py-3 text-center font-mono font-black bg-slate-900 text-white">
+                                    {{ $day['total_hours'] > 0 ? number_format($day['total_hours'], 2).'h' : '—' }}
+                                </td>
+
+                                <!-- Notes -->
+                                <td class="px-4 py-3 text-slate-500 text-[11px]">
+                                    <div class="truncate max-w-[200px]" title="{{ $day['notes'] ?? '' }}">
+                                        {{ $day['notes'] ?? '—' }}
+                                    </div>
+                                </td>
+
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+
+    @else
+        <!-- EMPTY STATE -->
+        <div class="bg-white p-12 rounded-3xl border border-slate-200 text-center max-w-md mx-auto space-y-3">
+            <div class="w-16 h-16 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto text-2xl">
+                👤
+            </div>
+            <h3 class="text-lg font-black text-slate-800 font-display">No Employee Selected</h3>
+            <p class="text-xs text-slate-500">
+                Please select an active employee and month from the toolbar above to view their comprehensive attendance analytics.
+            </p>
+        </div>
+    @endif
+
+</div>
+
+<!-- CHART.JS INITIALIZATION & ALPINE APP -->
+<script>
+    function employeeAnalyticsApp() {
+        return {
+            chartInstance: null,
+            init() {
+                @if($selectedEmployee && $analytics)
+                    this.initChart();
+                @endif
+            },
+            initChart() {
+                const ctx = document.getElementById('monthlyBreakdownChart');
+                if (!ctx) return;
+
+                const chartConfigData = @json($analytics['chart'] ?? null);
+                if (!chartConfigData) return;
+
+                if (this.chartInstance) {
+                    this.chartInstance.destroy();
+                }
+
+                this.chartInstance = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: chartConfigData.labels,
+                        datasets: [{
+                            data: chartConfigData.data,
+                            backgroundColor: chartConfigData.colors,
+                            hoverBackgroundColor: chartConfigData.hover_colors,
+                            borderColor: '#ffffff',
+                            borderWidth: 3,
+                            hoverOffset: 6,
+                            cutout: '72%',
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        animation: {
+                            animateRotate: true,
+                            animateScale: true,
+                            duration: 1000,
+                            easing: 'easeOutQuart'
+                        },
+                        plugins: {
+                            legend: {
+                                display: false
+                            },
+                            tooltip: {
+                                backgroundColor: '#0f172a',
+                                titleFont: { size: 13, weight: 'bold', family: "'Outfit', sans-serif" },
+                                bodyFont: { size: 12, family: "'Plus Jakarta Sans', sans-serif" },
+                                padding: 12,
+                                cornerRadius: 12,
+                                displayColors: true,
+                                callbacks: {
+                                    label: function(context) {
+                                        const idx = context.dataIndex;
+                                        const category = chartConfigData.labels[idx];
+                                        const days = chartConfigData.days[idx];
+                                        const hours = chartConfigData.hours_display[idx];
+                                        const pct = chartConfigData.percentages[idx];
+
+                                        return [
+                                            `Category: ${category}`,
+                                            `Days: ${days}`,
+                                            `Hours: ${hours}`,
+                                            `Percentage: ${pct}%`
+                                        ];
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+        };
+    }
+</script>
+</x-app-layout>

@@ -44,6 +44,10 @@ class ExtraWorkController extends Controller
                 ->where('status', 'approved')
                 ->where('work_type', 'overtime')
                 ->sum('duration_hours'),
+            'approved_night_hours' => (float) ExtraWork::where('employee_id', $employee->id)
+                ->where('status', 'approved')
+                ->where('work_type', 'night_work')
+                ->sum('duration_hours'),
             'total_approved_hours' => (float) ExtraWork::where('employee_id', $employee->id)
                 ->where('status', 'approved')
                 ->sum('duration_hours'),
@@ -61,7 +65,8 @@ class ExtraWorkController extends Controller
 
         $validated = $request->validate([
             'work_date' => 'required|date|before_or_equal:today',
-            'work_type' => 'required|in:remote_work,overtime',
+            'work_type' => 'required|in:remote_work,overtime,night_work',
+            'work_location' => 'nullable|in:office,remote',
             'start_time' => 'required',
             'end_time' => 'required',
             'reason' => 'required|string|max:1000',
@@ -73,6 +78,14 @@ class ExtraWorkController extends Controller
             return back()->withErrors(['end_time' => 'End time must be different from start time to record work duration.'])->withInput();
         }
 
+        $workLocation = $validated['work_location'] ?? ($validated['work_type'] === 'remote_work' ? 'remote' : 'office');
+        $workType = $validated['work_type'];
+
+        // Strict classification rule: Any work from Home/Remote is classified as remote_work
+        if ($workLocation === 'remote') {
+            $workType = 'remote_work';
+        }
+
         // Link with office attendance record if one exists on that date
         $attendance = Attendance::where('employee_id', $employee->id)
             ->whereDate('attendance_date', $validated['work_date'])
@@ -82,7 +95,8 @@ class ExtraWorkController extends Controller
             'employee_id' => $employee->id,
             'attendance_id' => $attendance?->id,
             'work_date' => $validated['work_date'],
-            'work_type' => $validated['work_type'],
+            'work_type' => $workType,
+            'work_location' => $workLocation,
             'start_time' => $validated['start_time'],
             'end_time' => $validated['end_time'],
             'duration_hours' => $duration,

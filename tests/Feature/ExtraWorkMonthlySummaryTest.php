@@ -101,10 +101,11 @@ class ExtraWorkMonthlySummaryTest extends TestCase
 
         $response = $this->actingAs($admin)->get(route('admin.reports.monthly.export', ['month' => '2026-09']));
         $response->assertStatus(200);
-        $response->assertHeader('content-type', 'text/csv; charset=UTF-8');
         $content = $response->streamedContent();
-        $this->assertStringContainsString('Approved Remote Work Hours', $content);
-        $this->assertStringContainsString('Approved Extra OT Hours', $content);
+        $this->assertStringContainsString('Regular Office Hours', $content);
+        $this->assertStringContainsString('Overtime (OT) Hours', $content);
+        $this->assertStringContainsString('Night Work (Days)', $content);
+        $this->assertStringContainsString('Remote Work Hours', $content);
         $this->assertStringContainsString('Combined Productive Hours', $content);
     }
 

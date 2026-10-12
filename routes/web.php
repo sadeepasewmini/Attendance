@@ -82,6 +82,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('reports', [AdminReportController::class, 'index'])->name('reports.index');
     Route::get('reports/monthly', [AdminReportController::class, 'monthly'])->name('reports.monthly');
     Route::get('reports/monthly/export', [AdminReportController::class, 'exportMonthly'])->name('reports.monthly.export');
+    Route::get('reports/analytics', [AdminReportController::class, 'employeeAnalytics'])->name('reports.analytics');
     Route::get('reports/export', [AdminReportController::class, 'export'])->name('reports.export');
 
     // Settings

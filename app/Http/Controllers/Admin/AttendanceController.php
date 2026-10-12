@@ -111,12 +111,15 @@ class AttendanceController extends Controller
         $att = Attendance::create([
             'employee_id' => $employee->id,
             'shift_id' => $shift->id,
+            'work_location' => $request->get('work_location', 'office'),
             'attendance_date' => $attendanceDate->toDateString(),
             'check_in' => $checkIn,
             'check_out' => $checkOut,
-            'working_hours' => $metrics['working_hours'],
+            'regular_hours' => $metrics['regular_hours'],
+            'working_hours' => $metrics['regular_hours'],
             'break_duration' => $metrics['break_duration'],
             'overtime_hours' => $metrics['overtime_hours'],
+            'night_hours' => $metrics['night_hours'],
             'status' => $metrics['status'],
             'late_minutes' => $metrics['late_minutes'],
             'early_departure_minutes' => $metrics['early_departure_minutes'],
@@ -129,9 +132,11 @@ class AttendanceController extends Controller
                 ['employee_id' => $employee->id, 'attendance_id' => $att->id],
                 [
                     'shift_id' => $shift->id,
+                    'work_location' => $att->work_location ?? 'office',
                     'date' => $attendanceDate->toDateString(),
-                    'regular_hours' => round(max(0, $metrics['working_hours'] - $metrics['overtime_hours']), 2),
+                    'regular_hours' => $metrics['regular_hours'],
                     'overtime_hours' => $metrics['overtime_hours'],
+                    'night_hours' => 0.00,
                     'status' => 'approved',
                     'actioned_by' => auth()->id(),
                 ]
@@ -159,6 +164,7 @@ class AttendanceController extends Controller
             'break_duration' => 'nullable|integer|min:0',
             'notes' => 'nullable|string|max:500',
             'recalculate' => 'nullable|boolean',
+            'work_location' => 'nullable|in:office,remote',
         ]);
 
         $shift = Shift::findOrFail($validated['shift_id']);
@@ -166,30 +172,38 @@ class AttendanceController extends Controller
         $checkIn = ! empty($validated['check_in']) ? Carbon::parse($validated['check_in']) : null;
         $checkOut = ! empty($validated['check_out']) ? Carbon::parse($validated['check_out']) : null;
         $breakMinutes = $validated['break_duration'] ?? $attendance->break_duration;
+        $workLocation = $request->get('work_location', $attendance->work_location ?? 'office');
 
-        if ($request->boolean('recalculate') && $checkIn) {
-            $metrics = $this->attendanceService->calculateMetrics($shift, $attendanceDate, $checkIn, $checkOut, $breakMinutes);
+        if ($checkIn) {
+            $metrics = $this->attendanceService->calculateMetrics($shift, $attendanceDate, $checkIn, $checkOut, $breakMinutes, $workLocation);
             $status = $metrics['status'];
-            $workingHours = $metrics['working_hours'];
+            $regularHours = $metrics['regular_hours'];
+            $workingHours = $metrics['regular_hours'];
             $overtimeHours = $metrics['overtime_hours'];
+            $nightHours = $metrics['night_hours'];
             $lateMinutes = $metrics['late_minutes'];
             $earlyDeparture = $metrics['early_departure_minutes'];
         } else {
             $status = $validated['status'];
-            $workingHours = $checkIn && $checkOut ? round(max(0, $checkOut->diffInMinutes($checkIn) - $breakMinutes) / 60, 2) : 0.00;
-            $overtimeHours = max(0, $workingHours - $shift->expected_work_hours);
-            $lateMinutes = $attendance->late_minutes;
-            $earlyDeparture = $attendance->early_departure_minutes;
+            $regularHours = 0.00;
+            $workingHours = 0.00;
+            $overtimeHours = 0.00;
+            $nightHours = 0.00;
+            $lateMinutes = 0;
+            $earlyDeparture = 0;
         }
 
         $attendance->update([
             'shift_id' => $shift->id,
+            'work_location' => $workLocation,
             'check_in' => $checkIn,
             'check_out' => $checkOut,
             'status' => $status,
             'break_duration' => $breakMinutes,
+            'regular_hours' => $regularHours,
             'working_hours' => $workingHours,
             'overtime_hours' => $overtimeHours,
+            'night_hours' => $nightHours,
             'late_minutes' => $lateMinutes,
             'early_departure_minutes' => $earlyDeparture,
             'notes' => $validated['notes'] ?? null,
@@ -200,9 +214,11 @@ class AttendanceController extends Controller
                 ['employee_id' => $attendance->employee_id, 'attendance_id' => $attendance->id],
                 [
                     'shift_id' => $shift->id,
+                    'work_location' => $workLocation,
                     'date' => $attendance->attendance_date,
-                    'regular_hours' => round(max(0, $workingHours - $overtimeHours), 2),
+                    'regular_hours' => $regularHours,
                     'overtime_hours' => $overtimeHours,
+                    'night_hours' => 0.00,
                     'status' => 'approved',
                     'actioned_by' => auth()->id(),
                 ]
@@ -339,8 +355,10 @@ class AttendanceController extends Controller
             'status' => $status,
             'late_minutes' => $lateMinutes,
             'early_departure_minutes' => $earlyDeparture,
+            'regular_hours' => $metrics['regular_hours'] ?? $attendance->regular_hours,
             'working_hours' => $workingHours,
             'overtime_hours' => $overtimeHours,
+            'night_hours' => $metrics['night_hours'] ?? $attendance->night_hours,
             'break_duration' => $breakDuration,
         ]);
 

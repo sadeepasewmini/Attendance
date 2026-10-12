@@ -19,34 +19,7 @@ class PunchTimeRulesTest extends TestCase
         $this->attendanceService = app(AttendanceService::class);
     }
 
-    public function test_punch_in_between_9am_and_10am_records_as_9am(): void
-    {
-        $employee = Employee::where('full_name', 'Ravindu')->first();
-        $shift = $employee->shift;
-        $testDate = Carbon::parse('2026-10-15');
-
-        // Test 09:00 AM
-        $time900 = $testDate->copy()->setTime(9, 0, 0);
-        $adjusted900 = $this->attendanceService->adjustPunchInTime($shift, $testDate, $time900);
-        $this->assertEquals('09:00:00', $adjusted900->format('H:i:s'));
-
-        // Test 09:25 AM
-        $time925 = $testDate->copy()->setTime(9, 25, 0);
-        $adjusted925 = $this->attendanceService->adjustPunchInTime($shift, $testDate, $time925);
-        $this->assertEquals('09:00:00', $adjusted925->format('H:i:s'));
-
-        // Test 09:59 AM
-        $time959 = $testDate->copy()->setTime(9, 59, 30);
-        $adjusted959 = $this->attendanceService->adjustPunchInTime($shift, $testDate, $time959);
-        $this->assertEquals('09:00:00', $adjusted959->format('H:i:s'));
-
-        // Test 10:00 AM exactly
-        $time1000 = $testDate->copy()->setTime(10, 0, 0);
-        $adjusted1000 = $this->attendanceService->adjustPunchInTime($shift, $testDate, $time1000);
-        $this->assertEquals('09:00:00', $adjusted1000->format('H:i:s'));
-    }
-
-    public function test_punch_in_before_9am_records_as_9am(): void
+    public function test_punch_in_before_or_at_9am_records_as_9am(): void
     {
         $employee = Employee::where('full_name', 'Ravindu')->first();
         $shift = $employee->shift;
@@ -61,45 +34,48 @@ class PunchTimeRulesTest extends TestCase
         $time855 = $testDate->copy()->setTime(8, 55, 0);
         $adjusted855 = $this->attendanceService->adjustPunchInTime($shift, $testDate, $time855);
         $this->assertEquals('09:00:00', $adjusted855->format('H:i:s'));
+
+        // Test 09:00 AM exactly
+        $time900 = $testDate->copy()->setTime(9, 0, 0);
+        $adjusted900 = $this->attendanceService->adjustPunchInTime($shift, $testDate, $time900);
+        $this->assertEquals('09:00:00', $adjusted900->format('H:i:s'));
     }
 
-    public function test_punch_in_after_10am_records_actual_time_and_marks_late(): void
+    public function test_punch_in_after_9am_preserves_late_minutes(): void
     {
         $employee = Employee::where('full_name', 'Ravindu')->first();
         $shift = $employee->shift;
         $testDate = Carbon::parse('2026-10-15');
 
-        // Test 10:01 AM
-        $time1001 = $testDate->copy()->setTime(10, 1, 0);
-        $adjusted1001 = $this->attendanceService->adjustPunchInTime($shift, $testDate, $time1001);
-        $this->assertEquals('10:01:00', $adjusted1001->format('H:i:s'));
+        // Test 09:30 AM (late arrival per Section 2: Expected 9:00 AM, Actual 9:30 AM => Late 30 min)
+        $time930 = $testDate->copy()->setTime(9, 30, 0);
+        $adjusted930 = $this->attendanceService->adjustPunchInTime($shift, $testDate, $time930);
+        $this->assertEquals('09:30:00', $adjusted930->format('H:i:s'));
+
+        $metrics930 = $this->attendanceService->calculateMetrics($shift, $testDate, $adjusted930, null);
+        $this->assertEquals('late', $metrics930['status']);
+        $this->assertEquals(30, $metrics930['late_minutes']);
 
         // Test 10:35 AM
         $time1035 = $testDate->copy()->setTime(10, 35, 0);
         $adjusted1035 = $this->attendanceService->adjustPunchInTime($shift, $testDate, $time1035);
         $this->assertEquals('10:35:00', $adjusted1035->format('H:i:s'));
 
-        // Verify metrics for 10:35 AM arrival
-        $metrics = $this->attendanceService->calculateMetrics($shift, $testDate, $adjusted1035, null);
-        $this->assertEquals('late', $metrics['status']);
-        $this->assertEquals(95, $metrics['late_minutes']); // 10:35 - 09:00 = 95 minutes
+        $metrics1035 = $this->attendanceService->calculateMetrics($shift, $testDate, $adjusted1035, null);
+        $this->assertEquals('late', $metrics1035['status']);
+        $this->assertEquals(95, $metrics1035['late_minutes']);
     }
 
-    public function test_punch_out_between_4pm_and_5pm_records_as_5pm(): void
+    public function test_punch_out_near_5pm_snaps_to_5pm(): void
     {
         $employee = Employee::where('full_name', 'Ravindu')->first();
         $shift = $employee->shift;
         $testDate = Carbon::parse('2026-10-15');
 
-        // Test 04:00 PM (16:00:00)
-        $time1600 = $testDate->copy()->setTime(16, 0, 0);
-        $adjusted1600 = $this->attendanceService->adjustPunchOutTime($shift, $testDate, $time1600);
-        $this->assertEquals('17:00:00', $adjusted1600->format('H:i:s'));
-
-        // Test 04:30 PM (16:30:00)
-        $time1630 = $testDate->copy()->setTime(16, 30, 0);
-        $adjusted1630 = $this->attendanceService->adjustPunchOutTime($shift, $testDate, $time1630);
-        $this->assertEquals('17:00:00', $adjusted1630->format('H:i:s'));
+        // Test 04:50 PM (16:50:00)
+        $time1650 = $testDate->copy()->setTime(16, 50, 0);
+        $adjusted1650 = $this->attendanceService->adjustPunchOutTime($shift, $testDate, $time1650);
+        $this->assertEquals('17:00:00', $adjusted1650->format('H:i:s'));
 
         // Test 05:00 PM (17:00:00)
         $time1700 = $testDate->copy()->setTime(17, 0, 0);
@@ -107,24 +83,29 @@ class PunchTimeRulesTest extends TestCase
         $this->assertEquals('17:00:00', $adjusted1700->format('H:i:s'));
     }
 
-    public function test_punch_out_after_5pm_records_as_5pm(): void
+    public function test_punch_out_after_5pm_preserves_overtime_and_night_work(): void
     {
         $employee = Employee::where('full_name', 'Ravindu')->first();
         $shift = $employee->shift;
         $testDate = Carbon::parse('2026-10-15');
 
-        // Test 05:30 PM (17:30:00)
+        // Test 05:30 PM (17:30:00) - Overtime preserved per Section 2 & 3
         $time1730 = $testDate->copy()->setTime(17, 30, 0);
         $adjusted1730 = $this->attendanceService->adjustPunchOutTime($shift, $testDate, $time1730);
-        $this->assertEquals('17:00:00', $adjusted1730->format('H:i:s'));
+        $this->assertEquals('17:30:00', $adjusted1730->format('H:i:s'));
 
-        // Test 06:15 PM (18:15:00)
-        $time1815 = $testDate->copy()->setTime(18, 15, 0);
-        $adjusted1815 = $this->attendanceService->adjustPunchOutTime($shift, $testDate, $time1815);
-        $this->assertEquals('17:00:00', $adjusted1815->format('H:i:s'));
+        // Test 07:00 PM (19:00:00) - 2 hours OT
+        $time1900 = $testDate->copy()->setTime(19, 0, 0);
+        $adjusted1900 = $this->attendanceService->adjustPunchOutTime($shift, $testDate, $time1900);
+        $this->assertEquals('19:00:00', $adjusted1900->format('H:i:s'));
+
+        // Test 09:00 PM (21:00:00) - 2 hours OT + 2 hours Night Work per Section 4 & 7
+        $time2100 = $testDate->copy()->setTime(21, 0, 0);
+        $adjusted2100 = $this->attendanceService->adjustPunchOutTime($shift, $testDate, $time2100);
+        $this->assertEquals('21:00:00', $adjusted2100->format('H:i:s'));
     }
 
-    public function test_punch_out_before_4pm_records_actual_time(): void
+    public function test_punch_out_before_445pm_records_actual_time(): void
     {
         $employee = Employee::where('full_name', 'Ravindu')->first();
         $shift = $employee->shift;
@@ -144,6 +125,10 @@ class PunchTimeRulesTest extends TestCase
     public function test_night_shift_is_not_modified_by_day_shift_rules(): void
     {
         $nightShift = Shift::where('type', 'night')->first();
+        if (! $nightShift) {
+            $this->markTestSkipped('Night shift not found in test database.');
+        }
+
         $testDate = Carbon::parse('2026-10-15');
 
         $time915 = $testDate->copy()->setTime(9, 15, 0);
@@ -155,7 +140,7 @@ class PunchTimeRulesTest extends TestCase
         $this->assertEquals('16:30:00', $adjustedOut->format('H:i:s'));
     }
 
-    public function test_record_check_in_and_check_out_end_to_end(): void
+    public function test_record_check_in_and_check_out_end_to_end_with_classification(): void
     {
         $employee = Employee::where('full_name', 'Ravindu')->first();
         $testDate = Carbon::parse('2026-10-20');
@@ -165,21 +150,24 @@ class PunchTimeRulesTest extends TestCase
             ->where('attendance_date', $testDate->toDateString())
             ->delete();
 
-        // Check in at 09:40 AM
-        $checkInTime = $testDate->copy()->setTime(9, 40, 0);
+        // Check in at 08:50 AM (early arrival -> 09:00:00)
+        $checkInTime = $testDate->copy()->setTime(8, 50, 0);
         $att = $this->attendanceService->recordCheckIn($employee, $checkInTime);
 
         $this->assertEquals('2026-10-20 09:00:00', Carbon::parse($att->check_in)->format('Y-m-d H:i:s'));
         $this->assertEquals('present', $att->status);
         $this->assertEquals(0, $att->late_minutes);
 
-        // Check out at 04:25 PM (16:25:00)
-        $checkOutTime = $testDate->copy()->setTime(16, 25, 0);
+        // Check out at 09:00 PM (21:00:00) -> 8h regular office, 2h OT, 0h Night Work Hours, 1 Night Work Day
+        $checkOutTime = $testDate->copy()->setTime(21, 0, 0);
         $attOut = $this->attendanceService->recordCheckOut($employee, $checkOutTime, null, $att);
 
-        $this->assertEquals('2026-10-20 17:00:00', Carbon::parse($attOut->check_out)->format('Y-m-d H:i:s'));
+        $this->assertEquals('2026-10-20 21:00:00', Carbon::parse($attOut->check_out)->format('Y-m-d H:i:s'));
+        $this->assertEquals(8.00, (float) $attOut->regular_hours);
         $this->assertEquals(8.00, (float) $attOut->working_hours);
-        $this->assertEquals(0, $attOut->early_departure_minutes);
+        $this->assertEquals(2.00, (float) $attOut->overtime_hours);
+        $this->assertEquals(0.00, (float) $attOut->night_hours);
+        $this->assertEquals(1, $attOut->night_days);
         $this->assertEquals('present', $attOut->status);
 
         // Cleanup

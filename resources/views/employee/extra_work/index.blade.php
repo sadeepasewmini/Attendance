@@ -234,23 +234,53 @@
             <form action="{{ route('employee.extra-work.store') }}" method="POST" class="space-y-4">
                 @csrf
 
-                <!-- Work Type (Radio selection) -->
+                <!-- Work Location -->
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Work Type *</label>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Work Location *</label>
                     <div class="grid grid-cols-2 gap-3">
                         <label class="flex items-center gap-3 p-3.5 rounded-2xl border border-slate-200 cursor-pointer hover:border-red-300 has-checked:border-[#E4262A] has-checked:bg-red-50/30 transition-all">
-                            <input type="radio" name="work_type" value="remote_work" checked class="text-[#E4262A] focus:ring-[#E4262A]">
+                            <input type="radio" name="work_location" value="remote" checked class="text-[#E4262A] focus:ring-[#E4262A]">
                             <div>
-                                <p class="text-xs font-bold text-slate-900">🏠 Remote Work</p>
-                                <p class="text-[10px] text-slate-400">Work from home / outside office</p>
+                                <p class="text-xs font-bold text-slate-900">🏠 Remote / Home</p>
+                                <p class="text-[10px] text-slate-400">Work performed from home</p>
                             </div>
                         </label>
 
                         <label class="flex items-center gap-3 p-3.5 rounded-2xl border border-slate-200 cursor-pointer hover:border-red-300 has-checked:border-[#E4262A] has-checked:bg-red-50/30 transition-all">
+                            <input type="radio" name="work_location" value="office" class="text-[#E4262A] focus:ring-[#E4262A]">
+                            <div>
+                                <p class="text-xs font-bold text-slate-900">🏢 Physical Office</p>
+                                <p class="text-[10px] text-slate-400">Work performed at office premises</p>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Work Type (Radio selection) -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Work Classification *</label>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        <label class="flex items-center gap-2.5 p-3 rounded-2xl border border-slate-200 cursor-pointer hover:border-red-300 has-checked:border-[#E4262A] has-checked:bg-red-50/30 transition-all">
+                            <input type="radio" name="work_type" value="remote_work" checked class="text-[#E4262A] focus:ring-[#E4262A]">
+                            <div>
+                                <p class="text-xs font-bold text-slate-900">🏠 Remote Work</p>
+                                <p class="text-[10px] text-slate-400">Home (after 5 PM)</p>
+                            </div>
+                        </label>
+
+                        <label class="flex items-center gap-2.5 p-3 rounded-2xl border border-slate-200 cursor-pointer hover:border-red-300 has-checked:border-[#E4262A] has-checked:bg-red-50/30 transition-all">
                             <input type="radio" name="work_type" value="overtime" class="text-[#E4262A] focus:ring-[#E4262A]">
                             <div>
                                 <p class="text-xs font-bold text-slate-900">⚡ Overtime</p>
-                                <p class="text-[10px] text-slate-400">Additional shift extension</p>
+                                <p class="text-[10px] text-slate-400">Office (5PM - 7PM)</p>
+                            </div>
+                        </label>
+
+                        <label class="flex items-center gap-2.5 p-3 rounded-2xl border border-slate-200 cursor-pointer hover:border-red-300 has-checked:border-[#E4262A] has-checked:bg-red-50/30 transition-all">
+                            <input type="radio" name="work_type" value="night_work" class="text-[#E4262A] focus:ring-[#E4262A]">
+                            <div>
+                                <p class="text-xs font-bold text-slate-900">🌙 Night Work</p>
+                                <p class="text-[10px] text-slate-400">Office (7PM+)</p>
                             </div>
                         </label>
                     </div>

@@ -1,0 +1,229 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Shift;
+use App\Services\WorkTimeClassificationService;
+use Carbon\Carbon;
+use Tests\TestCase;
+
+class WorkTimeClassificationTest extends TestCase
+{
+    protected WorkTimeClassificationService $classifier;
+
+    protected Shift $dayShift;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->classifier = app(WorkTimeClassificationService::class);
+        $this->dayShift = Shift::where('type', 'day')->first() ?? Shift::first();
+    }
+
+    /**
+     * Scenario 1 — Normal Day
+     * Check-in: 9:00 AM
+     * Check-out: 5:00 PM
+     * Location: Office
+     * Result: Office Work = 8h, OT = 0h, Night = 0h, Remote = 0h
+     */
+    public function test_scenario_1_normal_day(): void
+    {
+        $date = Carbon::parse('2026-10-15');
+        $checkIn = $date->copy()->setTime(9, 0, 0);
+        $checkOut = $date->copy()->setTime(17, 0, 0);
+
+        $res = $this->classifier->classifyInterval($date, $checkIn, $checkOut, 'office', $this->dayShift);
+
+        $this->assertEquals(8.0, $res['regular_hours']);
+        $this->assertEquals(0.0, $res['overtime_hours']);
+        $this->assertEquals(0.0, $res['night_hours']);
+        $this->assertEquals(0.0, $res['remote_hours']);
+        $this->assertEquals(8.0, $res['total_hours']);
+    }
+
+    /**
+     * Scenario 2 — Late Arrival
+     * Check-in: 9:30 AM
+     * Check-out: 5:00 PM
+     * Location: Office
+     * Result: Office Work = 7.5h (actual valid office duration), OT = 0h, Late = 30m
+     */
+    public function test_scenario_2_late_arrival(): void
+    {
+        $date = Carbon::parse('2026-10-15');
+        $checkIn = $date->copy()->setTime(9, 30, 0);
+        $checkOut = $date->copy()->setTime(17, 0, 0);
+
+        $res = $this->classifier->classifyInterval($date, $checkIn, $checkOut, 'office', $this->dayShift);
+
+        $this->assertEquals(7.5, $res['regular_hours']);
+        $this->assertEquals(0.0, $res['overtime_hours']);
+        $this->assertEquals(0.0, $res['night_hours']);
+        $this->assertEquals(0.0, $res['remote_hours']);
+        $this->assertEquals(7.5, $res['total_hours']);
+        $this->assertEquals(30, $res['late_minutes']);
+    }
+
+    /**
+     * Scenario 3 — Late + Office OT
+     * Check-in: 9:30 AM
+     * Check-out: 6:30 PM (18:30)
+     * Location: Office
+     * Result: Office Work = 7.5h (9:30 AM - 5:00 PM), Office OT = 1.5h (5:00 PM - 6:30 PM)
+     */
+    public function test_scenario_3_late_plus_office_ot(): void
+    {
+        $date = Carbon::parse('2026-10-15');
+        $checkIn = $date->copy()->setTime(9, 30, 0);
+        $checkOut = $date->copy()->setTime(18, 30, 0);
+
+        $res = $this->classifier->classifyInterval($date, $checkIn, $checkOut, 'office', $this->dayShift);
+
+        // Regular office window remains 9:00 AM - 5:00 PM, never extended to 5:30 PM
+        $this->assertEquals(7.5, $res['regular_hours']);
+        $this->assertEquals(1.5, $res['overtime_hours']);
+        $this->assertEquals(0.0, $res['night_hours']);
+        $this->assertEquals(0.0, $res['remote_hours']);
+        $this->assertEquals(9.0, $res['total_hours']);
+        $this->assertEquals(30, $res['late_minutes']);
+    }
+
+    /**
+     * Scenario 4 — Office Overtime
+     * 9:00 AM → 7:00 PM (19:00)
+     * Location: Office
+     * Result: Regular Office = 8h, OT = 2h, Night Work = 0h
+     */
+    public function test_scenario_4_office_overtime(): void
+    {
+        $date = Carbon::parse('2026-10-15');
+        $checkIn = $date->copy()->setTime(9, 0, 0);
+        $checkOut = $date->copy()->setTime(19, 0, 0);
+
+        $res = $this->classifier->classifyInterval($date, $checkIn, $checkOut, 'office', $this->dayShift);
+
+        $this->assertEquals(8.0, $res['regular_hours']);
+        $this->assertEquals(2.0, $res['overtime_hours']);
+        $this->assertEquals(0.0, $res['night_hours']);
+        $this->assertEquals(0.0, $res['remote_hours']);
+        $this->assertEquals(10.0, $res['total_hours']);
+    }
+
+    /**
+     * Scenario 5 & 7 — Office Night Work (Night Work Days Rule)
+     * 9:00 AM → 9:00 PM (21:00)
+     * Location: Office
+     * Result:
+     * Regular Office Work = 8h (9:00 AM - 5:00 PM)
+     * Overtime = 2h (5:00 PM - 7:00 PM)
+     * Night Work Hours = 0h (Night Work Hours must NOT be calculated or displayed)
+     * Night Work Days = 1 (Counted when an employee performs work at the office after 7:00 PM)
+     * Productive Total = 10h (8h + 2h)
+     */
+    public function test_scenario_5_and_7_office_night_work_no_double_counting(): void
+    {
+        $date = Carbon::parse('2026-10-15');
+        $checkIn = $date->copy()->setTime(9, 0, 0);
+        $checkOut = $date->copy()->setTime(21, 0, 0);
+
+        $res = $this->classifier->classifyInterval($date, $checkIn, $checkOut, 'office', $this->dayShift);
+
+        $this->assertEquals(8.0, $res['regular_hours']);
+        $this->assertEquals(2.0, $res['overtime_hours']);
+        $this->assertEquals(0.0, $res['night_hours'], 'Night Work Hours must NOT be calculated or displayed');
+        $this->assertEquals(1, $res['night_days']);
+        $this->assertTrue($res['is_night_day']);
+        $this->assertEquals(0.0, $res['remote_hours']);
+        $this->assertEquals(10.0, $res['total_hours']);
+    }
+
+    /**
+     * Regardless of whether the employee works 30 minutes, 2 hours, or 5 hours after 7:00 PM,
+     * it counts as 1 Night Work Day, with 0 Night Work Hours.
+     */
+    public function test_night_work_days_30_minutes_or_5_hours_after_7pm(): void
+    {
+        $date = Carbon::parse('2026-10-15');
+
+        // Case A: 30 minutes after 7:00 PM (Check-out at 7:30 PM)
+        $inA = $date->copy()->setTime(9, 0, 0);
+        $outA = $date->copy()->setTime(19, 30, 0);
+        $resA = $this->classifier->classifyInterval($date, $inA, $outA, 'office', $this->dayShift);
+
+        $this->assertEquals(1, $resA['night_days']);
+        $this->assertEquals(0.0, $resA['night_hours']);
+
+        // Case B: 5 hours after 7:00 PM (Check-out at 12:00 AM midnight)
+        $inB = $date->copy()->setTime(9, 0, 0);
+        $outB = $date->copy()->setTime(24, 0, 0);
+        $resB = $this->classifier->classifyInterval($date, $inB, $outB, 'office', $this->dayShift);
+
+        $this->assertEquals(1, $resB['night_days']);
+        $this->assertEquals(0.0, $resB['night_hours']);
+
+        // Case C: Check-out exactly at 7:00 PM (19:00:00) -> 0 Night Work Days
+        $inC = $date->copy()->setTime(9, 0, 0);
+        $outC = $date->copy()->setTime(19, 0, 0);
+        $resC = $this->classifier->classifyInterval($date, $inC, $outC, 'office', $this->dayShift);
+
+        $this->assertEquals(0, $resC['night_days']);
+        $this->assertEquals(0.0, $resC['night_hours']);
+    }
+
+    /**
+     * Scenario 6 & 8 — Remote Work After 5:00 PM and After 7:00 PM
+     * Section 6: 5:00 PM → 7:00 PM, Location = Home/Remote => Remote Work (NOT OT)
+     * Section 7: 7:00 PM → 10:00 PM, Location = Home => Remote Work (NOT Night Work)
+     */
+    public function test_scenario_6_and_8_remote_work_location_based(): void
+    {
+        $date = Carbon::parse('2026-10-15');
+
+        // Home 5 PM - 7 PM
+        $home5to7Start = $date->copy()->setTime(17, 0, 0);
+        $home5to7End = $date->copy()->setTime(19, 0, 0);
+        $res5to7 = $this->classifier->classifyInterval($date, $home5to7Start, $home5to7End, 'remote', $this->dayShift);
+
+        $this->assertEquals(0.0, $res5to7['regular_hours']);
+        $this->assertEquals(0.0, $res5to7['overtime_hours'], 'Remote work must never be classified as Office OT');
+        $this->assertEquals(0.0, $res5to7['night_hours']);
+        $this->assertEquals(0, $res5to7['night_days']);
+        $this->assertEquals(2.0, $res5to7['remote_hours']);
+
+        // Home 7 PM - 10 PM
+        $home7to10Start = $date->copy()->setTime(19, 0, 0);
+        $home7to10End = $date->copy()->setTime(22, 0, 0);
+        $res7to10 = $this->classifier->classifyInterval($date, $home7to10Start, $home7to10End, 'remote', $this->dayShift);
+
+        $this->assertEquals(0.0, $res7to10['regular_hours']);
+        $this->assertEquals(0.0, $res7to10['overtime_hours']);
+        $this->assertEquals(0.0, $res7to10['night_hours'], 'Night Work is strictly location-based for Office only');
+        $this->assertEquals(0, $res7to10['night_days']);
+        $this->assertEquals(3.0, $res7to10['remote_hours']);
+    }
+
+    /**
+     * Invariant check: Zero Double Counting
+     * Productive total_hours must equal regular_hours + overtime_hours + remote_hours.
+     * Night work hours must be 0.
+     */
+    public function test_zero_double_counting_invariant(): void
+    {
+        $date = Carbon::parse('2026-10-15');
+        $start = $date->copy()->setTime(9, 15, 0);
+        $end = $date->copy()->setTime(22, 45, 0);
+
+        $resOffice = $this->classifier->classifyInterval($date, $start, $end, 'office', $this->dayShift);
+        $sumOffice = $resOffice['regular_hours'] + $resOffice['overtime_hours'] + $resOffice['remote_hours'];
+        $this->assertEquals($sumOffice, $resOffice['total_hours']);
+        $this->assertEquals(0.0, $resOffice['night_hours']);
+        $this->assertEquals(1, $resOffice['night_days']);
+
+        $resRemote = $this->classifier->classifyInterval($date, $start, $end, 'remote', $this->dayShift);
+        $sumRemote = $resRemote['regular_hours'] + $resRemote['overtime_hours'] + $resRemote['remote_hours'];
+        $this->assertEquals($sumRemote, $resRemote['total_hours']);
+        $this->assertEquals(0.0, $resRemote['night_hours']);
+        $this->assertEquals(0, $resRemote['night_days']);
+    }
+}

@@ -16,9 +16,11 @@ class Overtime extends Model
         'employee_id',
         'attendance_id',
         'shift_id',
+        'work_location',
         'date',
         'regular_hours',
         'overtime_hours',
+        'night_hours',
         'reason',
         'notes',
         'status',
@@ -29,6 +31,7 @@ class Overtime extends Model
         'date' => 'date',
         'regular_hours' => 'decimal:2',
         'overtime_hours' => 'decimal:2',
+        'night_hours' => 'decimal:2',
     ];
 
     public function employee(): BelongsTo

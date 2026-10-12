@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Employee;
 
 use App\Http\Controllers\Controller;
 use App\Models\Attendance;
-use App\Models\ExtraWork;
+use App\Services\WorkTimeClassificationService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 
@@ -44,9 +44,9 @@ class AttendanceController extends Controller
     }
 
     /**
-     * Personal Monthly Summary: Total days worked & total hours worked for this employee.
+     * Personal Monthly Summary: Total days worked & strictly classified hours for this employee.
      */
-    public function monthlySummary(Request $request)
+    public function monthlySummary(Request $request, WorkTimeClassificationService $classificationService)
     {
         $employee = auth()->user()->employee;
         if (! $employee) {
@@ -54,48 +54,42 @@ class AttendanceController extends Controller
         }
 
         $month = $request->get('month', Carbon::now()->format('Y-m'));
-        $parsedDate = Carbon::parse($month.'-01');
-        $startOfMonth = $parsedDate->copy()->startOfMonth()->toDateString();
-        $endOfMonth = $parsedDate->copy()->endOfMonth()->toDateString();
+        $data = $classificationService->getMonthlySummaryForEmployee($employee, $month);
 
-        // Strictly query ONLY this employee's records
-        $attendances = Attendance::with('shift')
-            ->where('employee_id', $employee->id)
-            ->whereBetween('attendance_date', [$startOfMonth, $endOfMonth])
-            ->orderBy('attendance_date', 'asc')
-            ->get();
+        $parsedDate = $data['parsed_date'];
+        $attendances = $data['attendances'];
+        $extraWorks = $data['extra_works'];
+        $daysWorked = $data['days_worked'];
+        $daysPresent = $data['days_present'];
+        $daysLate = $data['days_late'];
+        $daysHalfDay = $data['days_half_day'];
+        $daysAbsent = $data['days_absent'];
+        $daysLeave = $data['days_leave'];
+        $daysOff = $data['days_off'];
 
-        $daysWorked = $attendances->filter(function ($a) {
-            return in_array($a->status, ['present', 'late', 'half_day']) || ! is_null($a->check_in) || (float) $a->working_hours > 0;
-        })->count();
+        // Strictly distinct categories
+        $regularOfficeHours = $data['regular_office_hours'];
+        $totalHoursWorked = $regularOfficeHours; // strictly regular office work, NEVER mixed with OT/Night/Remote!
+        $totalOvertime = $data['overtime_hours'];
+        $totalNightHours = 0.00;
+        $totalNightDays = $data['night_days'];
+        $approvedRemoteHours = $data['remote_hours'];
 
-        $totalHoursWorked = (float) $attendances->sum('working_hours');
-        $daysPresent = $attendances->where('status', 'present')->count();
-        $daysLate = $attendances->where('status', 'late')->count();
-        $daysHalfDay = $attendances->where('status', 'half_day')->count();
-        $daysAbsent = $attendances->where('status', 'absent')->count();
-        $daysLeave = $attendances->where('status', 'leave')->count();
-        $totalOvertime = (float) $attendances->sum('overtime_hours');
+        // Approved extra aggregates
+        $approvedExtraOtHours = (float) $extraWorks->where('status', 'approved')->where('work_type', 'overtime')->sum('duration_hours');
+        $approvedExtraNightHours = 0.00;
+        $totalApprovedExtraHours = round($approvedExtraOtHours + $approvedRemoteHours, 2);
+
+        $pendingExtraHours = $data['pending_extra_hours'];
+        $pendingExtraCount = $data['pending_extra_count'];
+        $grandTotalHours = $data['grand_total_hours'];
         $totalLateMinutes = (int) $attendances->sum('late_minutes');
-
-        // Extra Work & Remote Work aggregation
-        $extraWorks = ExtraWork::where('employee_id', $employee->id)
-            ->whereBetween('work_date', [$startOfMonth, $endOfMonth])
-            ->orderBy('work_date', 'asc')
-            ->orderBy('start_time', 'asc')
-            ->get();
-
-        $approvedExtraWorks = $extraWorks->where('status', 'approved');
-        $approvedRemoteHours = (float) $approvedExtraWorks->where('work_type', 'remote_work')->sum('duration_hours');
-        $approvedExtraOtHours = (float) $approvedExtraWorks->where('work_type', 'overtime')->sum('duration_hours');
-        $totalApprovedExtraHours = (float) $approvedExtraWorks->sum('duration_hours');
-        $pendingExtraHours = (float) $extraWorks->where('status', 'pending')->sum('duration_hours');
-        $pendingExtraCount = (int) $extraWorks->where('status', 'pending')->count();
-        $grandTotalHours = round($totalHoursWorked + $totalApprovedExtraHours, 2);
 
         $extraWorksByDay = $extraWorks->groupBy(function ($ew) {
             return (int) $ew->work_date->format('j');
         });
+
+        $dailyRecords = $data['daily_records'];
 
         return view('employee.attendance.monthly_summary', compact(
             'employee',
@@ -104,21 +98,28 @@ class AttendanceController extends Controller
             'attendances',
             'daysWorked',
             'totalHoursWorked',
+            'regularOfficeHours',
             'daysPresent',
             'daysLate',
             'daysHalfDay',
             'daysAbsent',
             'daysLeave',
+            'daysOff',
             'totalOvertime',
+            'totalNightHours',
+            'totalNightDays',
             'totalLateMinutes',
             'extraWorks',
             'approvedRemoteHours',
             'approvedExtraOtHours',
+            'approvedExtraNightHours',
             'totalApprovedExtraHours',
             'pendingExtraHours',
             'pendingExtraCount',
             'grandTotalHours',
-            'extraWorksByDay'
+            'extraWorksByDay',
+            'dailyRecords',
+            'data'
         ));
     }
 }

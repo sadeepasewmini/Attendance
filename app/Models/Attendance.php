@@ -17,14 +17,17 @@ class Attendance extends Model
     protected $fillable = [
         'employee_id',
         'shift_id',
+        'work_location',
         'worked_day_shift',
         'worked_night_shift',
         'attendance_date',
         'check_in',
         'check_out',
+        'regular_hours',
         'working_hours',
         'break_duration',
         'overtime_hours',
+        'night_hours',
         'status',
         'late_minutes',
         'early_departure_minutes',
@@ -38,9 +41,11 @@ class Attendance extends Model
         'attendance_date' => 'date',
         'check_in' => 'datetime',
         'check_out' => 'datetime',
+        'regular_hours' => 'decimal:2',
         'working_hours' => 'decimal:2',
         'break_duration' => 'integer',
         'overtime_hours' => 'decimal:2',
+        'night_hours' => 'decimal:2',
         'late_minutes' => 'integer',
         'early_departure_minutes' => 'integer',
     ];
@@ -86,6 +91,22 @@ class Attendance extends Model
         $minutes = round(($this->working_hours - $hours) * 60);
 
         return sprintf('%dh %02dm', $hours, $minutes);
+    }
+
+    public function getNightDaysAttribute(): int
+    {
+        if (($this->work_location ?? 'office') === 'remote' || ! $this->check_out) {
+            return 0;
+        }
+
+        $otEnd = \Carbon\Carbon::parse($this->attendance_date)->setTime(19, 0, 0);
+
+        return \Carbon\Carbon::parse($this->check_out)->greaterThan($otEnd) ? 1 : 0;
+    }
+
+    public function getIsNightDayAttribute(): bool
+    {
+        return $this->night_days > 0;
     }
 
     public function getStatusBadgeAttribute(): array

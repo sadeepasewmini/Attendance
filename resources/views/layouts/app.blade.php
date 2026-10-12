@@ -241,6 +241,13 @@
                         <span>Monthly Work Summary</span>
                     </a>
 
+                    <a href="{{ route('admin.reports.analytics') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all duration-150 {{ request()->routeIs('admin.reports.analytics*') ? 'bg-[#E4262A] text-white shadow-md shadow-red-500/25 font-bold' : 'text-slate-600 hover:bg-red-50/70 hover:text-[#E4262A] hover:translate-x-1' }}">
+                        <div class="w-8 h-8 rounded-lg flex items-center justify-center {{ request()->routeIs('admin.reports.analytics*') ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500' }}">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z"/></svg>
+                        </div>
+                        <span>Attendance Analytics</span>
+                    </a>
+
                     <a href="{{ route('admin.reports.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all duration-150 {{ request()->routeIs('admin.reports.index') ? 'bg-[#E4262A] text-white shadow-md shadow-red-500/25 font-bold' : 'text-slate-600 hover:bg-red-50/70 hover:text-[#E4262A] hover:translate-x-1' }}">
                         <div class="w-8 h-8 rounded-lg flex items-center justify-center {{ request()->routeIs('admin.reports.index') ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500' }}">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
