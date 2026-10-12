@@ -172,5 +172,15 @@ class ExtraWorkMonthlySummaryTest extends TestCase
         $employeeResponse = $this->actingAs($employeeUser)->get('/employee/monthly-summary');
         $employeeResponse->assertStatus(200);
         $employeeResponse->assertSee($currentMonthLabel, false);
+        $employeeResponse->assertSee('Personal Work Summary', false);
+        $employeeResponse->assertSee('Punctuality Score', false);
+        $employeeResponse->assertSee('Regular Office', false);
+        $employeeResponse->assertSee('Office Overtime (OT)', false);
+        $employeeResponse->assertSee('Night Work', false);
+        $employeeResponse->assertSee('Remote Work', false);
+        $employeeResponse->assertSee('Worked Days', false);
+        $employeeResponse->assertSee('Monthly Calendar Grid', false);
+        $employeeResponse->assertSee('Detailed Shift Ledger', false);
+        $employeeResponse->assertSee('Remote &amp; Extra Work', false);
     }
 }

@@ -218,33 +218,6 @@
 
     </div>
 
-    <!-- PERFORMANCE PULSE STRIP (4 METRICS) -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        
-        <!-- Punctuality Index -->
-        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-emerald-100 shadow-xs flex items-center gap-3.5">
-            <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold text-lg">
-                🎯
-            </div>
-            <div>
-                <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 block">Punctuality Score</span>
-                <span class="text-xl font-black font-mono text-emerald-700">{{ $punctualityRate }}%</span>
-                <span class="text-[10px] text-slate-500 block">{{ $daysPresent }} on-time of {{ $daysWorked }} shifts</span>
-            </div>
-        </div>
-
-        <!-- Average Daily Shift Hours -->
-        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-brand-100 shadow-xs flex items-center gap-3.5">
-            <div class="w-11 h-11 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center font-bold text-lg">
-                ⏱️
-            </div>
-            <div>
-                <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 block">Avg Shift Duration</span>
-                <span class="text-xl font-black font-mono text-brand-700">{{ $avgDailyHours }} hrs/day</span>
-                <span class="text-[10px] text-slate-500 block">In-office shift duration</span>
-            </div>
-        </div>
-
     <!-- PERFORMANCE PULSE STRIP (5 METRICS) -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
         
