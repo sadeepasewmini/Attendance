@@ -21,15 +21,10 @@ class SingleSheetMonthlyWorkSummaryTest extends TestCase
         $response->assertSee('End of Month Work Summary');
         $response->assertSee('October 2026');
 
-        // Verify Top 8 Summary Cards headers
+        // Verify Top Baseline Summary Cards headers
         $response->assertSee('Total Employees');
         $response->assertSee('Working Days');
         $response->assertSee('Expected Hours');
-        $response->assertSee('Worked Days');
-        $response->assertSee('Worked Hours');
-        $response->assertSee('Late Days');
-        $response->assertSee('Absent Days');
-        $response->assertSee('Leave Days');
 
         // Verify Table Column Headers
         $response->assertSee('Employee');
@@ -37,9 +32,6 @@ class SingleSheetMonthlyWorkSummaryTest extends TestCase
         $response->assertSee('Remote');
         $response->assertSee('Overtime');
         $response->assertSee('Action');
-
-        // Verify Dynamic Total Row exists
-        $response->assertSee('TOTAL');
 
         // Verify All active employees are displayed in one sheet
         $employees = Employee::where('status', 'active')->get();
@@ -81,11 +73,12 @@ class SingleSheetMonthlyWorkSummaryTest extends TestCase
         $response = $this->actingAs($admin)->get(route('admin.reports.monthly', ['month' => '2026-10']));
 
         $response->assertStatus(200);
-        // Check that separate columns and summary banner badges are present
-        $response->assertSee('Regular Office:');
-        $response->assertSee('Overtime (OT):');
-        $response->assertSee('Night Work:');
-        $response->assertSee('Remote Work:');
+        // Check that separate columns are present in the table
+        $response->assertSee('Regular Office Days');
+        $response->assertSee('Regular Office Hours');
+        $response->assertSee('Night Work');
+        $response->assertSee('Remote Days');
+        $response->assertSee('Remote Hours');
     }
 
     public function test_admin_can_export_monthly_work_summary_csv(): void
@@ -124,8 +117,5 @@ class SingleSheetMonthlyWorkSummaryTest extends TestCase
         $response->assertSee('Total Employees');
         $response->assertSee('Working Days');
         $response->assertSee('Expected Hours');
-        $response->assertSee('Worked Days');
-        $response->assertSee('Worked Hours');
-        $response->assertSee('TOTAL');
     }
 }

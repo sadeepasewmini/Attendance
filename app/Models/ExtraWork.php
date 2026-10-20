@@ -107,6 +107,7 @@ class ExtraWork extends Model
             'remote_work' => [
                 'label' => 'Remote Work',
                 'icon' => '🏠',
+                'lucide_icon' => 'house',
                 'bg' => 'bg-sky-50',
                 'text' => 'text-sky-700',
                 'border' => 'border-sky-200',
@@ -117,6 +118,7 @@ class ExtraWork extends Model
             'night_work' => [
                 'label' => 'Night Work',
                 'icon' => '🌙',
+                'lucide_icon' => 'moon',
                 'bg' => 'bg-indigo-50',
                 'text' => 'text-indigo-700',
                 'border' => 'border-indigo-200',
@@ -127,6 +129,7 @@ class ExtraWork extends Model
             default => [
                 'label' => 'Overtime',
                 'icon' => '⚡',
+                'lucide_icon' => 'clock',
                 'bg' => 'bg-purple-50',
                 'text' => 'text-purple-700',
                 'border' => 'border-purple-200',
@@ -138,7 +141,7 @@ class ExtraWork extends Model
     }
 
     /**
-     * @return array{label: string, icon: string, class: string}
+     * @return array{label: string, icon: string, class: string, lucide_icon?: string}
      */
     public function getLocationBadgeAttribute(): array
     {
@@ -146,18 +149,20 @@ class ExtraWork extends Model
             'remote' => [
                 'label' => 'Remote / Home',
                 'icon' => '🏠',
+                'lucide_icon' => 'house',
                 'class' => 'bg-sky-50 text-sky-700 border-sky-200',
             ],
             default => [
                 'label' => 'Office',
                 'icon' => '🏢',
+                'lucide_icon' => 'briefcase-business',
                 'class' => 'bg-slate-100 text-slate-700 border-slate-200',
             ],
         };
     }
 
     /**
-     * @return array{label: string, icon: string, bg: string, text: string, border: string, class: string}
+     * @return array{label: string, icon: string, bg: string, text: string, border: string, class: string, lucide_icon?: string}
      */
     public function getStatusBadgeAttribute(): array
     {
@@ -165,6 +170,7 @@ class ExtraWork extends Model
             'approved' => [
                 'label' => 'Approved',
                 'icon' => '✓',
+                'lucide_icon' => 'badge-check',
                 'bg' => 'bg-emerald-50',
                 'text' => 'text-emerald-700',
                 'border' => 'border-emerald-200',
@@ -173,6 +179,7 @@ class ExtraWork extends Model
             'rejected' => [
                 'label' => 'Rejected',
                 'icon' => '✕',
+                'lucide_icon' => 'x',
                 'bg' => 'bg-rose-50',
                 'text' => 'text-rose-700',
                 'border' => 'border-rose-200',
@@ -181,6 +188,7 @@ class ExtraWork extends Model
             default => [
                 'label' => 'Pending Approval',
                 'icon' => '⏳',
+                'lucide_icon' => 'clock',
                 'bg' => 'bg-amber-50',
                 'text' => 'text-amber-700',
                 'border' => 'border-amber-200',

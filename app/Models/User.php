@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Notifications\ResetPasswordNotification;
 use App\Services\AvatarService;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -21,6 +22,8 @@ class User extends Authenticatable
         'phone',
         'avatar',
         'status',
+        'email_verified_at',
+        'last_login_at',
     ];
 
     protected $hidden = [
@@ -32,8 +35,14 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
+            'last_login_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    public function sentInvitations(): HasMany
+    {
+        return $this->hasMany(UserInvitation::class, 'invited_by');
     }
 
     public function isAdmin(): bool
@@ -49,6 +58,15 @@ class User extends Authenticatable
     public function isEmployee(): bool
     {
         return $this->role === 'employee';
+    }
+
+    public function isProjectLeader(): bool
+    {
+        if ($this->isAdmin()) {
+            return true;
+        }
+
+        return $this->employee ? $this->employee->ledProjects()->exists() : false;
     }
 
     public function employee(): HasOne
@@ -78,5 +96,10 @@ class User extends Authenticatable
     public function getDefaultAvatarUrlAttribute(): string
     {
         return AvatarService::createSvgDataUri($this->name);
+    }
+
+    public function sendPasswordResetNotification($token): void
+    {
+        $this->notify(new ResetPasswordNotification($token));
     }
 }

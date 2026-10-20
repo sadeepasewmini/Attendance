@@ -6,6 +6,7 @@ use App\Services\AvatarService;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Employee extends Model
@@ -69,6 +70,23 @@ class Employee extends Model
     public function extraWorks(): HasMany
     {
         return $this->hasMany(ExtraWork::class);
+    }
+
+    public function ledProjects(): HasMany
+    {
+        return $this->hasMany(Project::class, 'leader_id');
+    }
+
+    public function projects(): BelongsToMany
+    {
+        return $this->belongsToMany(Project::class, 'project_members')
+            ->withPivot(['role', 'joined_at'])
+            ->withTimestamps();
+    }
+
+    public function tasks(): HasMany
+    {
+        return $this->hasMany(Task::class, 'assigned_to');
     }
 
     public function getUsedLeaveDaysAttribute(): float

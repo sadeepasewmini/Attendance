@@ -163,18 +163,35 @@ class AttendanceAnalyticsService
         }
         $otDays = $otDates->unique()->count();
 
-        // 7. Category 3: Night Work (CRITICAL RULE: Office only after 7:00 PM, DAYS ONLY, NEVER HOURS)
-        // Night Work starts after 7:00 PM when the employee is physically working at the office.
+        // 7. Category 3: Night Work (CRITICAL RULE: Office only after 7:00 PM or Night Shift, DAYS ONLY, NEVER HOURS)
+        // Night Work starts after 7:00 PM when the employee is physically working at the office, or when on night shift.
         // Maximum: 1 Night Work Day per employee per work/shift date. Do NOT calculate Night Work Hours.
         $nightWorkDates = collect();
         foreach ($attendances as $a) {
             $loc = strtolower($a->work_location ?? 'office');
-            if ($loc === 'office' && ((float) $a->night_hours > 0 || ($a->check_out && Carbon::parse($a->check_out)->format('H:i:s') > self::DEFAULT_OT_END_TIME))) {
-                $nightWorkDates->push(Carbon::parse($a->attendance_date)->toDateString());
+            if ($loc !== 'remote') {
+                $hasNight = false;
+                if ($a->worked_night_shift || $a->is_night_shift || ($a->shift && $a->shift->type === 'night') || ($shift && $shift->type === 'night')) {
+                    $hasNight = true;
+                } elseif ((float) $a->night_hours > 0) {
+                    $hasNight = true;
+                } elseif ($a->check_out) {
+                    $checkOutTime = Carbon::parse($a->check_out);
+                    $otEnd = Carbon::parse($a->attendance_date)->setTime(19, 0, 0);
+                    if ($checkOutTime->greaterThan($otEnd)) {
+                        $hasNight = true;
+                    }
+                }
+                if ($hasNight) {
+                    $nightWorkDates->push(Carbon::parse($a->attendance_date)->toDateString());
+                }
             }
         }
-        foreach ($approvedExtraWorks->where('work_type', 'night_work')->where('work_location', 'office') as $ew) {
+        foreach ($approvedExtraWorks->where('work_type', 'night_work')->where('work_location', '!=', 'remote') as $ew) {
             $nightWorkDates->push(Carbon::parse($ew->work_date)->toDateString());
+        }
+        foreach ($overtimes->where('work_location', '!=', 'remote')->filter(fn ($m) => (float) $m->night_hours > 0) as $ot) {
+            $nightWorkDates->push(Carbon::parse($ot->date)->toDateString());
         }
         $nightWorkDays = $nightWorkDates->unique()->count();
 
@@ -410,14 +427,22 @@ class AttendanceAnalyticsService
             $extraApprovedOt = (float) $dayApprovedExtras->where('work_type', 'overtime')->where('work_location', '!=', 'remote')->sum('duration_hours');
             $dayOtHours = round($attOt + $extraApprovedOt, 2);
 
-            // Night Work Day check (Office after 7:00 PM)
+            // Night Work Day check (Office after 7:00 PM or Night Shift)
             $isNightWorkDay = false;
-            if ($att && strtolower($att->work_location ?? 'office') === 'office') {
-                if ((float) $att->night_hours > 0 || ($att->check_out && Carbon::parse($att->check_out)->format('H:i:s') > self::DEFAULT_OT_END_TIME)) {
+            if ($att && strtolower($att->work_location ?? 'office') !== 'remote') {
+                if ($att->worked_night_shift || $att->is_night_shift || ($att->shift && $att->shift->type === 'night') || ($employee->shift && $employee->shift->type === 'night')) {
                     $isNightWorkDay = true;
+                } elseif ((float) $att->night_hours > 0) {
+                    $isNightWorkDay = true;
+                } elseif ($att->check_out) {
+                    $checkOutTime = Carbon::parse($att->check_out);
+                    $otEnd = Carbon::parse($att->attendance_date)->setTime(19, 0, 0);
+                    if ($checkOutTime->greaterThan($otEnd)) {
+                        $isNightWorkDay = true;
+                    }
                 }
             }
-            if ($dayApprovedExtras->where('work_type', 'night_work')->where('work_location', 'office')->isNotEmpty()) {
+            if ($dayApprovedExtras->where('work_type', 'night_work')->where('work_location', '!=', 'remote')->isNotEmpty()) {
                 $isNightWorkDay = true;
             }
 

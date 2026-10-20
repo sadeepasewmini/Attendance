@@ -51,7 +51,7 @@ class DashboardController extends Controller
         }
 
         if ($shiftFilter) {
-            $query->whereHas('shift', fn ($q) => $q->where('type', $shiftFilter));
+            $query->filterByShift($shiftFilter);
         }
 
         if ($statusFilter) {

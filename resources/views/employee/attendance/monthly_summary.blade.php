@@ -610,7 +610,7 @@
                                 @endif
 
                                 @if($record && ($record->night_days > 0))
-                                    <span class="text-[8.5px] font-mono font-bold text-indigo-700 bg-indigo-50 px-1 py-0.5 rounded border border-indigo-200" title="Night Work Day (Office Work after 7:00 PM)">
+                                    <span class="inline-flex items-center justify-center whitespace-nowrap text-[8.5px] font-mono font-bold text-indigo-700 bg-indigo-50 px-1 py-0.5 rounded border border-indigo-200" title="Night Work Day (Office Work after 7:00 PM)">
                                         🌙 1 Day
                                     </span>
                                 @endif
@@ -756,7 +756,7 @@
                                 <!-- 3. Night Work (7:00 PM Onwards Office) -->
                                 <td class="px-3.5 py-3.5 font-mono font-black text-xs text-indigo-700 text-center align-middle bg-indigo-50/30 border-r border-indigo-100">
                                     @if($att->night_days > 0)
-                                        <span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-900 border border-indigo-200">🌙 1 Day</span>
+                                        <span class="inline-flex items-center justify-center whitespace-nowrap px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-900 border border-indigo-200">🌙 1 Day</span>
                                     @else
                                         <span class="text-slate-300 font-normal">&mdash;</span>
                                     @endif

@@ -226,4 +226,92 @@ class WorkTimeClassificationTest extends TestCase
         $this->assertEquals(0.0, $resRemote['night_hours']);
         $this->assertEquals(0, $resRemote['night_days']);
     }
+
+    /**
+     * Example 1: Employee works at the office from 9:00 AM to 9:00 PM.
+     * - Regular Office Work: 8 hours
+     * - OT: 2 hours (5:00 PM–7:00 PM)
+     * - Night Work: 1 day
+     * - Night Work Hours: Not calculated
+     */
+    public function test_example_1_works_office_9am_to_9pm(): void
+    {
+        $date = Carbon::parse('2026-10-15');
+        $checkIn = $date->copy()->setTime(9, 0, 0);
+        $checkOut = $date->copy()->setTime(21, 0, 0);
+
+        $res = $this->classifier->classifyInterval($date, $checkIn, $checkOut, 'office', $this->dayShift);
+
+        $this->assertEquals(8.0, $res['regular_hours']);
+        $this->assertEquals(2.0, $res['overtime_hours']);
+        $this->assertEquals(1, $res['night_days']);
+        $this->assertEquals(0.0, $res['night_hours']);
+        $this->assertEquals(10.0, $res['total_hours']);
+    }
+
+    /**
+     * Example 2: Employee works at the office from 9:00 AM to 11:00 PM.
+     * - Regular Office Work: 8 hours
+     * - OT: 2 hours (5:00 PM–7:00 PM)
+     * - Night Work: 1 day
+     * - The 7:00 PM–11:00 PM period must NOT be added to OT hours.
+     */
+    public function test_example_2_works_office_9am_to_11pm_no_night_work_in_ot(): void
+    {
+        $date = Carbon::parse('2026-10-15');
+        $checkIn = $date->copy()->setTime(9, 0, 0);
+        $checkOut = $date->copy()->setTime(23, 0, 0);
+
+        $res = $this->classifier->classifyInterval($date, $checkIn, $checkOut, 'office', $this->dayShift);
+
+        $this->assertEquals(8.0, $res['regular_hours']);
+        $this->assertEquals(2.0, $res['overtime_hours'], '7:00 PM - 11:00 PM period must NOT be added to OT hours');
+        $this->assertEquals(1, $res['night_days']);
+        $this->assertEquals(0.0, $res['night_hours']);
+        $this->assertEquals(10.0, $res['total_hours']);
+    }
+
+    /**
+     * Example 3: Employee works at the office from 7:30 PM to 10:00 PM.
+     * - OT: 0 hours for this interval
+     * - Night Work: 1 day
+     * - Night Work Hours: Not calculated
+     */
+    public function test_example_3_works_office_730pm_to_10pm(): void
+    {
+        $date = Carbon::parse('2026-10-15');
+        $checkIn = $date->copy()->setTime(19, 30, 0);
+        $checkOut = $date->copy()->setTime(22, 0, 0);
+
+        $res = $this->classifier->classifyInterval($date, $checkIn, $checkOut, 'office', $this->dayShift);
+
+        $this->assertEquals(0.0, $res['regular_hours']);
+        $this->assertEquals(0.0, $res['overtime_hours'], 'OT must be 0 hours for 7:30 PM - 10:00 PM interval');
+        $this->assertEquals(1, $res['night_days']);
+        $this->assertEquals(0.0, $res['night_hours']);
+        $this->assertEquals(0.0, $res['total_hours']);
+    }
+
+    /**
+     * Section 5: Remote Work Rule
+     * Work performed from home after 5:00 PM must be classified as Remote Work, not OT or Night Work.
+     * Example: An employee works from home from 7:00 PM to 10:00 PM.
+     * - Remote Work: 3 hours
+     * - Night Work: 0 days
+     * - OT: 0 hours
+     */
+    public function test_section_5_remote_work_home_7pm_to_10pm(): void
+    {
+        $date = Carbon::parse('2026-10-15');
+        $checkIn = $date->copy()->setTime(19, 0, 0);
+        $checkOut = $date->copy()->setTime(22, 0, 0);
+
+        $res = $this->classifier->classifyInterval($date, $checkIn, $checkOut, 'remote', $this->dayShift);
+
+        $this->assertEquals(3.0, $res['remote_hours']);
+        $this->assertEquals(0, $res['night_days']);
+        $this->assertEquals(0.0, $res['overtime_hours']);
+        $this->assertEquals(0.0, $res['regular_hours']);
+        $this->assertEquals(0.0, $res['night_hours']);
+    }
 }

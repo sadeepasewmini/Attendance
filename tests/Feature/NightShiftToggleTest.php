@@ -6,6 +6,7 @@ use App\Models\Attendance;
 use App\Models\Employee;
 use App\Models\Shift;
 use App\Models\User;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Tests\TestCase;
 
 class NightShiftToggleTest extends TestCase
@@ -202,7 +203,7 @@ class NightShiftToggleTest extends TestCase
         $admin = User::where('role', 'admin')->first();
         $response = $this->actingAs($admin)->get(route('admin.dashboard', ['date' => '2026-10-02']));
         $response->assertStatus(200);
-        $response->assertSee('+ Add');
+        $response->assertSee('Add Attendance');
         $response->assertSee('Quick Clock');
         $response->assertSee('Tharun');
         $response->assertSee('Saduka');
@@ -211,8 +212,50 @@ class NightShiftToggleTest extends TestCase
         $responseToday = $this->actingAs($admin)->get(route('admin.dashboard', ['date' => '2026-10-05']));
         $responseToday->assertStatus(200);
         $responseToday->assertSee('Tharun');
+        $this->assertGreaterThan(0, $responseToday->viewData('nightAttendanceCount'), 'Night shift attendance count on 2026-10-05 should be greater than 0');
         if (Attendance::where('attendance_date', '2026-10-05')->whereNull('check_out')->exists()) {
             $responseToday->assertSee('In progress');
         }
+    }
+
+    public function test_admin_can_filter_attendance_by_night_shift(): void
+    {
+        $admin = User::where('role', 'admin')->first();
+        $nightShift = Shift::where('type', 'night')->first();
+        $this->assertNotNull($admin);
+        $this->assertNotNull($nightShift);
+
+        // Ensure there is at least one attendance with worked_night_shift = true
+        $nightAttCount = Attendance::where('worked_night_shift', true)->count();
+        $this->assertGreaterThan(0, $nightAttCount);
+
+        // Filter by Night Shift ID
+        $response = $this->actingAs($admin)->get(route('admin.attendance.index', [
+            'shift_id' => $nightShift->id,
+        ]));
+
+        $response->assertStatus(200);
+        $response->assertDontSee('No attendance entries found');
+
+        /** @var LengthAwarePaginator $paged */
+        $paged = $response->viewData('attendances');
+        $this->assertGreaterThan(0, $paged->total());
+        foreach ($paged->items() as $att) {
+            $this->assertTrue($att->is_night_shift, "Attendance #{$att->id} should be recognized as a night shift");
+        }
+    }
+
+    public function test_staff_can_view_night_shift_attendance_monitoring(): void
+    {
+        $staff = User::where('role', 'staff')->first() ?? User::where('role', 'admin')->first();
+        $this->assertNotNull($staff);
+
+        $response = $this->actingAs($staff)->get(route('staff.attendance.nightShift'));
+        $response->assertStatus(200);
+        $response->assertDontSee('No attendance entries found');
+
+        /** @var LengthAwarePaginator $paged */
+        $paged = $response->viewData('attendances');
+        $this->assertGreaterThan(0, $paged->total());
     }
 }

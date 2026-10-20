@@ -144,72 +144,63 @@ class WorkTimeClassificationService
         }
 
         // OFFICE WORK CLASSIFICATION
+        // Standard company rules:
+        // 1. Regular Office Work: 9:00 AM -> 5:00 PM (Office only)
+        // 2. Office Overtime (OT): 5:00 PM -> 7:00 PM (Office only, hours and days)
+        // 3. Office Night Work: After 7:00 PM (Office only, days only, never hours, never in OT)
         if ($isNightShift) {
-            // Dedicated Night Shift employee (e.g. 20:00 - 05:00)
-            $totalMins = max(0, $checkIn->diffInMinutes($checkOut));
-            $breakMins = $breakDuration !== null ? $breakDuration : ($shift->break_duration ?? 0);
-            $effectiveMins = max(0, $totalMins - $breakMins);
-            $totalHours = round($effectiveMins / 60, 2);
-
-            $expectedShiftMins = max(0, $windowStart->diffInMinutes($regularWindowEnd) - $breakMins);
-            $expectedShiftHours = round($expectedShiftMins / 60, 2);
-
-            $regHours = min($totalHours, $expectedShiftHours);
-            $otHours = max(0.00, round($totalHours - $regHours, 2));
-
-            $isNightWork = ! $isRemote && $checkOut->greaterThan($checkIn);
-
-            return [
-                'regular_hours' => $regHours,
-                'overtime_hours' => $otHours,
-                'night_hours' => 0.00,
-                'night_days' => $isNightWork ? 1 : 0,
-                'is_night_day' => $isNightWork,
-                'remote_hours' => 0.00,
-                'total_hours' => $totalHours,
-                'late_minutes' => $lateMinutes,
-                'early_departure_minutes' => $earlyDepartureMinutes,
-                'status' => ($expectedShiftHours > 0 && $totalHours < ($expectedShiftHours / 2)) ? 'half_day' : $status,
-            ];
+            $regWindowStart = $windowStart;
+            $regWindowEnd = $regularWindowEnd;
+            $otWindowStart = $regularWindowEnd;
+            $otWindowEnd = $regularWindowEnd->copy()->addHours(2);
+            $nightWindowStart = $windowStart;
+        } else {
+            $regWindowStart = $dateObj->copy()->setTime(9, 0, 0);
+            $regWindowEnd = $dateObj->copy()->setTime(17, 0, 0);
+            $otWindowStart = $dateObj->copy()->setTime(17, 0, 0);
+            $otWindowEnd = $dateObj->copy()->setTime(19, 0, 0);
+            $nightWindowStart = $dateObj->copy()->setTime(19, 0, 0);
         }
 
-        // STANDARD DAY / OFFICE SHIFT:
         // Period 1: Regular Office Window (9:00 AM -> 5:00 PM)
-        $regStart = $checkIn->greaterThan($windowStart) ? $checkIn : $windowStart;
-        $regEnd = $checkOut->lessThan($regularWindowEnd) ? $checkOut : $regularWindowEnd;
-        $regMins = ($checkOut->greaterThan($windowStart) && $regEnd->greaterThan($regStart))
+        $regStart = $checkIn->greaterThan($regWindowStart) ? $checkIn : $regWindowStart;
+        $regEnd = $checkOut->lessThan($regWindowEnd) ? $checkOut : $regWindowEnd;
+        $regMins = ($checkOut->greaterThan($regWindowStart) && $regEnd->greaterThan($regStart))
             ? $regStart->diffInMinutes($regEnd)
             : 0;
         $regularHours = round($regMins / 60, 2);
 
         // Period 2: Office Overtime Window (5:00 PM -> 7:00 PM)
-        $otStart = $checkIn->greaterThan($regularWindowEnd) ? $checkIn : $regularWindowEnd;
+        // OT applies ONLY to eligible office work performed after 5:00 PM and before 7:00 PM.
+        // Any time classified as Night Work (after 7:00 PM) must NEVER be included in OT hours or OT days.
+        $otStart = $checkIn->greaterThan($otWindowStart) ? $checkIn : $otWindowStart;
         $otEnd = $checkOut->lessThan($otWindowEnd) ? $checkOut : $otWindowEnd;
-        $otMins = ($checkOut->greaterThan($regularWindowEnd) && $otEnd->greaterThan($otStart))
+        $otMins = ($checkOut->greaterThan($otWindowStart) && $otEnd->greaterThan($otStart))
             ? $otStart->diffInMinutes($otEnd)
             : 0;
         $overtimeHours = round($otMins / 60, 2);
 
         // Period 3: Office Night Work (7:00 PM onwards)
-        // Rule: A Night Work Day is counted when an employee performs work at the office after 7:00 PM on that working date.
-        // Regardless of whether the employee works 30 minutes, 2 hours, or 5 hours after 7:00 PM, it counts as 1 Night Work Day.
-        // Night Work Hours must NOT be calculated or displayed.
+        // Night Work applies when an employee works at the office after 7:00 PM (or worked night shift).
+        // Night Work is calculated in Days only. Night Work Hours must NOT be calculated or displayed.
+        // Count a maximum of one Night Work Day per employee per applicable work/shift date.
+        // Whether the employee works for 30 minutes, 2 hours, or 5 hours after 7:00 PM, count only 1 Night Work Day.
         $isNightWork = false;
-        if (! $isRemote) {
-            $effectiveNightStart = $checkIn->greaterThan($otWindowEnd) ? $checkIn : $otWindowEnd;
-            if ($checkOut->greaterThan($effectiveNightStart)) {
-                $isNightWork = true;
-            }
+        $effectiveNightStart = $checkIn->greaterThan($nightWindowStart) ? $checkIn : $nightWindowStart;
+        if ($checkOut->greaterThan($effectiveNightStart)) {
+            $isNightWork = true;
+        } elseif ($isNightShift && $checkOut->greaterThan($checkIn)) {
+            $isNightWork = true;
         }
         $nightDays = $isNightWork ? 1 : 0;
         $nightHours = 0.00;
 
         // Half day check (if worked less than half standard shift e.g. 4 hours)
-        if ($regularHours > 0 && $regularHours < 4.00 && $checkOut->lessThan($regularWindowEnd)) {
+        if ($regularHours > 0 && $regularHours < 4.00 && $checkOut->lessThan($regWindowEnd)) {
             $status = 'half_day';
         }
 
-        // Productive hours = regular office work + overtime (Night Work is in days, not hours)
+        // Productive total hours = regular office work + overtime (Night Work is in days, never hours)
         $totalHours = round($regularHours + $overtimeHours, 2);
 
         return [
@@ -227,21 +218,23 @@ class WorkTimeClassificationService
     }
 
     /**
-     * Compute comprehensive Monthly Work Summary for an employee.
+     * Compute comprehensive Work Summary for an employee across an arbitrary date range.
      */
-    public function getMonthlySummaryForEmployee(Employee $employee, Carbon|string $month): array
+    public function getSummaryForEmployeeDateRange(Employee $employee, Carbon $startDate, Carbon $endDate): array
     {
-        $parsedDate = is_string($month) ? Carbon::parse($month.'-01') : $month->copy()->startOfMonth();
-        $monthStr = $parsedDate->format('Y-m');
-        $startOfMonth = $parsedDate->copy()->startOfMonth()->toDateString();
-        $endOfMonth = $parsedDate->copy()->endOfMonth()->toDateString();
+        $startDate = $startDate->copy()->startOfDay();
+        $endDate = $endDate->copy()->endOfDay();
+        $startStr = $startDate->toDateString();
+        $endStr = $endDate->toDateString();
+        $parsedDate = $endDate->copy()->startOfMonth();
+        $monthStr = $endDate->format('Y-m');
 
         // Calculate working days & weekend days
         $workingDaysCount = 0;
         $weekendDaysCount = 0;
-        $cur = $parsedDate->copy()->startOfMonth();
-        $end = $parsedDate->copy()->endOfMonth();
-        while ($cur->lte($end)) {
+        $cur = $startDate->copy()->startOfDay();
+        $endDay = $endDate->copy()->startOfDay();
+        while ($cur->lte($endDay)) {
             if ($cur->isWeekend()) {
                 $weekendDaysCount++;
             } else {
@@ -257,16 +250,16 @@ class WorkTimeClassificationService
         }
         $expectedHours = round($workingDaysCount * $expectedDailyHours, 1);
 
-        // Query attendance records for this month
+        // Query attendance records for this period
         $attendances = Attendance::with('shift')
             ->where('employee_id', $employee->id)
-            ->whereBetween('attendance_date', [$startOfMonth, $endOfMonth])
+            ->whereBetween('attendance_date', [$startStr, $endStr])
             ->orderBy('attendance_date', 'asc')
             ->get();
 
-        // Query extra works for this month
+        // Query extra works for this period
         $extraWorks = ExtraWork::where('employee_id', $employee->id)
-            ->whereBetween('work_date', [$startOfMonth, $endOfMonth])
+            ->whereBetween('work_date', [$startStr, $endStr])
             ->orderBy('work_date', 'asc')
             ->orderBy('start_time', 'asc')
             ->get();
@@ -275,18 +268,18 @@ class WorkTimeClassificationService
         $manualOvertimes = Overtime::where('employee_id', $employee->id)
             ->whereNull('attendance_id')
             ->where('status', 'approved')
-            ->whereBetween('date', [$startOfMonth, $endOfMonth])
+            ->whereBetween('date', [$startStr, $endStr])
             ->get();
 
         // Query approved leave requests
         $leaveRequests = LeaveRequest::where('employee_id', $employee->id)
             ->where('status', 'approved')
-            ->where(function ($q) use ($startOfMonth, $endOfMonth) {
-                $q->whereBetween('start_date', [$startOfMonth, $endOfMonth])
-                    ->orWhereBetween('end_date', [$startOfMonth, $endOfMonth])
-                    ->orWhere(function ($sub) use ($startOfMonth, $endOfMonth) {
-                        $sub->where('start_date', '<=', $startOfMonth)
-                            ->where('end_date', '>=', $endOfMonth);
+            ->where(function ($q) use ($startStr, $endStr) {
+                $q->whereBetween('start_date', [$startStr, $endStr])
+                    ->orWhereBetween('end_date', [$startStr, $endStr])
+                    ->orWhere(function ($sub) use ($startStr, $endStr) {
+                        $sub->where('start_date', '<=', $startStr)
+                            ->where('end_date', '>=', $endStr);
                     });
             })
             ->get();
@@ -303,8 +296,22 @@ class WorkTimeClassificationService
         $daysOff = $attendances->where('status', 'off_day')->count();
 
         $attLeaveCount = $attendances->where('status', 'leave')->count();
-        $reqLeaveDays = (float) $leaveRequests->sum('days');
-        $daysLeave = max($attLeaveCount, (int) round($reqLeaveDays));
+        $reqLeaveDays = 0;
+        $curL = $startDate->copy()->startOfDay();
+        while ($curL->lte($endDay)) {
+            $dStr = $curL->toDateString();
+            if (! $curL->isWeekend()) {
+                $isLeaveDay = $leaveRequests->contains(function ($lr) use ($dStr) {
+                    return $dStr >= Carbon::parse($lr->start_date)->toDateString()
+                        && $dStr <= Carbon::parse($lr->end_date)->toDateString();
+                });
+                if ($isLeaveDay) {
+                    $reqLeaveDays++;
+                }
+            }
+            $curL->addDay();
+        }
+        $daysLeave = max($attLeaveCount, $reqLeaveDays);
 
         // Dynamically classify each attendance from timestamps and work location
         $classifiedByDate = [];
@@ -314,13 +321,20 @@ class WorkTimeClassificationService
 
         foreach ($attendances as $att) {
             $dateKey = Carbon::parse($att->attendance_date)->toDateString();
+            $effectiveShift = $att->shift ?? $shift;
+            $attIsNight = (bool) (
+                $att->worked_night_shift ||
+                $att->is_night_shift ||
+                ($effectiveShift && $effectiveShift->type === 'night')
+            );
+
             if ($att->check_in && $att->check_out) {
                 $c = $this->classifyInterval(
                     $att->attendance_date,
                     Carbon::parse($att->check_in),
                     Carbon::parse($att->check_out),
                     $att->work_location ?? 'office',
-                    $shift,
+                    $effectiveShift,
                     $att->break_duration
                 );
             } else {
@@ -328,8 +342,8 @@ class WorkTimeClassificationService
                     'regular_hours' => (float) $att->regular_hours,
                     'overtime_hours' => (float) $att->overtime_hours,
                     'night_hours' => 0.00,
-                    'night_days' => 0,
-                    'is_night_day' => false,
+                    'night_days' => $attIsNight ? 1 : 0,
+                    'is_night_day' => $attIsNight,
                     'remote_hours' => (float) ($att->remote_hours ?? 0.0),
                     'total_hours' => (float) $att->regular_hours,
                     'late_minutes' => (int) $att->late_minutes,
@@ -337,6 +351,13 @@ class WorkTimeClassificationService
                     'status' => $att->status,
                 ];
             }
+
+            // If attendance has worked_night_shift or is marked as night shift at office
+            if ($attIsNight && ($att->work_location ?? 'office') !== 'remote') {
+                $c['night_days'] = 1;
+                $c['is_night_day'] = true;
+            }
+
             $classifiedByDate[$dateKey] = $c;
 
             if (($att->work_location ?? 'office') !== 'remote') {
@@ -383,14 +404,13 @@ class WorkTimeClassificationService
 
         // Daily records for calendar grid and detailed drawer
         $dailyRecords = [];
-        $curDate = $parsedDate->copy()->startOfMonth();
-        $endMonth = $parsedDate->copy()->endOfMonth();
+        $curDate = $startDate->copy()->startOfDay();
         $attByDate = $attendances->keyBy(fn ($a) => Carbon::parse($a->attendance_date)->toDateString());
         $extraByDate = $extraWorks->groupBy(fn ($ew) => Carbon::parse($ew->work_date)->toDateString());
 
         $totalNightDays = 0;
 
-        while ($curDate->lte($endMonth)) {
+        while ($curDate->lte($endDay)) {
             $dateStr = $curDate->toDateString();
             $isWeekend = $curDate->isWeekend();
             $att = $attByDate->get($dateStr);
@@ -408,13 +428,17 @@ class WorkTimeClassificationService
             // NIGHT WORK CALCULATION:
             // "A Night Work Day is counted when an employee performs work at the office after 7:00 PM on that working date.
             // Regardless of whether the employee works 30 minutes, 2 hours, or 5 hours after 7:00 PM, it counts as 1 Night Work Day.
-            // The same employee can have multiple Night Work Days in a month, with a maximum of 1 Night Work Day per calendar/shift date."
+            // The same employee can have multiple Night Work Days, with a maximum of 1 Night Work Day per calendar/shift date."
             $attHasNight = false;
-            if ($c) {
-                $attHasNight = ($c['night_days'] ?? 0) > 0;
-            } elseif ($att && ($att->work_location ?? 'office') !== 'remote' && $att->check_out) {
-                $otEnd = Carbon::parse($att->attendance_date)->setTime(19, 0, 0);
-                $attHasNight = Carbon::parse($att->check_out)->greaterThan($otEnd);
+            if ($c && ($c['night_days'] ?? 0) > 0) {
+                $attHasNight = true;
+            } elseif ($att && ($att->work_location ?? 'office') !== 'remote') {
+                if ($att->worked_night_shift || $att->is_night_shift || ($att->shift && $att->shift->type === 'night')) {
+                    $attHasNight = true;
+                } elseif ($att->check_out) {
+                    $otEnd = Carbon::parse($att->attendance_date)->setTime(19, 0, 0);
+                    $attHasNight = Carbon::parse($att->check_out)->greaterThan($otEnd);
+                }
             }
 
             $extraHasNight = $dayExtras->where('status', 'approved')
@@ -490,6 +514,10 @@ class WorkTimeClassificationService
             $curDate->addDay();
         }
 
+        $otDays = collect($dailyRecords)->where('overtime_hours', '>', 0)->count();
+        $regularOfficeDays = collect($dailyRecords)->where('regular_hours', '>', 0)->count();
+        $attendancePercentage = $hoursPct;
+
         return [
             'employee' => $employee,
             'shift_name' => $shift ? $shift->name : 'Unassigned',
@@ -498,10 +526,13 @@ class WorkTimeClassificationService
             'shift_duration' => $expectedDailyHours,
             'month' => $monthStr,
             'parsed_date' => $parsedDate,
+            'start_date' => $startDate,
+            'end_date' => $endDate,
             'working_days' => $workingDaysCount,
             'weekend_days' => $weekendDaysCount,
             'expected_hours' => $expectedHours,
             'days_worked' => $daysWorked,
+            'regular_office_days' => $regularOfficeDays,
             'days_present' => $daysPresent,
             'days_late' => $daysLate,
             'days_half_day' => $daysHalfDay,
@@ -515,6 +546,8 @@ class WorkTimeClassificationService
             'overtime_hours' => $totalApprovedOtHours,
             'shift_overtime' => $attendanceOtHours,
             'total_overtime' => $totalApprovedOtHours,
+            'ot_days' => $otDays,
+            'ot_hours' => $totalApprovedOtHours,
             'night_hours' => 0.00,
             'total_night_hours' => 0.00,
             'night_days' => $totalNightDays,
@@ -523,6 +556,7 @@ class WorkTimeClassificationService
             'remote_hours' => $approvedRemoteHours,
             'remote_work_hours' => $approvedRemoteHours,
             'remote_work_days' => $remoteWorkDays,
+            'remote_days' => $remoteWorkDays,
             'extra_ot_hours' => $approvedExtraOtHours,
             'total_approved_extra_hours' => round($approvedRemoteHours + $approvedExtraOtHours, 2),
             // Pending requests
@@ -536,6 +570,7 @@ class WorkTimeClassificationService
             'combined_total_hours' => $grandTotalHours,
             'completion_pct' => $completionPct,
             'hours_pct' => $hoursPct,
+            'attendance_percentage' => $attendancePercentage,
             'grand_hours_pct' => $grandHoursPct,
             'punctuality_rate' => $punctualityRate,
             'total_late_minutes' => (int) $attendances->sum('late_minutes'),
@@ -547,19 +582,36 @@ class WorkTimeClassificationService
     }
 
     /**
-     * Compute workforce monthly summary for all employees (Admin/Staff Report & Dashboards).
+     * Compute comprehensive Monthly Work Summary for an employee.
      */
-    public function getWorkforceMonthlySummary(Carbon|string $month, ?string $search = null, ?int $shiftId = null): array
+    public function getMonthlySummaryForEmployee(Employee $employee, Carbon|string $month): array
     {
         $parsedDate = is_string($month) ? Carbon::parse($month.'-01') : $month->copy()->startOfMonth();
-        $startOfMonth = $parsedDate->copy()->startOfMonth()->toDateString();
-        $endOfMonth = $parsedDate->copy()->endOfMonth()->toDateString();
+        $startDate = $parsedDate->copy()->startOfMonth();
+        $endDate = $parsedDate->copy()->endOfMonth();
+
+        return $this->getSummaryForEmployeeDateRange($employee, $startDate, $endDate);
+    }
+
+    /**
+     * Compute workforce summary for all employees across an arbitrary date range.
+     */
+    public function getWorkforceSummaryForDateRange(
+        Carbon $startDate,
+        Carbon $endDate,
+        ?string $search = null,
+        ?int $shiftId = null,
+        ?string $rangeType = null
+    ): array {
+        $startDate = $startDate->copy()->startOfDay();
+        $endDate = $endDate->copy()->endOfDay();
+        $parsedDate = $endDate->copy()->startOfMonth();
 
         $workingDaysCount = 0;
         $weekendDaysCount = 0;
-        $cur = $parsedDate->copy()->startOfMonth();
-        $end = $parsedDate->copy()->endOfMonth();
-        while ($cur->lte($end)) {
+        $cur = $startDate->copy()->startOfDay();
+        $endDay = $endDate->copy()->startOfDay();
+        while ($cur->lte($endDay)) {
             if ($cur->isWeekend()) {
                 $weekendDaysCount++;
             } else {
@@ -580,20 +632,22 @@ class WorkTimeClassificationService
         }
         $employees = $query->orderBy('full_name')->get();
 
-        $summary = $employees->map(function ($emp) use ($parsedDate) {
-            return $this->getMonthlySummaryForEmployee($emp, $parsedDate);
+        $summary = $employees->map(function ($emp) use ($startDate, $endDate) {
+            return $this->getSummaryForEmployeeDateRange($emp, $startDate, $endDate);
         });
 
         $totalWorkforce = $employees->count();
         $totalWorkforceExpectedHours = round($summary->sum('expected_hours'), 1);
         $totalRegularOfficeHours = round($summary->sum('regular_office_hours'), 1);
         $totalOvertimeHours = round($summary->sum('overtime_hours'), 1);
-        $totalNightHours = 0.00;
         $totalNightDaysAll = (int) $summary->sum('night_days');
         $totalRemoteHours = round($summary->sum('remote_hours'), 1);
         $grandTotalHoursAll = round($totalRegularOfficeHours + $totalOvertimeHours + $totalRemoteHours, 1);
 
         $totalDaysWorkedAll = $summary->sum('days_worked');
+        $totalRegularOfficeDaysAll = (int) $summary->sum('regular_office_days');
+        $totalOtDaysAll = (int) $summary->sum('ot_days');
+        $totalRemoteDaysAll = (int) $summary->sum('remote_days');
         $totalLateDaysAll = $summary->sum('days_late');
         $totalAbsentDaysAll = $summary->sum('days_absent');
         $totalLeaveDaysAll = $summary->sum('days_leave');
@@ -603,12 +657,17 @@ class WorkTimeClassificationService
         $avgDaysWorked = $totalWorkforce > 0 ? round($totalDaysWorkedAll / $totalWorkforce, 1) : 0;
         $avgHoursPerEmp = $totalWorkforce > 0 ? round($totalRegularOfficeHours / $totalWorkforce, 1) : 0;
 
+        $daysInPeriod = $startDate->diffInDays($endDate) + 1;
+
         return [
+            'start_date' => $startDate,
+            'end_date' => $endDate,
+            'range_type' => $rangeType,
             'month' => $parsedDate->format('Y-m'),
             'parsed_date' => $parsedDate,
             'parsedDate' => $parsedDate,
-            'days_in_month' => $parsedDate->daysInMonth,
-            'daysInMonth' => $parsedDate->daysInMonth,
+            'days_in_month' => $daysInPeriod,
+            'daysInMonth' => $daysInPeriod,
             'working_days' => $workingDaysCount,
             'total_working_days_in_month' => $workingDaysCount,
             'totalWorkingDaysInMonth' => $workingDaysCount,
@@ -647,6 +706,12 @@ class WorkTimeClassificationService
             'total_days_worked_all' => $totalDaysWorkedAll,
             'totalDaysWorkedAll' => $totalDaysWorkedAll,
             'days_worked_all' => $totalDaysWorkedAll,
+            'total_regular_office_days_all' => $totalRegularOfficeDaysAll,
+            'totalRegularOfficeDaysAll' => $totalRegularOfficeDaysAll,
+            'total_ot_days_all' => $totalOtDaysAll,
+            'totalOtDaysAll' => $totalOtDaysAll,
+            'total_remote_days_all' => $totalRemoteDaysAll,
+            'totalRemoteDaysAll' => $totalRemoteDaysAll,
             'total_late_days_all' => $totalLateDaysAll,
             'totalLateDaysAll' => $totalLateDaysAll,
             'late_days_all' => $totalLateDaysAll,
@@ -669,6 +734,25 @@ class WorkTimeClassificationService
             'employees_with_extra_work' => $summary->filter(fn ($r) => ! empty($r['extra_works']) && $r['extra_works']->isNotEmpty())->count(),
             'employeesWithExtraWork' => $summary->filter(fn ($r) => ! empty($r['extra_works']) && $r['extra_works']->isNotEmpty())->count(),
         ];
+    }
+
+    /**
+     * Compute workforce monthly summary for all employees (Admin/Staff Report & Dashboards).
+     */
+    public function getWorkforceMonthlySummary(Carbon|string $month, ?string $search = null, ?int $shiftId = null): array
+    {
+        $parsedDate = is_string($month) ? Carbon::parse($month.'-01') : $month->copy()->startOfMonth();
+        $startDate = $parsedDate->copy()->startOfMonth();
+        $endDate = $parsedDate->copy()->endOfMonth();
+
+        $data = $this->getWorkforceSummaryForDateRange($startDate, $endDate, $search, $shiftId, 'month');
+        $data['month'] = $parsedDate->format('Y-m');
+        $data['parsed_date'] = $parsedDate;
+        $data['parsedDate'] = $parsedDate;
+        $data['days_in_month'] = $parsedDate->daysInMonth;
+        $data['daysInMonth'] = $parsedDate->daysInMonth;
+
+        return $data;
     }
 
     /**

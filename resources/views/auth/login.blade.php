@@ -6,19 +6,20 @@
     <title>Sign In | INSCRIPT (PRIVATE) LIMITED</title>
     <link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=">
     <link rel="shortcut icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=">
-    <!-- Google Fonts: Plus Jakarta Sans & Outfit -->
+    <!-- Google Fonts: Inter & JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js"></script>
     <script>
         tailwind.config = {
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
-                        display: ['"Outfit"', 'sans-serif'],
-                        mono: ['"JetBrains Mono"', 'monospace'],
+                        sans: ['"Inter"', 'ui-sans-serif', 'system-ui', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', 'Helvetica', 'Arial', 'sans-serif'],
+                        display: ['"Inter"', 'ui-sans-serif', 'system-ui', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', 'Helvetica', 'Arial', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
                     },
                     colors: {
                         brand: {
@@ -42,6 +43,21 @@
             }
         }
     </script>
+    <style>
+        body, button, input, select, textarea {
+            font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            text-rendering: optimizeLegibility;
+        }
+        h1, h2, h3, h4, h5, h6, .font-display {
+            font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            letter-spacing: -0.02em;
+        }
+        .font-mono {
+            font-family: 'JetBrains Mono', ui-monospace, monospace;
+        }
+    </style>
 </head>
 <body class="min-h-full flex items-center justify-center p-4 sm:p-6 antialiased bg-[#090D14] text-slate-100 relative overflow-x-hidden selection:bg-[#E4262A] selection:text-white">
 
@@ -94,7 +110,7 @@
             @endif
 
             <!-- Form -->
-            <form action="{{ route('login') }}" method="POST" class="mt-6 space-y-4">
+            <form action="{{ route('login') }}" method="POST" class="mt-6 space-y-4" x-data="{ showPass: false }">
                 @csrf
 
                 <div>
@@ -102,7 +118,7 @@
                         Email Address
                     </label>
                     <div class="relative">
-                        <input type="email" id="email" name="email" value="{{ old('email', 'admin@attendance.com') }}" required 
+                        <input type="email" id="email" name="email" value="{{ old('email') }}" required 
                                class="w-full px-4 py-3 bg-slate-50 hover:bg-white focus:bg-white border-2 border-slate-200 focus:border-[#E4262A] focus:ring-4 focus:ring-red-500/10 rounded-xl text-slate-900 placeholder-slate-400 font-semibold text-xs transition-all outline-none"
                                placeholder="you@company.com">
                     </div>
@@ -113,12 +129,14 @@
                         <label for="password" class="block text-xs font-black uppercase tracking-wider text-black">
                             Password
                         </label>
-                        <span class="text-[11px] text-slate-400 font-mono">Default: <strong class="text-black font-bold">password</strong></span>
                     </div>
                     <div class="relative">
-                        <input type="password" id="password" name="password" value="password" required 
-                               class="w-full px-4 py-3 bg-slate-50 hover:bg-white focus:bg-white border-2 border-slate-200 focus:border-[#E4262A] focus:ring-4 focus:ring-red-500/10 rounded-xl text-slate-900 placeholder-slate-400 font-semibold text-xs transition-all outline-none font-mono"
-                               placeholder="••••••••">
+                        <input :type="showPass ? 'text' : 'password'" id="password" name="password" required 
+                               class="w-full px-4 py-3 bg-slate-50 hover:bg-white focus:bg-white border-2 border-slate-200 focus:border-[#E4262A] focus:ring-4 focus:ring-red-500/10 rounded-xl text-slate-900 placeholder-slate-400 font-semibold text-xs transition-all outline-none font-mono pr-14"
+                               placeholder="••••••••••••">
+                        <button type="button" @click="showPass = !showPass" class="absolute right-3.5 top-3 text-[11px] font-bold text-slate-400 hover:text-slate-800 cursor-pointer">
+                            <span x-text="showPass ? 'HIDE' : 'SHOW'"></span>
+                        </button>
                     </div>
                 </div>
 
@@ -127,7 +145,9 @@
                         <input type="checkbox" name="remember" class="w-4 h-4 rounded border-slate-300 text-[#E4262A] focus:ring-[#E4262A]">
                         <span class="ml-2">Remember credentials</span>
                     </label>
-                    <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Multi-Shift</span>
+                    <a href="{{ route('password.request') }}" class="text-xs font-bold text-[#E4262A] hover:underline">
+                        Forgot password?
+                    </a>
                 </div>
 
                 <!-- Submit Button: Inscript Red with White Text & Black Shadow -->

@@ -17,8 +17,8 @@
                         <span class="w-2 h-2 rounded-full bg-white animate-ping"></span>
                         Staff Supervisory Console
                     </span>
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs text-white/90 font-mono bg-black/20 border border-white/15 backdrop-blur-md">
-                        <svg class="w-3.5 h-3.5 text-white/90" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs text-white/90 bg-black/20 border border-white/15 backdrop-blur-md">
+                        <x-icon name="calendar-range" class="w-3.5 h-3.5 text-white/90" />
                         <span>Shift Date: <strong class="text-white font-sans font-bold">{{ \Carbon\Carbon::now()->format('l, F d, Y') }}</strong></span>
                     </span>
                 </div>
@@ -39,13 +39,13 @@
                 <!-- Live Digital Clock Widget -->
                 <div class="px-4 py-2 rounded-xl bg-white/15 backdrop-blur-xl border border-white/25 shadow-md flex items-center gap-3">
                     <div class="w-9 h-9 rounded-lg bg-white/20 text-white flex items-center justify-center border border-white/30 text-base shadow-inner">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        <x-icon name="clock" class="w-5 h-5" />
                     </div>
                     <div>
-                        <div id="liveClock" class="font-mono text-base sm:text-lg font-black tracking-widest text-white drop-shadow-sm">
+                        <div id="liveClock" class="text-base sm:text-lg font-bold tracking-tight tabular-nums text-white drop-shadow-sm">
                             {{ \Carbon\Carbon::now()->format('h:i:s A') }}
                         </div>
-                        <div class="text-[10px] uppercase font-bold text-white/80 tracking-wider font-mono">
+                        <div class="text-[10px] uppercase font-semibold text-white/80 tracking-wider">
                             Sri Lanka Standard Time (UTC+5:30)
                         </div>
                     </div>
@@ -54,23 +54,23 @@
                 <!-- Shift Shortcut Buttons & Actions -->
                 <div class="flex flex-wrap items-center gap-2">
                     <a href="{{ route('staff.attendance.index') }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-[#E4262A] text-xs font-black shadow-md shadow-black/10 transition-all duration-200 hover:scale-105 active:scale-95 border border-white/80 cursor-pointer">
-                        <svg class="w-3.5 h-3.5 text-[#E4262A]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+                        <x-icon name="calendar-check" class="w-3.5 h-3.5 text-[#E4262A]" />
                         <span>All Attendance</span>
                     </a>
                     <a href="{{ route('staff.attendance.dayShift') }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold border border-white/25 backdrop-blur-md transition-all duration-200 hover:scale-105">
-                        <span class="text-sm">🌞</span>
+                        <x-icon name="sun" class="w-3.5 h-3.5" />
                         <span>Day Shift</span>
                     </a>
                     <a href="{{ route('staff.attendance.nightShift') }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold border border-white/25 backdrop-blur-md transition-all duration-200 hover:scale-105">
-                        <span class="text-sm">🌙</span>
+                        <x-icon name="moon" class="w-3.5 h-3.5" />
                         <span>Night Shift</span>
                     </a>
                     <a href="{{ route('staff.extra-work.index') }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold border border-white/25 backdrop-blur-md transition-all duration-200 hover:scale-105">
-                        <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                        <x-icon name="house" class="w-3.5 h-3.5 text-white" />
                         <span>Extra Work</span>
                     </a>
                     <a href="{{ route('staff.reports.monthly') }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold backdrop-blur-md border border-white/25 transition-all duration-200 hover:border-white/40">
-                        <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                        <x-icon name="clipboard-list" class="w-3.5 h-3.5 text-white" />
                         <span>Monthly Summary</span>
                     </a>
                 </div>
@@ -89,11 +89,11 @@
             <div class="flex items-center justify-between">
                 <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Total Staff</span>
                 <div class="w-10 h-10 rounded-2xl bg-red-50 border border-red-100 flex items-center justify-center text-[#E4262A] group-hover:scale-110 transition-transform">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+                    <x-icon name="users" class="w-5 h-5" />
                 </div>
             </div>
             <div class="mt-4">
-                <div class="text-3xl sm:text-4xl font-black font-mono text-slate-900 tracking-tight">{{ $totalEmployees }}</div>
+                <div class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight tabular-nums">{{ $totalEmployees }}</div>
                 <div class="mt-1 flex items-center justify-between text-[11px]">
                     <span class="text-slate-500">Headcount</span>
                     <span class="font-bold text-slate-700 bg-slate-100 px-2 py-0.5 rounded-full border border-slate-200">100% Active</span>
@@ -107,11 +107,11 @@
             <div class="flex items-center justify-between">
                 <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700">Present</span>
                 <div class="w-10 h-10 rounded-2xl bg-emerald-50 border border-emerald-100 text-emerald-600 flex items-center justify-center group-hover:scale-110 transition-transform">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    <x-icon name="calendar-check" class="w-5 h-5" />
                 </div>
             </div>
             <div class="mt-4">
-                <div class="text-3xl sm:text-4xl font-black font-mono text-emerald-700 tracking-tight">{{ $presentCount }}</div>
+                <div class="text-3xl sm:text-4xl font-extrabold text-emerald-700 tracking-tight tabular-nums">{{ $presentCount }}</div>
                 <div class="mt-1 flex items-center justify-between text-[11px]">
                     <span class="text-emerald-600 font-medium">On-Time</span>
                     <span class="font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">Verified</span>
@@ -125,11 +125,11 @@
             <div class="flex items-center justify-between">
                 <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-700">Late</span>
                 <div class="w-10 h-10 rounded-2xl bg-amber-50 border border-amber-200 text-amber-600 flex items-center justify-center group-hover:scale-110 transition-transform">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                    <x-icon name="clock-alert" class="w-5 h-5" />
                 </div>
             </div>
             <div class="mt-4">
-                <div class="text-3xl sm:text-4xl font-black font-mono text-amber-700 tracking-tight">{{ $lateCount }}</div>
+                <div class="text-3xl sm:text-4xl font-extrabold text-amber-700 tracking-tight tabular-nums">{{ $lateCount }}</div>
                 <div class="mt-1 flex items-center justify-between text-[11px]">
                     <span class="text-amber-600 font-medium">Past Grace</span>
                     <span class="font-bold text-amber-800 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">Late</span>
@@ -143,11 +143,11 @@
             <div class="flex items-center justify-between">
                 <span class="text-[11px] font-extrabold uppercase tracking-wider text-rose-700">Absent</span>
                 <div class="w-10 h-10 rounded-2xl bg-rose-50 border border-rose-200 text-rose-600 flex items-center justify-center group-hover:scale-110 transition-transform">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    <x-icon name="calendar-x" class="w-5 h-5" />
                 </div>
             </div>
             <div class="mt-4">
-                <div class="text-3xl sm:text-4xl font-black font-mono text-rose-700 tracking-tight">{{ $absentCount }}</div>
+                <div class="text-3xl sm:text-4xl font-extrabold text-rose-700 tracking-tight tabular-nums">{{ $absentCount }}</div>
                 <div class="mt-1 flex items-center justify-between text-[11px]">
                     <span class="text-rose-600 font-medium">Unexcused</span>
                     <span class="font-bold text-rose-800 bg-rose-50 px-2 py-0.5 rounded-full border border-rose-200">0.0 hrs</span>
@@ -161,11 +161,11 @@
             <div class="flex items-center justify-between">
                 <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-700">Day Shift</span>
                 <div class="w-10 h-10 rounded-2xl bg-amber-50 border border-amber-200 text-amber-600 flex items-center justify-center group-hover:scale-110 transition-transform">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                    <x-icon name="sun" class="w-5 h-5" />
                 </div>
             </div>
             <div class="mt-4">
-                <div class="text-3xl sm:text-4xl font-black font-mono text-amber-800 tracking-tight">{{ $dayShiftCount }}</div>
+                <div class="text-3xl sm:text-4xl font-extrabold text-amber-800 tracking-tight tabular-nums">{{ $dayShiftCount }}</div>
                 <div class="mt-1 flex items-center justify-between text-[11px]">
                     <span class="text-amber-600 font-medium">Scheduled</span>
                     <span class="font-bold text-amber-800 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">09:00 - 17:00</span>
@@ -179,11 +179,11 @@
             <div class="flex items-center justify-between">
                 <span class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-700">Night Shift</span>
                 <div class="w-10 h-10 rounded-2xl bg-indigo-50 border border-indigo-200 text-indigo-600 flex items-center justify-center group-hover:scale-110 transition-transform">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+                    <x-icon name="moon" class="w-5 h-5" />
                 </div>
             </div>
             <div class="mt-4">
-                <div class="text-3xl sm:text-4xl font-black font-mono text-indigo-800 tracking-tight">{{ $nightShiftCount }}</div>
+                <div class="text-3xl sm:text-4xl font-extrabold text-indigo-800 tracking-tight tabular-nums">{{ $nightShiftCount }}</div>
                 <div class="mt-1 flex items-center justify-between text-[11px]">
                     <span class="text-indigo-600 font-medium">Overnight</span>
                     <span class="font-bold text-indigo-800 bg-indigo-50 px-2 py-0.5 rounded-full border border-indigo-200">20:00 - 05:00</span>
@@ -199,56 +199,56 @@
         <!-- Pulse 1: Currently Active -->
         <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center gap-3.5 hover:border-slate-300 transition-colors">
             <div class="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 relative border border-emerald-200">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                <x-icon name="activity" class="w-5 h-5" />
                 <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 absolute top-1 right-1 animate-ping"></span>
             </div>
             <div class="min-w-0">
                 <p class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Currently Active</p>
-                <p class="text-lg font-black text-slate-900 font-mono mt-0.5">{{ $currentlyWorking }} <span class="text-xs font-bold text-emerald-700 font-sans">On Duty</span></p>
+                <p class="text-lg font-extrabold text-slate-900 tabular-nums mt-0.5">{{ $currentlyWorking }} <span class="text-xs font-semibold text-emerald-700">On Duty</span></p>
             </div>
         </div>
 
         <!-- Pulse 2: Punctuality Rate -->
         <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center gap-3.5 hover:border-slate-300 transition-colors">
             <div class="w-11 h-11 rounded-2xl bg-red-50 text-[#E4262A] flex items-center justify-center shrink-0 border border-red-200">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <x-icon name="chart-no-axes-combined" class="w-5 h-5" />
             </div>
             <div class="min-w-0">
                 <p class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Attendance Rate</p>
-                <p class="text-lg font-black text-slate-900 font-mono mt-0.5">{{ $attendancePercentage }}%</p>
+                <p class="text-lg font-extrabold text-slate-900 tabular-nums mt-0.5">{{ $attendancePercentage }}%</p>
             </div>
         </div>
 
         <!-- Pulse 3: Pending Leaves -->
         <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center gap-3.5 hover:border-slate-300 transition-colors">
             <div class="w-11 h-11 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0 border border-amber-200">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                <x-icon name="calendar-days" class="w-5 h-5" />
             </div>
             <div class="min-w-0">
                 <p class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Pending Leaves</p>
-                <p class="text-lg font-black text-slate-900 font-mono mt-0.5">{{ $pendingLeaves }} <span class="text-xs font-bold text-amber-700 font-sans">Awaiting</span></p>
+                <p class="text-lg font-extrabold text-slate-900 tabular-nums mt-0.5">{{ $pendingLeaves }} <span class="text-xs font-semibold text-amber-700">Awaiting</span></p>
             </div>
         </div>
 
         <!-- Pulse 4: Overtime -->
         <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center gap-3.5 hover:border-slate-300 transition-colors">
             <div class="w-11 h-11 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center shrink-0 border border-purple-200">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <x-icon name="clock" class="w-5 h-5" />
             </div>
             <div class="min-w-0">
                 <p class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Today's Overtime</p>
-                <p class="text-lg font-black text-slate-900 font-mono mt-0.5">{{ $totalOvertimeHours }} <span class="text-xs font-bold text-purple-700 font-sans">Hours</span></p>
+                <p class="text-lg font-extrabold text-slate-900 tabular-nums mt-0.5">{{ $totalOvertimeHours }} <span class="text-xs font-semibold text-purple-700">Hours</span></p>
             </div>
         </div>
 
         <!-- Pulse 5: Active Shifts -->
         <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center gap-3.5 hover:border-slate-300 transition-colors">
             <div class="w-11 h-11 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0 border border-indigo-200">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+                <x-icon name="sun-moon" class="w-5 h-5" />
             </div>
             <div class="min-w-0">
                 <p class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Shift Sync</p>
-                <p class="text-lg font-black text-slate-900 font-mono mt-0.5">2 <span class="text-xs font-bold text-indigo-700 font-sans">Dual Shift</span></p>
+                <p class="text-lg font-extrabold text-slate-900 tabular-nums mt-0.5">2 <span class="text-xs font-semibold text-indigo-700">Dual Shift</span></p>
             </div>
         </div>
 
@@ -265,11 +265,11 @@
                         <span class="w-1.5 h-1.5 rounded-full bg-[#E4262A] animate-pulse"></span>
                         Staff Supervisory Monthly Summary
                     </span>
-                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-slate-100 text-slate-700 border border-slate-200">
+                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200">
                         <span>Active Month: <strong class="text-slate-900 font-sans">{{ $dashboardMonthlySummary['label'] }}</strong></span>
                     </span>
                     @if($dashboardMonthlySummary['month'] === \Carbon\Carbon::now()->format('Y-m'))
-                        <span class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200">
                             Current Month
                         </span>
                     @endif
@@ -289,17 +289,17 @@
                 <form action="{{ route('staff.dashboard') }}" method="GET" class="inline-flex items-center bg-slate-50 p-1 rounded-2xl border border-slate-200 shadow-2xs">
                     <a href="{{ route('staff.dashboard', ['month' => $dashboardMonthlySummary['prev_month']]) }}" 
                        class="p-1.5 rounded-xl text-slate-500 hover:text-slate-900 hover:bg-white transition-colors" title="Previous Month">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/></svg>
+                        <x-icon name="chevron-left" class="w-4 h-4" />
                     </a>
 
                     <div class="px-2">
                         <input type="month" name="month" value="{{ $dashboardMonthlySummary['month'] }}" onchange="this.form.submit()" 
-                               class="bg-transparent text-xs font-mono font-black text-slate-800 border-none focus:ring-0 cursor-pointer p-0 text-center">
+                                class="bg-transparent text-xs font-bold text-slate-800 border-none focus:ring-0 cursor-pointer p-0 text-center">
                     </div>
 
                     <a href="{{ route('staff.dashboard', ['month' => $dashboardMonthlySummary['next_month']]) }}" 
                        class="p-1.5 rounded-xl text-slate-500 hover:text-slate-900 hover:bg-white transition-colors" title="Next Month">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
+                        <x-icon name="chevron-right" class="w-4 h-4" />
                     </a>
                 </form>
 
@@ -327,13 +327,13 @@
                     </span>
                 </div>
                 <div class="mt-3">
-                    <div class="text-2xl sm:text-3xl font-black font-mono text-slate-900 tracking-tight">
+                    <div class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight tabular-nums">
                         {{ $dashboardMonthlySummary['days_worked'] }}
                         <span class="text-xs font-sans text-slate-500 font-semibold">shifts</span>
                     </div>
                     <div class="mt-2 flex items-center justify-between text-xs text-slate-500">
                         <span>Workforce Rate:</span>
-                        <span class="font-bold font-mono text-slate-800">{{ $dashboardMonthlySummary['attendance_rate'] }}%</span>
+                        <span class="font-bold tabular-nums text-slate-800">{{ $dashboardMonthlySummary['attendance_rate'] }}%</span>
                     </div>
                     <div class="w-full bg-slate-200 rounded-full h-1.5 mt-1.5 overflow-hidden">
                         <div class="bg-slate-800 h-1.5 rounded-full" style="width: {{ min(100, $dashboardMonthlySummary['attendance_rate']) }}%"></div>
@@ -350,12 +350,12 @@
                     </span>
                 </div>
                 <div class="mt-3">
-                    <div class="text-2xl sm:text-3xl font-black font-mono text-slate-900 tracking-tight">
+                    <div class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight tabular-nums">
                         {{ number_format($dashboardMonthlySummary['office_hours'], 1) }}<span class="text-xs font-sans text-slate-500 font-semibold">h</span>
                     </div>
                     <div class="mt-2 flex items-center justify-between text-xs text-slate-500">
                         <span>Shift Overtime:</span>
-                        <span class="font-bold font-mono text-purple-700">+{{ number_format($dashboardMonthlySummary['overtime_hours'], 1) }}h</span>
+                        <span class="font-bold tabular-nums text-purple-700">+{{ number_format($dashboardMonthlySummary['overtime_hours'], 1) }}h</span>
                     </div>
                     <div class="w-full bg-slate-200 rounded-full h-1.5 mt-1.5 overflow-hidden">
                         @php
@@ -383,10 +383,10 @@
                     @endif
                 </div>
                 <div class="mt-3">
-                    <div class="text-2xl sm:text-3xl font-black font-mono text-sky-800 tracking-tight">
+                    <div class="text-2xl sm:text-3xl font-extrabold text-sky-800 tracking-tight tabular-nums">
                         +{{ number_format($dashboardMonthlySummary['extra_hours'], 1) }}<span class="text-xs font-sans text-sky-600 font-semibold">h</span>
                     </div>
-                    <div class="mt-2 flex items-center justify-between text-xs text-sky-700">
+                    <div class="mt-2 flex items-center justify-between text-xs text-sky-700 tabular-nums">
                         <span>Remote: {{ number_format($dashboardMonthlySummary['remote_hours'], 1) }}h</span>
                         <span>Extra OT: {{ number_format($dashboardMonthlySummary['extra_ot_hours'], 1) }}h</span>
                     </div>
@@ -410,12 +410,12 @@
                     </span>
                 </div>
                 <div class="mt-3">
-                    <div class="text-2xl sm:text-3xl font-black font-mono text-[#E4262A] tracking-tight">
+                    <div class="text-2xl sm:text-3xl font-extrabold text-[#E4262A] tracking-tight tabular-nums">
                         {{ number_format($dashboardMonthlySummary['grand_total_hours'], 1) }}<span class="text-xs font-sans text-rose-600 font-semibold">h</span>
                     </div>
                     <div class="mt-2 flex items-center justify-between text-xs text-slate-600">
                         <span>Punctuality:</span>
-                        <span class="font-bold font-mono text-emerald-700">{{ $dashboardMonthlySummary['punctuality_rate'] }}% on-time</span>
+                        <span class="font-bold tabular-nums text-emerald-700">{{ $dashboardMonthlySummary['punctuality_rate'] }}% on-time</span>
                     </div>
                     <div class="w-full bg-red-200 rounded-full h-1.5 mt-1.5 overflow-hidden">
                         <div class="bg-[#E4262A] h-1.5 rounded-full" style="width: 100%"></div>
@@ -428,19 +428,19 @@
         <div class="mt-4 pt-3.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500">
             <div class="flex flex-wrap items-center gap-3">
                 <span class="font-bold text-slate-700">Monthly Status:</span>
-                <span class="inline-flex items-center gap-1 font-mono text-emerald-700 font-bold">
+                <span class="inline-flex items-center gap-1 tabular-nums text-emerald-700 font-semibold">
                     <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
                     {{ $dashboardMonthlySummary['present_count'] }} Present
                 </span>
-                <span class="inline-flex items-center gap-1 font-mono text-amber-700 font-bold">
+                <span class="inline-flex items-center gap-1 tabular-nums text-amber-700 font-semibold">
                     <span class="w-2 h-2 rounded-full bg-amber-500"></span>
                     {{ $dashboardMonthlySummary['late_count'] }} Late
                 </span>
-                <span class="inline-flex items-center gap-1 font-mono text-rose-700 font-bold">
+                <span class="inline-flex items-center gap-1 tabular-nums text-rose-700 font-semibold">
                     <span class="w-2 h-2 rounded-full bg-rose-500"></span>
                     {{ $dashboardMonthlySummary['absent_count'] }} Absent
                 </span>
-                <span class="inline-flex items-center gap-1 font-mono text-sky-700 font-bold">
+                <span class="inline-flex items-center gap-1 tabular-nums text-sky-700 font-semibold">
                     <span class="w-2 h-2 rounded-full bg-sky-500"></span>
                     {{ $dashboardMonthlySummary['leave_count'] }} Approved Leave
                 </span>
@@ -504,17 +504,19 @@
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
                 <h3 class="text-xs font-black uppercase tracking-wider text-slate-400 flex items-center gap-2">
-                    <svg class="w-4 h-4 text-[#E4262A]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg>
+                    <x-icon name="calendar-range" class="w-4 h-4 text-[#E4262A]" />
                     <span>Monitoring Filter Controls</span>
                 </h3>
-                <p class="text-base font-black text-slate-900 mt-0.5 font-display">Showing records for: <span class="text-[#E4262A] font-mono">{{ $periodLabel }}</span></p>
+                <p class="text-base font-black text-slate-900 mt-0.5 font-display">Showing records for: <span class="text-[#E4262A] font-bold">{{ $periodLabel }}</span></p>
             </div>
             <div class="flex items-center gap-2">
-                <a href="{{ route('staff.attendance.dayShift') }}" class="px-4 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold transition-all shadow-2xs">
-                    🌞 Day Shift Only
+                <a href="{{ route('staff.attendance.dayShift') }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold transition-all shadow-2xs">
+                    <x-icon name="sun" class="w-3.5 h-3.5 text-amber-600" />
+                    <span>Day Shift Only</span>
                 </a>
-                <a href="{{ route('staff.attendance.nightShift') }}" class="px-4 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs font-bold transition-all shadow-2xs">
-                    🌙 Night Shift Only
+                <a href="{{ route('staff.attendance.nightShift') }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs font-bold transition-all shadow-2xs">
+                    <x-icon name="moon" class="w-3.5 h-3.5 text-indigo-600" />
+                    <span>Night Shift Only</span>
                 </a>
             </div>
         </div>
@@ -531,9 +533,18 @@
             <!-- Status Filters -->
             <span class="text-[11px] font-black uppercase tracking-wider text-slate-400 ml-4 mr-1">Status:</span>
             <a href="{{ route('staff.dashboard', array_merge(request()->except('status'))) }}" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all {{ empty($statusFilter) ? 'bg-[#E4262A] text-white shadow-md shadow-[#E4262A]/20' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">All</a>
-            <a href="{{ route('staff.dashboard', array_merge(request()->query(), ['status' => 'present'])) }}" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all {{ $statusFilter === 'present' ? 'bg-emerald-600 text-white shadow-md shadow-emerald-500/30' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">🟢 Present</a>
-            <a href="{{ route('staff.dashboard', array_merge(request()->query(), ['status' => 'late'])) }}" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all {{ $statusFilter === 'late' ? 'bg-amber-600 text-white shadow-md shadow-amber-500/30' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">🟠 Late</a>
-            <a href="{{ route('staff.dashboard', array_merge(request()->query(), ['status' => 'absent'])) }}" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all {{ $statusFilter === 'absent' ? 'bg-rose-600 text-white shadow-md shadow-rose-500/30' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">🔴 Absent</a>
+            <a href="{{ route('staff.dashboard', array_merge(request()->query(), ['status' => 'present'])) }}" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all {{ $statusFilter === 'present' ? 'bg-emerald-600 text-white shadow-md shadow-emerald-500/30' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
+                <x-icon name="calendar-check" class="w-3.5 h-3.5 {{ $statusFilter === 'present' ? 'text-white' : 'text-emerald-600' }}" />
+                <span>Present</span>
+            </a>
+            <a href="{{ route('staff.dashboard', array_merge(request()->query(), ['status' => 'late'])) }}" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all {{ $statusFilter === 'late' ? 'bg-amber-600 text-white shadow-md shadow-amber-500/30' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
+                <x-icon name="clock-alert" class="w-3.5 h-3.5 {{ $statusFilter === 'late' ? 'text-white' : 'text-amber-600' }}" />
+                <span>Late</span>
+            </a>
+            <a href="{{ route('staff.dashboard', array_merge(request()->query(), ['status' => 'absent'])) }}" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all {{ $statusFilter === 'absent' ? 'bg-rose-600 text-white shadow-md shadow-rose-500/30' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
+                <x-icon name="calendar-x" class="w-3.5 h-3.5 {{ $statusFilter === 'absent' ? 'text-white' : 'text-rose-600' }}" />
+                <span>Absent</span>
+            </a>
         </div>
     </div>
 
@@ -547,7 +558,7 @@
                 </h3>
                 <p class="text-xs text-slate-500 mt-1">Real-time attendance timeline verified by staff observers</p>
             </div>
-            <span class="text-xs font-mono font-bold text-slate-700 bg-slate-100 px-3.5 py-1.5 rounded-full border border-slate-200 shadow-2xs">
+            <span class="text-xs font-semibold tabular-nums text-slate-700 bg-slate-100 px-3.5 py-1.5 rounded-full border border-slate-200 shadow-2xs">
                 Total: {{ $filteredAttendance->total() }} records
             </span>
         </div>
@@ -570,7 +581,7 @@
                     @forelse($filteredAttendance as $att)
                         @php $badge = $att->status_badge; @endphp
                         <tr class="hover:bg-slate-50/80 transition-colors group">
-                            <td class="px-6 py-4 font-mono font-black text-slate-900 align-middle">
+                            <td class="px-6 py-4 font-bold text-slate-900 align-middle tabular-nums">
                                 <div>{{ $att->attendance_date->format('M d, Y') }}</div>
                                 <span class="text-[10px] text-slate-400 font-sans font-semibold">{{ $att->attendance_date->format('l') }}</span>
                             </td>
@@ -582,7 +593,7 @@
                                             {{ $att->employee->full_name }}
                                         </a>
                                         <div class="flex items-center gap-1.5 mt-0.5">
-                                            <span class="text-[10px] text-slate-400 font-mono font-bold">{{ $att->employee->employee_id }}</span>
+                                            <span class="text-[10px] text-slate-400 font-semibold tabular-nums">{{ $att->employee->employee_id }}</span>
                                             <span class="text-slate-300">&bull;</span>
                                             <span class="text-[10px] font-bold text-slate-700 bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200">
                                                 {{ $att->employee->job_position }}
@@ -592,22 +603,29 @@
                                 </div>
                             </td>
                             <td class="px-6 py-4 align-middle">
-                                <span class="font-extrabold text-slate-800 block">{{ $att->shift->type === 'night' ? '🌙' : '🌞' }} {{ $att->shift->name }}</span>
-                                <span class="block text-[10px] text-slate-400 font-mono mt-0.5">{{ $att->shift->formatted_start_time }} &rarr; {{ $att->shift->formatted_end_time }}</span>
+                                <span class="font-extrabold text-slate-800 flex items-center gap-1.5">
+                                    @if($att->shift->type === 'night')
+                                        <x-icon name="moon" class="w-3.5 h-3.5 text-indigo-600" />
+                                    @else
+                                        <x-icon name="sun" class="w-3.5 h-3.5 text-amber-500" />
+                                    @endif
+                                    <span>{{ $att->shift->name }}</span>
+                                </span>
+                                <span class="block text-[10px] text-slate-400 tabular-nums mt-0.5">{{ $att->shift->formatted_start_time }} &rarr; {{ $att->shift->formatted_end_time }}</span>
                             </td>
-                            <td class="px-6 py-4 font-mono align-middle">
+                            <td class="px-6 py-4 align-middle tabular-nums">
                                 @if($att->check_in)
-                                    <div class="font-black text-slate-800">{{ $att->formatted_check_in }}</div>
+                                    <div class="font-bold text-slate-800">{{ $att->formatted_check_in }}</div>
                                     @if($att->late_minutes > 0)
-                                        <span class="text-[10px] text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded font-black border border-amber-200 block mt-0.5 w-fit">+{{ $att->late_minutes }}m late</span>
+                                        <span class="text-[10px] text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded font-bold border border-amber-200 block mt-0.5 w-fit">+{{ $att->late_minutes }}m late</span>
                                     @endif
                                 @else
                                     <span class="text-slate-400 italic">No check-in</span>
                                 @endif
                             </td>
-                            <td class="px-6 py-4 font-mono align-middle">
+                            <td class="px-6 py-4 align-middle tabular-nums">
                                 @if($att->check_out)
-                                    <div class="font-black text-slate-800">{{ $att->formatted_check_out }}</div>
+                                    <div class="font-bold text-slate-800">{{ $att->formatted_check_out }}</div>
                                 @elseif($att->check_in)
                                     <span class="inline-flex items-center gap-1.5 text-emerald-700 font-bold text-[11px] bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200 shadow-2xs">
                                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping"></span>
@@ -617,15 +635,15 @@
                                     <span class="text-slate-400 font-sans">&mdash;</span>
                                 @endif
                             </td>
-                            <td class="px-6 py-4 font-mono font-black text-slate-900 text-center align-middle">
+                            <td class="px-6 py-4 font-bold text-slate-900 text-center align-middle tabular-nums">
                                 <div>{{ $att->formatted_duration }}</div>
                                 @if($att->overtime_hours > 0)
-                                    <span class="text-[10px] font-black text-purple-700 bg-purple-50 px-1.5 py-0.5 rounded border border-purple-200 block mt-0.5">+{{ $att->overtime_hours }}h OT</span>
+                                    <span class="text-[10px] font-bold text-purple-700 bg-purple-50 px-1.5 py-0.5 rounded border border-purple-200 block mt-0.5">+{{ $att->overtime_hours }}h OT</span>
                                 @endif
                             </td>
                             <td class="px-6 py-4 text-center align-middle">
                                 <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black border shadow-2xs {{ $badge['color'] }}">
-                                    <span>{{ $badge['icon'] }}</span>
+                                    <x-icon name="{{ $badge['lucide_icon'] ?? 'calendar-check' }}" class="w-3.5 h-3.5" />
                                     <span>{{ $badge['label'] }}</span>
                                 </span>
                             </td>
@@ -641,7 +659,7 @@
                             <td colspan="8" class="px-6 py-12 text-center text-slate-400 text-xs">
                                 <div class="max-w-xs mx-auto space-y-2">
                                     <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto text-xl">
-                                        📋
+                                        <x-icon name="clipboard-list" class="w-6 h-6 text-slate-400" />
                                     </div>
                                     <p class="font-bold text-slate-700">No attendance entries match your filters</p>
                                     <p class="text-slate-400 text-[11px]">Try switching the period or status filter to see other logs.</p>
@@ -693,7 +711,7 @@
                                 labels: {
                                     boxWidth: 10,
                                     usePointStyle: true,
-                                    font: { family: 'Plus Jakarta Sans', weight: '700', size: 11 }
+                                    font: { family: 'Inter', weight: '600', size: 11 }
                                 }
                             },
                             tooltip: {
@@ -736,11 +754,11 @@
                         scales: {
                             y: {
                                 beginAtZero: true,
-                                ticks: { precision: 0, font: { family: 'Plus Jakarta Sans', weight: '600' } },
+                                ticks: { precision: 0, font: { family: 'Inter', weight: '500' } },
                                 grid: { color: 'rgba(226, 232, 240, 0.6)' }
                             },
                             x: {
-                                ticks: { font: { family: 'Plus Jakarta Sans', weight: '700', size: 11 } },
+                                ticks: { font: { family: 'Inter', weight: '600', size: 11 } },
                                 grid: { display: false }
                             }
                         }

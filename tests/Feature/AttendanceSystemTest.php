@@ -465,8 +465,8 @@ class AttendanceSystemTest extends TestCase
         $todayAttendances = Attendance::where('attendance_date', $todayStr)->get();
         $this->assertEquals(Employee::where('status', 'active')->count(), $todayAttendances->count());
 
-        // 4. Punch Out buttons are present for clocked-in active employees
-        $response->assertSee('Punch Out');
+        // 4. Live attendance entries are present for clocked-in active employees
+        $response->assertSee('Quick Clock');
     }
 
     /**

@@ -2,12 +2,19 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
+use Illuminate\View\View;
 
 class AuthController extends Controller
 {
-    public function showLogin()
+    /**
+     * Show the login form.
+     */
+    public function showLogin(): View|RedirectResponse
     {
         if (Auth::check()) {
             return $this->redirectBasedOnRole(Auth::user());
@@ -16,36 +23,60 @@ class AuthController extends Controller
         return view('auth.login');
     }
 
-    public function login(Request $request)
+    /**
+     * Handle incoming authentication attempt with rate limiting and status checks.
+     */
+    public function login(Request $request): RedirectResponse
     {
         $credentials = $request->validate([
-            'email' => 'required|email',
-            'password' => 'required',
+            'email' => ['required', 'email'],
+            'password' => ['required', 'string'],
         ]);
+
+        $throttleKey = 'login:'.Str::transliterate(Str::lower($request->input('email')).'|'.$request->ip());
+
+        if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
+            $seconds = RateLimiter::availableIn($throttleKey);
+
+            return back()->withErrors([
+                'email' => 'Too many login attempts. Please try again in '.$seconds.' seconds.',
+            ])->onlyInput('email');
+        }
 
         $remember = $request->boolean('remember');
 
         if (Auth::attempt($credentials, $remember)) {
+            RateLimiter::clear($throttleKey);
             $request->session()->regenerate();
             $user = Auth::user();
 
             if ($user->status !== 'active') {
                 Auth::logout();
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
 
                 return back()->withErrors([
                     'email' => 'Your account is currently '.$user->status.'. Please contact your system administrator.',
-                ]);
+                ])->onlyInput('email');
             }
+
+            // Track last login time
+            $user->forceFill(['last_login_at' => now()])->save();
 
             return $this->redirectBasedOnRole($user);
         }
+
+        RateLimiter::hit($throttleKey, 60);
 
         return back()->withErrors([
             'email' => 'Invalid email or password provided.',
         ])->onlyInput('email');
     }
 
-    public function logout(Request $request)
+    /**
+     * Log out the authenticated user and invalidate session.
+     */
+    public function logout(Request $request): RedirectResponse
     {
         Auth::logout();
         $request->session()->invalidate();
@@ -54,13 +85,27 @@ class AuthController extends Controller
         return redirect()->route('login')->with('success', 'You have been successfully logged out.');
     }
 
-    protected function redirectBasedOnRole($user)
+    /**
+     * Redirect authenticated user based on server-side role.
+     */
+    public function redirectBasedOnRole($user): RedirectResponse
     {
-        return match ($user->role) {
-            'admin' => redirect()->route('admin.dashboard'),
-            'staff' => redirect()->route('staff.dashboard'),
-            'employee' => redirect()->route('employee.dashboard'),
-            default => redirect()->route('login'),
-        };
+        if ($user->isAdmin()) {
+            return redirect()->intended(route('admin.dashboard'));
+        }
+
+        if ($user->isStaff()) {
+            return redirect()->intended(route('staff.dashboard'));
+        }
+
+        if ($user->isProjectLeader()) {
+            return redirect()->intended(route('tasktracker.dashboard'));
+        }
+
+        if ($user->isEmployee()) {
+            return redirect()->intended(route('employee.dashboard'));
+        }
+
+        return redirect()->route('login');
     }
 }

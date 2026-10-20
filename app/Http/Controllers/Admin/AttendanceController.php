@@ -43,7 +43,7 @@ class AttendanceController extends Controller
         }
 
         if ($request->filled('shift_id')) {
-            $query->where('shift_id', $request->shift_id);
+            $query->filterByShift($request->shift_id);
         }
 
         if ($request->filled('status')) {
@@ -112,6 +112,8 @@ class AttendanceController extends Controller
             'employee_id' => $employee->id,
             'shift_id' => $shift->id,
             'work_location' => $request->get('work_location', 'office'),
+            'worked_day_shift' => $shift->type === 'day',
+            'worked_night_shift' => $shift->type === 'night',
             'attendance_date' => $attendanceDate->toDateString(),
             'check_in' => $checkIn,
             'check_out' => $checkOut,
@@ -337,13 +339,6 @@ class AttendanceController extends Controller
             $earlyDeparture = $metrics['early_departure_minutes'];
             $workingHours = $metrics['working_hours'];
             $overtimeHours = $metrics['overtime_hours'];
-            $breakDuration = $metrics['break_duration'];
-
-            if ($dayState && $nightState && $attendance->check_out) {
-                // If both shifts completed, standard 8h day + 8h night = 16h total, 8h OT
-                $workingHours = max(16.00, $workingHours);
-                $overtimeHours = max(8.00, $workingHours - 8.00);
-            }
         } elseif ($dayState && $nightState) {
             $breakDuration = 60;
         }

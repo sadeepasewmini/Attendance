@@ -44,7 +44,7 @@ class ReportController extends Controller
                     $q->where('employee_id', $employeeId);
                 }
                 if ($shiftId) {
-                    $q->where('shift_id', $shiftId);
+                    $q->filterByShift($shiftId);
                 }
                 $data = $q->paginate(15)->withQueryString();
                 break;
@@ -58,7 +58,7 @@ class ReportController extends Controller
                     $q->where('employee_id', $employeeId);
                 }
                 if ($shiftId) {
-                    $q->where('shift_id', $shiftId);
+                    $q->filterByShift($shiftId);
                 }
                 $data = $q->paginate(15)->withQueryString();
                 break;
@@ -71,7 +71,7 @@ class ReportController extends Controller
                     $q->where('employee_id', $employeeId);
                 }
                 if ($shiftId) {
-                    $q->where('shift_id', $shiftId);
+                    $q->filterByShift($shiftId);
                 }
                 $data = $q->paginate(15)->withQueryString();
                 break;
@@ -101,7 +101,7 @@ class ReportController extends Controller
                     $q->where('employee_id', $employeeId);
                 }
                 if ($shiftId) {
-                    $q->where('shift_id', $shiftId);
+                    $q->filterByShift($shiftId);
                 }
                 if ($status) {
                     $q->where('status', $status);
@@ -124,21 +124,158 @@ class ReportController extends Controller
     }
 
     /**
+     * Resolve date range filter parameters (defaults to Last 30 Days).
+     */
+    protected function resolveDateRange(Request $request): array
+    {
+        $tz = config('app.timezone', 'Asia/Colombo');
+        $now = Carbon::now($tz);
+
+        $range = $request->get('range');
+
+        // Backward compatibility: if month is provided and range is not, use month
+        if (! $range && $request->filled('month')) {
+            $month = $request->get('month');
+            $parsedMonth = Carbon::parse($month.'-01', $tz);
+            $startDate = $parsedMonth->copy()->startOfMonth()->startOfDay();
+            $endDate = $parsedMonth->copy()->endOfMonth()->endOfDay();
+
+            return [
+                'range' => 'month',
+                'rangeLabel' => $parsedMonth->format('F Y'),
+                'startDate' => $startDate,
+                'endDate' => $endDate,
+                'dateRangeFormatted' => $startDate->format('F j, Y').' – '.$endDate->format('F j, Y'),
+                'month' => $parsedMonth->format('Y-m'),
+                'parsedDate' => $parsedMonth,
+            ];
+        }
+
+        if (! $range) {
+            $range = 'this_month';
+        }
+
+        switch ($range) {
+            case 'today':
+                $rangeLabel = 'Today';
+                $startDate = $now->copy()->startOfDay();
+                $endDate = $now->copy()->endOfDay();
+                break;
+
+            case 'yesterday':
+                $rangeLabel = 'Yesterday';
+                $startDate = $now->copy()->subDay()->startOfDay();
+                $endDate = $now->copy()->subDay()->endOfDay();
+                break;
+
+            case 'last_7_days':
+                $rangeLabel = 'Last 7 Days';
+                $startDate = $now->copy()->subDays(6)->startOfDay();
+                $endDate = $now->copy()->endOfDay();
+                break;
+
+            case 'last_30_days':
+                $rangeLabel = 'Last 30 Days';
+                $startDate = $now->copy()->subDays(29)->startOfDay();
+                $endDate = $now->copy()->endOfDay();
+                break;
+
+            case 'this_month':
+                $rangeLabel = 'This Month';
+                $startDate = $now->copy()->startOfMonth()->startOfDay();
+                $endDate = $now->copy()->endOfMonth()->endOfDay();
+                break;
+
+            case 'last_month':
+                $rangeLabel = 'Last Month';
+                $startDate = $now->copy()->subMonthNoOverflow()->startOfMonth()->startOfDay();
+                $endDate = $now->copy()->subMonthNoOverflow()->endOfMonth()->endOfDay();
+                break;
+
+            case 'last_year':
+                $rangeLabel = 'Last Year';
+                $startDate = $now->copy()->subYear()->startOfYear()->startOfDay();
+                $endDate = $now->copy()->subYear()->endOfYear()->endOfDay();
+                break;
+
+            case 'custom':
+                $rangeLabel = 'Custom Range';
+                if ($request->filled('start_date') && $request->filled('end_date')) {
+                    $customStart = Carbon::parse($request->get('start_date'), $tz)->startOfDay();
+                    $customEnd = Carbon::parse($request->get('end_date'), $tz)->endOfDay();
+                    if ($customStart->lte($customEnd)) {
+                        $startDate = $customStart;
+                        $endDate = $customEnd;
+                    } else {
+                        $range = 'this_month';
+                        $rangeLabel = 'This Month';
+                        $startDate = $now->copy()->startOfMonth()->startOfDay();
+                        $endDate = $now->copy()->endOfMonth()->endOfDay();
+                    }
+                } else {
+                    $startDate = $now->copy()->startOfMonth()->startOfDay();
+                    $endDate = $now->copy()->endOfMonth()->endOfDay();
+                }
+                break;
+
+            default:
+                $range = 'this_month';
+                $rangeLabel = 'This Month';
+                $startDate = $now->copy()->startOfMonth()->startOfDay();
+                $endDate = $now->copy()->endOfMonth()->endOfDay();
+                break;
+        }
+
+        $dateRangeFormatted = $startDate->isSameDay($endDate)
+            ? $startDate->format('F j, Y')
+            : $startDate->format('F j, Y').' – '.$endDate->format('F j, Y');
+
+        return [
+            'range' => $range,
+            'rangeLabel' => $rangeLabel,
+            'startDate' => $startDate,
+            'endDate' => $endDate,
+            'dateRangeFormatted' => $dateRangeFormatted,
+            'month' => $endDate->format('Y-m'),
+            'parsedDate' => $endDate->copy()->startOfMonth(),
+        ];
+    }
+
+    /**
      * End of Month Report: Complete Monthly Work Summary of all employees in one sheet.
      */
     public function monthly(Request $request)
     {
-        $month = $request->get('month', Carbon::now()->format('Y-m'));
+        $rangeInfo = $this->resolveDateRange($request);
         $search = $request->get('search');
         $shiftId = $request->get('shift_id') ? (int) $request->get('shift_id') : null;
 
-        $data = $this->classificationService->getWorkforceMonthlySummary($month, $search, $shiftId);
+        $data = $this->classificationService->getWorkforceSummaryForDateRange(
+            $rangeInfo['startDate'],
+            $rangeInfo['endDate'],
+            $search,
+            $shiftId,
+            $rangeInfo['range']
+        );
         $shifts = Shift::all();
+
+        $startDate = $rangeInfo['startDate'];
+        $endDate = $rangeInfo['endDate'];
+        $range = $rangeInfo['range'];
+        $rangeLabel = $rangeInfo['rangeLabel'];
+        $dateRangeFormatted = $rangeInfo['dateRangeFormatted'];
 
         return view('admin.reports.monthly', array_merge($data, [
             'shifts' => $shifts,
             'search' => $search,
             'shiftId' => $shiftId,
+            'range' => $range,
+            'rangeLabel' => $rangeLabel,
+            'startDate' => $startDate,
+            'endDate' => $endDate,
+            'dateRangeFormatted' => $dateRangeFormatted,
+            'month' => $rangeInfo['month'],
+            'parsedDate' => $rangeInfo['parsedDate'],
             'totalWorkingDaysInMonth' => $data['working_days'],
             'totalWeekendDaysInMonth' => $data['weekend_days'],
             'totalRegularOfficeHoursAll' => $data['total_regular_office_hours_all'],
@@ -151,6 +288,9 @@ class ReportController extends Controller
             'totalPendingExtraCountAll' => $data['total_pending_extra_count_all'],
             'totalPendingExtraHoursAll' => $data['total_pending_extra_hours_all'],
             'totalDaysWorkedAll' => $data['total_days_worked_all'],
+            'totalRegularOfficeDaysAll' => $data['total_regular_office_days_all'] ?? $data['total_days_worked_all'],
+            'totalOtDaysAll' => $data['total_ot_days_all'] ?? 0,
+            'totalRemoteDaysAll' => $data['total_remote_days_all'] ?? 0,
             'totalLateDaysAll' => $data['total_late_days_all'],
             'totalAbsentDaysAll' => $data['total_absent_days_all'],
             'totalLeaveDaysAll' => $data['total_leave_days_all'],
@@ -164,35 +304,55 @@ class ReportController extends Controller
      */
     public function exportMonthly(Request $request): StreamedResponse
     {
-        $month = $request->get('month', Carbon::now()->format('Y-m'));
-        $data = $this->classificationService->getWorkforceMonthlySummary($month);
+        $rangeInfo = $this->resolveDateRange($request);
+        $search = $request->get('search');
+        $shiftId = $request->get('shift_id') ? (int) $request->get('shift_id') : null;
+
+        $data = $this->classificationService->getWorkforceSummaryForDateRange(
+            $rangeInfo['startDate'],
+            $rangeInfo['endDate'],
+            $search,
+            $shiftId,
+            $rangeInfo['range']
+        );
+
+        $month = $rangeInfo['month'];
+        $range = $rangeInfo['range'];
+        $startDateStr = $rangeInfo['startDate']->toDateString();
+        $endDateStr = $rangeInfo['endDate']->toDateString();
 
         $filename = "monthly_work_summary_{$month}.csv";
+        if ($range !== 'this_month' && $range !== 'month') {
+            $filename = "monthly_work_summary_{$range}_{$startDateStr}_to_{$endDateStr}.csv";
+        }
 
-        return new StreamedResponse(function () use ($data, $month) {
+        return new StreamedResponse(function () use ($data) {
             $handle = fopen('php://output', 'w');
             fwrite($handle, chr(0xEF).chr(0xBB).chr(0xBF)); // UTF-8 BOM
 
             fputcsv($handle, [
                 'Employee ID',
                 'Employee Name',
-                'Assigned Shift',
-                'Month',
+                'Shift',
                 'Working Days',
                 'Expected Hours',
+                'Regular Office Days',
                 'Worked Days',
                 'Regular Office Hours',
+                'OT Days',
+                'OT Hours',
                 'Overtime (OT) Hours',
+                'Night Work Days',
                 'Night Work (Days)',
+                'Remote Days',
+                'Remote Hours',
                 'Remote Work Hours',
                 'Combined Productive Hours',
-                'Pending Extra Work Hours',
-                'Days Present (On-Time)',
-                'Days Late',
-                'Days Absent',
-                'Weekend / Off Days',
+                'Leave Days',
                 'Approved Leave Days',
-                'Total Late Minutes',
+                'Late Days',
+                'Absent Days',
+                'Attendance %',
             ]);
 
             foreach ($data['summary'] as $row) {
@@ -201,22 +361,25 @@ class ReportController extends Controller
                     $emp->employee_id,
                     $emp->full_name,
                     $row['shift_name'],
-                    $month,
                     $row['working_days'],
                     number_format($row['expected_hours'], 1),
+                    $row['regular_office_days'] ?? $row['days_worked'],
                     $row['days_worked'],
                     number_format($row['regular_office_hours'], 2),
+                    $row['ot_days'] ?? 0,
+                    number_format($row['ot_hours'] ?? $row['total_overtime'], 2),
                     number_format($row['total_overtime'], 2),
                     $row['night_days'],
+                    $row['night_days'],
+                    $row['remote_days'] ?? 0,
+                    number_format($row['remote_work_hours'], 2),
                     number_format($row['remote_work_hours'], 2),
                     number_format($row['combined_total_hours'], 2),
-                    number_format($row['pending_extra_hours'], 2),
-                    $row['days_present'],
+                    $row['days_leave'],
+                    $row['days_leave'],
                     $row['days_late'],
                     $row['days_absent'],
-                    $row['days_off'],
-                    $row['days_leave'],
-                    $row['total_late_minutes'],
+                    number_format($row['attendance_percentage'] ?? 0, 1).'%',
                 ]);
             }
 
@@ -248,7 +411,7 @@ class ReportController extends Controller
                     ->whereBetween('attendance_date', [$startDate, $endDate])
                     ->where('late_minutes', '>', 0)
                     ->when($employeeId, fn ($q) => $q->where('employee_id', $employeeId))
-                    ->when($shiftId, fn ($q) => $q->where('shift_id', $shiftId))
+                    ->when($shiftId, fn ($q) => $q->filterByShift($shiftId))
                     ->get();
 
                 foreach ($records as $r) {
@@ -271,7 +434,7 @@ class ReportController extends Controller
                     ->whereBetween('attendance_date', [$startDate, $endDate])
                     ->where('status', 'absent')
                     ->when($employeeId, fn ($q) => $q->where('employee_id', $employeeId))
-                    ->when($shiftId, fn ($q) => $q->where('shift_id', $shiftId))
+                    ->when($shiftId, fn ($q) => $q->filterByShift($shiftId))
                     ->get();
 
                 foreach ($records as $r) {
@@ -289,7 +452,7 @@ class ReportController extends Controller
                 $records = Overtime::with(['employee', 'shift'])
                     ->whereBetween('date', [$startDate, $endDate])
                     ->when($employeeId, fn ($q) => $q->where('employee_id', $employeeId))
-                    ->when($shiftId, fn ($q) => $q->where('shift_id', $shiftId))
+                    ->when($shiftId, fn ($q) => $q->filterByShift($shiftId))
                     ->get();
 
                 foreach ($records as $r) {
@@ -333,7 +496,7 @@ class ReportController extends Controller
                 $records = Attendance::with(['employee', 'shift'])
                     ->whereBetween('attendance_date', [$startDate, $endDate])
                     ->when($employeeId, fn ($q) => $q->where('employee_id', $employeeId))
-                    ->when($shiftId, fn ($q) => $q->where('shift_id', $shiftId))
+                    ->when($shiftId, fn ($q) => $q->filterByShift($shiftId))
                     ->when($status, fn ($q) => $q->where('status', $status))
                     ->get();
 

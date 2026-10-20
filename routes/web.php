@@ -4,12 +4,16 @@ use App\Http\Controllers\Admin\AttendanceController as AdminAttendanceController
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\EmployeeController as AdminEmployeeController;
 use App\Http\Controllers\Admin\ExtraWorkController as AdminExtraWorkController;
+use App\Http\Controllers\Admin\InvitationController as AdminInvitationController;
 use App\Http\Controllers\Admin\LeaveController as AdminLeaveController;
 use App\Http\Controllers\Admin\OvertimeController as AdminOvertimeController;
 use App\Http\Controllers\Admin\ReportController as AdminReportController;
 use App\Http\Controllers\Admin\SettingController as AdminSettingController;
 use App\Http\Controllers\Admin\ShiftController as AdminShiftController;
 use App\Http\Controllers\Admin\StaffController as AdminStaffController;
+use App\Http\Controllers\Admin\UserController as AdminUserController;
+use App\Http\Controllers\Auth\InvitationAcceptanceController;
+use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Employee\AttendanceController as EmployeeAttendanceController;
 use App\Http\Controllers\Employee\DashboardController as EmployeeDashboardController;
@@ -19,6 +23,7 @@ use App\Http\Controllers\Employee\OvertimeController as EmployeeOvertimeControll
 use App\Http\Controllers\Employee\ProfileController as EmployeeProfileController;
 use App\Http\Controllers\Employee\ShiftController as EmployeeShiftController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Staff\AttendanceController as StaffAttendanceController;
 use App\Http\Controllers\Staff\DashboardController as StaffDashboardController;
 use App\Http\Controllers\Staff\EmployeeController as StaffEmployeeController;
@@ -26,7 +31,21 @@ use App\Http\Controllers\Staff\ExtraWorkController as StaffExtraWorkController;
 use App\Http\Controllers\Staff\LeaveController as StaffLeaveController;
 use App\Http\Controllers\Staff\OvertimeController as StaffOvertimeController;
 use App\Http\Controllers\Staff\ReportController as StaffReportController;
+use App\Http\Controllers\TaskTracker\MyTasksController;
+use App\Http\Controllers\TaskTracker\ProjectController;
+use App\Http\Controllers\TaskTracker\TaskController;
+use App\Http\Controllers\TaskTracker\TaskDashboardController;
+use App\Http\Controllers\TaskTracker\TaskReportController;
+use App\Http\Controllers\TaskTracker\TeamWorkloadController;
 use Illuminate\Support\Facades\Route;
+
+// CRITICAL REQUIREMENT: Public Sign Up is completely disabled
+Route::match(['get', 'post'], '/register', function () {
+    abort(404);
+});
+Route::match(['get', 'post'], '/signup', function () {
+    abort(404);
+});
 
 // Guest Routes
 Route::get('/', function () {
@@ -37,11 +56,30 @@ Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login']);
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-// Authenticated Shared Routes
+// Password Reset Routes (Laravel Broker)
+Route::middleware('guest')->group(function () {
+    Route::get('/forgot-password', [PasswordResetController::class, 'showForgotPassword'])->name('password.request');
+    Route::post('/forgot-password', [PasswordResetController::class, 'sendResetLink'])->name('password.email')->middleware('throttle:6,1');
+    Route::get('/reset-password/{token}', [PasswordResetController::class, 'showResetPassword'])->name('password.reset');
+    Route::post('/reset-password', [PasswordResetController::class, 'resetPassword'])->name('password.update')->middleware('throttle:6,1');
+
+    // Secure Single-Use Invitation Acceptance
+    Route::get('/invitations/{token}', [InvitationAcceptanceController::class, 'show'])->name('invitations.show');
+    Route::post('/invitations/{token}', [InvitationAcceptanceController::class, 'accept'])->name('invitations.accept')->middleware('throttle:6,1');
+});
+
+// Authenticated Shared Routes (Universal)
 Route::middleware('auth')->group(function () {
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
     Route::post('/notifications/{notification}/read', [NotificationController::class, 'markAsRead'])->name('notifications.read');
     Route::post('/notifications/read-all', [NotificationController::class, 'markAllRead'])->name('notifications.readAll');
+
+    // Universal Profile & Account Settings (Admin, Staff, Project Leader, Employee)
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/profile', [ProfileController::class, 'updateProfile'])->name('profile.update');
+    Route::post('/profile/remove-photo', [ProfileController::class, 'removePhoto'])->name('profile.removePhoto');
+    Route::put('/profile/email', [ProfileController::class, 'updateEmail'])->name('profile.email.update')->middleware('throttle:6,1');
+    Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password.update')->middleware('throttle:6,1');
 });
 
 // ADMIN ROUTES (Full CRUD)
@@ -84,6 +122,20 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('reports/monthly/export', [AdminReportController::class, 'exportMonthly'])->name('reports.monthly.export');
     Route::get('reports/analytics', [AdminReportController::class, 'employeeAnalytics'])->name('reports.analytics');
     Route::get('reports/export', [AdminReportController::class, 'export'])->name('reports.export');
+
+    // User Accounts & Access Control Management
+    Route::get('users', [AdminUserController::class, 'index'])->name('users.index');
+    Route::get('users/create', [AdminUserController::class, 'create'])->name('users.create');
+    Route::post('users', [AdminUserController::class, 'store'])->name('users.store');
+    Route::get('users/{user}/edit', [AdminUserController::class, 'edit'])->name('users.edit');
+    Route::put('users/{user}', [AdminUserController::class, 'update'])->name('users.update');
+    Route::patch('users/{user}/status', [AdminUserController::class, 'toggleStatus'])->name('users.toggleStatus');
+    Route::post('users/{user}/send-reset', [AdminUserController::class, 'sendPasswordReset'])->name('users.sendReset');
+
+    // User Invitations
+    Route::post('invitations', [AdminInvitationController::class, 'store'])->name('invitations.store')->middleware('throttle:15,1');
+    Route::post('invitations/{invitation}/resend', [AdminInvitationController::class, 'resend'])->name('invitations.resend')->middleware('throttle:10,1');
+    Route::delete('invitations/{invitation}', [AdminInvitationController::class, 'revoke'])->name('invitations.revoke');
 
     // Settings
     Route::get('settings', [AdminSettingController::class, 'index'])->name('settings.index');
@@ -136,4 +188,39 @@ Route::middleware(['auth', 'role:employee'])->prefix('employee')->name('employee
     Route::get('/profile', [EmployeeProfileController::class, 'index'])->name('profile.index');
     Route::post('/profile', [EmployeeProfileController::class, 'update'])->name('profile.update');
     Route::post('/profile/remove-photo', [EmployeeProfileController::class, 'removePhoto'])->name('profile.removePhoto');
+});
+
+// TASK TRACKER & PROJECT MANAGEMENT MODULE (Integrated)
+Route::middleware('auth')->prefix('tasks')->name('tasktracker.')->group(function () {
+    Route::get('/', [TaskDashboardController::class, 'index'])->name('dashboard');
+    Route::get('/my-tasks', [MyTasksController::class, 'index'])->name('my-tasks');
+    Route::get('/my-projects', [MyTasksController::class, 'myProjects'])->name('my-projects');
+    Route::get('/workload', [TeamWorkloadController::class, 'index'])->name('workload');
+    Route::get('/reports', [TaskReportController::class, 'index'])->name('reports');
+    Route::get('/reports/export', [TaskReportController::class, 'exportCsv'])->name('reports.export');
+    Route::get('/reports/monthly-summary', [TaskReportController::class, 'monthlySummary'])->name('reports.monthly-summary');
+    Route::get('/reports/monthly-summary/export', [TaskReportController::class, 'exportMonthlySummaryCsv'])->name('reports.monthly-summary-export');
+
+    // Projects Management
+    Route::get('/projects', [ProjectController::class, 'index'])->name('projects.index');
+    Route::get('/projects/create', [ProjectController::class, 'create'])->name('projects.create');
+    Route::post('/projects', [ProjectController::class, 'store'])->name('projects.store');
+    Route::get('/projects/{project}', [ProjectController::class, 'show'])->name('projects.show');
+    Route::get('/projects/{project}/edit', [ProjectController::class, 'edit'])->name('projects.edit');
+    Route::put('/projects/{project}', [ProjectController::class, 'update'])->name('projects.update');
+    Route::delete('/projects/{project}', [ProjectController::class, 'destroy'])->name('projects.destroy');
+    Route::post('/projects/{project}/archive', [ProjectController::class, 'toggleArchive'])->name('projects.toggleArchive');
+
+    // Task Items Management
+    Route::get('/items', [TaskController::class, 'index'])->name('tasks.index');
+    Route::get('/items/create', [TaskController::class, 'create'])->name('tasks.create');
+    Route::post('/items', [TaskController::class, 'store'])->name('tasks.store');
+    Route::get('/items/{task}', [TaskController::class, 'show'])->name('tasks.show');
+    Route::get('/items/{task}/edit', [TaskController::class, 'edit'])->name('tasks.edit');
+    Route::put('/items/{task}', [TaskController::class, 'update'])->name('tasks.update');
+    Route::delete('/items/{task}', [TaskController::class, 'destroy'])->name('tasks.destroy');
+    Route::patch('/items/{task}/status', [TaskController::class, 'updateStatus'])->name('tasks.updateStatus');
+    Route::post('/items/{task}/comments', [TaskController::class, 'addComment'])->name('tasks.addComment');
+    Route::post('/items/{task}/attachments', [TaskController::class, 'uploadAttachment'])->name('tasks.uploadAttachment');
+    Route::get('/attachments/{attachment}/download', [TaskController::class, 'downloadAttachment'])->name('tasks.downloadAttachment');
 });

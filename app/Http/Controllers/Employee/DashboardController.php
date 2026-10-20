@@ -99,6 +99,28 @@ class DashboardController extends Controller
         $selectedMonth = $request->get('month', $today->format('Y-m'));
         $employeeMonthlySummary = $this->classificationService->getEmployeeDashboardMonthlySummary($employee, $selectedMonth);
 
+        // Integrated Task Tracker Widget Data
+        $assignedTasks = $employee->tasks()
+            ->with('project')
+            ->whereNotIn('status', ['completed', 'cancelled'])
+            ->orderByRaw("FIELD(priority, 'urgent', 'high', 'medium', 'low')")
+            ->orderBy('due_date')
+            ->take(5)
+            ->get();
+
+        $assignedProjects = $employee->projects()
+            ->active()
+            ->take(4)
+            ->get();
+
+        $taskStats = [
+            'total_assigned' => $employee->tasks()->count(),
+            'in_progress' => $employee->tasks()->where('status', 'in_progress')->count(),
+            'due_today' => $employee->tasks()->whereNotIn('status', ['completed', 'cancelled'])->whereDate('due_date', Carbon::today())->count(),
+            'overdue' => $employee->tasks()->whereNotIn('status', ['completed', 'cancelled'])->whereNotNull('due_date')->where('due_date', '<', Carbon::today())->count(),
+            'completed' => $employee->tasks()->where('status', 'completed')->count(),
+        ];
+
         return view('employee.dashboard', compact(
             'employee',
             'todayAttendance',
@@ -114,7 +136,10 @@ class DashboardController extends Controller
             'recentExtraWorks',
             'allowWebClock',
             'todayStr',
-            'employeeMonthlySummary'
+            'employeeMonthlySummary',
+            'assignedTasks',
+            'assignedProjects',
+            'taskStats'
         ));
     }
 

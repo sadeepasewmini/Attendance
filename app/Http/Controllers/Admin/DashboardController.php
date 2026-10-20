@@ -10,6 +10,7 @@ use App\Models\LeaveRequest;
 use App\Models\Overtime;
 use App\Models\Shift;
 use App\Services\AttendanceService;
+use App\Services\TaskAnalyticsService;
 use App\Services\WorkTimeClassificationService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -18,7 +19,8 @@ class DashboardController extends Controller
 {
     public function __construct(
         protected AttendanceService $attendanceService,
-        protected WorkTimeClassificationService $classificationService
+        protected WorkTimeClassificationService $classificationService,
+        protected TaskAnalyticsService $taskAnalyticsService
     ) {}
 
     public function index(Request $request)
@@ -92,14 +94,14 @@ class DashboardController extends Controller
         }
 
         // Chart 2: Day vs Night Shift Attendance (Past 7 days)
-        $dayAttendanceCount = Attendance::whereHas('shift', fn ($q) => $q->where('type', 'day'))
+        $dayAttendanceCount = Attendance::filterByShift('day')
             ->whereBetween('attendance_date', [$today->copy()->subDays(6)->toDateString(), $todayDateStr])
-            ->whereIn('status', ['present', 'late'])
+            ->whereIn('status', ['present', 'late', 'half_day'])
             ->count();
 
-        $nightAttendanceCount = Attendance::whereHas('shift', fn ($q) => $q->where('type', 'night'))
+        $nightAttendanceCount = Attendance::filterByShift('night')
             ->whereBetween('attendance_date', [$today->copy()->subDays(6)->toDateString(), $todayDateStr])
-            ->whereIn('status', ['present', 'late'])
+            ->whereIn('status', ['present', 'late', 'half_day'])
             ->count();
 
         // Chart 3: Attendance Status distribution today
@@ -134,7 +136,7 @@ class DashboardController extends Controller
             $query->where('status', $request->status);
         }
         if ($request->filled('shift_id')) {
-            $query->where('shift_id', $request->shift_id);
+            $query->filterByShift($request->shift_id);
         }
 
         $recentAttendance = $query->paginate(15)->withQueryString();
@@ -149,6 +151,9 @@ class DashboardController extends Controller
         // Active Month for Monthly Work Summary on Dashboard (defaults to current month, e.g. October)
         $selectedMonth = $request->get('month', $today->format('Y-m'));
         $dashboardMonthlySummary = $this->classificationService->getDashboardMonthlySummary($selectedMonth);
+
+        // Integrated Task Tracker metrics for Admin Overview widget
+        $taskMetrics = $this->taskAnalyticsService->getSummaryMetrics();
 
         return view('admin.dashboard', compact(
             'totalEmployees',
@@ -181,7 +186,8 @@ class DashboardController extends Controller
             'todayDateStr',
             'todayExtraWorks',
             'pendingExtraWorksCount',
-            'dashboardMonthlySummary'
+            'dashboardMonthlySummary',
+            'taskMetrics'
         ));
     }
 }

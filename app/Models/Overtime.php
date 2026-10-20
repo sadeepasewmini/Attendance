@@ -53,4 +53,39 @@ class Overtime extends Model
     {
         return $this->belongsTo(User::class, 'actioned_by');
     }
+
+    /**
+     * Scope query to filter overtime by shift ID or shift type.
+     */
+    public function scopeFilterByShift($query, $shiftId)
+    {
+        if (! $shiftId) {
+            return $query;
+        }
+
+        $shift = is_numeric($shiftId) ? Shift::find($shiftId) : Shift::where('type', $shiftId)->first();
+
+        if (! $shift) {
+            return $query->where('shift_id', $shiftId);
+        }
+
+        if ($shift->type === 'night') {
+            return $query->where(function ($q) use ($shift) {
+                $q->where('shift_id', $shift->id)
+                    ->orWhereHas('shift', fn ($sq) => $sq->where('type', 'night'))
+                    ->orWhereHas('attendance', fn ($aq) => $aq->where('worked_night_shift', true))
+                    ->orWhereHas('employee', fn ($eq) => $eq->where('assigned_shift_id', $shift->id));
+            });
+        }
+
+        if ($shift->type === 'day') {
+            return $query->where(function ($q) use ($shift) {
+                $q->where('shift_id', $shift->id)
+                    ->orWhereHas('shift', fn ($sq) => $sq->where('type', 'day'))
+                    ->orWhereHas('employee', fn ($eq) => $eq->where('assigned_shift_id', $shift->id));
+            });
+        }
+
+        return $query->where('shift_id', $shift->id);
+    }
 }

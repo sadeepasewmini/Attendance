@@ -1,0 +1,45 @@
+<?php
+
+namespace App\Http\Requests\Admin;
+
+use App\Models\User;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Password;
+
+class UpdateUserRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return $this->user() && $this->user()->isAdmin();
+    }
+
+    public function rules(): array
+    {
+        $userId = $this->route('user') instanceof User
+            ? $this->route('user')->id
+            : $this->route('user');
+
+        return [
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users')->ignore($userId)],
+            'role' => ['required', 'in:admin,staff,employee'],
+            'password' => ['nullable', 'string', Password::min(12)->letters()->numbers(), 'confirmed'],
+            'phone' => ['nullable', 'string', 'max:50'],
+            'status' => ['required', 'in:active,inactive,suspended'],
+            'employee_id' => ['nullable', 'exists:employees,id'],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'email.unique' => 'Another user account is already using this email address.',
+            'password.min' => 'User password must be at least 12 characters.',
+            'password.letters' => 'User password must include at least one letter.',
+            'password.numbers' => 'User password must include at least one number.',
+            'password.confirmed' => 'The password confirmation does not match.',
+            'role.in' => 'Please select a valid role (Admin, Staff, or Employee).',
+        ];
+    }
+}

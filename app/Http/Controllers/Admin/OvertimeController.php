@@ -22,7 +22,7 @@ class OvertimeController extends Controller
         }
 
         if ($request->filled('shift_id')) {
-            $query->where('shift_id', $request->shift_id);
+            $query->filterByShift($request->shift_id);
         }
 
         if ($request->filled('status')) {

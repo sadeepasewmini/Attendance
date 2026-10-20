@@ -27,7 +27,7 @@ class AttendanceController extends Controller
         }
 
         if ($request->filled('shift_id')) {
-            $query->where('shift_id', $request->shift_id);
+            $query->filterByShift($request->shift_id);
         }
 
         if ($request->filled('status')) {
@@ -51,7 +51,7 @@ class AttendanceController extends Controller
     public function dayShift(Request $request)
     {
         $query = Attendance::with(['employee.shift', 'shift'])
-            ->whereHas('shift', fn ($q) => $q->where('type', 'day'))
+            ->filterByShift('day')
             ->latest('attendance_date');
 
         if ($request->filled('search')) {
@@ -81,7 +81,7 @@ class AttendanceController extends Controller
     public function nightShift(Request $request)
     {
         $query = Attendance::with(['employee.shift', 'shift'])
-            ->whereHas('shift', fn ($q) => $q->where('type', 'night'))
+            ->filterByShift('night')
             ->latest('attendance_date');
 
         if ($request->filled('search')) {
