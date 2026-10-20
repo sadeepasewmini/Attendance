@@ -135,89 +135,93 @@
 
     <!-- VIEW 1: KANBAN BOARD VIEW -->
     @if($viewMode === 'kanban')
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-4 items-start overflow-x-auto pb-4">
-            @foreach($kanbanColumns as $statusKey => $column)
-                <div class="bg-slate-100/80 rounded-2xl p-3 border border-slate-200/80 flex flex-col min-w-[260px] max-h-[calc(100vh-280px)]">
-                    <!-- Column Header -->
-                    <div class="flex items-center justify-between px-2 py-1.5 mb-2.5">
-                        <div class="flex items-center gap-2">
-                            <span class="w-2.5 h-2.5 rounded-full {{ $statusKey === 'completed' ? 'bg-emerald-500' : ($statusKey === 'blocked' ? 'bg-red-500' : ($statusKey === 'in_progress' ? 'bg-blue-500' : ($statusKey === 'in_review' ? 'bg-amber-500' : 'bg-slate-400'))) }}"></span>
-                            <h3 class="text-xs font-black uppercase tracking-wider text-slate-700">{{ $column['title'] }}</h3>
+        <div class="w-full overflow-x-auto pb-6 pt-1 -mx-2 px-2">
+            <div class="flex items-stretch gap-4 min-w-[1720px] pb-2">
+                @foreach($kanbanColumns as $statusKey => $column)
+                    <div class="w-[276px] shrink-0 bg-slate-100/80 rounded-2xl p-3.5 border border-slate-200/90 flex flex-col shadow-2xs min-h-[580px] max-h-[calc(100vh-250px)]">
+                        <!-- Column Header -->
+                        <div class="flex items-center justify-between px-2 py-1.5 mb-3 bg-white/80 rounded-xl border border-slate-200/70 shadow-2xs">
+                            <div class="flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full {{ $statusKey === 'completed' ? 'bg-emerald-500' : ($statusKey === 'blocked' ? 'bg-red-500' : ($statusKey === 'in_progress' ? 'bg-blue-500 animate-pulse' : ($statusKey === 'in_review' ? 'bg-amber-500' : ($statusKey === 'to_do' ? 'bg-indigo-500' : 'bg-slate-400')))) }}"></span>
+                                <h3 class="text-xs font-black uppercase tracking-wider text-slate-800">{{ $column['title'] }}</h3>
+                            </div>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-black font-mono {{ $column['tasks']->count() > 0 ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-500' }}">
+                                {{ $column['tasks']->count() }}
+                            </span>
                         </div>
-                        <span class="px-2 py-0.5 rounded-full text-[10px] font-black font-mono bg-white text-slate-600 border border-slate-200 shadow-2xs">
-                            {{ $column['tasks']->count() }}
-                        </span>
+
+                        <!-- Task Cards Container (Scrollable) -->
+                        <div class="space-y-3 overflow-y-auto flex-1 pr-1 pb-1 flex flex-col">
+                            @forelse($column['tasks'] as $task)
+                                <div class="bg-white p-3.5 rounded-xl border {{ $task->isOverdue() ? 'border-red-300 ring-1 ring-red-200 bg-red-50/20' : 'border-slate-200/90' }} shadow-2xs hover:shadow-md transition-all group shrink-0">
+                                    <!-- Card Header: Code & Priority -->
+                                    <div class="flex items-center justify-between gap-1.5 mb-2">
+                                        <span class="px-1.5 py-0.5 rounded text-[10px] font-black font-mono bg-slate-100 text-slate-700">
+                                            {{ $task->task_code }}
+                                        </span>
+                                        <span class="px-2 py-0.5 rounded-full text-[9px] font-extrabold border {{ $task->priority_badge_color }}">
+                                            {{ ucfirst($task->priority) }}
+                                        </span>
+                                    </div>
+
+                                    <!-- Card Title -->
+                                    <a href="{{ route('tasktracker.tasks.show', $task) }}" class="text-xs font-bold text-slate-900 group-hover:text-[#E4262A] transition-colors block mb-1.5 line-clamp-2">
+                                        {{ $task->title }}
+                                    </a>
+
+                                    <!-- Project Name -->
+                                    <div class="text-[10px] text-slate-500 font-medium truncate mb-2.5 flex items-center gap-1">
+                                        <x-icon name="folder" class="w-3 h-3 text-slate-400 shrink-0" />
+                                        <span class="truncate">{{ $task->project->name }}</span>
+                                    </div>
+
+                                    <!-- Blocker Alert Banner on Card (if blocked) -->
+                                    @if($task->status === 'blocked' && $task->blocker_reason)
+                                        <div class="mb-2.5 p-2 bg-red-50 border border-red-200 rounded-lg text-[10px] text-red-700 leading-tight">
+                                            <strong class="font-bold flex items-center gap-1">
+                                                <x-icon name="alert-triangle" class="w-3 h-3" /> Blocker:
+                                            </strong>
+                                            <p class="mt-0.5 line-clamp-2">{{ $task->blocker_reason }}</p>
+                                        </div>
+                                    @endif
+
+                                    <!-- Progress Bar -->
+                                    <div class="space-y-1 mb-2.5">
+                                        <div class="flex items-center justify-between text-[10px] font-mono text-slate-500">
+                                            <span>Progress</span>
+                                            <span class="font-bold {{ $task->progress_percent == 100 ? 'text-emerald-600' : 'text-slate-700' }}">{{ $task->progress_percent }}%</span>
+                                        </div>
+                                        <div class="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
+                                            <div class="h-full rounded-full {{ $task->progress_percent == 100 ? 'bg-emerald-500' : 'bg-[#E4262A]' }}" style="width: {{ $task->progress_percent }}%"></div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Card Footer: Due Date & Action -->
+                                    <div class="flex items-center justify-between text-[11px] pt-2 border-t border-slate-100 text-slate-500">
+                                        <span class="font-mono text-[10px] flex items-center gap-1 {{ $task->isOverdue() ? 'text-red-600 font-bold' : '' }}">
+                                            <x-icon name="clock" class="w-3 h-3" />
+                                            {{ $task->due_date ? $task->due_date->format('M d') : 'No date' }}
+                                        </span>
+
+                                        <!-- Quick Status Update Button -->
+                                        <button type="button" @click="openStatusModal(@js($task))" 
+                                                class="text-[10px] font-bold text-slate-600 hover:text-[#E4262A] px-2 py-0.5 rounded-md hover:bg-red-50 transition-colors flex items-center gap-0.5 cursor-pointer">
+                                            <span>Update</span>
+                                            <x-icon name="chevron-down" class="w-3 h-3" />
+                                        </button>
+                                    </div>
+                                </div>
+                            @empty
+                                <div class="flex-1 flex flex-col items-center justify-center py-12 px-3 text-slate-400 text-xs border-2 border-dashed border-slate-200/80 rounded-xl bg-white/40 my-auto">
+                                    <x-icon name="inbox" class="w-6 h-6 text-slate-300 mb-1.5" />
+                                    <p class="text-[11px] font-bold text-slate-500">No {{ strtolower($column['title']) }} tasks</p>
+                                    <p class="text-[10px] text-slate-400 mt-0.5 text-center">Assignments in this stage will appear here</p>
+                                </div>
+                            @endforelse
+                        </div>
                     </div>
-
-                    <!-- Task Cards Container (Scrollable) -->
-                    <div class="space-y-3 overflow-y-auto flex-1 pr-1">
-                        @forelse($column['tasks'] as $task)
-                            <div class="bg-white p-3.5 rounded-xl border {{ $task->isOverdue() ? 'border-red-300 ring-1 ring-red-200 bg-red-50/20' : 'border-slate-200/90' }} shadow-2xs hover:shadow-md transition-all group">
-                                <!-- Card Header: Code & Priority -->
-                                <div class="flex items-center justify-between gap-1.5 mb-2">
-                                    <span class="px-1.5 py-0.5 rounded text-[10px] font-black font-mono bg-slate-100 text-slate-700">
-                                        {{ $task->task_code }}
-                                    </span>
-                                    <span class="px-2 py-0.5 rounded-full text-[9px] font-extrabold border {{ $task->priority_badge_color }}">
-                                        {{ ucfirst($task->priority) }}
-                                    </span>
-                                </div>
-
-                                <!-- Card Title -->
-                                <a href="{{ route('tasktracker.tasks.show', $task) }}" class="text-xs font-bold text-slate-900 group-hover:text-[#E4262A] transition-colors block mb-1.5 line-clamp-2">
-                                    {{ $task->title }}
-                                </a>
-
-                                <!-- Project Name -->
-                                <div class="text-[10px] text-slate-500 font-medium truncate mb-2.5 flex items-center gap-1">
-                                    <x-icon name="folder" class="w-3 h-3 text-slate-400 shrink-0" />
-                                    <span class="truncate">{{ $task->project->name }}</span>
-                                </div>
-
-                                <!-- Blocker Alert Banner on Card (if blocked) -->
-                                @if($task->status === 'blocked' && $task->blocker_reason)
-                                    <div class="mb-2.5 p-2 bg-red-50 border border-red-200 rounded-lg text-[10px] text-red-700 leading-tight">
-                                        <strong class="font-bold flex items-center gap-1">
-                                            <x-icon name="alert-triangle" class="w-3 h-3" /> Blocker:
-                                        </strong>
-                                        <p class="mt-0.5 line-clamp-2">{{ $task->blocker_reason }}</p>
-                                    </div>
-                                @endif
-
-                                <!-- Progress Bar -->
-                                <div class="space-y-1 mb-2.5">
-                                    <div class="flex items-center justify-between text-[10px] font-mono text-slate-500">
-                                        <span>Progress</span>
-                                        <span class="font-bold {{ $task->progress_percent == 100 ? 'text-emerald-600' : 'text-slate-700' }}">{{ $task->progress_percent }}%</span>
-                                    </div>
-                                    <div class="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
-                                        <div class="h-full rounded-full {{ $task->progress_percent == 100 ? 'bg-emerald-500' : 'bg-[#E4262A]' }}" style="width: {{ $task->progress_percent }}%"></div>
-                                    </div>
-                                </div>
-
-                                <!-- Card Footer: Due Date & Action -->
-                                <div class="flex items-center justify-between text-[11px] pt-2 border-t border-slate-100 text-slate-500">
-                                    <span class="font-mono text-[10px] flex items-center gap-1 {{ $task->isOverdue() ? 'text-red-600 font-bold' : '' }}">
-                                        <x-icon name="clock" class="w-3 h-3" />
-                                        {{ $task->due_date ? $task->due_date->format('M d') : 'No date' }}
-                                    </span>
-
-                                    <!-- Quick Status Update Button -->
-                                    <button type="button" @click="openStatusModal(@js($task))" 
-                                            class="text-[10px] font-bold text-slate-600 hover:text-[#E4262A] px-2 py-0.5 rounded-md hover:bg-red-50 transition-colors flex items-center gap-0.5 cursor-pointer">
-                                        <span>Update</span>
-                                        <x-icon name="chevron-down" class="w-3 h-3" />
-                                    </button>
-                                </div>
-                            </div>
-                        @empty
-                            <div class="text-center py-8 text-slate-400 text-xs border border-dashed border-slate-200 rounded-xl bg-white/40">
-                                <p class="text-[11px]">No tasks</p>
-                            </div>
-                        @endforelse
-                    </div>
-                </div>
-            @endforeach
+                @endforeach
+            </div>
         </div>
 
     <!-- VIEW 2: LIST VIEW -->
