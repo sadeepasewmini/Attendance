@@ -96,7 +96,7 @@ class SingleSheetMonthlyWorkSummaryTest extends TestCase
         $this->assertStringContainsString('Shift', $content);
         $this->assertStringContainsString('Working Days', $content);
         $this->assertStringContainsString('Expected Hours', $content);
-        $this->assertStringContainsString('Worked Days', $content);
+        $this->assertStringContainsString('Regular Office Days', $content);
         $this->assertStringContainsString('Regular Office Hours', $content);
         $this->assertStringContainsString('Overtime (OT) Hours', $content);
         $this->assertStringContainsString('Night Work (Days)', $content);
