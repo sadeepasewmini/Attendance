@@ -576,10 +576,6 @@
                                 <span>Late Days</span>
                             </th>
 
-                            <!-- 14. Absent Days -->
-                            <th class="px-3 py-4 text-center align-middle min-w-[90px]" title="Absent Days (Excludes Saturday & Sunday)">
-                                <span>Absent Days</span>
-                            </th>
 
                             <!-- 15. Attendance % -->
                             <th class="px-3.5 py-4 text-center align-middle min-w-[115px] bg-emerald-50/70 text-emerald-950 border-x border-emerald-200" title="Attendance Percentage (Actual Regular Office Hours / Expected Hours)">
@@ -767,16 +763,6 @@
                                     @endif
                                 </td>
 
-                                <!-- Column 14: Absent Days -->
-                                <td class="px-3 py-3.5 text-center tabular-nums align-middle">
-                                    @if($row['days_absent'] > 0)
-                                        <span class="px-2 py-0.5 rounded-lg bg-rose-50 text-rose-900 font-bold border border-rose-200 text-xs">
-                                            {{ $row['days_absent'] }}
-                                        </span>
-                                    @else
-                                        <span class="text-slate-300">0</span>
-                                    @endif
-                                </td>
 
                                 <!-- Column 15: Attendance % (Actual Regular Office Hours / Expected Hours) -->
                                 <td class="px-3.5 py-3.5 text-center tabular-nums align-middle bg-emerald-50/30 border-x border-emerald-100">
@@ -800,7 +786,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="16" class="px-6 py-12 text-center text-slate-400 text-xs">
+                                <td colspan="15" class="px-6 py-12 text-center text-slate-400 text-xs">
                                     <div class="max-w-xs mx-auto space-y-2">
                                         <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto text-xl">
                                             📋
