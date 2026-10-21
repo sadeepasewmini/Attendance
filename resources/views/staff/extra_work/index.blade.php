@@ -121,6 +121,7 @@
                                 {{ $work->work_date->format('M d, Y') }}
                             </td>
                             <td class="px-4 py-3.5 align-middle whitespace-nowrap min-w-[160px]">
+                                @if($work->employee)
                                 <div class="flex items-center gap-2.5">
                                     <img src="{{ $work->employee->avatar_url }}" alt="" class="w-7 h-7 rounded-full object-cover ring-1 ring-slate-200 shrink-0">
                                     <div class="min-w-0">
@@ -128,6 +129,9 @@
                                         <p class="text-[10px] text-slate-400 font-mono">{{ $work->employee->employee_id }}</p>
                                     </div>
                                 </div>
+                                @else
+                                <span class="text-xs text-slate-400 italic">Unknown</span>
+                                @endif
                             </td>
                             <td class="px-4 py-3.5 align-middle whitespace-nowrap w-32">
                                 <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold {{ $typeBadge['bg'] }} {{ $typeBadge['text'] }} border {{ $typeBadge['border'] }}">

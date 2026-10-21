@@ -294,6 +294,9 @@ class ReportController extends Controller
             'totalLateDaysAll' => $data['total_late_days_all'],
             'totalAbsentDaysAll' => $data['total_absent_days_all'],
             'totalLeaveDaysAll' => $data['total_leave_days_all'],
+            'totalOffDaysWorkedAll' => $data['total_off_days_worked_all'] ?? 0,
+            'totalOffDayHoursAll' => $data['total_off_day_hours_all'] ?? 0.0,
+            'employeesWithOffDayWork' => $data['employees_with_off_day_work'] ?? 0,
             'totalCumulativeHours' => $data['total_regular_office_hours_all'],
             'employeesWithExtraWork' => $data['employees_with_extra_work'],
         ]));
@@ -343,9 +346,14 @@ class ReportController extends Controller
                 'Night Work (Days)',
                 'Remote Days',
                 'Remote Work Hours',
+                'Scheduled Off Days',
+                'Off Days Worked',
+                'Off-Day Work Hours',
+                'Off-Day Work %',
                 'Combined Productive Hours',
                 'Leave Days',
                 'Late Days',
+                'Absent Days',
                 'Attendance %',
             ]);
 
@@ -364,9 +372,14 @@ class ReportController extends Controller
                     $row['night_days'],
                     $row['remote_days'] ?? 0,
                     number_format($row['remote_work_hours'], 2),
+                    $row['scheduled_off_days'] ?? 0,
+                    $row['off_days_worked'] ?? 0,
+                    number_format($row['off_day_hours'] ?? 0, 2),
+                    number_format($row['off_day_work_percentage'] ?? 0, 1).'%',
                     number_format($row['combined_total_hours'], 2),
                     $row['days_leave'],
                     $row['days_late'],
+                    $row['days_absent'],
                     number_format($row['attendance_percentage'] ?? 0, 1).'%',
                 ]);
             }
@@ -394,10 +407,28 @@ class ReportController extends Controller
             fwrite($handle, chr(0xEF).chr(0xBB).chr(0xBF)); // UTF-8 BOM
 
             if ($type === 'late') {
-                fputcsv($handle, ['Employee ID', 'Employee Name', 'Shift', 'Date', 'Expected Check-in', 'Actual Check-in', 'Late (Minutes)', 'Notes']);
-                $records = Attendance::with(['employee', 'shift'])
+                fputcsv($handle, [
+                    'Employee ID',
+                    'Employee Name',
+                    'Shift',
+                    'Date',
+                    'Expected Check-in',
+                    'Actual Check-in',
+                    'Late (Minutes)',
+                    'Late Reason',
+                    'Reason Notes',
+                    'Review Status',
+                    'Reviewed By',
+                    'Review Comments',
+                    'Notes',
+                ]);
+                $records = Attendance::with(['employee', 'shift', 'lateReviewedByUser'])
                     ->whereBetween('attendance_date', [$startDate, $endDate])
-                    ->where('late_minutes', '>', 0)
+                    ->where(function ($q) {
+                        $q->where('late_minutes', '>', 0)
+                            ->orWhere('status', 'late')
+                            ->orWhereNotNull('late_reason');
+                    })
                     ->when($employeeId, fn ($q) => $q->where('employee_id', $employeeId))
                     ->when($shiftId, fn ($q) => $q->filterByShift($shiftId))
                     ->get();
@@ -413,6 +444,11 @@ class ReportController extends Controller
                         $expected,
                         $actual,
                         $r->late_minutes,
+                        $r->late_reason ?? 'Unspecified',
+                        $r->late_reason_notes ?? '',
+                        $r->late_review_badge['label'] ?? ucfirst($r->late_review_status ?? 'pending_review'),
+                        $r->lateReviewedByUser?->name ?? '',
+                        $r->late_review_notes ?? '',
                         $r->notes ?? '',
                     ]);
                 }
@@ -480,8 +516,23 @@ class ReportController extends Controller
                     ]);
                 }
             } else {
-                fputcsv($handle, ['Employee ID', 'Employee Name', 'Shift', 'Date', 'Check-In', 'Check-Out', 'Working Hours', 'Late (Mins)', 'Early Dep (Mins)', 'Overtime Hours', 'Status', 'Notes']);
-                $records = Attendance::with(['employee', 'shift'])
+                fputcsv($handle, [
+                    'Employee ID',
+                    'Employee Name',
+                    'Shift',
+                    'Date',
+                    'Check-In',
+                    'Check-Out',
+                    'Working Hours',
+                    'Late (Mins)',
+                    'Late Reason',
+                    'Review Status',
+                    'Early Dep (Mins)',
+                    'Overtime Hours',
+                    'Status',
+                    'Notes',
+                ]);
+                $records = Attendance::with(['employee', 'shift', 'lateReviewedByUser'])
                     ->whereBetween('attendance_date', [$startDate, $endDate])
                     ->when($employeeId, fn ($q) => $q->where('employee_id', $employeeId))
                     ->when($shiftId, fn ($q) => $q->filterByShift($shiftId))
@@ -498,6 +549,8 @@ class ReportController extends Controller
                         $r->check_out ? $r->check_out->format('Y-m-d h:i A') : '',
                         $r->working_hours,
                         $r->late_minutes,
+                        $r->late_reason ?? '',
+                        $r->late_review_badge['label'] ?? ($r->late_review_status ? ucfirst($r->late_review_status) : ''),
                         $r->early_departure_minutes,
                         $r->overtime_hours,
                         ucfirst($r->status),

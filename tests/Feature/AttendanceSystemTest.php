@@ -558,4 +558,21 @@ class AttendanceSystemTest extends TestCase
         $response->assertSee('8 Weekend Off');
         $response->assertSee('Weekend Off');
     }
+
+    /**
+     * Test Admin and Staff can access attendance index pages without errors.
+     */
+    public function test_admin_and_staff_can_view_attendance_index_pages(): void
+    {
+        $admin = User::where('role', 'admin')->first();
+        $staff = User::where('role', 'staff')->first();
+
+        $adminRes = $this->actingAs($admin)->get('/admin/attendance');
+        $adminRes->assertStatus(200);
+        $adminRes->assertSee('Attendance Records');
+
+        $staffRes = $this->actingAs($staff)->get('/staff/attendance');
+        $staffRes->assertStatus(200);
+        $staffRes->assertSee('All Attendance Monitoring');
+    }
 }

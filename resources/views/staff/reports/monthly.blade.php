@@ -325,51 +325,6 @@
         </div>
     </div>
 
-    <!-- 6. TOP SUMMARY CARDS (ORGANIZATION-LEVEL BASELINE METRICS) -->
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
-        
-        <!-- Card 1: Total Employees -->
-        <div class="bg-white px-3.5 py-3 pt-4 sm:px-4 sm:py-3.5 sm:pt-5 rounded-2xl border border-slate-200/90 shadow-2xs hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300 relative overflow-hidden group flex flex-col justify-between min-h-[105px]">
-            <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-slate-700 to-slate-900"></div>
-            <div class="flex items-center justify-between gap-1 mb-1">
-                <span class="text-[10px] font-black uppercase tracking-wider text-slate-500 truncate" title="Total Employees">Total Employees</span>
-                <span class="text-xs sm:text-sm shrink-0">👥</span>
-            </div>
-            <div class="mt-auto">
-                <span class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight tabular-nums block truncate">{{ $totalWorkforce }}</span>
-                <span class="block text-[10px] sm:text-[11px] text-slate-400 font-semibold mt-0.5 truncate" title="Active Staff">Active Staff</span>
-            </div>
-        </div>
-
-        <!-- Card 2: Working Days -->
-        <div class="bg-white px-3.5 py-3 pt-4 sm:px-4 sm:py-3.5 sm:pt-5 rounded-2xl border border-sky-200/90 shadow-2xs hover:shadow-lg hover:shadow-sky-500/10 hover:-translate-y-0.5 transition-all duration-300 relative overflow-hidden group flex flex-col justify-between min-h-[105px]">
-            <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-sky-500 to-cyan-400"></div>
-            <div class="flex items-center justify-between gap-1 mb-1">
-                <span class="text-[10px] font-black uppercase tracking-wider text-sky-800 truncate" title="Working Days">Working Days</span>
-                <span class="text-xs sm:text-sm shrink-0">📅</span>
-            </div>
-            <div class="mt-auto">
-                <span class="text-2xl sm:text-3xl font-extrabold text-sky-700 tracking-tight tabular-nums block truncate">{{ $totalWorkingDaysInMonth ?? 22 }}</span>
-                <span class="block text-[10px] sm:text-[11px] text-sky-600/90 font-bold mt-0.5 truncate" title="{{ $totalWeekendDaysInMonth ?? 8 }} Weekend Off">{{ $totalWeekendDaysInMonth ?? 8 }} Weekend Off</span>
-            </div>
-        </div>
-
-        <!-- Card 3: Expected Hours -->
-        <div class="bg-white px-3.5 py-3 pt-4 sm:px-4 sm:py-3.5 sm:pt-5 rounded-2xl border border-indigo-200/90 shadow-2xs hover:shadow-lg hover:shadow-indigo-500/10 hover:-translate-y-0.5 transition-all duration-300 relative overflow-hidden group flex flex-col justify-between min-h-[105px]">
-            <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-indigo-500 to-blue-600"></div>
-            <div class="flex items-center justify-between gap-1 mb-1">
-                <span class="text-[10px] font-black uppercase tracking-wider text-indigo-800 truncate" title="Expected Hours">Expected Hours</span>
-                <span class="text-xs sm:text-sm shrink-0">⏱️</span>
-            </div>
-            <div class="mt-auto">
-                <span class="text-2xl sm:text-3xl font-extrabold text-indigo-700 tracking-tight tabular-nums block truncate">{{ number_format($totalWorkforceExpectedHours, 0) }}h</span>
-                <span class="block text-[10px] sm:text-[11px] text-indigo-600/90 font-bold mt-0.5 truncate" title="Org Work Target">Org Work Target</span>
-            </div>
-        </div>
-
-    </div>
-
-
     <!-- 2. ONE MAIN SUMMARY SHEET CONTAINER WITH CLIENT CONTROLS, SORTING, FILTERING & MODAL -->
     <div x-data="{
         viewMode: 'table',
@@ -377,6 +332,45 @@
         shiftFilter: '{{ request('shift_id', 'all') }}',
         statusFilter: 'all',
         selectedEmployee: null,
+
+        // Late Reasons Modal State & Methods
+        lateReasonsModalOpen: false,
+        lateReasonFilterEmployee: 'all',
+        lateReasonFilterCategory: 'all',
+        lateReasonFilterReviewStatus: 'all',
+        lateReasonFilterStartDate: '{{ $startDate->toDateString() }}',
+        lateReasonFilterEndDate: '{{ $endDate->toDateString() }}',
+        allLateRecords: {{ Js::from($all_late_records ?? []) }},
+
+        openLateReasonsModal(empId = 'all') {
+            this.lateReasonFilterEmployee = empId ? String(empId) : 'all';
+            this.lateReasonsModalOpen = true;
+        },
+
+        closeLateReasonsModal() {
+            this.lateReasonsModalOpen = false;
+        },
+
+        filteredLateRecords() {
+            return this.allLateRecords.filter(rec => {
+                if (this.lateReasonFilterEmployee !== 'all' && String(rec.employee_id) !== String(this.lateReasonFilterEmployee)) {
+                    return false;
+                }
+                if (this.lateReasonFilterCategory !== 'all' && rec.late_reason !== this.lateReasonFilterCategory) {
+                    return false;
+                }
+                if (this.lateReasonFilterReviewStatus !== 'all' && (rec.review_status || 'pending_review') !== this.lateReasonFilterReviewStatus) {
+                    return false;
+                }
+                if (this.lateReasonFilterStartDate && rec.date < this.lateReasonFilterStartDate) {
+                    return false;
+                }
+                if (this.lateReasonFilterEndDate && rec.date > this.lateReasonFilterEndDate) {
+                    return false;
+                }
+                return true;
+            });
+        },
 
         openDetails(data) {
             this.selectedEmployee = data;
@@ -386,6 +380,76 @@
             this.selectedEmployee = null;
         }
     }" class="space-y-4">
+
+        <!-- 6. TOP SUMMARY CARDS (ORGANIZATION-LEVEL BASELINE METRICS) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            
+            <!-- Card 1: Total Employees -->
+            <div class="bg-white px-3.5 py-3 pt-4 sm:px-4 sm:py-3.5 sm:pt-5 rounded-2xl border border-slate-200/90 shadow-2xs hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300 relative overflow-hidden group flex flex-col justify-between min-h-[105px]">
+                <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-slate-700 to-slate-900"></div>
+                <div class="flex items-center justify-between gap-1 mb-1">
+                    <span class="text-[10px] font-black uppercase tracking-wider text-slate-500 truncate" title="Total Employees">Total Employees</span>
+                    <span class="text-xs sm:text-sm shrink-0">👥</span>
+                </div>
+                <div class="mt-auto">
+                    <span class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight tabular-nums block truncate">{{ $totalWorkforce }}</span>
+                    <span class="block text-[10px] sm:text-[11px] text-slate-400 font-semibold mt-0.5 truncate" title="Active Staff">Active Staff</span>
+                </div>
+            </div>
+
+            <!-- Card 2: Working Days -->
+            <div class="bg-white px-3.5 py-3 pt-4 sm:px-4 sm:py-3.5 sm:pt-5 rounded-2xl border border-sky-200/90 shadow-2xs hover:shadow-lg hover:shadow-sky-500/10 hover:-translate-y-0.5 transition-all duration-300 relative overflow-hidden group flex flex-col justify-between min-h-[105px]">
+                <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-sky-500 to-cyan-400"></div>
+                <div class="flex items-center justify-between gap-1 mb-1">
+                    <span class="text-[10px] font-black uppercase tracking-wider text-sky-800 truncate" title="Working Days">Working Days</span>
+                    <span class="text-xs sm:text-sm shrink-0">📅</span>
+                </div>
+                <div class="mt-auto">
+                    <span class="text-2xl sm:text-3xl font-extrabold text-sky-700 tracking-tight tabular-nums block truncate">{{ $totalWorkingDaysInMonth ?? 22 }}</span>
+                    <span class="block text-[10px] sm:text-[11px] text-sky-600/90 font-bold mt-0.5 truncate" title="{{ $totalWeekendDaysInMonth ?? 8 }} Weekend Off">{{ $totalWeekendDaysInMonth ?? 8 }} Weekend Off</span>
+                </div>
+            </div>
+
+            <!-- Card 3: Expected Hours -->
+            <div class="bg-white px-3.5 py-3 pt-4 sm:px-4 sm:py-3.5 sm:pt-5 rounded-2xl border border-indigo-200/90 shadow-2xs hover:shadow-lg hover:shadow-indigo-500/10 hover:-translate-y-0.5 transition-all duration-300 relative overflow-hidden group flex flex-col justify-between min-h-[105px]">
+                <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-indigo-500 to-blue-600"></div>
+                <div class="flex items-center justify-between gap-1 mb-1">
+                    <span class="text-[10px] font-black uppercase tracking-wider text-indigo-800 truncate" title="Expected Hours">Expected Hours</span>
+                    <span class="text-xs sm:text-sm shrink-0">⏱️</span>
+                </div>
+                <div class="mt-auto">
+                    <span class="text-2xl sm:text-3xl font-extrabold text-indigo-700 tracking-tight tabular-nums block truncate">{{ number_format($totalWorkforceExpectedHours, 0) }}h</span>
+                    <span class="block text-[10px] sm:text-[11px] text-indigo-600/90 font-bold mt-0.5 truncate" title="Org Work Target">Org Work Target</span>
+                </div>
+            </div>
+
+            <!-- Card 4: Off-Day Work (Clickable Filter) -->
+            <div @click="statusFilter = (statusFilter === 'off_day_work' ? 'all' : 'off_day_work')"
+                 :class="statusFilter === 'off_day_work' ? 'ring-2 ring-amber-500 bg-amber-50/60 shadow-md' : 'bg-white hover:shadow-lg hover:shadow-amber-500/10'"
+                 class="px-3.5 py-3 pt-4 sm:px-4 sm:py-3.5 sm:pt-5 rounded-2xl border border-amber-200/90 shadow-2xs hover:-translate-y-0.5 transition-all duration-300 relative overflow-hidden group flex flex-col justify-between min-h-[105px] cursor-pointer"
+                 title="Click to filter employees who worked on Off Days">
+                <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600"></div>
+                <div class="flex items-center justify-between gap-1 mb-1">
+                    <span class="text-[10px] font-black uppercase tracking-wider text-amber-800 truncate" title="Off-Day Work">Off-Day Work</span>
+                    <span class="text-xs sm:text-sm shrink-0">🗓️</span>
+                </div>
+                <div class="mt-auto">
+                    <div class="flex items-baseline gap-2">
+                        <span class="text-2xl sm:text-3xl font-extrabold text-amber-700 tracking-tight tabular-nums block truncate">
+                            {{ $totalOffDaysWorkedAll ?? 0 }}
+                        </span>
+                        <span class="text-[11px] font-bold text-amber-600/90 truncate">
+                            Off-Dates Worked
+                        </span>
+                    </div>
+                    <div class="flex items-center justify-between gap-1 text-[10px] sm:text-[11px] text-amber-700 font-bold mt-0.5 truncate">
+                        <span title="Total Off-Day Hours">{{ number_format($totalOffDayHoursAll ?? 0, 1) }}h Logged</span>
+                        <span title="Employees who worked on Off Days">&bull; {{ $employeesWithOffDayWork ?? 0 }} Staff</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
 
         <!-- 7. SEARCH & FILTERS TOOLBAR -->
         <div class="no-print p-4 sm:p-5 rounded-3xl bg-white border border-slate-200/90 shadow-2xs flex flex-col xl:flex-row xl:items-center justify-between gap-4">
@@ -413,7 +477,7 @@
 
                 <div class="h-6 w-px bg-slate-200 hidden sm:block"></div>
 
-                <!-- Status Filter Tabs: [ All ] [ Present ] [ Late ] [ Absent ] [ Leave ] -->
+                <!-- Status Filter Tabs: [ All ] [ Present ] [ Late ] [ Absent ] [ Leave ] [ Worked Off Days ] [ Did Not Work Off Days ] -->
                 <div class="flex flex-wrap items-center gap-1.5 text-xs">
                     <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mr-1">Status:</span>
                     
@@ -450,6 +514,32 @@
                             type="button"
                             class="px-3 py-1.5 rounded-xl transition-all">
                         🔵 Leave
+                    </button>
+
+                    <button @click="statusFilter = 'off_day_work'" 
+                            :class="statusFilter === 'off_day_work' ? 'bg-amber-600 text-white shadow-2xs font-black' : 'bg-amber-50 text-amber-800 hover:bg-amber-100 font-semibold'"
+                            type="button"
+                            class="px-3 py-1.5 rounded-xl transition-all"
+                            title="Filter employees who worked on Off Days">
+                        🗓️ Worked Off Days ({{ $employeesWithOffDayWork ?? 0 }})
+                    </button>
+
+                    <button @click="statusFilter = 'no_off_day_work'" 
+                            :class="statusFilter === 'no_off_day_work' ? 'bg-slate-700 text-white shadow-2xs font-black' : 'bg-slate-100 text-slate-700 hover:bg-slate-200 font-semibold'"
+                            type="button"
+                            class="px-3 py-1.5 rounded-xl transition-all"
+                            title="Filter employees who did not work on Off Days">
+                        Did Not Work Off Days
+                    </button>
+
+                    <!-- Open Full Late Reasons Modal Action -->
+                    <button @click="openLateReasonsModal('all')" 
+                            type="button"
+                            class="px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 font-extrabold transition-all flex items-center gap-1.5 shadow-2xs cursor-pointer"
+                            title="Open Late Arrival Reasons &amp; Review Panel">
+                        <span>📋</span>
+                        <span>Late Reasons</span>
+                        <span class="px-1.5 py-0.2 rounded-full bg-amber-600 text-white text-[10px] font-bold">{{ count($all_late_records ?? []) }}</span>
                     </button>
                 </div>
 
@@ -566,23 +656,47 @@
                                 <span>Remote Hours</span>
                             </th>
 
-                            <!-- 12. Leave Days -->
+                            <!-- 12. Scheduled Off Days -->
+                            <th class="px-3 py-4 text-center align-middle min-w-[115px] bg-amber-50/70 text-amber-950 border-l border-amber-200" title="Scheduled Off Days (Weekends &amp; Holidays)">
+                                <span>Scheduled Off Days</span>
+                            </th>
+
+                            <!-- 13. Off Days Worked -->
+                            <th class="px-3.5 py-4 text-center align-middle min-w-[115px] bg-amber-50/70 text-amber-950" title="Distinct Off Days on which work was performed">
+                                <span>Off Days Worked</span>
+                            </th>
+
+                            <!-- 14. Off-Day Work Hours -->
+                            <th class="px-3.5 py-4 text-center align-middle min-w-[115px] bg-amber-50/70 text-amber-950" title="Reliable Work Hours Performed on Scheduled Off Days">
+                                <span>Off-Day Hours</span>
+                            </th>
+
+                            <!-- 15. Off-Day Work % -->
+                            <th class="px-3.5 py-4 text-center align-middle min-w-[100px] bg-amber-50/70 text-amber-950 border-r border-amber-200" title="Off Days Worked / Scheduled Off Days &times; 100">
+                                <span>Off-Day %</span>
+                            </th>
+
+                            <!-- 16. Leave Days -->
                             <th class="px-3 py-4 text-center align-middle min-w-[85px]" title="Approved Leave Days">
                                 <span>Leave Days</span>
                             </th>
 
-                            <!-- 13. Late Days -->
+                            <!-- 17. Late Days -->
                             <th class="px-3 py-4 text-center align-middle min-w-[85px]" title="Late Days">
                                 <span>Late Days</span>
                             </th>
 
+                            <!-- 18. Absent Days -->
+                            <th class="px-3 py-4 text-center align-middle min-w-[85px]" title="Unexcused Absence Days">
+                                <span>Absent Days</span>
+                            </th>
 
-                            <!-- 15. Attendance % -->
+                            <!-- 19. Attendance % -->
                             <th class="px-3.5 py-4 text-center align-middle min-w-[115px] bg-emerald-50/70 text-emerald-950 border-x border-emerald-200" title="Attendance Percentage (Actual Regular Office Hours / Expected Hours)">
                                 <span>Attendance %</span>
                             </th>
 
-                            <!-- 16. Actions -->
+                            <!-- 20. Actions -->
                             <th class="no-print px-4 py-4 text-center align-middle min-w-[110px]">
                                 <span>Action</span>
                             </th>
@@ -606,6 +720,7 @@
                                     'shift_time' => $row['shift_time'],
                                     'working_days' => $row['working_days'],
                                     'expected_hours' => $row['expected_hours'],
+                                    'regular_office_days' => $row['regular_office_days'] ?? $row['days_worked'],
                                     'days_worked' => $row['days_worked'],
                                     'regular_office_hours' => $row['regular_office_hours'] ?? $row['total_hours'],
                                     'total_hours' => $row['regular_office_hours'] ?? $row['total_hours'],
@@ -613,20 +728,29 @@
                                     'total_late_minutes' => $row['total_late_minutes'],
                                     'days_absent' => $row['days_absent'],
                                     'days_leave' => $row['days_leave'],
+                                    'scheduled_off_days' => $row['scheduled_off_days'] ?? $totalWeekendDaysInMonth ?? 8,
+                                    'off_days_worked' => $row['off_days_worked'] ?? 0,
+                                    'off_day_hours' => $row['off_day_hours'] ?? 0.0,
+                                    'off_day_work_percentage' => $row['off_day_work_percentage'] ?? 0.0,
+                                    'off_dates_worked' => $row['off_dates_worked'] ?? [],
                                     'remote_work_hours' => $row['remote_work_hours'],
-                                    'remote_work_days' => $row['remote_work_days'],
-                                    'overtime_hours' => $row['total_overtime'],
+                                    'remote_work_days' => $row['remote_days'] ?? $row['remote_work_days'],
+                                    'overtime_hours' => $row['ot_hours'] ?? $row['total_overtime'],
+                                    'ot_days' => $row['ot_days'] ?? 0,
                                     'night_hours' => 0,
                                     'night_days' => $row['night_days'] ?? 0,
+                                    'attendance_percentage' => $row['attendance_percentage'] ?? $row['hours_pct'] ?? 0,
                                     'combined_total_hours' => $row['combined_total_hours'],
                                     'daily_records' => $row['daily_records'],
                                 ];
                             @endphp
                             <tr x-show="(statusFilter === 'all' 
-                                        || (statusFilter === 'present' && {{ $row['days_worked'] > 0 ? 'true' : 'false' }})
+                                        || (statusFilter === 'present' && {{ ($row['regular_office_days'] ?? $row['days_worked']) > 0 ? 'true' : 'false' }})
                                         || (statusFilter === 'late' && {{ $row['days_late'] > 0 ? 'true' : 'false' }})
                                         || (statusFilter === 'absent' && {{ $row['days_absent'] > 0 ? 'true' : 'false' }})
-                                        || (statusFilter === 'leave' && {{ $row['days_leave'] > 0 ? 'true' : 'false' }}))
+                                        || (statusFilter === 'leave' && {{ $row['days_leave'] > 0 ? 'true' : 'false' }})
+                                        || (statusFilter === 'off_day_work' && {{ ($row['off_days_worked'] ?? 0) > 0 ? 'true' : 'false' }})
+                                        || (statusFilter === 'no_off_day_work' && {{ ($row['off_days_worked'] ?? 0) === 0 ? 'true' : 'false' }}))
                                         && (shiftFilter === 'all' || shiftFilter === '{{ $row['shift_type'] }}' || shiftFilter === '{{ $emp->assigned_shift_id }}')
                                         && (searchQuery === '' || {{ json_encode(strtolower($emp->full_name . ' ' . $emp->employee_id)) }}.includes(searchQuery.toLowerCase()))"
                                 class="hover:bg-red-50/30 transition-colors group">
@@ -738,7 +862,42 @@
                                     @endif
                                 </td>
 
-                                <!-- Column 12: Leave Days -->
+                                <!-- Column 12: Scheduled Off Days -->
+                                <td class="px-3 py-3.5 text-center tabular-nums align-middle bg-amber-50/20 border-l border-amber-100">
+                                    <span class="text-xs font-bold text-slate-700">{{ $row['scheduled_off_days'] ?? $totalWeekendDaysInMonth ?? 8 }}</span>
+                                    <span class="text-[9px] text-slate-400 block font-normal">Off Days</span>
+                                </td>
+
+                                <!-- Column 13: Off Days Worked -->
+                                <td class="px-3.5 py-3.5 text-center tabular-nums align-middle bg-amber-50/20">
+                                    @if(($row['off_days_worked'] ?? 0) > 0)
+                                        <span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-amber-100 text-amber-900 border border-amber-300 inline-block shadow-2xs">
+                                            {{ $row['off_days_worked'] }}d
+                                        </span>
+                                    @else
+                                        <span class="text-slate-300">0d</span>
+                                    @endif
+                                </td>
+
+                                <!-- Column 14: Off-Day Work Hours -->
+                                <td class="px-3.5 py-3.5 text-center tabular-nums align-middle bg-amber-50/20">
+                                    @if(($row['off_day_hours'] ?? 0) > 0)
+                                        <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-100 text-amber-900 border border-amber-200 inline-block">
+                                            {{ number_format($row['off_day_hours'], 1) }}h
+                                        </span>
+                                    @else
+                                        <span class="text-slate-300">&mdash;</span>
+                                    @endif
+                                </td>
+
+                                <!-- Column 15: Off-Day Work % -->
+                                <td class="px-3.5 py-3.5 text-center tabular-nums align-middle bg-amber-50/20 border-r border-amber-100">
+                                    <span class="text-xs font-bold {{ ($row['off_days_worked'] ?? 0) > 0 ? 'text-amber-800 font-extrabold' : 'text-slate-400' }}">
+                                        {{ number_format($row['off_day_work_percentage'] ?? 0, 1) }}%
+                                    </span>
+                                </td>
+
+                                <!-- Column 16: Leave Days -->
                                 <td class="px-3 py-3.5 text-center tabular-nums align-middle">
                                     @if($row['days_leave'] > 0)
                                         <span class="px-2 py-0.5 rounded-lg bg-blue-50 text-blue-900 font-bold border border-blue-200 text-xs">
@@ -749,7 +908,7 @@
                                     @endif
                                 </td>
 
-                                <!-- Column 13: Late Days -->
+                                <!-- Column 17: Late Days -->
                                 <td class="px-3 py-3.5 text-center tabular-nums align-middle">
                                     @if($row['days_late'] > 0)
                                         <span class="px-2 py-0.5 rounded-lg bg-amber-50 text-amber-900 font-bold border border-amber-200 text-xs">
@@ -758,13 +917,30 @@
                                         @if($row['total_late_minutes'] > 0)
                                             <span class="block text-[9px] text-amber-600 font-bold mt-0.5">+{{ $row['total_late_minutes'] }}m</span>
                                         @endif
+                                        <button @click="openLateReasonsModal('{{ $emp->id }}')" 
+                                                type="button" 
+                                                class="no-print mt-1.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 transition-all shadow-2xs hover:scale-105 cursor-pointer"
+                                                title="View Late Arrival Reasons for {{ $emp->full_name }}">
+                                            <span>📋</span>
+                                            <span>View Reasons</span>
+                                        </button>
                                     @else
                                         <span class="text-slate-300">0</span>
                                     @endif
                                 </td>
 
+                                <!-- Column 18: Absent Days -->
+                                <td class="px-3 py-3.5 text-center tabular-nums align-middle">
+                                    @if($row['days_absent'] > 0)
+                                        <span class="px-2 py-0.5 rounded-lg bg-rose-50 text-rose-900 font-bold border border-rose-200 text-xs">
+                                            {{ $row['days_absent'] }}
+                                        </span>
+                                    @else
+                                        <span class="text-slate-300">0</span>
+                                    @endif
+                                </td>
 
-                                <!-- Column 15: Attendance % (Actual Regular Office Hours / Expected Hours) -->
+                                <!-- Column 19: Attendance % (Actual Regular Office Hours / Expected Hours) -->
                                 <td class="px-3.5 py-3.5 text-center tabular-nums align-middle bg-emerald-50/30 border-x border-emerald-100">
                                     <span class="text-xs font-extrabold {{ ($row['attendance_percentage'] ?? 0) >= 90 ? 'text-emerald-700' : (($row['attendance_percentage'] ?? 0) >= 75 ? 'text-amber-700' : 'text-rose-700') }}">
                                         {{ number_format($row['attendance_percentage'] ?? $row['hours_pct'] ?? 0, 1) }}%
@@ -837,10 +1013,12 @@
                     ];
                 @endphp
                 <div x-show="(statusFilter === 'all' 
-                            || (statusFilter === 'present' && {{ $row['days_worked'] > 0 ? 'true' : 'false' }})
+                            || (statusFilter === 'present' && {{ ($row['regular_office_days'] ?? $row['days_worked']) > 0 ? 'true' : 'false' }})
                             || (statusFilter === 'late' && {{ $row['days_late'] > 0 ? 'true' : 'false' }})
                             || (statusFilter === 'absent' && {{ $row['days_absent'] > 0 ? 'true' : 'false' }})
-                            || (statusFilter === 'leave' && {{ $row['days_leave'] > 0 ? 'true' : 'false' }}))
+                            || (statusFilter === 'leave' && {{ $row['days_leave'] > 0 ? 'true' : 'false' }})
+                            || (statusFilter === 'off_day_work' && {{ ($row['off_days_worked'] ?? 0) > 0 ? 'true' : 'false' }})
+                            || (statusFilter === 'no_off_day_work' && {{ ($row['off_days_worked'] ?? 0) === 0 ? 'true' : 'false' }}))
                             && (shiftFilter === 'all' || shiftFilter === '{{ $row['shift_type'] }}' || shiftFilter === '{{ $emp->assigned_shift_id }}')
                             && (searchQuery === '' || {{ json_encode(strtolower($emp->full_name . ' ' . $emp->employee_id)) }}.includes(searchQuery.toLowerCase()))"
                      class="bg-white rounded-3xl p-5 border border-slate-200/90 shadow-2xs hover:shadow-xl hover:-translate-y-1 transition-all duration-300 relative overflow-hidden flex flex-col justify-between group">
@@ -872,7 +1050,7 @@
                         <div class="mb-4 bg-slate-50 p-3 rounded-2xl border border-slate-100">
                             <div class="flex items-center justify-between text-xs font-bold mb-1.5">
                                 <span class="text-slate-500">Working Days Target</span>
-                                <span class="font-extrabold text-slate-900 tabular-nums">{{ $row['days_worked'] }} / {{ $row['working_days'] }} Days ({{ $attendancePct }}%)</span>
+                                <span class="font-extrabold text-slate-900 tabular-nums">{{ $row['regular_office_days'] ?? $row['days_worked'] }} / {{ $row['working_days'] }} Days ({{ $attendancePct }}%)</span>
                             </div>
                             <div class="w-full bg-slate-200 rounded-full h-2 overflow-hidden">
                                 <div class="bg-gradient-to-r from-emerald-500 to-teal-400 h-2 rounded-full transition-all" style="width: {{ min(100, $attendancePct) }}%"></div>
@@ -899,6 +1077,19 @@
                             </div>
                         </div>
 
+                        <!-- Off-Day Work Pill if worked -->
+                        @if(($row['off_days_worked'] ?? 0) > 0)
+                            <div class="mt-3 p-2 rounded-xl bg-amber-50/80 border border-amber-200 text-xs flex items-center justify-between text-amber-950">
+                                <span class="font-bold text-[11px] flex items-center gap-1.5">
+                                    <span>🗓️</span>
+                                    <span>Off-Day Work:</span>
+                                </span>
+                                <span class="font-extrabold text-xs tabular-nums text-amber-800">
+                                    {{ $row['off_days_worked'] }}d ({{ number_format($row['off_day_hours'], 1) }}h) &bull; {{ number_format($row['off_day_work_percentage'], 1) }}%
+                                </span>
+                            </div>
+                        @endif
+
                         <!-- Combined Productive strip -->
                         <div class="mt-3 p-2 rounded-xl bg-brand-50/50 border border-brand-100 text-xs flex items-center justify-between text-brand-900">
                             <span class="font-bold text-[11px]">Combined Total:</span>
@@ -908,7 +1099,12 @@
                         <!-- Late & Absent Alerts -->
                         <div class="flex flex-wrap items-center gap-2 mt-3 text-[11px] font-semibold">
                             @if($row['days_late'] > 0)
-                                <span class="px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200 font-bold">⚠️ {{ $row['days_late'] }} Late</span>
+                                <button @click="openLateReasonsModal('{{ $emp->id }}')" 
+                                        type="button" 
+                                        class="px-2 py-0.5 rounded-md bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 font-bold transition-colors cursor-pointer"
+                                        title="View Late Arrival Reasons for {{ $emp->full_name }}">
+                                    📋 {{ $row['days_late'] }} Late (View Reasons)
+                                </button>
                             @endif
                             @if($row['days_absent'] > 0)
                                 <span class="px-2 py-0.5 rounded-md bg-rose-50 text-rose-800 border border-rose-200 font-bold">🔴 {{ $row['days_absent'] }} Absent</span>
@@ -997,18 +1193,12 @@
                             <!-- Modal Content Body -->
                             <div class="p-6 space-y-6 max-h-[70vh] overflow-y-auto">
                                 
-                                <!-- Month Performance Snapshot Metrics Cards (8 Pillars as requested) -->
+                                <!-- Month Performance Snapshot Metrics Cards (Strict Work Classification) -->
                                 <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5">
                                     <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80">
                                         <span class="text-[9px] font-extrabold uppercase text-slate-400 block">Working Target</span>
                                         <span class="text-sm font-bold text-slate-800 tabular-nums" x-text="selectedEmployee.working_days + ' Days'"></span>
                                         <span class="text-[9px] text-slate-400 tabular-nums block" x-text="selectedEmployee.expected_hours + 'h target'"></span>
-                                    </div>
-
-                                    <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200/80">
-                                        <span class="text-[9px] font-extrabold uppercase text-emerald-700 block">Actual Worked</span>
-                                        <span class="text-sm font-bold text-emerald-800 tabular-nums" x-text="selectedEmployee.days_worked + ' Days'"></span>
-                                        <span class="text-[9px] text-emerald-600 tabular-nums block">Attended</span>
                                     </div>
 
                                     <div class="p-3 rounded-2xl bg-slate-100 border border-slate-300">
@@ -1036,6 +1226,12 @@
                                     </div>
 
                                     <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200/80">
+                                        <span class="text-[9px] font-extrabold uppercase text-amber-700 block">Off-Day Work</span>
+                                        <span class="text-sm font-bold text-amber-800 tabular-nums" x-text="(selectedEmployee.off_days_worked || 0) + 'd (' + (selectedEmployee.off_day_hours || 0).toFixed(1) + 'h)'"></span>
+                                        <span class="text-[9px] text-amber-600 font-semibold block" x-text="(selectedEmployee.off_day_work_percentage || 0).toFixed(1) + '% of ' + (selectedEmployee.scheduled_off_days || 0) + ' off-days'"></span>
+                                    </div>
+
+                                    <div class="p-3 rounded-2xl bg-amber-50/50 border border-amber-200/60">
                                         <span class="text-[9px] font-extrabold uppercase text-amber-700 block">Late Days</span>
                                         <span class="text-sm font-bold text-amber-800 tabular-nums" x-text="selectedEmployee.days_late"></span>
                                         <span class="text-[9px] text-amber-600 tabular-nums block" x-text="'+' + selectedEmployee.total_late_minutes + ' min'"></span>
@@ -1070,6 +1266,7 @@
                                                     <th class="px-3 py-2.5 text-center whitespace-nowrap min-w-[70px] bg-purple-50 text-purple-900" title="5:00 PM - 7:00 PM">OT</th>
                                                     <th class="px-3 py-2.5 text-center whitespace-nowrap min-w-[95px] bg-indigo-50 text-indigo-900" title="7:00 PM Onwards">Night</th>
                                                     <th class="px-3 py-2.5 text-center whitespace-nowrap min-w-[85px] bg-sky-50 text-sky-900" title="Home/Remote">Remote</th>
+                                                    <th class="px-3 py-2.5 text-center whitespace-nowrap min-w-[85px] bg-amber-50 text-amber-900" title="Off-Day Work Hours">Off-Day</th>
                                                     <th class="px-3 py-2.5 text-center whitespace-nowrap min-w-[110px] bg-brand-50 text-brand-900" title="Total Productive Hours">Total Productive Hours</th>
                                                     <th class="px-4 py-2.5 whitespace-nowrap min-w-[200px]">Notes</th>
                                                 </tr>
@@ -1087,25 +1284,28 @@
 
                                                         <!-- Status Badge -->
                                                         <td class="px-3 py-2 text-center font-sans whitespace-nowrap">
-                                                            <template x-if="day.status === 'present'">
+                                                            <template x-if="day.is_off_day_work || day.status === 'off_day_work'">
+                                                                <span class="inline-flex items-center justify-center whitespace-nowrap px-2.5 py-0.5 rounded-full text-[10px] font-black bg-amber-100 text-amber-900 border border-amber-300 shadow-2xs">⭐ Off-Day Work</span>
+                                                            </template>
+                                                            <template x-if="!day.is_off_day_work && day.status === 'present'">
                                                                 <span class="inline-flex items-center justify-center whitespace-nowrap px-2.5 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 text-emerald-800 border border-emerald-200">🟢 Present</span>
                                                             </template>
-                                                            <template x-if="day.status === 'late'">
+                                                            <template x-if="!day.is_off_day_work && day.status === 'late'">
                                                                 <span class="inline-flex items-center justify-center whitespace-nowrap px-2.5 py-0.5 rounded-full text-[10px] font-black bg-amber-100 text-amber-800 border border-amber-200" x-text="'🟠 Late (' + day.late_minutes + 'm)'"></span>
                                                             </template>
-                                                            <template x-if="day.status === 'half_day'">
+                                                            <template x-if="!day.is_off_day_work && day.status === 'half_day'">
                                                                 <span class="inline-flex items-center justify-center whitespace-nowrap px-2.5 py-0.5 rounded-full text-[10px] font-black bg-yellow-100 text-yellow-800 border border-yellow-200">🟡 Half Day</span>
                                                             </template>
-                                                            <template x-if="day.status === 'absent'">
+                                                            <template x-if="!day.is_off_day_work && day.status === 'absent'">
                                                                 <span class="inline-flex items-center justify-center whitespace-nowrap px-2.5 py-0.5 rounded-full text-[10px] font-black bg-rose-100 text-rose-800 border border-rose-200">🔴 Absent</span>
                                                             </template>
-                                                            <template x-if="day.status === 'leave'">
+                                                            <template x-if="!day.is_off_day_work && day.status === 'leave'">
                                                                 <span class="inline-flex items-center justify-center whitespace-nowrap px-2.5 py-0.5 rounded-full text-[10px] font-black bg-blue-100 text-blue-800 border border-blue-200">🔵 Leave</span>
                                                             </template>
-                                                            <template x-if="day.status === 'off_day'">
+                                                            <template x-if="!day.is_off_day_work && day.status === 'off_day'">
                                                                 <span class="inline-flex items-center justify-center whitespace-nowrap px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-500 border border-slate-200">⚪ Off Day</span>
                                                             </template>
-                                                            <template x-if="day.status === 'scheduled'">
+                                                            <template x-if="!day.is_off_day_work && day.status === 'scheduled'">
                                                                 <span class="inline-flex items-center justify-center whitespace-nowrap px-2.5 py-0.5 rounded-full text-[10px] font-medium bg-slate-100 text-slate-400 border border-slate-200">Scheduled</span>
                                                             </template>
                                                         </td>
@@ -1117,7 +1317,7 @@
                                                         <td class="px-3 py-2 text-center whitespace-nowrap" x-text="day.check_out || '&mdash;'"></td>
 
                                                         <!-- Regular Office Hours -->
-                                                        <td class="px-3 py-2 text-center font-bold text-slate-900 bg-slate-100/50 whitespace-nowrap" x-text="day.regular_hours > 0 ? (day.regular_hours + 'h') : (day.working_hours > 0 ? day.working_hours + 'h' : '&mdash;')"></td>
+                                                        <td class="px-3 py-2 text-center font-bold text-slate-900 bg-slate-100/50 whitespace-nowrap" x-text="day.regular_hours > 0 ? (day.regular_hours + 'h') : (day.working_hours > 0 && !day.is_off_day ? day.working_hours + 'h' : '&mdash;')"></td>
 
                                                         <!-- Overtime -->
                                                         <td class="px-3 py-2 text-center text-purple-700 font-bold bg-purple-50/30 whitespace-nowrap" x-text="day.overtime_hours > 0 ? ('+' + day.overtime_hours + 'h') : '&mdash;'"></td>
@@ -1131,11 +1331,32 @@
                                                         <!-- Remote Hours -->
                                                         <td class="px-3 py-2 text-center text-sky-700 font-bold bg-sky-50/30 whitespace-nowrap" x-text="day.remote_hours > 0 ? ('+' + day.remote_hours + 'h') : '&mdash;'"></td>
 
+                                                        <!-- Off-Day Work Hours -->
+                                                        <td class="px-3 py-2 text-center text-amber-800 font-bold bg-amber-50/30 whitespace-nowrap" x-text="day.off_day_hours > 0 ? (day.off_day_hours + 'h') : '&mdash;'"></td>
+
                                                         <!-- Total Productive -->
                                                         <td class="px-3 py-2 text-center text-brand-900 font-black bg-brand-50/40 whitespace-nowrap" x-text="day.total_hours > 0 ? (day.total_hours + 'h') : '&mdash;'"></td>
 
-                                                        <!-- Notes -->
-                                                        <td class="px-4 py-2 font-sans text-slate-500 text-[11px]" x-text="day.notes || '&mdash;'"></td>
+                                                        <!-- Notes & Late Reason -->
+                                                        <td class="px-4 py-2 font-sans text-slate-500 text-[11px]">
+                                                            <template x-if="day.late_reason">
+                                                                <div class="mb-1">
+                                                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-300">
+                                                                        <span>⚠️</span>
+                                                                        <span x-text="day.late_reason"></span>
+                                                                    </span>
+                                                                    <template x-if="day.late_reason_notes">
+                                                                        <span class="block text-[10px] text-slate-600 italic mt-0.5" x-text="day.late_reason_notes"></span>
+                                                                    </template>
+                                                                    <template x-if="day.late_review_status">
+                                                                        <span class="inline-block mt-0.5 text-[9px] font-extrabold px-1.5 py-0.2 rounded"
+                                                                              :class="day.late_review_status === 'reviewed' ? 'bg-emerald-100 text-emerald-800' : (day.late_review_status === 'follow_up_required' ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-800')"
+                                                                              x-text="day.late_review_status.replace('_', ' ').toUpperCase()"></span>
+                                                                    </template>
+                                                                </div>
+                                                            </template>
+                                                            <span x-text="day.notes || '&mdash;'"></span>
+                                                        </td>
                                                     </tr>
                                                 </template>
                                             </tbody>
@@ -1162,6 +1383,187 @@
                         </div>
                     </template>
 
+                </div>
+            </div>
+        </div>
+
+        <!-- 10. LATE ARRIVAL REASONS MODAL (STAFF MONITORING VIEW) -->
+        <div x-show="lateReasonsModalOpen" 
+             x-cloak 
+             @keydown.escape.window="closeLateReasonsModal()"
+             class="fixed inset-0 z-[70] overflow-y-auto" 
+             style="display: none;">
+            
+            <!-- Backdrop -->
+            <div x-show="lateReasonsModalOpen" 
+                 x-transition:enter="ease-out duration-300"
+                 x-transition:enter-start="opacity-0"
+                 x-transition:enter-end="opacity-100"
+                 x-transition:leave="ease-in duration-200"
+                 x-transition:leave-start="opacity-100"
+                 x-transition:leave-end="opacity-0"
+                 @click="closeLateReasonsModal()" 
+                 class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm transition-opacity"></div>
+
+            <div class="flex min-h-full items-center justify-center p-3 sm:p-5 text-center">
+                <div x-show="lateReasonsModalOpen" 
+                     x-transition:enter="ease-out duration-300"
+                     x-transition:enter-start="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+                     x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100"
+                     x-transition:leave="ease-in duration-200"
+                     x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100"
+                     x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+                     @click.stop
+                     class="relative w-full max-w-5xl transform overflow-hidden rounded-3xl bg-white text-left shadow-2xl transition-all border border-slate-200 my-8">
+                     
+                     <!-- Modal Header -->
+                     <div class="p-6 bg-gradient-to-r from-amber-500 via-amber-600 to-orange-600 text-white flex items-center justify-between">
+                         <div class="flex items-center gap-3.5">
+                             <div class="w-10 h-10 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center text-xl shadow-inner">
+                                 📋
+                             </div>
+                             <div>
+                                 <h3 class="text-lg font-black tracking-tight">Staff Monitoring &bull; Late Arrival Reasons</h3>
+                                 <p class="text-xs text-amber-100 font-medium">Supervisory view of late arrival reasons, durations, explanations, and review status</p>
+                             </div>
+                         </div>
+                         <button @click="closeLateReasonsModal()" type="button" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer">
+                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                         </button>
+                     </div>
+
+                     <!-- Modal Filters Toolbar -->
+                     <div class="p-4 sm:p-5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 text-xs">
+                         <div class="flex flex-wrap items-center gap-2.5">
+                             <!-- Employee Filter -->
+                             <div>
+                                 <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Filter Employee</label>
+                                 <select x-model="lateReasonFilterEmployee" class="px-3 py-1.5 bg-white border border-slate-300 rounded-xl text-xs font-semibold text-slate-800 focus:ring-2 focus:ring-amber-500">
+                                     <option value="all">👥 All Employees ({{ $summary->count() }})</option>
+                                     @foreach($summary as $s)
+                                         <option value="{{ $s['employee']->id }}">{{ $s['employee']->full_name }} ({{ $s['employee']->employee_id }})</option>
+                                     @endforeach
+                                 </select>
+                             </div>
+
+                             <!-- Reason Category Filter -->
+                             <div>
+                                 <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Reason Category</label>
+                                 <select x-model="lateReasonFilterCategory" class="px-3 py-1.5 bg-white border border-slate-300 rounded-xl text-xs font-semibold text-slate-800 focus:ring-2 focus:ring-amber-500">
+                                     <option value="all">🏷️ All Reason Categories</option>
+                                     @foreach(\App\Models\Attendance::PREDEFINED_LATE_REASONS as $reason)
+                                         <option value="{{ $reason }}">{{ $reason }}</option>
+                                     @endforeach
+                                 </select>
+                             </div>
+
+                             <!-- Review Status Filter -->
+                             <div>
+                                 <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Review Status</label>
+                                 <select x-model="lateReasonFilterReviewStatus" class="px-3 py-1.5 bg-white border border-slate-300 rounded-xl text-xs font-semibold text-slate-800 focus:ring-2 focus:ring-amber-500">
+                                     <option value="all">🔍 All Review Statuses</option>
+                                     <option value="pending_review">⏳ Pending Review</option>
+                                     <option value="reviewed">✅ Reviewed</option>
+                                     <option value="follow_up_required">❓ Follow-up Required</option>
+                                 </select>
+                             </div>
+
+                             <!-- Date Range Filters -->
+                             <div>
+                                 <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">From Date</label>
+                                 <input type="date" x-model="lateReasonFilterStartDate" class="px-3 py-1.5 bg-white border border-slate-300 rounded-xl text-xs font-mono text-slate-800 focus:ring-2 focus:ring-amber-500">
+                             </div>
+
+                             <div>
+                                 <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">To Date</label>
+                                 <input type="date" x-model="lateReasonFilterEndDate" class="px-3 py-1.5 bg-white border border-slate-300 rounded-xl text-xs font-mono text-slate-800 focus:ring-2 focus:ring-amber-500">
+                             </div>
+                         </div>
+
+                         <div class="flex items-center gap-2">
+                             <button @click="lateReasonFilterEmployee = 'all'; lateReasonFilterCategory = 'all'; lateReasonFilterReviewStatus = 'all'; lateReasonFilterStartDate = '{{ $startDate->toDateString() }}'; lateReasonFilterEndDate = '{{ $endDate->toDateString() }}';" 
+                                     type="button" 
+                                     class="px-3 py-1.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-xs transition-colors cursor-pointer">
+                                 Reset Filters
+                             </button>
+                             <span class="px-3 py-1.5 rounded-xl bg-amber-100 text-amber-950 font-extrabold border border-amber-300" 
+                                   x-text="'Showing ' + filteredLateRecords().length + ' records'"></span>
+                         </div>
+                     </div>
+
+                     <!-- Modal Table Content -->
+                     <div class="p-6 max-h-[60vh] overflow-y-auto">
+                         <template x-if="filteredLateRecords().length === 0">
+                             <div class="py-12 text-center">
+                                 <span class="text-3xl block mb-2">🎉</span>
+                                 <h4 class="text-sm font-bold text-slate-800">No Late Arrival Records Found</h4>
+                                 <p class="text-xs text-slate-500 mt-1">There are no late arrival reasons matching your current filter criteria.</p>
+                             </div>
+                         </template>
+
+                         <template x-if="filteredLateRecords().length > 0">
+                             <div class="overflow-x-auto rounded-2xl border border-slate-200">
+                                 <table class="w-full text-left text-xs">
+                                     <thead class="bg-slate-50 text-slate-600 font-bold uppercase text-[10px] tracking-wider border-b border-slate-200">
+                                         <tr>
+                                             <th class="px-4 py-3">Date</th>
+                                             <th class="px-4 py-3">Employee</th>
+                                             <th class="px-3.5 py-3 text-center">Arrival Time</th>
+                                             <th class="px-3.5 py-3 text-center">Late Duration</th>
+                                             <th class="px-4 py-3">Late Reason</th>
+                                             <th class="px-4 py-3">Additional Notes</th>
+                                             <th class="px-3.5 py-3 text-center">Review Status</th>
+                                             <th class="px-4 py-3">Audit Details</th>
+                                         </tr>
+                                     </thead>
+                                     <tbody class="divide-y divide-slate-100">
+                                         <template x-for="rec in filteredLateRecords()" :key="rec.attendance_id">
+                                             <tr class="hover:bg-amber-50/30 transition-colors">
+                                                 <td class="px-4 py-3 font-mono font-bold text-slate-900 whitespace-nowrap" x-text="rec.formatted_date"></td>
+                                                 <td class="px-4 py-3 whitespace-nowrap">
+                                                     <div class="flex items-center gap-2.5">
+                                                         <img :src="rec.avatar_url" class="w-7 h-7 rounded-lg object-cover ring-1 ring-slate-200">
+                                                         <div>
+                                                             <span class="font-bold text-slate-900 block" x-text="rec.employee_name"></span>
+                                                             <span class="text-[10px] text-slate-400 font-mono" x-text="rec.employee_code"></span>
+                                                         </div>
+                                                     </div>
+                                                 </td>
+                                                 <td class="px-3.5 py-3 text-center font-mono font-bold text-slate-800 whitespace-nowrap" x-text="rec.check_in || '&mdash;'"></td>
+                                                 <td class="px-3.5 py-3 text-center whitespace-nowrap">
+                                                     <span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-950 font-bold text-[11px] border border-amber-200" x-text="rec.late_minutes + ' mins'"></span>
+                                                 </td>
+                                                 <td class="px-4 py-3 whitespace-nowrap">
+                                                     <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-50 text-amber-900 border border-amber-300 inline-block" x-text="rec.late_reason || 'Unspecified'"></span>
+                                                 </td>
+                                                 <td class="px-4 py-3 max-w-xs text-slate-600">
+                                                     <span class="text-[11px] italic" x-text="rec.late_reason_notes || '&mdash;'"></span>
+                                                 </td>
+                                                 <td class="px-3.5 py-3 text-center whitespace-nowrap" x-html="rec.review_badge || '&mdash;'"></td>
+                                                 <td class="px-4 py-3 text-[11px] text-slate-500 whitespace-nowrap">
+                                                     <div x-show="rec.recorded_by">
+                                                         <span>By: <strong class="text-slate-700" x-text="rec.recorded_by"></strong></span>
+                                                         <span class="block text-[10px] text-slate-400" x-text="rec.recorded_at"></span>
+                                                     </div>
+                                                     <span x-show="!rec.recorded_by" class="text-slate-300">&mdash;</span>
+                                                 </td>
+                                             </tr>
+                                         </template>
+                                     </tbody>
+                                 </table>
+                             </div>
+                         </template>
+                     </div>
+
+                     <!-- Modal Footer -->
+                     <div class="p-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between">
+                         <span class="text-[11px] text-slate-500 italic">
+                             ℹ️ Read-only supervisory monitoring view.
+                         </span>
+                         <button @click="closeLateReasonsModal()" type="button" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs transition-colors cursor-pointer">
+                             Close Panel
+                         </button>
+                     </div>
                 </div>
             </div>
         </div>

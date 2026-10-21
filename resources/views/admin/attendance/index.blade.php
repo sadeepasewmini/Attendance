@@ -103,6 +103,7 @@
                                 <span class="block text-[10px] text-slate-500 font-normal font-sans">{{ $att->attendance_date->format('l') }}</span>
                             </td>
                             <td class="px-6 py-4 align-middle">
+                                @if($att->employee)
                                 <div class="flex items-center gap-3">
                                     <img src="{{ $att->employee->avatar_url }}" alt="" class="w-8 h-8 rounded-xl object-cover ring-2 ring-slate-100 group-hover:ring-red-200 shadow-2xs transition-all">
                                     <div>
@@ -112,6 +113,9 @@
                                         <span class="text-[11px] text-slate-500 font-mono">{{ $att->employee->employee_id }}</span>
                                     </div>
                                 </div>
+                                @else
+                                <span class="text-xs text-slate-400 italic">Unknown Employee</span>
+                                @endif
                             </td>
                             <td class="px-6 py-4 font-mono align-middle">
                                 @if($att->check_in)
@@ -145,7 +149,7 @@
                                 @endif
                             </td>
                             <td class="px-4 py-4 text-center align-middle">
-                                <form action="{{ route('admin.attendance.toggleDayShift', $att) }}" method="POST" class="inline" onsubmit="return confirm('{{ $att->is_day_shift ? 'Remove Day Shift for ' . addslashes($att->employee->full_name) . '?' : 'Assign Day Shift to ' . addslashes($att->employee->full_name) . '?' }}');">
+                                <form action="{{ route('admin.attendance.toggleDayShift', $att) }}" method="POST" class="inline" onsubmit="return confirm('{{ $att->is_day_shift ? 'Remove Day Shift for ' . addslashes($att->employee?->full_name ?? 'this employee') . '?' : 'Assign Day Shift to ' . addslashes($att->employee?->full_name ?? 'this employee') . '?' }}');">
                                     @csrf
                                     @if($att->is_day_shift && $att->check_out)
                                         <button type="submit" 
@@ -168,7 +172,7 @@
                                     @else
                                         <button type="submit" 
                                                 class="group relative inline-flex items-center justify-center w-7 h-7 rounded-xl border border-slate-200 bg-slate-50 hover:bg-amber-50 hover:border-amber-300 text-slate-400 hover:text-amber-600 transition-all duration-200 shadow-2xs hover:shadow-2xs hover:scale-110 cursor-pointer" 
-                                                title="Click to assign {{ $att->employee->full_name }} to Day Shift">
+                                                title="Click to assign {{ $att->employee?->full_name ?? 'Employee' }} to Day Shift">
                                             <span class="group-hover:hidden font-mono text-xs text-slate-400">☐</span>
                                             <span class="hidden group-hover:inline text-xs transition-transform duration-200">🌞</span>
                                         </button>
@@ -176,7 +180,7 @@
                                 </form>
                             </td>
                             <td class="px-4 py-4 text-center align-middle">
-                                <form action="{{ route('admin.attendance.toggleNightShift', $att) }}" method="POST" class="inline" onsubmit="return confirm('{{ $att->is_night_shift ? 'Remove Night Shift for ' . addslashes($att->employee->full_name) . '?' : 'Assign Night Shift to ' . addslashes($att->employee->full_name) . '?' }}');">
+                                <form action="{{ route('admin.attendance.toggleNightShift', $att) }}" method="POST" class="inline" onsubmit="return confirm('{{ $att->is_night_shift ? 'Remove Night Shift for ' . addslashes($att->employee?->full_name ?? 'this employee') . '?' : 'Assign Night Shift to ' . addslashes($att->employee?->full_name ?? 'this employee') . '?' }}');">
                                     @csrf
                                     @if($att->is_night_shift && $att->check_out)
                                         <button type="submit" 
@@ -199,7 +203,7 @@
                                     @else
                                         <button type="submit" 
                                                 class="group relative inline-flex items-center justify-center w-7 h-7 rounded-xl border border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-300 text-slate-400 hover:text-indigo-600 transition-all duration-200 shadow-2xs hover:shadow-2xs hover:scale-110 cursor-pointer" 
-                                                title="Click to assign {{ $att->employee->full_name }} to Night Shift">
+                                                title="Click to assign {{ $att->employee?->full_name ?? 'Employee' }} to Night Shift">
                                             <span class="group-hover:hidden font-mono text-xs text-slate-400">☐</span>
                                             <span class="hidden group-hover:inline text-xs transition-transform duration-200">🌙</span>
                                         </button>
@@ -223,7 +227,7 @@
                             <td class="px-6 py-4 text-right align-middle">
                                 <div class="flex items-center justify-end gap-1.5">
                                     @if($att->check_in && !$att->check_out)
-                                        <form action="{{ route('admin.attendance.quickClock') }}" method="POST" class="inline" onsubmit="return confirm('Punch out {{ $att->employee->full_name }} now?');">
+                                        <form action="{{ route('admin.attendance.quickClock') }}" method="POST" class="inline" onsubmit="return confirm('Punch out {{ $att->employee?->full_name ?? 'this employee' }} now?');">
                                             @csrf
                                             <input type="hidden" name="employee_id" value="{{ $att->employee_id }}">
                                             <input type="hidden" name="attendance_id" value="{{ $att->id }}">
@@ -251,7 +255,7 @@
                                             </button>
                                         </form>
                                     @elseif($att->check_in && $att->check_out)
-                                        <form action="{{ route('admin.attendance.quickClock') }}" method="POST" class="inline" onsubmit="return confirm('Undo punch-out for {{ $att->employee->full_name }} and restore active shift?');">
+                                        <form action="{{ route('admin.attendance.quickClock') }}" method="POST" class="inline" onsubmit="return confirm('Undo punch-out for {{ $att->employee?->full_name ?? 'this employee' }} and restore active shift?');">
                                             @csrf
                                             <input type="hidden" name="employee_id" value="{{ $att->employee_id }}">
                                             <input type="hidden" name="attendance_id" value="{{ $att->id }}">

@@ -80,6 +80,11 @@ Route::middleware('auth')->group(function () {
     Route::post('/profile/remove-photo', [ProfileController::class, 'removePhoto'])->name('profile.removePhoto');
     Route::put('/profile/email', [ProfileController::class, 'updateEmail'])->name('profile.email.update')->middleware('throttle:6,1');
     Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password.update')->middleware('throttle:6,1');
+
+    // Late Reason Review (Admin and Authorized Staff)
+    Route::match(['post', 'patch'], '/attendance/{attendance}/review-late-reason', [AdminAttendanceController::class, 'updateLateReason'])
+        ->middleware('role:admin,staff')
+        ->name('attendance.reviewLateReason');
 });
 
 // ADMIN ROUTES (Full CRUD)
@@ -102,6 +107,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::post('attendance/quick-clock', [AdminAttendanceController::class, 'quickClock'])->name('attendance.quickClock');
     Route::post('attendance/{attendance}/toggle-day-shift', [AdminAttendanceController::class, 'toggleDayShift'])->name('attendance.toggleDayShift');
     Route::post('attendance/{attendance}/toggle-night-shift', [AdminAttendanceController::class, 'toggleNightShift'])->name('attendance.toggleNightShift');
+    Route::match(['post', 'patch'], 'attendance/{attendance}/late-reason', [AdminAttendanceController::class, 'updateLateReason'])->name('attendance.updateLateReason');
     Route::resource('attendance', AdminAttendanceController::class);
 
     // Leave Management
@@ -178,6 +184,7 @@ Route::middleware(['auth', 'role:employee'])->prefix('employee')->name('employee
     Route::post('/clock-out', [EmployeeDashboardController::class, 'clockOut'])->name('clockOut');
 
     Route::get('/attendance', [EmployeeAttendanceController::class, 'index'])->name('attendance.index');
+    Route::post('/attendance/{attendance}/late-reason', [EmployeeAttendanceController::class, 'submitLateReason'])->name('attendance.submitLateReason');
     Route::get('/monthly-summary', [EmployeeAttendanceController::class, 'monthlySummary'])->name('attendance.monthlySummary');
     Route::get('/shift', [EmployeeShiftController::class, 'index'])->name('shift.index');
     Route::get('/leave', [EmployeeLeaveController::class, 'index'])->name('leave.index');

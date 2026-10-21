@@ -31,8 +31,33 @@ class Attendance extends Model
         'status',
         'late_minutes',
         'early_departure_minutes',
+        'late_reason',
+        'late_reason_notes',
+        'late_reason_recorded_by',
+        'late_reason_recorded_at',
+        'late_review_status',
+        'late_review_notes',
+        'late_reviewed_by',
+        'late_reviewed_at',
         'notes',
         'created_by',
+    ];
+
+    public const PREDEFINED_LATE_REASONS = [
+        'Traffic congestion',
+        'Public transport delay',
+        'Weather conditions',
+        'Personal emergency',
+        'Medical appointment or health-related reason',
+        'Family emergency',
+        'Work-related assignment',
+        'Other',
+    ];
+
+    public const LATE_REVIEW_STATUSES = [
+        'pending_review' => 'Pending Review',
+        'reviewed' => 'Reviewed',
+        'follow_up_required' => 'Follow-up Required',
     ];
 
     protected $casts = [
@@ -48,6 +73,8 @@ class Attendance extends Model
         'night_hours' => 'decimal:2',
         'late_minutes' => 'integer',
         'early_departure_minutes' => 'integer',
+        'late_reason_recorded_at' => 'datetime',
+        'late_reviewed_at' => 'datetime',
     ];
 
     public function employee(): BelongsTo
@@ -68,6 +95,67 @@ class Attendance extends Model
     public function extraWorks(): HasMany
     {
         return $this->hasMany(ExtraWork::class);
+    }
+
+    public function lateReasonRecordedByUser(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'late_reason_recorded_by');
+    }
+
+    public function lateReviewedByUser(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'late_reviewed_by');
+    }
+
+    public function lateArrivalHistories(): HasMany
+    {
+        return $this->hasMany(LateArrivalHistory::class)->orderBy('created_at', 'desc');
+    }
+
+    /**
+     * Helper to log audit trail of late reason changes.
+     */
+    public function recordLateArrivalAudit(string $action, ?int $userId = null, ?string $reason = null, ?string $notes = null, ?string $reviewStatus = null, ?string $reviewNotes = null): LateArrivalHistory
+    {
+        return LateArrivalHistory::create([
+            'attendance_id' => $this->id,
+            'employee_id' => $this->employee_id,
+            'action' => $action,
+            'late_reason' => $reason ?? $this->late_reason,
+            'late_reason_notes' => $notes ?? $this->late_reason_notes,
+            'late_minutes' => $this->late_minutes ?? 0,
+            'review_status' => $reviewStatus ?? $this->late_review_status,
+            'review_notes' => $reviewNotes ?? $this->late_review_notes,
+            'changed_by' => $userId ?? auth()->id(),
+            'created_at' => now(),
+        ]);
+    }
+
+    public function getLateReviewBadgeAttribute(): array
+    {
+        return match ($this->late_review_status) {
+            'reviewed' => [
+                'label' => 'Reviewed',
+                'color' => 'bg-emerald-50 text-emerald-800 border-emerald-300',
+                'bg' => 'bg-emerald-50 text-emerald-800 border-emerald-200',
+                'dot' => 'bg-emerald-500',
+                'icon' => '✅',
+            ],
+            'follow_up_required' => [
+                'label' => 'Follow-up Required',
+                'color' => 'bg-purple-50 text-purple-800 border-purple-300',
+                'bg' => 'bg-purple-50 text-purple-800 border-purple-200',
+                'dot' => 'bg-purple-500',
+                'icon' => '❓',
+            ],
+            default => [
+                'label' => 'Pending Review',
+                'color' => 'bg-amber-50 text-amber-900 border-amber-300',
+                'bg' => 'bg-amber-50 text-amber-800 border-amber-200',
+                'dot' => 'bg-amber-500',
+                'icon' => '⏳',
+            ],
+        };
     }
 
     public function createdByUser(): BelongsTo

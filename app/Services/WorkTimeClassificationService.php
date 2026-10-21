@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Attendance;
 use App\Models\Employee;
 use App\Models\ExtraWork;
+use App\Models\Holiday;
 use App\Models\LeaveRequest;
 use App\Models\Overtime;
 use App\Models\Shift;
@@ -229,14 +230,22 @@ class WorkTimeClassificationService
         $parsedDate = $endDate->copy()->startOfMonth();
         $monthStr = $endDate->format('Y-m');
 
-        // Calculate working days & weekend days
+        // Calculate working days, weekend days & scheduled off days
         $workingDaysCount = 0;
         $weekendDaysCount = 0;
+        $holidays = Holiday::whereBetween('date', [$startStr, $endStr])->get();
+        $holidayDateStrings = $holidays->map(fn ($h) => Carbon::parse($h->date)->toDateString())->toArray();
+
         $cur = $startDate->copy()->startOfDay();
         $endDay = $endDate->copy()->startOfDay();
+        $scheduledOffDaysCount = 0;
         while ($cur->lte($endDay)) {
-            if ($cur->isWeekend()) {
-                $weekendDaysCount++;
+            $dStr = $cur->toDateString();
+            if ($cur->isWeekend() || in_array($dStr, $holidayDateStrings)) {
+                $scheduledOffDaysCount++;
+                if ($cur->isWeekend()) {
+                    $weekendDaysCount++;
+                }
             } else {
                 $workingDaysCount++;
             }
@@ -251,7 +260,7 @@ class WorkTimeClassificationService
         $expectedHours = round($workingDaysCount * $expectedDailyHours, 1);
 
         // Query attendance records for this period
-        $attendances = Attendance::with('shift')
+        $attendances = Attendance::with(['shift', 'lateReasonRecordedByUser', 'lateReviewedByUser'])
             ->where('employee_id', $employee->id)
             ->whereBetween('attendance_date', [$startStr, $endStr])
             ->orderBy('attendance_date', 'asc')
@@ -284,15 +293,22 @@ class WorkTimeClassificationService
             })
             ->get();
 
-        // Days Worked
-        $daysWorked = $attendances->filter(function ($a) {
+        // Scheduled Days Worked (regular attendance on scheduled working days only)
+        $scheduledAttendances = $attendances->filter(function ($a) use ($holidayDateStrings) {
+            $d = Carbon::parse($a->attendance_date);
+
+            return ! $d->isWeekend() && ! in_array($d->toDateString(), $holidayDateStrings);
+        });
+
+        $daysWorked = $scheduledAttendances->filter(function ($a) {
             return in_array($a->status, ['present', 'late', 'half_day']) || ! is_null($a->check_in) || (float) $a->regular_hours > 0 || (float) $a->working_hours > 0;
         })->count();
 
-        $daysPresent = $attendances->where('status', 'present')->count();
-        $daysLate = $attendances->where('status', 'late')->count();
-        $daysHalfDay = $attendances->where('status', 'half_day')->count();
-        $daysAbsent = $attendances->where('status', 'absent')->count();
+        $daysPresent = $scheduledAttendances->where('status', 'present')->count();
+        $daysLate = $scheduledAttendances->where('status', 'late')->count();
+        $daysHalfDay = $scheduledAttendances->where('status', 'half_day')->count();
+        // Off days are NEVER counted as absent days
+        $daysAbsent = $scheduledAttendances->where('status', 'absent')->count();
         $daysOff = $attendances->where('status', 'off_day')->count();
 
         $attLeaveCount = $attendances->where('status', 'leave')->count();
@@ -300,7 +316,7 @@ class WorkTimeClassificationService
         $curL = $startDate->copy()->startOfDay();
         while ($curL->lte($endDay)) {
             $dStr = $curL->toDateString();
-            if (! $curL->isWeekend()) {
+            if (! $curL->isWeekend() && ! in_array($dStr, $holidayDateStrings)) {
                 $isLeaveDay = $leaveRequests->contains(function ($lr) use ($dStr) {
                     return $dStr >= Carbon::parse($lr->start_date)->toDateString()
                         && $dStr <= Carbon::parse($lr->end_date)->toDateString();
@@ -319,8 +335,13 @@ class WorkTimeClassificationService
         $totalAttOtHours = 0.0;
         $totalAttRemoteHours = 0.0;
 
+        // Off-day work tracking: map of distinct off-date strings => details
+        $offDatesWorkedMap = [];
+
         foreach ($attendances as $att) {
             $dateKey = Carbon::parse($att->attendance_date)->toDateString();
+            $attDate = Carbon::parse($att->attendance_date);
+            $isOffDate = $attDate->isWeekend() || in_array($dateKey, $holidayDateStrings);
             $effectiveShift = $att->shift ?? $shift;
             $attIsNight = (bool) (
                 $att->worked_night_shift ||
@@ -360,31 +381,114 @@ class WorkTimeClassificationService
 
             $classifiedByDate[$dateKey] = $c;
 
-            if (($att->work_location ?? 'office') !== 'remote') {
-                $totalAttRegHours += $c['regular_hours'];
-                $totalAttOtHours += $c['overtime_hours'];
+            if ($isOffDate) {
+                // Determine reliable work hours on this off-day
+                $attWorkHours = round($c['regular_hours'] + $c['overtime_hours'] + $c['remote_hours'], 2);
+                if ($attWorkHours <= 0 && ((float) $att->working_hours > 0 || (float) $att->regular_hours > 0)) {
+                    $attWorkHours = round((float) $att->working_hours ?: (float) $att->regular_hours, 2);
+                }
+                $hasValidWork = $attWorkHours > 0 || ! is_null($att->check_in);
+
+                if ($hasValidWork) {
+                    $dedupKey = ($att->shift_id ?? 'default').'_'.($att->check_in ? $att->check_in->toTimeString() : 'no_time');
+                    if (! isset($offDatesWorkedMap[$dateKey]['shifts'][$dedupKey])) {
+                        $offDatesWorkedMap[$dateKey]['shifts'][$dedupKey] = true;
+                        $offDatesWorkedMap[$dateKey]['hours'] = round(($offDatesWorkedMap[$dateKey]['hours'] ?? 0.0) + $attWorkHours, 2);
+                        $offDatesWorkedMap[$dateKey]['records'][] = $att;
+                    }
+                }
             } else {
-                $totalAttRemoteHours += $c['remote_hours'];
+                if (($att->work_location ?? 'office') !== 'remote') {
+                    $totalAttRegHours += $c['regular_hours'];
+                    $totalAttOtHours += $c['overtime_hours'];
+                } else {
+                    $totalAttRemoteHours += $c['remote_hours'];
+                }
             }
         }
 
-        // 1. Regular Office Hours (strictly 9:00 AM - 5:00 PM at Office)
+        // Incorporate approved ExtraWork occurring on Off Days
+        foreach ($extraWorks as $ew) {
+            $ewDateStr = Carbon::parse($ew->work_date)->toDateString();
+            $ewDate = Carbon::parse($ew->work_date);
+            $isOffDate = $ewDate->isWeekend() || in_array($ewDateStr, $holidayDateStrings);
+            if ($isOffDate && $ew->status === 'approved') {
+                $dedupKey = 'ew_'.$ew->id;
+                if (! isset($offDatesWorkedMap[$ewDateStr]['shifts'][$dedupKey])) {
+                    $offDatesWorkedMap[$ewDateStr]['shifts'][$dedupKey] = true;
+                    $offDatesWorkedMap[$ewDateStr]['hours'] = round(($offDatesWorkedMap[$ewDateStr]['hours'] ?? 0.0) + (float) $ew->duration_hours, 2);
+                    $offDatesWorkedMap[$ewDateStr]['records'][] = $ew;
+                }
+            }
+        }
+
+        // Incorporate approved manual Overtime occurring on Off Days
+        foreach ($manualOvertimes as $mo) {
+            $moDateStr = Carbon::parse($mo->date)->toDateString();
+            $moDate = Carbon::parse($mo->date);
+            $isOffDate = $moDate->isWeekend() || in_array($moDateStr, $holidayDateStrings);
+            if ($isOffDate) {
+                $dedupKey = 'mo_'.$mo->id;
+                if (! isset($offDatesWorkedMap[$moDateStr]['shifts'][$dedupKey])) {
+                    $offDatesWorkedMap[$moDateStr]['shifts'][$dedupKey] = true;
+                    $offDatesWorkedMap[$moDateStr]['hours'] = round(($offDatesWorkedMap[$moDateStr]['hours'] ?? 0.0) + (float) $mo->overtime_hours, 2);
+                    $offDatesWorkedMap[$moDateStr]['records'][] = $mo;
+                }
+            }
+        }
+
+        // Off-Day Work Totals
+        $offDaysWorked = count($offDatesWorkedMap);
+        $totalOffDayHours = round(array_sum(array_column($offDatesWorkedMap, 'hours')), 2);
+        $offDayWorkPct = $scheduledOffDaysCount > 0 ? round(($offDaysWorked / $scheduledOffDaysCount) * 100, 1) : 0.0;
+
+        // 1. Regular Office Hours (strictly 9:00 AM - 5:00 PM at Office on scheduled working days)
         $regularOfficeHours = round($totalAttRegHours, 2);
         $attendanceOtHours = round($totalAttOtHours, 2);
 
-        // 2. Overtime Hours (Office 5:00 PM - 7:00 PM from attendance + approved extra_work OT at office + manual OT)
-        $approvedExtraOtHours = round((float) $extraWorks->where('status', 'approved')->where('work_type', 'overtime')->where('work_location', '!=', 'remote')->sum('duration_hours'), 2);
-        $manualOtHours = round((float) $manualOvertimes->where('work_location', '!=', 'remote')->sum('overtime_hours'), 2);
+        // 2. Overtime Hours (Office 5:00 PM - 7:00 PM on working days from attendance + approved extra_work OT at office + manual OT)
+        $approvedExtraOtHours = round((float) $extraWorks->where('status', 'approved')->where('work_type', 'overtime')->where('work_location', '!=', 'remote')->filter(function ($ew) use ($holidayDateStrings) {
+            $d = Carbon::parse($ew->work_date);
+
+            return ! $d->isWeekend() && ! in_array($d->toDateString(), $holidayDateStrings);
+        })->sum('duration_hours'), 2);
+
+        $manualOtHours = round((float) $manualOvertimes->where('work_location', '!=', 'remote')->filter(function ($m) use ($holidayDateStrings) {
+            $d = Carbon::parse($m->date);
+
+            return ! $d->isWeekend() && ! in_array($d->toDateString(), $holidayDateStrings);
+        })->sum('overtime_hours'), 2);
+
         $totalApprovedOtHours = round($totalAttOtHours + $approvedExtraOtHours + $manualOtHours, 2);
 
-        // 3. Remote Work Hours (strictly Remote / Home, approved)
-        $approvedRemoteFromType = (float) $extraWorks->where('status', 'approved')->where('work_type', 'remote_work')->sum('duration_hours');
-        $approvedRemoteFromLoc = (float) $extraWorks->where('status', 'approved')->where('work_location', 'remote')->where('work_type', '!=', 'remote_work')->sum('duration_hours');
+        // 3. Remote Work Hours (strictly Remote / Home on working days, approved)
+        $approvedRemoteFromType = (float) $extraWorks->where('status', 'approved')->where('work_type', 'remote_work')->filter(function ($ew) use ($holidayDateStrings) {
+            $d = Carbon::parse($ew->work_date);
+
+            return ! $d->isWeekend() && ! in_array($d->toDateString(), $holidayDateStrings);
+        })->sum('duration_hours');
+
+        $approvedRemoteFromLoc = (float) $extraWorks->where('status', 'approved')->where('work_location', 'remote')->where('work_type', '!=', 'remote_work')->filter(function ($ew) use ($holidayDateStrings) {
+            $d = Carbon::parse($ew->work_date);
+
+            return ! $d->isWeekend() && ! in_array($d->toDateString(), $holidayDateStrings);
+        })->sum('duration_hours');
+
         $approvedRemoteHours = round($approvedRemoteFromType + $approvedRemoteFromLoc + $totalAttRemoteHours, 2);
 
-        $remoteWorkDays = $extraWorks->where('status', 'approved')->filter(fn ($ew) => $ew->work_type === 'remote_work' || $ew->work_location === 'remote')->pluck('work_date')->unique()->count();
-        if ($attendances->where('work_location', 'remote')->isNotEmpty()) {
-            $remoteWorkDays += $attendances->where('work_location', 'remote')->pluck('attendance_date')->unique()->count();
+        $remoteWorkDays = $extraWorks->where('status', 'approved')->filter(function ($ew) use ($holidayDateStrings) {
+            $d = Carbon::parse($ew->work_date);
+
+            return (! $d->isWeekend() && ! in_array($d->toDateString(), $holidayDateStrings)) && ($ew->work_type === 'remote_work' || $ew->work_location === 'remote');
+        })->pluck('work_date')->unique()->count();
+
+        $scheduledRemoteAtts = $attendances->where('work_location', 'remote')->filter(function ($a) use ($holidayDateStrings) {
+            $d = Carbon::parse($a->attendance_date);
+
+            return ! $d->isWeekend() && ! in_array($d->toDateString(), $holidayDateStrings);
+        });
+        if ($scheduledRemoteAtts->isNotEmpty()) {
+            $remoteWorkDays += $scheduledRemoteAtts->pluck('attendance_date')->unique()->count();
         }
 
         // Pending Extra Work requests (displayed separately)
@@ -394,8 +498,8 @@ class WorkTimeClassificationService
         $totalPendingExtraHours = round($pendingExtraOtHours + $pendingRemoteHours, 2);
         $totalPendingExtraCount = $extraWorks->where('status', 'pending')->count();
 
-        // Combined Productive Hours (sum of Regular + OT + Remote, NO double-counting, Night Work is counted in days)
-        $grandTotalHours = round($regularOfficeHours + $totalApprovedOtHours + $approvedRemoteHours, 2);
+        // Combined Productive Hours (sum of Regular + OT + Remote + Off-Day Work, NO double-counting, Night Work is counted in days)
+        $grandTotalHours = round($regularOfficeHours + $totalApprovedOtHours + $approvedRemoteHours + $totalOffDayHours, 2);
 
         $completionPct = $workingDaysCount > 0 ? round(($daysWorked / $workingDaysCount) * 100, 1) : 0;
         $hoursPct = $expectedHours > 0 ? round(($regularOfficeHours / $expectedHours) * 100, 1) : 0;
@@ -413,22 +517,24 @@ class WorkTimeClassificationService
         while ($curDate->lte($endDay)) {
             $dateStr = $curDate->toDateString();
             $isWeekend = $curDate->isWeekend();
+            $isOffDay = $isWeekend || in_array($dateStr, $holidayDateStrings);
+            $hasOffDayWork = isset($offDatesWorkedMap[$dateStr]);
+            $dayOffHours = $hasOffDayWork ? $offDatesWorkedMap[$dateStr]['hours'] : 0.00;
+
             $att = $attByDate->get($dateStr);
             $dayExtras = $extraByDate->get($dateStr, collect());
             $c = $classifiedByDate[$dateStr] ?? null;
 
-            $dayRegHours = $c ? $c['regular_hours'] : ($att ? (float) $att->regular_hours : 0.00);
-            $dayAttOt = $c ? $c['overtime_hours'] : ($att ? (float) $att->overtime_hours : 0.00);
-            $dayAttRemote = $c ? $c['remote_hours'] : 0.00;
-            $dayApprovedExtraOt = (float) $dayExtras->where('status', 'approved')->where('work_type', 'overtime')->where('work_location', '!=', 'remote')->sum('duration_hours');
-            $dayApprovedRemote = (float) $dayExtras->where('status', 'approved')->filter(fn ($ew) => $ew->work_type === 'remote_work' || $ew->work_location === 'remote')->sum('duration_hours');
+            $dayRegHours = $isOffDay ? 0.00 : ($c ? $c['regular_hours'] : ($att ? (float) $att->regular_hours : 0.00));
+            $dayAttOt = $isOffDay ? 0.00 : ($c ? $c['overtime_hours'] : ($att ? (float) $att->overtime_hours : 0.00));
+            $dayAttRemote = $isOffDay ? 0.00 : ($c ? $c['remote_hours'] : 0.00);
+            $dayApprovedExtraOt = $isOffDay ? 0.00 : (float) $dayExtras->where('status', 'approved')->where('work_type', 'overtime')->where('work_location', '!=', 'remote')->sum('duration_hours');
+            $dayApprovedRemote = $isOffDay ? 0.00 : (float) $dayExtras->where('status', 'approved')->filter(fn ($ew) => $ew->work_type === 'remote_work' || $ew->work_location === 'remote')->sum('duration_hours');
 
-            $manualDayOt = (float) $manualOvertimes->where('date', $dateStr)->where('work_location', '!=', 'remote')->sum('overtime_hours');
+            $manualDayOt = $isOffDay ? 0.00 : (float) $manualOvertimes->where('date', $dateStr)->where('work_location', '!=', 'remote')->sum('overtime_hours');
 
             // NIGHT WORK CALCULATION:
-            // "A Night Work Day is counted when an employee performs work at the office after 7:00 PM on that working date.
-            // Regardless of whether the employee works 30 minutes, 2 hours, or 5 hours after 7:00 PM, it counts as 1 Night Work Day.
-            // The same employee can have multiple Night Work Days, with a maximum of 1 Night Work Day per calendar/shift date."
+            // "A Night Work Day is counted when an employee performs work at the office after 7:00 PM on that working date."
             $attHasNight = false;
             if ($c && ($c['night_days'] ?? 0) > 0) {
                 $attHasNight = true;
@@ -451,7 +557,7 @@ class WorkTimeClassificationService
                 ->filter(fn ($m) => (float) $m->night_hours > 0)
                 ->isNotEmpty();
 
-            $isNightDay = ($attHasNight || $extraHasNight || $manualHasNight) ? 1 : 0;
+            $isNightDay = (! $isOffDay && ($attHasNight || $extraHasNight || $manualHasNight)) ? 1 : 0;
             if ($isNightDay === 1) {
                 $totalNightDays++;
             }
@@ -461,14 +567,17 @@ class WorkTimeClassificationService
 
             $dayOtHours = round($dayAttOt + $dayApprovedExtraOt + $manualDayOt, 2);
             $dayRemoteHours = round($dayAttRemote + $dayApprovedRemote, 2);
-            $dayTotalHours = round($dayRegHours + $dayOtHours + $dayRemoteHours, 2);
+            $dayTotalHours = $isOffDay ? $dayOffHours : round($dayRegHours + $dayOtHours + $dayRemoteHours, 2);
 
-            if ($att) {
+            if ($hasOffDayWork) {
+                $status = 'off_day_work';
+                $notes = ($att && $att->notes) ? $att->notes : 'Off-Day Work';
+            } elseif ($isOffDay) {
+                $status = 'off_day';
+                $notes = in_array($dateStr, $holidayDateStrings) ? 'Holiday Off' : 'Weekend Off';
+            } elseif ($att) {
                 $status = $att->status;
                 $notes = $att->notes;
-            } elseif ($isWeekend) {
-                $status = 'off_day';
-                $notes = 'Weekend Off';
             } else {
                 $onLeave = $leaveRequests->contains(function ($lr) use ($dateStr) {
                     return $dateStr >= Carbon::parse($lr->start_date)->toDateString()
@@ -492,11 +601,14 @@ class WorkTimeClassificationService
                 'day_name' => $curDate->format('D'),
                 'full_date' => $curDate->format('M d, Y'),
                 'is_weekend' => $isWeekend,
+                'is_off_day' => $isOffDay,
+                'is_off_day_work' => $hasOffDayWork,
                 'status' => $status,
                 'check_in' => $att?->formatted_check_in,
                 'check_out' => $att?->formatted_check_out,
                 'regular_hours' => $dayRegHours,
-                'working_hours' => $dayRegHours,
+                'working_hours' => $isOffDay ? $dayOffHours : $dayRegHours,
+                'off_day_hours' => $dayOffHours,
                 'overtime_hours' => $dayOtHours,
                 'night_hours' => 0.00,
                 'night_days' => $isNightDay,
@@ -506,7 +618,18 @@ class WorkTimeClassificationService
                 'pending_ot_hours' => $dayPendingOt,
                 'pending_night_hours' => 0.00,
                 'pending_remote_hours' => $dayPendingRemote,
+                'attendance_id' => $att?->id,
                 'late_minutes' => $att ? (int) $att->late_minutes : 0,
+                'late_duration' => $att ? $att->late_duration : null,
+                'late_reason' => $att?->late_reason,
+                'late_reason_notes' => $att?->late_reason_notes,
+                'late_reason_recorded_by' => $att?->lateReasonRecordedByUser?->name,
+                'late_reason_recorded_at' => $att?->late_reason_recorded_at?->format('M d, Y h:i A'),
+                'late_review_status' => $att?->late_review_status,
+                'late_review_badge' => $att?->late_review_badge,
+                'late_review_notes' => $att?->late_review_notes,
+                'late_reviewed_by' => $att?->lateReviewedByUser?->name,
+                'late_reviewed_at' => $att?->late_reviewed_at?->format('M d, Y h:i A'),
                 'notes' => $notes,
                 'extras' => $dayExtras,
             ];
@@ -517,6 +640,35 @@ class WorkTimeClassificationService
         $otDays = collect($dailyRecords)->where('overtime_hours', '>', 0)->count();
         $regularOfficeDays = collect($dailyRecords)->where('regular_hours', '>', 0)->count();
         $attendancePercentage = $hoursPct;
+
+        // Compile Late Records for this employee in this date range
+        $lateRecords = $attendances->filter(function ($a) {
+            return $a->status === 'late' || (int) $a->late_minutes > 0 || ! empty($a->late_reason);
+        })->map(function ($a) use ($employee) {
+            return [
+                'attendance_id' => $a->id,
+                'employee_id' => $employee->id,
+                'employee_name' => $employee->full_name,
+                'employee_code' => $employee->employee_id,
+                'avatar_url' => $employee->avatar_url,
+                'job_position' => $employee->job_position,
+                'date' => Carbon::parse($a->attendance_date)->toDateString(),
+                'formatted_date' => Carbon::parse($a->attendance_date)->format('M d, Y (D)'),
+                'check_in' => $a->formatted_check_in,
+                'late_minutes' => (int) $a->late_minutes,
+                'late_duration' => $a->late_duration,
+                'late_reason' => $a->late_reason,
+                'late_reason_notes' => $a->late_reason_notes,
+                'recorded_by' => $a->lateReasonRecordedByUser?->name,
+                'recorded_at' => $a->late_reason_recorded_at?->format('M d, Y h:i A'),
+                'review_status' => $a->late_review_status ?? 'pending_review',
+                'review_badge' => $a->late_review_badge,
+                'review_notes' => $a->late_review_notes,
+                'reviewed_by' => $a->lateReviewedByUser?->name,
+                'reviewed_at' => $a->late_reviewed_at?->format('M d, Y h:i A'),
+                'status' => $a->status,
+            ];
+        })->values()->toArray();
 
         return [
             'employee' => $employee,
@@ -539,6 +691,15 @@ class WorkTimeClassificationService
             'days_absent' => $daysAbsent,
             'days_leave' => $daysLeave,
             'days_off' => $daysOff,
+            // Off-Day Work Metrics
+            'scheduled_off_days' => $scheduledOffDaysCount,
+            'off_days_worked' => $offDaysWorked,
+            'off_day_hours' => $totalOffDayHours,
+            'off_day_work_hours' => $totalOffDayHours,
+            'off_day_work_percentage' => $offDayWorkPct,
+            'off_day_pct' => $offDayWorkPct,
+            'off_dates_worked' => array_keys($offDatesWorkedMap),
+            'off_day_records' => $offDatesWorkedMap,
             // Strictly separated categories
             'regular_office_hours' => $regularOfficeHours,
             'total_hours' => $regularOfficeHours, // legacy alias for regular office work
@@ -576,6 +737,8 @@ class WorkTimeClassificationService
             'total_late_minutes' => (int) $attendances->sum('late_minutes'),
             'total_records' => $attendances->count(),
             'daily_records' => $dailyRecords,
+            'late_records' => $lateRecords,
+            'late_records_count' => count($lateRecords),
             'attendances' => $attendances,
             'extra_works' => $extraWorks,
         ];
@@ -654,6 +817,13 @@ class WorkTimeClassificationService
         $totalPendingExtraCountAll = $summary->sum('pending_extra_count');
         $totalPendingExtraHoursAll = round($summary->sum('pending_extra_hours'), 1);
 
+        $totalOffDaysWorkedAll = (int) $summary->sum('off_days_worked');
+        $totalOffDayHoursAll = round((float) $summary->sum('off_day_hours'), 1);
+        $employeesWithOffDayWork = $summary->filter(fn ($r) => ($r['off_days_worked'] ?? 0) > 0)->count();
+
+        // Compile all late records across the workforce for the date range
+        $allLateRecords = $summary->flatMap(fn ($s) => $s['late_records'] ?? [])->values()->toArray();
+
         $avgDaysWorked = $totalWorkforce > 0 ? round($totalDaysWorkedAll / $totalWorkforce, 1) : 0;
         $avgHoursPerEmp = $totalWorkforce > 0 ? round($totalRegularOfficeHours / $totalWorkforce, 1) : 0;
 
@@ -721,6 +891,14 @@ class WorkTimeClassificationService
             'total_leave_days_all' => $totalLeaveDaysAll,
             'totalLeaveDaysAll' => $totalLeaveDaysAll,
             'leave_days_all' => $totalLeaveDaysAll,
+            'total_off_days_worked_all' => $totalOffDaysWorkedAll,
+            'totalOffDaysWorkedAll' => $totalOffDaysWorkedAll,
+            'off_days_worked_all' => $totalOffDaysWorkedAll,
+            'total_off_day_hours_all' => $totalOffDayHoursAll,
+            'totalOffDayHoursAll' => $totalOffDayHoursAll,
+            'off_day_hours_all' => $totalOffDayHoursAll,
+            'employees_with_off_day_work' => $employeesWithOffDayWork,
+            'employeesWithOffDayWork' => $employeesWithOffDayWork,
             'total_pending_extra_count_all' => $totalPendingExtraCountAll,
             'totalPendingExtraCountAll' => $totalPendingExtraCountAll,
             'pending_extra_count_all' => $totalPendingExtraCountAll,
@@ -733,6 +911,10 @@ class WorkTimeClassificationService
             'avgHoursPerEmp' => $avgHoursPerEmp,
             'employees_with_extra_work' => $summary->filter(fn ($r) => ! empty($r['extra_works']) && $r['extra_works']->isNotEmpty())->count(),
             'employeesWithExtraWork' => $summary->filter(fn ($r) => ! empty($r['extra_works']) && $r['extra_works']->isNotEmpty())->count(),
+            'all_late_records' => $allLateRecords,
+            'allLateRecords' => $allLateRecords,
+            'total_late_records' => count($allLateRecords),
+            'totalLateRecords' => count($allLateRecords),
         ];
     }
 

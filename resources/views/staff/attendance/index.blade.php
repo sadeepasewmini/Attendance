@@ -80,6 +80,7 @@
                                 <span class="block text-[10px] text-slate-500 font-normal font-sans">{{ $att->attendance_date->format('l') }}</span>
                             </td>
                             <td class="px-6 py-4 align-middle">
+                                @if($att->employee)
                                 <div class="flex items-center gap-3">
                                     <img src="{{ $att->employee->avatar_url }}" alt="" class="w-8 h-8 rounded-xl object-cover ring-2 ring-slate-100 group-hover:ring-red-200 shadow-2xs transition-all">
                                     <div>
@@ -87,6 +88,9 @@
                                         <span class="text-[11px] text-slate-500 font-mono">{{ $att->employee->employee_id }}</span>
                                     </div>
                                 </div>
+                                @else
+                                <span class="text-xs text-slate-400 italic">Unknown Employee</span>
+                                @endif
                             </td>
                             <td class="px-6 py-4 font-mono align-middle">
                                 @if($att->check_in)

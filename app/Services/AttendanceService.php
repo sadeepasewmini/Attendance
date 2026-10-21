@@ -98,8 +98,15 @@ class AttendanceService
     /**
      * Process check-in for an employee.
      */
-    public function recordCheckIn(Employee $employee, ?Carbon $time = null, ?string $notes = null, ?Attendance $attendance = null): Attendance
-    {
+    public function recordCheckIn(
+        Employee $employee,
+        ?Carbon $time = null,
+        ?string $notes = null,
+        ?Attendance $attendance = null,
+        ?string $lateReason = null,
+        ?string $lateReasonNotes = null,
+        mixed $recordedBy = null
+    ): Attendance {
         $time = $time ?? Carbon::now();
         $shift = $employee->shift ?? Shift::where('type', 'day')->first();
 
@@ -140,7 +147,26 @@ class AttendanceService
         if ($notes) {
             $attendance->notes = ($attendance->notes ? $attendance->notes."\n" : '').$notes;
         }
+
+        $recorderId = is_numeric($recordedBy) ? (int) $recordedBy : ($recordedBy?->id ?? (auth()->check() ? auth()->id() : null));
+
+        if (($metrics['status'] === 'late' || $metrics['late_minutes'] > 0) && $lateReason) {
+            $attendance->late_reason = $lateReason;
+            $attendance->late_reason_notes = $lateReasonNotes;
+            $attendance->late_reason_recorded_by = $recorderId;
+            $attendance->late_reason_recorded_at = Carbon::now();
+            $attendance->late_review_status = 'pending_review';
+        }
+
         $attendance->save();
+
+        if (($metrics['status'] === 'late' || $metrics['late_minutes'] > 0) && $lateReason) {
+            $attendance->recordLateArrivalAudit(
+                'initial_reason_recorded',
+                $recorderId,
+                'Reason: '.$lateReason.($lateReasonNotes ? ' | Notes: '.$lateReasonNotes : '')
+            );
+        }
 
         return $attendance;
     }

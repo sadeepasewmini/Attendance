@@ -23,7 +23,7 @@ class DashboardController extends Controller
         $shiftFilter = $request->get('shift_type'); // day, night
         $statusFilter = $request->get('status');     // present, late, absent
 
-        $query = Attendance::with(['employee.shift', 'shift', 'extraWorks']);
+        $query = Attendance::with(['employee.shift', 'shift', 'extraWorks'])->whereHas('employee');
 
         switch ($period) {
             case 'yesterday':
@@ -99,6 +99,31 @@ class DashboardController extends Controller
         $selectedMonth = $request->get('month', $today->format('Y-m'));
         $dashboardMonthlySummary = $classificationService->getDashboardMonthlySummary($selectedMonth);
 
+        // Late Reason Reviews for Dashboard Review Section
+        $lateReasonReviews = Attendance::with(['employee', 'shift', 'lateReasonRecordedByUser', 'lateReviewedByUser', 'lateArrivalHistories.changedByUser'])
+            ->whereHas('employee')
+            ->where(function ($q) {
+                $q->whereNotNull('late_reason')
+                    ->orWhere('status', 'late')
+                    ->orWhere('late_minutes', '>', 0);
+            })
+            ->latest('attendance_date')
+            ->latest('check_in')
+            ->take(20)
+            ->get();
+
+        $pendingLateReviewsCount = Attendance::whereHas('employee')
+            ->where(function ($q) {
+                $q->where('status', 'late')
+                    ->orWhere('late_minutes', '>', 0)
+                    ->orWhereNotNull('late_reason');
+            })
+            ->where(function ($q) {
+                $q->whereNull('late_review_status')
+                    ->orWhere('late_review_status', 'pending_review');
+            })
+            ->count();
+
         return view('staff.dashboard', compact(
             'period',
             'periodLabel',
@@ -118,7 +143,9 @@ class DashboardController extends Controller
             'recentAttendance',
             'todayDateStr',
             'statusDistribution',
-            'dashboardMonthlySummary'
+            'dashboardMonthlySummary',
+            'lateReasonReviews',
+            'pendingLateReviewsCount'
         ));
     }
 }

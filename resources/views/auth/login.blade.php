@@ -157,85 +157,6 @@
                 </button>
             </form>
 
-            <!-- Quick Demo Accounts (Interactive Fill) -->
-            <div class="mt-8 pt-6 border-t border-slate-100">
-                <div class="flex items-center justify-between mb-3">
-                    <p class="text-xs font-black uppercase tracking-wider text-black flex items-center gap-1.5">
-                        <span class="w-1.5 h-1.5 rounded-full bg-[#E4262A]"></span>
-                        <span>Quick Demo Logins</span>
-                    </p>
-                    <span class="text-[10px] text-slate-400 font-medium">Click to prefill</span>
-                </div>
-
-                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
-                    <!-- Admin -->
-                    <button type="button" onclick="fillCreds('admin@attendance.com')" 
-                            class="p-2.5 rounded-xl bg-slate-50 hover:bg-black hover:text-white border border-slate-200 hover:border-black text-left transition-all duration-200 group cursor-pointer shadow-2xs">
-                        <div class="flex items-center justify-between mb-1">
-                            <span class="w-2 h-2 rounded-full bg-[#E4262A] group-hover:scale-125 transition-transform"></span>
-                            <span class="text-[9px] font-black uppercase tracking-wider text-red-600 group-hover:text-red-400">Admin</span>
-                        </div>
-                        <span class="font-extrabold text-slate-900 group-hover:text-white block truncate text-[11px]">Administrator</span>
-                        <span class="text-[10px] text-slate-400 group-hover:text-white/60 truncate block font-mono">admin@</span>
-                    </button>
-
-                    <!-- Staff -->
-                    <button type="button" onclick="fillCreds('staff@attendance.com')" 
-                            class="p-2.5 rounded-xl bg-slate-50 hover:bg-black hover:text-white border border-slate-200 hover:border-black text-left transition-all duration-200 group cursor-pointer shadow-2xs">
-                        <div class="flex items-center justify-between mb-1">
-                            <span class="w-2 h-2 rounded-full bg-slate-900 group-hover:bg-white group-hover:scale-125 transition-transform"></span>
-                            <span class="text-[9px] font-black uppercase tracking-wider text-slate-600 group-hover:text-slate-300">Staff</span>
-                        </div>
-                        <span class="font-extrabold text-slate-900 group-hover:text-white block truncate text-[11px]">Staff Monitor</span>
-                        <span class="text-[10px] text-slate-400 group-hover:text-white/60 truncate block font-mono">staff@</span>
-                    </button>
-
-                    <!-- Ravindu -->
-                    <button type="button" onclick="fillCreds('ravindu@attendance.com')" 
-                            class="p-2.5 rounded-xl bg-slate-50 hover:bg-black hover:text-white border border-slate-200 hover:border-black text-left transition-all duration-200 group cursor-pointer shadow-2xs">
-                        <div class="flex items-center justify-between mb-1">
-                            <span class="w-2 h-2 rounded-full bg-emerald-500 group-hover:scale-125 transition-transform"></span>
-                            <span class="text-[9px] font-black uppercase tracking-wider text-emerald-600 group-hover:text-emerald-300">Emp</span>
-                        </div>
-                        <span class="font-extrabold text-slate-900 group-hover:text-white block truncate text-[11px]">Ravindu</span>
-                        <span class="text-[10px] text-slate-400 group-hover:text-white/60 truncate block font-mono">ravindu@</span>
-                    </button>
-
-                    <!-- Tharun -->
-                    <button type="button" onclick="fillCreds('tharun@attendance.com')" 
-                            class="p-2.5 rounded-xl bg-slate-50 hover:bg-black hover:text-white border border-slate-200 hover:border-black text-left transition-all duration-200 group cursor-pointer shadow-2xs">
-                        <div class="flex items-center justify-between mb-1">
-                            <span class="w-2 h-2 rounded-full bg-[#E4262A] group-hover:scale-125 transition-transform"></span>
-                            <span class="text-[9px] font-black uppercase tracking-wider text-red-600 group-hover:text-red-300">Emp</span>
-                        </div>
-                        <span class="font-extrabold text-slate-900 group-hover:text-white block truncate text-[11px]">Tharun</span>
-                        <span class="text-[10px] text-slate-400 group-hover:text-white/60 truncate block font-mono">tharun@</span>
-                    </button>
-
-                    <!-- Jerry -->
-                    <button type="button" onclick="fillCreds('jerry@attendance.com')" 
-                            class="p-2.5 rounded-xl bg-slate-50 hover:bg-black hover:text-white border border-slate-200 hover:border-black text-left transition-all duration-200 group cursor-pointer shadow-2xs">
-                        <div class="flex items-center justify-between mb-1">
-                            <span class="w-2 h-2 rounded-full bg-purple-500 group-hover:scale-125 transition-transform"></span>
-                            <span class="text-[9px] font-black uppercase tracking-wider text-purple-600 group-hover:text-purple-300">Emp</span>
-                        </div>
-                        <span class="font-extrabold text-slate-900 group-hover:text-white block truncate text-[11px]">Jerry</span>
-                        <span class="text-[10px] text-slate-400 group-hover:text-white/60 truncate block font-mono">jerry@</span>
-                    </button>
-
-                    <!-- Saduka -->
-                    <button type="button" onclick="fillCreds('saduka@attendance.com')" 
-                            class="p-2.5 rounded-xl bg-slate-50 hover:bg-black hover:text-white border border-slate-200 hover:border-black text-left transition-all duration-200 group cursor-pointer shadow-2xs">
-                        <div class="flex items-center justify-between mb-1">
-                            <span class="w-2 h-2 rounded-full bg-teal-500 group-hover:scale-125 transition-transform"></span>
-                            <span class="text-[9px] font-black uppercase tracking-wider text-teal-600 group-hover:text-teal-300">Emp</span>
-                        </div>
-                        <span class="font-extrabold text-slate-900 group-hover:text-white block truncate text-[11px]">Saduka</span>
-                        <span class="text-[10px] text-slate-400 group-hover:text-white/60 truncate block font-mono">saduka@</span>
-                    </button>
-                </div>
-            </div>
-
         </div>
 
         <!-- Footer: High-Contrast White and Red on Deep Black -->
@@ -249,12 +170,5 @@
         </div>
 
     </div>
-
-    <script>
-        function fillCreds(email) {
-            document.getElementById('email').value = email;
-            document.getElementById('password').value = 'password';
-        }
-    </script>
 </body>
 </html>

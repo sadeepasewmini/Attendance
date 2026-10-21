@@ -19,6 +19,7 @@ class ExtraWorkController extends Controller
         $today = Carbon::today();
 
         $query = ExtraWork::with(['employee.shift', 'attendance', 'actionedByUser'])
+            ->whereHas('employee')
             ->latest('work_date')
             ->latest('id');
 

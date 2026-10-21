@@ -292,6 +292,9 @@ class ReportController extends Controller
             'totalLateDaysAll' => $data['total_late_days_all'],
             'totalAbsentDaysAll' => $data['total_absent_days_all'],
             'totalLeaveDaysAll' => $data['total_leave_days_all'],
+            'totalOffDaysWorkedAll' => $data['total_off_days_worked_all'] ?? 0,
+            'totalOffDayHoursAll' => $data['total_off_day_hours_all'] ?? 0.0,
+            'employeesWithOffDayWork' => $data['employees_with_off_day_work'] ?? 0,
             'totalCumulativeHours' => $data['total_regular_office_hours_all'],
             'employeesWithExtraWork' => $data['employees_with_extra_work'],
         ]));
