@@ -81,10 +81,6 @@ Route::middleware('auth')->group(function () {
     Route::put('/profile/email', [ProfileController::class, 'updateEmail'])->name('profile.email.update')->middleware('throttle:6,1');
     Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password.update')->middleware('throttle:6,1');
 
-    // Late Reason Review (Admin and Authorized Staff)
-    Route::match(['post', 'patch'], '/attendance/{attendance}/review-late-reason', [AdminAttendanceController::class, 'updateLateReason'])
-        ->middleware('role:admin,staff')
-        ->name('attendance.reviewLateReason');
 });
 
 // ADMIN ROUTES (Full CRUD)

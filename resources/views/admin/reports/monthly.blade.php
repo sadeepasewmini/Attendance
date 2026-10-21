@@ -329,7 +329,6 @@
         lateReasonsModalOpen: false,
         lateReasonFilterEmployee: 'all',
         lateReasonFilterCategory: 'all',
-        lateReasonFilterReviewStatus: 'all',
         lateReasonFilterStartDate: '{{ $startDate->toDateString() }}',
         lateReasonFilterEndDate: '{{ $endDate->toDateString() }}',
         allLateRecords: {{ Js::from($all_late_records ?? []) }},
@@ -349,9 +348,6 @@
                     return false;
                 }
                 if (this.lateReasonFilterCategory !== 'all' && rec.late_reason !== this.lateReasonFilterCategory) {
-                    return false;
-                }
-                if (this.lateReasonFilterReviewStatus !== 'all' && (rec.review_status || 'pending_review') !== this.lateReasonFilterReviewStatus) {
                     return false;
                 }
                 if (this.lateReasonFilterStartDate && rec.date < this.lateReasonFilterStartDate) {
@@ -528,7 +524,7 @@
                     <button @click="openLateReasonsModal('all')" 
                             type="button"
                             class="px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 font-extrabold transition-all flex items-center gap-1.5 shadow-2xs cursor-pointer"
-                            title="Open Late Arrival Reasons &amp; Review Panel">
+                            title="Open Late Arrival Reasons Panel">
                         <span>📋</span>
                         <span>Late Reasons</span>
                         <span class="px-1.5 py-0.2 rounded-full bg-amber-600 text-white text-[10px] font-bold">{{ count($all_late_records ?? []) }}</span>
@@ -1407,8 +1403,8 @@
                                  📋
                              </div>
                              <div>
-                                 <h3 class="text-lg font-black tracking-tight">Late Arrival Reasons &amp; Review Ledger</h3>
-                                 <p class="text-xs text-amber-100 font-medium">Detailed audit of tardiness reasons, arrival times, durations, notes, and review status</p>
+                                 <h3 class="text-lg font-black tracking-tight">Late Arrival Reasons Ledger</h3>
+                                 <p class="text-xs text-amber-100 font-medium">Detailed audit of employee-managed late reasons, arrival times, durations, and notes</p>
                              </div>
                          </div>
                          <button @click="closeLateReasonsModal()" type="button" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer">
@@ -1441,17 +1437,6 @@
                                  </select>
                              </div>
 
-                             <!-- Review Status Filter -->
-                             <div>
-                                 <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Review Status</label>
-                                 <select x-model="lateReasonFilterReviewStatus" class="px-3 py-1.5 bg-white border border-slate-300 rounded-xl text-xs font-semibold text-slate-800 focus:ring-2 focus:ring-amber-500">
-                                     <option value="all">🔍 All Review Statuses</option>
-                                     <option value="pending_review">⏳ Pending Review</option>
-                                     <option value="reviewed">✅ Reviewed</option>
-                                     <option value="follow_up_required">❓ Follow-up Required</option>
-                                 </select>
-                             </div>
-
                              <!-- Date Range Filters -->
                              <div>
                                  <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">From Date</label>
@@ -1465,7 +1450,7 @@
                          </div>
 
                          <div class="flex items-center gap-2">
-                             <button @click="lateReasonFilterEmployee = 'all'; lateReasonFilterCategory = 'all'; lateReasonFilterReviewStatus = 'all'; lateReasonFilterStartDate = '{{ $startDate->toDateString() }}'; lateReasonFilterEndDate = '{{ $endDate->toDateString() }}';" 
+                             <button @click="lateReasonFilterEmployee = 'all'; lateReasonFilterCategory = 'all'; lateReasonFilterStartDate = '{{ $startDate->toDateString() }}'; lateReasonFilterEndDate = '{{ $endDate->toDateString() }}';" 
                                      type="button" 
                                      class="px-3 py-1.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-xs transition-colors cursor-pointer">
                                  Reset Filters
@@ -1496,9 +1481,7 @@
                                              <th class="px-3.5 py-3 text-center">Late Duration</th>
                                              <th class="px-4 py-3">Late Reason</th>
                                              <th class="px-4 py-3">Additional Notes</th>
-                                             <th class="px-3.5 py-3 text-center">Review Status</th>
                                              <th class="px-4 py-3">Audit Details</th>
-                                             <th class="px-3.5 py-3 text-center">Action</th>
                                          </tr>
                                      </thead>
                                      <tbody class="divide-y divide-slate-100">
@@ -1524,20 +1507,12 @@
                                                  <td class="px-4 py-3 max-w-xs text-slate-600">
                                                      <span class="text-[11px] italic" x-text="rec.late_reason_notes || '&mdash;'"></span>
                                                  </td>
-                                                 <td class="px-3.5 py-3 text-center whitespace-nowrap" x-html="rec.review_badge || '&mdash;'"></td>
                                                  <td class="px-4 py-3 text-[11px] text-slate-500 whitespace-nowrap">
                                                      <div x-show="rec.recorded_by">
                                                          <span>By: <strong class="text-slate-700" x-text="rec.recorded_by"></strong></span>
                                                          <span class="block text-[10px] text-slate-400" x-text="rec.recorded_at"></span>
                                                      </div>
                                                      <span x-show="!rec.recorded_by" class="text-slate-300">&mdash;</span>
-                                                 </td>
-                                                 <td class="px-3.5 py-3 text-center whitespace-nowrap">
-                                                     <a :href="'/admin/attendance/' + rec.attendance_id + '/edit'" 
-                                                        class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[11px] border border-slate-300 inline-flex items-center gap-1 transition-colors">
-                                                         <span>✏️</span>
-                                                         <span>Review</span>
-                                                     </a>
                                                  </td>
                                              </tr>
                                          </template>

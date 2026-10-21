@@ -8,18 +8,18 @@
         selectedCheckIn: '',
         selectedLateMinutes: 0,
         modalReason: '',
+        modalOtherExplanation: '',
         modalNotes: '',
-        modalReviewStatus: '',
-        modalReviewNotes: '',
-        openLateModal(id, date, checkIn, mins, reason = '', notes = '', reviewStatus = '', reviewNotes = '') {
+        isEditMode: false,
+        openLateModal(id, date, checkIn, mins, reason = '', notes = '') {
             this.selectedAttId = id;
             this.selectedDate = date;
             this.selectedCheckIn = checkIn;
             this.selectedLateMinutes = mins;
             this.modalReason = reason || '';
-            this.modalNotes = notes || '';
-            this.modalReviewStatus = reviewStatus || 'pending_review';
-            this.modalReviewNotes = reviewNotes || '';
+            this.modalOtherExplanation = (reason === 'Other') ? (notes || '') : '';
+            this.modalNotes = (reason === 'Other') ? '' : (notes || '');
+            this.isEditMode = !!reason;
             this.lateModalOpen = true;
         }
     }">
@@ -125,28 +125,21 @@
                                     @if($att->status === 'late' || (int)$att->late_minutes > 0 || $att->late_reason)
                                         <div class="mt-0.5 flex flex-col items-center gap-1">
                                             @if($att->late_reason)
-                                                <div class="flex items-center gap-1">
-                                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-50 text-amber-900 border border-amber-200" title="{{ $att->late_reason_notes }}">
-                                                        <span>⚠️</span>
-                                                        <span>{{ $att->late_reason }}</span>
-                                                    </span>
-                                                    @php $revBadge = $att->late_review_badge; @endphp
-                                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-extrabold border {{ $revBadge['color'] }}">
-                                                        <span>{{ $revBadge['icon'] }}</span>
-                                                        <span>{{ $revBadge['label'] }}</span>
-                                                    </span>
-                                                </div>
+                                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-50 text-amber-900 border border-amber-200" title="{{ $att->late_reason_notes }}">
+                                                    <span>⚠️</span>
+                                                    <span>{{ $att->late_reason }}</span>
+                                                </span>
                                                 <button type="button"
-                                                        @click="openLateModal({{ $att->id }}, '{{ $att->attendance_date->format('d/m/Y') }}', '{{ $att->formatted_check_in }}', {{ $att->late_minutes }}, '{{ addslashes($att->late_reason) }}', '{{ addslashes($att->late_reason_notes ?? '') }}', '{{ $att->late_review_status ?? 'pending_review' }}', '{{ addslashes($att->late_review_notes ?? '') }}')"
+                                                        @click="openLateModal({{ $att->id }}, '{{ $att->attendance_date->format('d/m/Y') }}', '{{ $att->formatted_check_in }}', {{ $att->late_minutes }}, '{{ addslashes($att->late_reason) }}', '{{ addslashes($att->late_reason_notes ?? '') }}')"
                                                         class="text-[10px] font-bold text-slate-600 hover:text-slate-900 underline">
                                                     View / Edit
                                                 </button>
                                             @else
                                                 <button type="button"
-                                                        @click="openLateModal({{ $att->id }}, '{{ $att->attendance_date->format('d/m/Y') }}', '{{ $att->formatted_check_in }}', {{ $att->late_minutes }}, '', '', 'pending_review', '')"
+                                                        @click="openLateModal({{ $att->id }}, '{{ $att->attendance_date->format('d/m/Y') }}', '{{ $att->formatted_check_in }}', {{ $att->late_minutes }}, '', '')"
                                                         class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-bold bg-amber-500 hover:bg-amber-600 text-white shadow-2xs transition-colors">
                                                     <span>✏️</span>
-                                                    <span>Submit Reason</span>
+                                                    <span>Enter Reason</span>
                                                 </button>
                                             @endif
                                         </div>
@@ -185,7 +178,7 @@
                         ⏱️
                     </div>
                     <div>
-                        <h3 class="text-base font-black text-slate-900 tracking-tight">Late Arrival Reason</h3>
+                        <h3 class="text-base font-black text-slate-900 tracking-tight" x-text="isEditMode ? 'Edit Late Arrival Reason' : 'Late Arrival Reason'"></h3>
                         <p class="text-xs text-slate-500">Provide an official explanation for your late clock-in</p>
                     </div>
                 </div>
@@ -211,20 +204,6 @@
                 </div>
             </div>
 
-            <template x-if="modalReviewNotes || modalReviewStatus === 'reviewed' || modalReviewStatus === 'follow_up_required'">
-                <div class="px-6 py-2">
-                    <div :class="modalReviewStatus === 'reviewed' ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-purple-50 border-purple-200 text-purple-800'" class="p-3 rounded-2xl border text-xs">
-                        <div class="flex items-center gap-1.5 font-bold">
-                            <span x-text="modalReviewStatus === 'reviewed' ? '✅ Manager Review:' : '🔄 Manager Status:'"></span>
-                            <span class="capitalize" x-text="modalReviewStatus.replace('_', ' ')"></span>
-                        </div>
-                        <template x-if="modalReviewNotes">
-                            <p class="mt-1 text-[11px] italic" x-text="'Feedback: ' + modalReviewNotes"></p>
-                        </template>
-                    </div>
-                </div>
-            </template>
-
             <form :action="'{{ url('employee/attendance') }}/' + selectedAttId + '/late-reason'" method="POST" class="p-6 pt-3 space-y-4">
                 @csrf
 
@@ -240,19 +219,27 @@
                     </select>
                 </div>
 
+                <!-- Required Explanation Field for Other -->
+                <div x-show="modalReason === 'Other'" class="space-y-1.5" x-cloak>
+                    <label class="block text-xs font-black uppercase tracking-wider text-slate-700">
+                        Explanation <span class="text-rose-500">*</span>
+                    </label>
+                    <input type="text" 
+                           name="late_reason_other_explanation" 
+                           x-model="modalOtherExplanation" 
+                           :required="modalReason === 'Other'"
+                           placeholder="Specify your reason (e.g. vehicle breakdown, road maintenance)..."
+                           class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:bg-white focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 transition-all">
+                </div>
+
                 <div>
-                    <div class="flex items-center justify-between mb-1.5">
-                        <label class="block text-xs font-black uppercase tracking-wider text-slate-700">
-                            Additional Notes / Explanation
-                            <span x-show="modalReason === 'Other'" class="text-rose-500 font-bold">* (Required for 'Other')</span>
-                            <span x-show="modalReason !== 'Other'" class="text-slate-400 font-normal lowercase">(optional)</span>
-                        </label>
-                    </div>
+                    <label class="block text-xs font-black uppercase tracking-wider text-slate-700 mb-1.5">
+                        Additional Notes <span class="text-slate-400 font-normal lowercase">(optional)</span>
+                    </label>
                     <textarea name="late_reason_notes" 
                               x-model="modalNotes" 
                               rows="3" 
-                              :required="modalReason === 'Other'"
-                              placeholder="Provide short context if necessary..."
+                              placeholder="Provide optional context or details if needed..."
                               class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:bg-white focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 transition-all"></textarea>
                 </div>
 
@@ -269,7 +256,7 @@
                     </button>
                     <button type="submit" class="px-5 py-2.5 text-xs font-black text-white bg-amber-600 hover:bg-amber-700 active:scale-95 rounded-xl shadow-md shadow-amber-600/20 transition-all flex items-center gap-1.5">
                         <span>💾</span>
-                        <span>Submit Reason</span>
+                        <span x-text="isEditMode ? 'Update Reason' : 'Submit Reason'"></span>
                     </button>
                 </div>
             </form>

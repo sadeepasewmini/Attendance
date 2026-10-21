@@ -7,6 +7,7 @@ use App\Models\Attendance;
 use App\Services\WorkTimeClassificationService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 class AttendanceController extends Controller
 {
@@ -124,43 +125,79 @@ class AttendanceController extends Controller
     }
 
     /**
-     * Record late arrival reason for the employee's own late shift.
+     * Record or update late arrival reason for the employee's own late shift.
      */
     public function submitLateReason(Request $request, Attendance $attendance)
     {
         $employee = auth()->user()->employee;
-        if (! $employee || $attendance->employee_id !== $employee->id) {
+        if (! $employee || (int) $attendance->employee_id !== (int) $employee->id) {
             abort(403, 'Unauthorized access to this attendance record.');
         }
 
-        if ($attendance->status !== 'late' && (int) $attendance->late_minutes <= 0) {
+        Gate::authorize('manageLateReason', $attendance);
+
+        if ($attendance->status !== 'late' && (int) $attendance->late_minutes <= 0 && empty($attendance->late_reason)) {
             return back()->with('error', 'Late reason is only applicable for late attendance records.');
         }
 
         $validated = $request->validate([
-            'late_reason' => 'required|string|in:'.implode(',', Attendance::PREDEFINED_LATE_REASONS),
+            'late_reason' => [
+                'required',
+                'string',
+                function ($attribute, $value, $fail) {
+                    if (! in_array(Attendance::normalizeLateReason($value), Attendance::PREDEFINED_LATE_REASONS, true)) {
+                        $fail('The selected late arrival reason is invalid.');
+                    }
+                },
+            ],
             'late_reason_notes' => 'nullable|string|max:1000',
+            'late_reason_other_explanation' => 'nullable|string|max:255',
         ]);
 
-        if ($validated['late_reason'] === 'Other' && empty(trim($validated['late_reason_notes'] ?? ''))) {
-            return back()->withErrors(['late_reason_notes' => 'Please provide a short explanation in notes when selecting "Other".'])->withInput();
+        $normalizedReason = Attendance::normalizeLateReason($validated['late_reason']);
+        $otherExplanation = trim($validated['late_reason_other_explanation'] ?? '');
+        $notes = trim($validated['late_reason_notes'] ?? '');
+
+        if ($normalizedReason === 'Other') {
+            if ($otherExplanation === '' && $notes === '') {
+                return back()->withErrors(['late_reason_other_explanation' => 'Please provide an explanation when selecting "Other".'])->withInput();
+            }
+
+            if ($otherExplanation !== '') {
+                $finalNotes = ($notes !== '' && $notes !== $otherExplanation)
+                    ? "{$otherExplanation} — {$notes}"
+                    : $otherExplanation;
+            } else {
+                $finalNotes = $notes;
+            }
+        } else {
+            $finalNotes = $notes !== '' ? $notes : null;
         }
 
-        $attendance->late_reason = $validated['late_reason'];
-        $attendance->late_reason_notes = $validated['late_reason_notes'] ?? null;
+        $isEdit = ! empty($attendance->late_reason);
+        $attendance->late_reason = $normalizedReason;
+        $attendance->late_reason_notes = $finalNotes;
         $attendance->late_reason_recorded_by = auth()->id();
         $attendance->late_reason_recorded_at = Carbon::now();
-        if (empty($attendance->late_review_status)) {
-            $attendance->late_review_status = 'pending_review';
-        }
         $attendance->save();
 
-        $attendance->recordLateArrivalAudit(
-            'employee_submitted_reason',
-            auth()->id(),
-            "Employee recorded reason: {$validated['late_reason']}".(! empty($validated['late_reason_notes']) ? " | Notes: {$validated['late_reason_notes']}" : '')
-        );
+        $action = $isEdit ? 'employee_updated_reason' : 'employee_submitted_reason';
+        $auditText = ($isEdit ? 'Employee updated reason: ' : 'Employee recorded reason: ').$normalizedReason.(! empty($attendance->late_reason_notes) ? " | Notes: {$attendance->late_reason_notes}" : '');
 
-        return back()->with('success', 'Late arrival reason recorded successfully.');
+        $attendance->recordLateArrivalAudit($action, auth()->id(), $auditText);
+
+        $message = $isEdit
+            ? 'Late arrival reason updated successfully.'
+            : 'Late arrival reason recorded successfully.';
+
+        if ($request->wantsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => $message,
+                'attendance' => $attendance,
+            ]);
+        }
+
+        return back()->with('success', $message);
     }
 }

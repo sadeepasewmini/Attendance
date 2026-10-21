@@ -44,21 +44,32 @@ class Attendance extends Model
     ];
 
     public const PREDEFINED_LATE_REASONS = [
-        'Traffic congestion',
-        'Public transport delay',
-        'Weather conditions',
-        'Personal emergency',
-        'Medical appointment or health-related reason',
-        'Family emergency',
-        'Work-related assignment',
+        'Traffic Congestion',
+        'Public Transport Delay',
+        'Weather Conditions',
+        'Personal Emergency',
+        'Family Emergency',
+        'Work-Related Assignment',
         'Other',
     ];
 
-    public const LATE_REVIEW_STATUSES = [
-        'pending_review' => 'Pending Review',
-        'reviewed' => 'Reviewed',
-        'follow_up_required' => 'Follow-up Required',
-    ];
+    /**
+     * Normalize late reason string to standard Title Case enum value.
+     */
+    public static function normalizeLateReason(?string $reason): ?string
+    {
+        if (empty($reason)) {
+            return null;
+        }
+
+        foreach (self::PREDEFINED_LATE_REASONS as $validReason) {
+            if (strcasecmp(trim($reason), $validReason) === 0) {
+                return $validReason;
+            }
+        }
+
+        return trim($reason);
+    }
 
     protected $casts = [
         'worked_day_shift' => 'boolean',
