@@ -98,16 +98,16 @@
     <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="overflow-x-auto">
             <table class="w-full text-left text-xs">
-                <thead class="bg-slate-50/80 text-slate-500 font-bold uppercase tracking-wider border-b border-slate-200">
+                <thead class="bg-slate-50/80 text-slate-500 font-bold uppercase tracking-wider text-[11px] border-b border-slate-200">
                     <tr>
-                        <th class="px-6 py-4 text-left align-middle">Date</th>
-                        <th class="px-6 py-4 text-left align-middle">Employee</th>
-                        <th class="px-6 py-4 text-left align-middle">Work Type</th>
-                        <th class="px-6 py-4 text-left align-middle">Time Window</th>
-                        <th class="px-6 py-4 text-center align-middle">Duration</th>
-                        <th class="px-6 py-4 text-left align-middle">Office Attendance Link</th>
-                        <th class="px-6 py-4 text-left align-middle">Reason</th>
-                        <th class="px-6 py-4 text-center align-middle">Status</th>
+                        <th class="px-4 py-3.5 text-left align-middle whitespace-nowrap w-28">Date</th>
+                        <th class="px-4 py-3.5 text-left align-middle whitespace-nowrap min-w-[160px]">Employee</th>
+                        <th class="px-4 py-3.5 text-left align-middle whitespace-nowrap w-32">Work Type</th>
+                        <th class="px-4 py-3.5 text-left align-middle whitespace-nowrap w-44">Time Window</th>
+                        <th class="px-3 py-3.5 text-center align-middle whitespace-nowrap w-24">Duration</th>
+                        <th class="px-4 py-3.5 text-left align-middle whitespace-nowrap w-48">Office Attendance Link</th>
+                        <th class="px-4 py-3.5 text-left align-middle min-w-[180px] max-w-sm">Reason</th>
+                        <th class="px-3 py-3.5 text-center align-middle whitespace-nowrap w-36">Status</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
@@ -117,43 +117,45 @@
                             $statusBadge = $work->status_badge;
                         @endphp
                         <tr class="hover:bg-slate-50/60 transition-colors">
-                            <td class="px-6 py-4 font-mono font-bold text-slate-900 align-middle whitespace-nowrap">
+                            <td class="px-4 py-3.5 font-mono font-bold text-slate-900 align-middle whitespace-nowrap w-28">
                                 {{ $work->work_date->format('M d, Y') }}
                             </td>
-                            <td class="px-6 py-4 align-middle whitespace-nowrap">
-                                <div class="flex items-center gap-3">
-                                    <img src="{{ $work->employee->avatar_url }}" alt="" class="w-8 h-8 rounded-full object-cover ring-1 ring-slate-200 shrink-0">
-                                    <div>
-                                        <p class="font-bold text-slate-900">{{ $work->employee->full_name }}</p>
-                                        <p class="text-[11px] text-slate-400 font-mono">{{ $work->employee->employee_id }}</p>
+                            <td class="px-4 py-3.5 align-middle whitespace-nowrap min-w-[160px]">
+                                <div class="flex items-center gap-2.5">
+                                    <img src="{{ $work->employee->avatar_url }}" alt="" class="w-7 h-7 rounded-full object-cover ring-1 ring-slate-200 shrink-0">
+                                    <div class="min-w-0">
+                                        <p class="font-bold text-slate-900 text-xs truncate">{{ $work->employee->full_name }}</p>
+                                        <p class="text-[10px] text-slate-400 font-mono">{{ $work->employee->employee_id }}</p>
                                     </div>
                                 </div>
                             </td>
-                            <td class="px-6 py-4 align-middle whitespace-nowrap">
+                            <td class="px-4 py-3.5 align-middle whitespace-nowrap w-32">
                                 <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold {{ $typeBadge['bg'] }} {{ $typeBadge['text'] }} border {{ $typeBadge['border'] }}">
                                     <span>{{ $typeBadge['icon'] }}</span>
                                     <span>{{ $typeBadge['label'] }}</span>
                                 </span>
                             </td>
-                            <td class="px-6 py-4 align-middle whitespace-nowrap font-mono text-slate-700">
+                            <td class="px-4 py-3.5 align-middle whitespace-nowrap font-mono text-slate-700 w-44">
                                 {{ \Carbon\Carbon::parse($work->start_time)->format('h:i A') }} &rarr; {{ \Carbon\Carbon::parse($work->end_time)->format('h:i A') }}
                             </td>
-                            <td class="px-6 py-4 text-center align-middle whitespace-nowrap font-mono font-bold text-slate-900">
+                            <td class="px-3 py-3.5 text-center align-middle whitespace-nowrap font-mono font-bold text-slate-900 w-24">
                                 {{ $work->formatted_duration }}
                             </td>
-                            <td class="px-6 py-4 align-middle">
+                            <td class="px-4 py-3.5 align-middle whitespace-nowrap w-48">
                                 @if($work->attendance)
-                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-slate-100 font-mono text-[11px] text-slate-700">
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 font-mono text-[11px] text-slate-700">
                                         🏢 {{ $work->attendance->check_in ? \Carbon\Carbon::parse($work->attendance->check_in)->format('h:i A') : '--' }} - {{ $work->attendance->check_out ? \Carbon\Carbon::parse($work->attendance->check_out)->format('h:i A') : '--' }} ({{ number_format($work->attendance->working_hours, 1) }}h)
                                     </span>
                                 @else
                                     <span class="text-slate-400 text-[11px] italic">No office log</span>
                                 @endif
                             </td>
-                            <td class="px-6 py-4 align-middle max-w-xs truncate text-slate-600" title="{{ $work->reason }}">
-                                {{ $work->reason }}
+                            <td class="px-4 py-3.5 align-middle min-w-[180px] max-w-sm">
+                                <p class="text-slate-800 font-medium leading-snug line-clamp-2 text-xs" title="{{ $work->reason }}">
+                                    {{ $work->reason }}
+                                </p>
                             </td>
-                            <td class="px-6 py-4 text-center align-middle whitespace-nowrap">
+                            <td class="px-3 py-3.5 text-center align-middle whitespace-nowrap w-36">
                                 <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold {{ $statusBadge['bg'] }} {{ $statusBadge['text'] }} border {{ $statusBadge['border'] }}">
                                     <span>{{ $statusBadge['icon'] }}</span>
                                     <span>{{ $statusBadge['label'] }}</span>
@@ -162,7 +164,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="8" class="px-6 py-12 text-center text-slate-400">
+                            <td colspan="8" class="px-4 py-12 text-center text-slate-400">
                                 No remote or extra work records found.
                             </td>
                         </tr>

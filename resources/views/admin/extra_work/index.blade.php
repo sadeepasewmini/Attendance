@@ -105,17 +105,17 @@
     <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="overflow-x-auto">
             <table class="w-full text-left text-xs">
-                <thead class="bg-slate-50/80 text-slate-500 font-bold uppercase tracking-wider border-b border-slate-200">
+                <thead class="bg-slate-50/80 text-slate-500 font-bold uppercase tracking-wider text-[11px] border-b border-slate-200">
                     <tr>
-                        <th class="px-6 py-4 text-left align-middle">Date</th>
-                        <th class="px-6 py-4 text-left align-middle">Employee</th>
-                        <th class="px-6 py-4 text-left align-middle">Work Type</th>
-                        <th class="px-6 py-4 text-left align-middle">Time Window</th>
-                        <th class="px-6 py-4 text-center align-middle">Duration</th>
-                        <th class="px-6 py-4 text-left align-middle">Office Attendance Link</th>
-                        <th class="px-6 py-4 text-left align-middle">Reason & Notes</th>
-                        <th class="px-6 py-4 text-center align-middle">Status</th>
-                        <th class="px-6 py-4 text-right align-middle">Actions</th>
+                        <th class="px-4 py-3.5 text-left align-middle whitespace-nowrap w-28">Date</th>
+                        <th class="px-4 py-3.5 text-left align-middle whitespace-nowrap min-w-[160px]">Employee</th>
+                        <th class="px-4 py-3.5 text-left align-middle whitespace-nowrap w-32">Work Type</th>
+                        <th class="px-4 py-3.5 text-left align-middle whitespace-nowrap w-44">Time Window</th>
+                        <th class="px-3 py-3.5 text-center align-middle whitespace-nowrap w-24">Duration</th>
+                        <th class="px-4 py-3.5 text-left align-middle whitespace-nowrap w-48">Office Attendance Link</th>
+                        <th class="px-4 py-3.5 text-left align-middle min-w-[180px] max-w-sm">Reason & Notes</th>
+                        <th class="px-3 py-3.5 text-center align-middle whitespace-nowrap w-36">Status</th>
+                        <th class="px-4 py-3.5 text-right align-middle whitespace-nowrap w-20">Actions</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
@@ -126,24 +126,24 @@
                         @endphp
                         <tr class="hover:bg-slate-50/60 transition-colors">
                             <!-- Date -->
-                            <td class="px-6 py-4 font-mono font-bold text-slate-900 align-middle whitespace-nowrap">
+                            <td class="px-4 py-3.5 font-mono font-bold text-slate-900 align-middle whitespace-nowrap w-28">
                                 {{ $work->work_date->format('M d, Y') }}
                                 <p class="text-[10px] text-slate-400 font-sans font-normal">{{ $work->work_date->format('l') }}</p>
                             </td>
 
                             <!-- Employee -->
-                            <td class="px-6 py-4 align-middle whitespace-nowrap">
-                                <div class="flex items-center gap-3">
-                                    <img src="{{ $work->employee->avatar_url }}" alt="" class="w-8 h-8 rounded-full object-cover ring-1 ring-slate-200 shrink-0">
-                                    <div>
-                                        <p class="font-bold text-slate-900">{{ $work->employee->full_name }}</p>
-                                        <p class="text-[11px] text-slate-400 font-mono">{{ $work->employee->employee_id }}</p>
+                            <td class="px-4 py-3.5 align-middle whitespace-nowrap min-w-[160px]">
+                                <div class="flex items-center gap-2.5">
+                                    <img src="{{ $work->employee->avatar_url }}" alt="" class="w-7 h-7 rounded-full object-cover ring-1 ring-slate-200 shrink-0">
+                                    <div class="min-w-0">
+                                        <p class="font-bold text-slate-900 text-xs truncate">{{ $work->employee->full_name }}</p>
+                                        <p class="text-[10px] text-slate-400 font-mono">{{ $work->employee->employee_id }}</p>
                                     </div>
                                 </div>
                             </td>
 
                             <!-- Work Type -->
-                            <td class="px-6 py-4 align-middle whitespace-nowrap">
+                            <td class="px-4 py-3.5 align-middle whitespace-nowrap w-32">
                                 <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold {{ $typeBadge['bg'] }} {{ $typeBadge['text'] }} border {{ $typeBadge['border'] }}">
                                     <span>{{ $typeBadge['icon'] }}</span>
                                     <span>{{ $typeBadge['label'] }}</span>
@@ -151,8 +151,8 @@
                             </td>
 
                             <!-- Time Window -->
-                            <td class="px-6 py-4 align-middle whitespace-nowrap font-mono text-slate-700">
-                                <div class="font-semibold text-slate-900">
+                            <td class="px-4 py-3.5 align-middle whitespace-nowrap font-mono text-slate-700 w-44">
+                                <div class="font-semibold text-slate-900 text-xs">
                                     {{ \Carbon\Carbon::parse($work->start_time)->format('h:i A') }} &rarr; {{ \Carbon\Carbon::parse($work->end_time)->format('h:i A') }}
                                 </div>
                                 @if(\Carbon\Carbon::parse($work->end_time)->lt(\Carbon\Carbon::parse($work->start_time)))
@@ -161,23 +161,23 @@
                             </td>
 
                             <!-- Duration -->
-                            <td class="px-6 py-4 text-center align-middle whitespace-nowrap">
+                            <td class="px-3 py-3.5 text-center align-middle whitespace-nowrap w-24">
                                 <span class="inline-block px-2.5 py-1 rounded-xl bg-slate-100 font-mono font-black text-slate-900 text-xs">
                                     {{ $work->formatted_duration }}
                                 </span>
                             </td>
 
                             <!-- Office Attendance Link -->
-                            <td class="px-6 py-4 align-middle">
+                            <td class="px-4 py-3.5 align-middle whitespace-nowrap w-48">
                                 @if($work->attendance)
-                                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-2 min-w-[190px]">
-                                        <div class="flex items-center justify-between text-[11px] font-bold text-slate-700">
+                                    <div class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 w-[180px]">
+                                        <div class="flex items-center justify-between text-[10px] font-bold text-slate-700">
                                             <span class="flex items-center gap-1">🏢 Office Check</span>
-                                            <span class="px-1.5 py-0.5 rounded text-[10px] {{ $work->attendance->status === 'present' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-700' }}">
+                                            <span class="px-1.5 py-0.5 rounded text-[9px] {{ $work->attendance->status === 'present' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-700' }}">
                                                 {{ ucfirst($work->attendance->status) }}
                                             </span>
                                         </div>
-                                        <div class="mt-1 font-mono text-[11px] text-slate-600 flex items-center justify-between">
+                                        <div class="mt-0.5 font-mono text-[10px] text-slate-600 flex items-center justify-between">
                                             <span>
                                                 {{ $work->attendance->check_in ? \Carbon\Carbon::parse($work->attendance->check_in)->format('h:i A') : '--' }}
                                                 &rarr;
@@ -192,19 +192,19 @@
                             </td>
 
                             <!-- Reason & Notes -->
-                            <td class="px-6 py-4 align-middle max-w-xs">
-                                <p class="text-slate-700 font-medium leading-relaxed truncate" title="{{ $work->reason }}">
+                            <td class="px-4 py-3.5 align-middle min-w-[180px] max-w-sm">
+                                <p class="text-slate-800 font-medium leading-snug line-clamp-2 text-xs" title="{{ $work->reason }}">
                                     {{ $work->reason }}
                                 </p>
                                 @if($work->admin_notes)
-                                    <p class="text-[10px] text-slate-400 mt-1 truncate" title="Admin Note: {{ $work->admin_notes }}">
+                                    <p class="text-[10px] text-slate-400 mt-1 line-clamp-1" title="Admin Note: {{ $work->admin_notes }}">
                                         <span class="font-bold text-slate-500">Note:</span> {{ $work->admin_notes }}
                                     </p>
                                 @endif
                             </td>
 
                             <!-- Status -->
-                            <td class="px-6 py-4 text-center align-middle whitespace-nowrap">
+                            <td class="px-3 py-3.5 text-center align-middle whitespace-nowrap w-36">
                                 <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold {{ $statusBadge['bg'] }} {{ $statusBadge['text'] }} border {{ $statusBadge['border'] }}">
                                     <span>{{ $statusBadge['icon'] }}</span>
                                     <span>{{ $statusBadge['label'] }}</span>
@@ -215,7 +215,7 @@
                             </td>
 
                             <!-- Actions -->
-                            <td class="px-6 py-4 text-right align-middle whitespace-nowrap">
+                            <td class="px-4 py-3.5 text-right align-middle whitespace-nowrap w-20">
                                 <div class="flex items-center justify-end gap-1.5">
                                     @if($work->status === 'pending')
                                         <!-- Quick Approve -->
