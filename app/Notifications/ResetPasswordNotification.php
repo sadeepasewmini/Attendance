@@ -26,13 +26,18 @@ class ResetPasswordNotification extends Notification
             'email' => $notifiable->getEmailForPasswordReset(),
         ]);
 
+        $expireMinutes = (int) config('auth.passwords.users.expire', 60);
+        $name = ! empty($notifiable->name) ? trim((string) $notifiable->name) : null;
+        $greeting = $name ? "Hello {$name}," : 'Hello,';
+
         return (new MailMessage)
-            ->subject('Password Reset Request for INSCRIPT Account')
-            ->greeting('Hello '.$notifiable->name.',')
+            ->subject('Password Reset Request — Employee Attendance Dashboard')
+            ->greeting($greeting)
             ->line('You are receiving this email because a password reset request was received for your account.')
-            ->action('Reset Your Password', $resetUrl)
-            ->line('This password reset link will expire in '.config('auth.passwords.users.expire', 60).' minutes.')
-            ->line('If you did not request a password reset, no further action is required and your account remains secure.')
-            ->salutation('Regards, INSCRIPT Security Team');
+            ->action('Reset Password', $resetUrl)
+            ->line("This password reset link will expire in {$expireMinutes} minutes.")
+            ->line('If you did not request a password reset, no further action is required and you may safely ignore this email.')
+            ->line('Security Reminder: For your security, never share or forward this password reset link to anyone.')
+            ->salutation('Regards, '.config('app.name', 'Employee Attendance Dashboard'));
     }
 }

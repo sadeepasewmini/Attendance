@@ -37,8 +37,18 @@ class PasswordResetController extends Controller
             'email' => ['required', 'email'],
         ]);
 
-        // Broker handles token generation and notification dispatch
-        Password::sendResetLink($request->only('email'));
+        try {
+            // Broker handles token generation and notification dispatch
+            Password::sendResetLink($request->only('email'));
+        } catch (\Throwable $e) {
+            Log::error('Password reset email delivery failed: '.$e->getMessage(), [
+                'email' => $request->email,
+            ]);
+
+            return back()
+                ->withInput($request->only('email'))
+                ->withErrors(['email' => 'Unable to send password reset email at this moment. Please check server email delivery settings or try again later.']);
+        }
 
         // Always display a generic confirmation response to prevent email enumeration
         return back()->with('status', 'If an account exists for this email address, a password reset link has been dispatched to your inbox.');
