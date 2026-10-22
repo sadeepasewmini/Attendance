@@ -417,12 +417,9 @@ class ReportController extends Controller
                     'Late (Minutes)',
                     'Late Reason',
                     'Reason Notes',
-                    'Review Status',
-                    'Reviewed By',
-                    'Review Comments',
                     'Notes',
                 ]);
-                $records = Attendance::with(['employee', 'shift', 'lateReviewedByUser'])
+                $records = Attendance::with(['employee', 'shift'])
                     ->whereBetween('attendance_date', [$startDate, $endDate])
                     ->where(function ($q) {
                         $q->where('late_minutes', '>', 0)
@@ -446,9 +443,6 @@ class ReportController extends Controller
                         $r->late_minutes,
                         $r->late_reason ?? 'Unspecified',
                         $r->late_reason_notes ?? '',
-                        $r->late_review_badge['label'] ?? ucfirst($r->late_review_status ?? 'pending_review'),
-                        $r->lateReviewedByUser?->name ?? '',
-                        $r->late_review_notes ?? '',
                         $r->notes ?? '',
                     ]);
                 }

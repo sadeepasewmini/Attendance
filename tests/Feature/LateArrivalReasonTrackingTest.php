@@ -324,4 +324,31 @@ class LateArrivalReasonTrackingTest extends TestCase
         // No review action button in the modal
         $adminResponse->assertDontSee('Save Determination');
     }
+
+    /**
+     * Test 10: Admin cannot enter reasons on behalf of employees (403 Forbidden).
+     */
+    public function test_admin_cannot_submit_late_reason_on_behalf_of_employee(): void
+    {
+        $admin = User::where('role', 'admin')->first();
+        $employee = Employee::first();
+        $dayShift = Shift::where('type', 'day')->first();
+
+        $attendance = Attendance::create([
+            'employee_id' => $employee->id,
+            'shift_id' => $dayShift->id,
+            'attendance_date' => '2026-10-17',
+            'check_in' => '2026-10-17 09:30:00',
+            'check_out' => '2026-10-17 17:00:00',
+            'status' => 'late',
+            'late_minutes' => 30,
+        ]);
+
+        $response = $this->actingAs($admin)->post("/employee/attendance/{$attendance->id}/late-reason", [
+            'late_reason' => 'Traffic Congestion',
+        ]);
+
+        $response->assertStatus(403);
+        $this->assertNull($attendance->fresh()->late_reason);
+    }
 }

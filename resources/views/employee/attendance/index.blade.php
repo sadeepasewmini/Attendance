@@ -188,6 +188,10 @@
             </div>
 
             <div class="px-6 pt-5 pb-3">
+                <div class="mb-3 px-3.5 py-2.5 bg-slate-50 rounded-2xl border border-slate-200 flex items-center justify-between text-xs">
+                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Employee</span>
+                    <span class="font-extrabold text-slate-900">{{ auth()->user()->employee?->full_name ?? auth()->user()->name }}</span>
+                </div>
                 <div class="grid grid-cols-3 gap-3 p-3.5 bg-slate-50 rounded-2xl border border-slate-200 text-center font-mono text-xs">
                     <div>
                         <span class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider">Date</span>
