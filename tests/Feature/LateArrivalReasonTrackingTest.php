@@ -351,4 +351,32 @@ class LateArrivalReasonTrackingTest extends TestCase
         $response->assertStatus(403);
         $this->assertNull($attendance->fresh()->late_reason);
     }
+
+    /**
+     * Test 11: Admin attendance edit page renders cleanly without 500 Array to string conversion.
+     */
+    public function test_admin_attendance_edit_page_renders_cleanly(): void
+    {
+        $admin = User::where('role', 'admin')->first();
+        $employee = Employee::first();
+        $dayShift = Shift::where('type', 'day')->first();
+
+        $attendance = Attendance::create([
+            'employee_id' => $employee->id,
+            'shift_id' => $dayShift->id,
+            'attendance_date' => '2026-10-17',
+            'check_in' => '2026-10-17 09:47:00',
+            'check_out' => '2026-10-17 17:00:00',
+            'status' => 'late',
+            'late_minutes' => 47,
+            'late_reason' => 'Personal Emergency',
+            'late_review_status' => 'pending_review',
+        ]);
+
+        $response = $this->actingAs($admin)->get("/admin/attendance/{$attendance->id}/edit");
+        $response->assertStatus(200);
+        $response->assertSee('Personal Emergency');
+        $response->assertSee('Late Arrival Reason');
+        $response->assertDontSee('Array to string conversion');
+    }
 }

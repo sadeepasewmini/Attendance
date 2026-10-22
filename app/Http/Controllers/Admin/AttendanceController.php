@@ -87,8 +87,6 @@ class AttendanceController extends Controller
             'check_out' => 'nullable|date_format:Y-m-d\TH:i',
             'break_duration' => 'nullable|integer|min:0',
             'notes' => 'nullable|string|max:500',
-            'late_reason' => 'nullable|string|max:191',
-            'late_reason_notes' => 'nullable|string|max:1000',
         ]);
 
         $employee = Employee::findOrFail($validated['employee_id']);
@@ -100,16 +98,6 @@ class AttendanceController extends Controller
         $breakMinutes = $validated['break_duration'] ?? $shift->break_duration;
 
         $metrics = $this->attendanceService->calculateMetrics($shift, $attendanceDate, $checkIn, $checkOut, $breakMinutes);
-
-        $isLate = ($metrics['status'] === 'late' || (int) $metrics['late_minutes'] > 0);
-
-        if ($isLate && empty($validated['late_reason'])) {
-            return back()->withErrors(['late_reason' => 'A late arrival reason is required when an employee is marked late.'])->withInput();
-        }
-
-        if ($isLate && $validated['late_reason'] === 'Other' && empty(trim($validated['late_reason_notes'] ?? ''))) {
-            return back()->withErrors(['late_reason_notes' => 'Please provide an explanation in the notes when selecting "Other".'])->withInput();
-        }
 
         // Check if unique record already exists for this employee and date
         $existing = Attendance::where('employee_id', $employee->id)
@@ -137,22 +125,14 @@ class AttendanceController extends Controller
             'status' => $metrics['status'],
             'late_minutes' => $metrics['late_minutes'],
             'early_departure_minutes' => $metrics['early_departure_minutes'],
-            'late_reason' => $isLate ? $validated['late_reason'] : null,
-            'late_reason_notes' => $isLate ? ($validated['late_reason_notes'] ?? null) : null,
-            'late_reason_recorded_by' => $isLate ? auth()->id() : null,
-            'late_reason_recorded_at' => $isLate ? Carbon::now() : null,
-            'late_review_status' => $isLate ? 'pending_review' : null,
+            'late_reason' => null,
+            'late_reason_notes' => null,
+            'late_reason_recorded_by' => null,
+            'late_reason_recorded_at' => null,
+            'late_review_status' => null,
             'notes' => $validated['notes'] ?? null,
             'created_by' => auth()->id(),
         ]);
-
-        if ($isLate && ! empty($validated['late_reason'])) {
-            $att->recordLateArrivalAudit(
-                'initial_reason_recorded',
-                auth()->id(),
-                'Reason: '.$validated['late_reason'].(! empty($validated['late_reason_notes']) ? ' | Notes: '.$validated['late_reason_notes'] : '')
-            );
-        }
 
         if ($metrics['overtime_hours'] > 0) {
             Overtime::updateOrCreate(
@@ -179,7 +159,6 @@ class AttendanceController extends Controller
             'employee',
             'shift',
             'lateReasonRecordedByUser',
-            'lateReviewedByUser',
             'lateArrivalHistories.changedByUser',
         ]);
         $shifts = Shift::where('status', 'active')->get();
@@ -198,10 +177,6 @@ class AttendanceController extends Controller
             'notes' => 'nullable|string|max:500',
             'recalculate' => 'nullable|boolean',
             'work_location' => 'nullable|in:office,remote',
-            'late_reason' => 'nullable|string|max:191',
-            'late_reason_notes' => 'nullable|string|max:1000',
-            'late_review_status' => 'nullable|in:pending_review,reviewed,follow_up_required',
-            'late_review_notes' => 'nullable|string|max:1000',
         ]);
 
         $shift = Shift::findOrFail($validated['shift_id']);
@@ -233,14 +208,6 @@ class AttendanceController extends Controller
         $wasLate = ($attendance->status === 'late' || (int) $attendance->late_minutes > 0 || ! empty($attendance->late_reason));
         $isNowLate = ($status === 'late' || $lateMinutes > 0);
 
-        if ($isNowLate && empty($validated['late_reason'])) {
-            return back()->withErrors(['late_reason' => 'A late arrival reason is required when an employee is marked late.'])->withInput();
-        }
-
-        if ($isNowLate && $validated['late_reason'] === 'Other' && empty(trim($validated['late_reason_notes'] ?? ''))) {
-            return back()->withErrors(['late_reason_notes' => 'Please provide an explanation in the notes when selecting "Other".'])->withInput();
-        }
-
         $updateData = [
             'shift_id' => $shift->id,
             'work_location' => $workLocation,
@@ -259,8 +226,6 @@ class AttendanceController extends Controller
 
         // Audit & History Handling
         if ($wasLate && ! $isNowLate) {
-            // Requirement 2: "If the arrival time is corrected and the employee is no longer Late,
-            // do not automatically delete the existing reason; preserve the audit history and update the current status appropriately."
             $attendance->update($updateData);
 
             $attendance->recordLateArrivalAudit(
@@ -269,45 +234,7 @@ class AttendanceController extends Controller
                 'Arrival time updated to '.($checkIn ? $checkIn->format('h:i A') : 'N/A')."; status changed from {$attendance->getOriginal('status')} to {$status}. Previous reason [{$attendance->late_reason}] preserved."
             );
         } else {
-            $reasonChanged = (! empty($validated['late_reason']) && $attendance->late_reason !== $validated['late_reason'])
-                || ($attendance->late_reason_notes !== ($validated['late_reason_notes'] ?? null));
-            $reviewChanged = (! empty($validated['late_review_status']) && $attendance->late_review_status !== $validated['late_review_status'])
-                || ($attendance->late_review_notes !== ($validated['late_review_notes'] ?? null));
-
-            if (! empty($validated['late_reason'])) {
-                $updateData['late_reason'] = $validated['late_reason'];
-                $updateData['late_reason_notes'] = $validated['late_reason_notes'] ?? null;
-                $updateData['late_reason_recorded_by'] = auth()->id();
-                $updateData['late_reason_recorded_at'] = Carbon::now();
-                if (empty($attendance->late_review_status) && empty($validated['late_review_status'])) {
-                    $updateData['late_review_status'] = 'pending_review';
-                }
-            }
-
-            if (! empty($validated['late_review_status'])) {
-                $updateData['late_review_status'] = $validated['late_review_status'];
-                $updateData['late_review_notes'] = $validated['late_review_notes'] ?? null;
-                $updateData['late_reviewed_by'] = auth()->id();
-                $updateData['late_reviewed_at'] = Carbon::now();
-            }
-
             $attendance->update($updateData);
-
-            if ($reasonChanged && ! empty($validated['late_reason'])) {
-                $attendance->recordLateArrivalAudit(
-                    'reason_updated',
-                    auth()->id(),
-                    "Reason updated to: {$validated['late_reason']}".(! empty($validated['late_reason_notes']) ? " | Notes: {$validated['late_reason_notes']}" : '')
-                );
-            }
-
-            if ($reviewChanged && ! empty($validated['late_review_status'])) {
-                $attendance->recordLateArrivalAudit(
-                    'review_status_updated',
-                    auth()->id(),
-                    "Review status changed to: {$validated['late_review_status']}".(! empty($validated['late_review_notes']) ? " | Notes: {$validated['late_review_notes']}" : '')
-                );
-            }
         }
 
         if ($overtimeHours > 0) {

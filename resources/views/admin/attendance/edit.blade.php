@@ -88,90 +88,57 @@
                 </div>
             </div>
 
-            <!-- Late Arrival Reason & Review Section -->
+            <!-- Late Arrival Reason (Employee Self-Service Monitoring) -->
             <div x-show="showLateSection()" 
                  x-transition:enter="transition ease-out duration-300"
                  x-transition:enter-start="opacity-0 -translate-y-2"
                  x-transition:enter-end="opacity-100 translate-y-0"
-                 class="p-5 rounded-2xl bg-amber-50/70 border border-amber-200/90 space-y-4">
+                 class="p-5 rounded-2xl bg-amber-50/70 border border-amber-200/90 space-y-3.5">
                 
                 <div class="flex items-center justify-between pb-3 border-b border-amber-200/60">
                     <div class="flex items-center gap-2">
-                        <span class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse"></span>
-                        <span class="text-xs font-black uppercase tracking-wider text-amber-900">Late Arrival Reason &amp; Review</span>
+                        <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+                        <span class="text-xs font-black uppercase tracking-wider text-amber-900">Late Arrival Reason</span>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-200">Employee Self-Service</span>
                     </div>
                     <div class="flex items-center gap-2 text-[11px] font-bold text-amber-800">
                         @if($attendance->late_minutes > 0)
                             <span class="px-2 py-0.5 rounded-md bg-amber-200/80 text-amber-950 font-mono">{{ $attendance->late_minutes }}m late</span>
                         @endif
-                        @if($attendance->late_review_status)
-                            {!! $attendance->late_review_badge !!}
-                        @endif
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-xs font-bold text-amber-950 mb-1.5">Late Reason *</label>
-                        <select name="late_reason" 
-                                x-model="selectedReason"
-                                :required="isLate()"
-                                class="w-full px-3.5 py-2.5 bg-white border border-amber-300 rounded-xl text-xs text-slate-900 focus:ring-2 focus:ring-amber-500">
-                            <option value="">Select Late Reason...</option>
-                            @foreach(\App\Models\Attendance::PREDEFINED_LATE_REASONS as $reason)
-                                <option value="{{ $reason }}" {{ old('late_reason', $attendance->late_reason) === $reason ? 'selected' : '' }}>
-                                    {{ $reason }}
-                                </option>
-                            @endforeach
-                        </select>
-                        @error('late_reason')
-                            <span class="text-[11px] text-rose-600 font-bold block mt-1">{{ $message }}</span>
-                        @enderror
+                @if(!empty($attendance->late_reason))
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                        <div class="p-3 bg-white rounded-xl border border-amber-200/80 shadow-2xs">
+                            <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Selected Reason</span>
+                            <span class="font-extrabold text-slate-900 text-sm mt-0.5 block flex items-center gap-1.5">
+                                <span>⚠️</span>
+                                <span>{{ $attendance->late_reason }}</span>
+                            </span>
+                        </div>
+                        <div class="p-3 bg-white rounded-xl border border-amber-200/80 shadow-2xs">
+                            <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Explanation / Notes</span>
+                            <span class="text-slate-700 italic mt-0.5 block">{{ $attendance->late_reason_notes ?: 'No additional notes provided' }}</span>
+                        </div>
                     </div>
-
-                    <div>
-                        <label class="block text-xs font-bold text-amber-950 mb-1.5">
-                            <span>Additional Notes</span>
-                            <span class="font-normal text-amber-700" x-show="selectedReason !== 'Other'">(Optional)</span>
-                            <span class="font-bold text-rose-600" x-show="selectedReason === 'Other'">* (Required for 'Other')</span>
-                        </label>
-                        <textarea name="late_reason_notes" 
-                                  rows="2" 
-                                  :required="selectedReason === 'Other'"
-                                  placeholder="Provide short explanation or additional context..." 
-                                  class="w-full px-3.5 py-2 bg-white border border-amber-300 rounded-xl text-xs text-slate-900 focus:ring-2 focus:ring-amber-500">{{ old('late_reason_notes', $attendance->late_reason_notes) }}</textarea>
-                        @error('late_reason_notes')
-                            <span class="text-[11px] text-rose-600 font-bold block mt-1">{{ $message }}</span>
-                        @enderror
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-bold text-amber-950 mb-1.5">Review / Approval Status</label>
-                        <select name="late_review_status" 
-                                class="w-full px-3.5 py-2.5 bg-white border border-amber-300 rounded-xl text-xs text-slate-900 focus:ring-2 focus:ring-amber-500">
-                            <option value="pending_review" {{ old('late_review_status', $attendance->late_review_status) === 'pending_review' ? 'selected' : '' }}>⏳ Pending Review</option>
-                            <option value="reviewed" {{ old('late_review_status', $attendance->late_review_status) === 'reviewed' ? 'selected' : '' }}>✅ Reviewed</option>
-                            <option value="follow_up_required" {{ old('late_review_status', $attendance->late_review_status) === 'follow_up_required' ? 'selected' : '' }}>⚠️ Follow-up Required</option>
-                        </select>
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-bold text-amber-950 mb-1.5">Reviewer Notes</label>
-                        <textarea name="late_review_notes" 
-                                  rows="2" 
-                                  placeholder="Supervisor comments or follow-up instructions..." 
-                                  class="w-full px-3.5 py-2 bg-white border border-amber-300 rounded-xl text-xs text-slate-900 focus:ring-2 focus:ring-amber-500">{{ old('late_review_notes', $attendance->late_review_notes) }}</textarea>
-                    </div>
-                </div>
-
-                @if($attendance->late_reason_recorded_by || $attendance->late_reviewed_by)
-                    <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-amber-200/50 text-[10px] text-amber-800">
-                        @if($attendance->late_reason_recorded_by)
-                            <span>Recorded by: <strong>{{ $attendance->lateReasonRecordedByUser?->name ?? 'User #'.$attendance->late_reason_recorded_by }}</strong> on {{ $attendance->late_reason_recorded_at?->format('M d, Y h:i A') }}</span>
-                        @endif
-                        @if($attendance->late_reviewed_by)
-                            <span>Reviewed by: <strong>{{ $attendance->lateReviewedByUser?->name ?? 'User #'.$attendance->late_reviewed_by }}</strong> on {{ $attendance->late_reviewed_at?->format('M d, Y h:i A') }}</span>
-                        @endif
+                    @if($attendance->late_reason_recorded_by)
+                        <div class="pt-2 border-t border-amber-200/50 text-[10px] text-amber-800 flex items-center justify-between">
+                            <span>Entered by: <strong>{{ $attendance->lateReasonRecordedByUser?->name ?? 'Employee' }}</strong></span>
+                            @if($attendance->late_reason_recorded_at)
+                                <span>{{ $attendance->late_reason_recorded_at->format('M d, Y h:i A') }}</span>
+                            @endif
+                        </div>
+                    @endif
+                @else
+                    <div class="p-4 bg-white/90 rounded-xl border border-amber-200 text-xs text-amber-900 space-y-1">
+                        <div class="flex items-center gap-1.5 font-bold">
+                            <span>⏱️</span>
+                            <span>Pending Employee Submission</span>
+                        </div>
+                        <p class="text-[11px] text-slate-600 leading-relaxed">
+                            The employee has not entered a late arrival reason yet. Employees enter and manage their own late-arrival reasons directly through Employee Self-Service.
+                        </p>
                     </div>
                 @endif
             </div>
