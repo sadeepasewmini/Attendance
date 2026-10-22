@@ -170,10 +170,12 @@
                                     </a>
 
                                     <!-- Project Name -->
-                                    <div class="text-[10px] text-slate-500 font-medium truncate mb-2.5 flex items-center gap-1">
-                                        <x-icon name="folder" class="w-3 h-3 text-slate-400 shrink-0" />
-                                        <span class="truncate">{{ $task->project->name }}</span>
-                                    </div>
+                                    @if($task->project)
+                                        <div class="text-[10px] text-slate-500 font-medium truncate mb-2.5 flex items-center gap-1">
+                                            <x-icon name="folder" class="w-3 h-3 text-slate-400 shrink-0" />
+                                            <span class="truncate">{{ $task->project->name }}</span>
+                                        </div>
+                                    @endif
 
                                     <!-- Blocker Alert Banner on Card (if blocked) -->
                                     @if($task->status === 'blocked' && $task->blocker_reason)
@@ -240,8 +242,10 @@
                             <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold border {{ $task->priority_badge_color }}">
                                 {{ ucfirst($task->priority) }}
                             </span>
-                            <span class="text-xs text-slate-400 font-mono">&bull;</span>
-                            <span class="text-xs font-semibold text-slate-600 truncate">{{ $task->project->name }}</span>
+                            @if($task->project)
+                                <span class="text-xs text-slate-400 font-mono">&bull;</span>
+                                <span class="text-xs font-semibold text-slate-600 truncate">{{ $task->project->name }}</span>
+                            @endif
                         </div>
 
                         <a href="{{ route('tasktracker.tasks.show', $task) }}" class="text-sm font-bold text-slate-900 hover:text-[#E4262A] transition-colors block">
@@ -398,8 +402,12 @@
                                     </a>
                                 </td>
                                 <td class="px-4 py-3 text-slate-600 whitespace-nowrap">
-                                    <span class="font-mono text-[11px] text-slate-400">[{{ $task->project->code }}]</span>
-                                    <span>{{ $task->project->name }}</span>
+                                    @if($task->project)
+                                        <span class="font-mono text-[11px] text-slate-400">[{{ $task->project->code }}]</span>
+                                        <span>{{ $task->project->name }}</span>
+                                    @else
+                                        <span class="text-slate-400 text-xs italic">-</span>
+                                    @endif
                                 </td>
                                 <td class="px-4 py-3 whitespace-nowrap">
                                     <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold border {{ $task->priority_badge_color }}">

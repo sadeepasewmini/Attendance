@@ -359,7 +359,9 @@
                                 <div class="flex items-center gap-1.5 mb-1">
                                     <span class="px-1.5 py-0.2 rounded text-[9px] font-mono font-bold bg-slate-100 text-slate-700">{{ $task->task_code }}</span>
                                     <span class="px-2 py-0.2 rounded-full text-[9px] font-extrabold border {{ $task->priority_badge_color }}">{{ ucfirst($task->priority) }}</span>
-                                    <span class="text-[10px] text-slate-400 truncate">&bull; {{ $task->project->name }}</span>
+                                    @if($task->project)
+                                        <span class="text-[10px] text-slate-400 truncate">&bull; {{ $task->project->name }}</span>
+                                    @endif
                                 </div>
                                 <a href="{{ route('tasktracker.tasks.show', $task) }}" class="text-xs font-bold text-slate-900 hover:text-[#E4262A] truncate block">
                                     {{ $task->title }}

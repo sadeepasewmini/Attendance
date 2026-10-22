@@ -16,11 +16,13 @@
     <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
             <div class="flex items-center gap-2 text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">
-                <a href="{{ route('tasktracker.projects.show', $task->project) }}" class="hover:underline flex items-center gap-1">
-                    <x-icon name="folder" class="w-3.5 h-3.5 text-slate-400" />
-                    <span>{{ $task->project->code }} - {{ $task->project->name }}</span>
-                </a>
-                <span>&bull;</span>
+                @if($task->project)
+                    <a href="{{ route('tasktracker.projects.show', $task->project) }}" class="hover:underline flex items-center gap-1">
+                        <x-icon name="folder" class="w-3.5 h-3.5 text-slate-400" />
+                        <span>{{ $task->project->code }} - {{ $task->project->name }}</span>
+                    </a>
+                    <span>&bull;</span>
+                @endif
                 <span class="font-mono text-[#E4262A] font-extrabold">{{ $task->task_code }}</span>
             </div>
             <h1 class="text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2.5">
@@ -314,7 +316,7 @@
                 <!-- Project Leader -->
                 <div>
                     <span class="text-[10px] uppercase font-bold text-slate-400 block mb-1">Project Leader</span>
-                    <p class="text-xs font-bold text-slate-800">{{ $task->project->leader?->full_name ?? 'None' }}</p>
+                    <p class="text-xs font-bold text-slate-800">{{ $task->project?->leader?->full_name ?? 'None' }}</p>
                 </div>
 
                 <!-- Creator -->

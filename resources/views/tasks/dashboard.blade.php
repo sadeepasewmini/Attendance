@@ -344,7 +344,7 @@
                             </a>
 
                             <div class="flex items-center justify-between text-[11px] text-slate-500 border-t border-slate-100 pt-2">
-                                <span class="text-slate-600 truncate max-w-[120px]">{{ $task->project->name }}</span>
+                                <span class="text-slate-600 truncate max-w-[120px]">{{ $task->project?->name ?? 'No Project' }}</span>
                                 <span class="font-mono {{ $task->isOverdue() ? 'text-red-600 font-bold' : '' }}">
                                     {{ $task->due_date ? $task->due_date->format('M d') : 'No due date' }}
                                 </span>

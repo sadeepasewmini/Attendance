@@ -147,8 +147,12 @@
                                 @endif
                             </td>
                             <td class="px-4 py-3 whitespace-nowrap text-slate-600">
-                                <span class="font-mono text-[10px] text-slate-400">[{{ $task->project->code }}]</span>
-                                <span class="truncate max-w-[140px] inline-block align-middle">{{ $task->project->name }}</span>
+                                @if($task->project)
+                                    <span class="font-mono text-[10px] text-slate-400">[{{ $task->project->code }}]</span>
+                                    <span class="truncate max-w-[140px] inline-block align-middle">{{ $task->project->name }}</span>
+                                @else
+                                    <span class="text-slate-400 text-xs italic">No Project</span>
+                                @endif
                             </td>
                             <td class="px-4 py-3 whitespace-nowrap">
                                 @if($task->assignee)

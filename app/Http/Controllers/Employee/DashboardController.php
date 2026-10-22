@@ -101,6 +101,7 @@ class DashboardController extends Controller
 
         // Integrated Task Tracker Widget Data
         $assignedTasks = $employee->tasks()
+            ->has('project')
             ->with('project')
             ->whereNotIn('status', ['completed', 'cancelled'])
             ->orderByRaw("FIELD(priority, 'urgent', 'high', 'medium', 'low')")
@@ -114,11 +115,11 @@ class DashboardController extends Controller
             ->get();
 
         $taskStats = [
-            'total_assigned' => $employee->tasks()->count(),
-            'in_progress' => $employee->tasks()->where('status', 'in_progress')->count(),
-            'due_today' => $employee->tasks()->whereNotIn('status', ['completed', 'cancelled'])->whereDate('due_date', Carbon::today())->count(),
-            'overdue' => $employee->tasks()->whereNotIn('status', ['completed', 'cancelled'])->whereNotNull('due_date')->where('due_date', '<', Carbon::today())->count(),
-            'completed' => $employee->tasks()->where('status', 'completed')->count(),
+            'total_assigned' => $employee->tasks()->has('project')->count(),
+            'in_progress' => $employee->tasks()->has('project')->where('status', 'in_progress')->count(),
+            'due_today' => $employee->tasks()->has('project')->whereNotIn('status', ['completed', 'cancelled'])->whereDate('due_date', Carbon::today())->count(),
+            'overdue' => $employee->tasks()->has('project')->whereNotIn('status', ['completed', 'cancelled'])->whereNotNull('due_date')->where('due_date', '<', Carbon::today())->count(),
+            'completed' => $employee->tasks()->has('project')->where('status', 'completed')->count(),
         ];
 
         return view('employee.dashboard', compact(

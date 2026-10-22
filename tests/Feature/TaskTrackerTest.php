@@ -54,6 +54,8 @@ class TaskTrackerTest extends TestCase
         Task::where('task_code', 'like', 'WP%')
             ->orWhere('task_code', 'like', 'MPT-%')
             ->orWhere('task_code', 'like', 'TST-%')
+            ->orWhere('task_code', 'like', 'LP-%')
+            ->orWhereDoesntHave('project')
             ->delete();
 
         Project::where('code', 'like', 'ATP-%')
