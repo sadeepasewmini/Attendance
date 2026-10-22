@@ -35,8 +35,11 @@ class DashboardController extends Controller
 
         $totalEmployees = Employee::where('status', 'active')->count();
 
-        // Today's attendance
+        // Today's attendance (scoped to active employees)
         $todayAttendances = Attendance::with(['employee.shift', 'shift'])
+            ->whereHas('employee', function ($q) {
+                $q->where('status', 'active');
+            })
             ->where('attendance_date', $todayDateStr)
             ->get();
 
@@ -58,7 +61,10 @@ class DashboardController extends Controller
         })->where('status', 'active')->count();
 
         // Employees currently working (checked in, not checked out yet)
-        $currentlyWorking = Attendance::where('attendance_date', $todayDateStr)
+        $currentlyWorking = Attendance::whereHas('employee', function ($q) {
+            $q->where('status', 'active');
+        })
+            ->where('attendance_date', $todayDateStr)
             ->whereNotNull('check_in')
             ->whereNull('check_out')
             ->count();
@@ -70,10 +76,10 @@ class DashboardController extends Controller
         // Pending leaves
         $pendingLeaves = LeaveRequest::where('status', 'pending')->count();
 
-        // Attendance Percentage - on weekends, expected workday workforce is 0
+        // Attendance Percentage - on weekends, expected workday workforce is 0, capped at 100%
         $totalExpectedToday = $isWeekend ? 0 : $dayShiftEmployees; // Night shift employees start tonight
         $attendancePercentage = $totalExpectedToday > 0
-            ? round((($presentToday + $lateToday + $halfDayToday) / $totalExpectedToday) * 100, 1)
+            ? min(100.0, round((($presentToday + $lateToday + $halfDayToday) / $totalExpectedToday) * 100, 1))
             : 0;
 
         // Chart 1: 7-Day Attendance Trend

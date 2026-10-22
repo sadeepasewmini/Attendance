@@ -64,7 +64,9 @@ class DashboardController extends Controller
         $totalEmployees = Employee::where('status', 'active')->count();
 
         $todayDateStr = $today->toDateString();
-        $todayRecords = Attendance::where('attendance_date', $todayDateStr)->get();
+        $todayRecords = Attendance::whereHas('employee', fn ($q) => $q->where('status', 'active'))
+            ->where('attendance_date', $todayDateStr)
+            ->get();
 
         $presentCount = $todayRecords->where('status', 'present')->count();
         $lateCount = $todayRecords->where('status', 'late')->count();
@@ -73,12 +75,14 @@ class DashboardController extends Controller
         $dayShiftCount = Employee::whereHas('shift', fn ($q) => $q->where('type', 'day'))->where('status', 'active')->count();
         $nightShiftCount = Employee::whereHas('shift', fn ($q) => $q->where('type', 'night'))->where('status', 'active')->count();
 
-        $currentlyWorking = Attendance::where('attendance_date', $todayDateStr)
+        $currentlyWorking = Attendance::whereHas('employee', fn ($q) => $q->where('status', 'active'))
+            ->where('attendance_date', $todayDateStr)
             ->whereNotNull('check_in')
             ->whereNull('check_out')
             ->count();
 
         $recentAttendance = Attendance::with(['employee', 'shift'])
+            ->whereHas('employee')
             ->latest('created_at')
             ->take(8)
             ->get();
@@ -86,7 +90,7 @@ class DashboardController extends Controller
         $pendingLeaves = LeaveRequest::where('status', 'pending')->count();
         $totalOvertimeHours = (float) $todayRecords->sum('overtime_hours');
         $attendancePercentage = $dayShiftCount > 0
-            ? round((($presentCount + $lateCount) / $dayShiftCount) * 100, 1)
+            ? min(100.0, round((($presentCount + $lateCount) / $dayShiftCount) * 100, 1))
             : 0;
 
         $statusDistribution = [
