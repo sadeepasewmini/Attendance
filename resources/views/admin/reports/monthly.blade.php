@@ -1,5 +1,5 @@
 <x-app-layout>
-    <x-slot name="header">Monthly Work Summary &bull; Complete Organization Sheet</x-slot>
+    <x-slot name="header">Monthly Work Summary</x-slot>
 
     @php
         $prevMonth = $parsedDate->copy()->subMonth()->format('Y-m');

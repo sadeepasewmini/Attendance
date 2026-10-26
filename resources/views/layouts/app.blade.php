@@ -593,21 +593,21 @@
         
         <!-- MODERN TOPBAR (Full Width with Red Brand Accent) -->
         <header class="h-24 shrink-0 bg-white border-b border-slate-200 sticky top-0 z-30 px-6 sm:px-10 flex items-center transition-all duration-200">
-            <div class="w-full flex items-center justify-between">
+            <div class="w-full flex items-center justify-between gap-4">
                 
                 <!-- Left Title & Mobile Menu -->
-                <div class="flex items-center gap-3 sm:gap-5 min-w-0">
-                    <button @click="sidebarOpen = true" class="lg:hidden p-2.5 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-2xl transition-colors" title="Open Navigation Menu" aria-label="Open Navigation Menu">
+                <div class="flex items-center gap-3 sm:gap-5 min-w-0 flex-1">
+                    <button @click="sidebarOpen = true" class="lg:hidden p-2.5 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-2xl transition-colors shrink-0" title="Open Navigation Menu" aria-label="Open Navigation Menu">
                         <x-icon name="menu" class="w-6 h-6" />
                     </button>
-                    <a href="{{ auth()->check() ? route(auth()->user()->role . '.dashboard') : '#' }}" class="lg:hidden flex items-center">
+                    <a href="{{ auth()->check() ? route(auth()->user()->role . '.dashboard') : '#' }}" class="lg:hidden flex items-center shrink-0">
                         <img src="{{ asset('images/inscript-logo-official.png') }}" alt="INSCRIPT" class="h-7 w-auto object-contain">
                     </a>
                     <div class="flex items-center gap-3 min-w-0">
-                        <span class="w-1.5 h-9 rounded-full bg-[#E4262A] shadow-xs shrink-0 hidden sm:inline-block"></span>
+                        <span class="w-1.5 h-10 rounded-full bg-[#E4262A] shadow-xs shrink-0 hidden sm:inline-block"></span>
                         <div class="min-w-0">
-                            <h1 class="text-lg sm:text-xl md:text-2xl font-black text-slate-900 tracking-tight leading-tight flex items-center gap-2 font-display whitespace-nowrap">
-                                <span>{{ $header ?? 'Dashboard' }}</span>
+                            <h1 class="text-xl sm:text-2xl lg:text-[28px] font-black text-slate-900 tracking-tight leading-tight flex items-center gap-2 font-display whitespace-nowrap">
+                                <span class="truncate">{{ $header ?? 'Dashboard' }}</span>
                             </h1>
                             <p class="text-xs sm:text-sm text-slate-500 hidden sm:flex items-center gap-2 mt-0.5 whitespace-nowrap">
                                 <span class="font-medium text-slate-600">INSCRIPT (PVT) LTD &bull; Attendance Command</span>
@@ -619,7 +619,7 @@
                 </div>
 
                 <!-- Topbar Right Actions -->
-                <div class="flex items-center gap-3 sm:gap-4">
+                <div class="flex items-center gap-3 sm:gap-4 shrink-0">
                     
                     <!-- Live Clock Pill -->
                     <div class="hidden md:flex items-center gap-2.5 px-4 py-2 rounded-2xl bg-slate-50 hover:bg-white border border-slate-200 text-xs sm:text-sm text-slate-700 font-mono shadow-2xs transition-colors">
