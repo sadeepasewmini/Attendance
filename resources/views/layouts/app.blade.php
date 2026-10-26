@@ -596,20 +596,20 @@
             <div class="w-full flex items-center justify-between">
                 
                 <!-- Left Title & Mobile Menu -->
-                <div class="flex items-center gap-3 sm:gap-5">
+                <div class="flex items-center gap-3 sm:gap-5 min-w-0">
                     <button @click="sidebarOpen = true" class="lg:hidden p-2.5 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-2xl transition-colors" title="Open Navigation Menu" aria-label="Open Navigation Menu">
                         <x-icon name="menu" class="w-6 h-6" />
                     </button>
                     <a href="{{ auth()->check() ? route(auth()->user()->role . '.dashboard') : '#' }}" class="lg:hidden flex items-center">
                         <img src="{{ asset('images/inscript-logo-official.png') }}" alt="INSCRIPT" class="h-7 w-auto object-contain">
                     </a>
-                    <div class="flex items-center gap-3">
-                        <span class="w-1.5 h-10 rounded-full bg-[#E4262A] shadow-xs shrink-0 hidden sm:inline-block"></span>
-                        <div>
-                            <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight leading-tight flex items-center gap-2 font-display">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <span class="w-1.5 h-9 rounded-full bg-[#E4262A] shadow-xs shrink-0 hidden sm:inline-block"></span>
+                        <div class="min-w-0">
+                            <h1 class="text-lg sm:text-xl md:text-2xl font-black text-slate-900 tracking-tight leading-tight flex items-center gap-2 font-display whitespace-nowrap">
                                 <span>{{ $header ?? 'Dashboard' }}</span>
                             </h1>
-                            <p class="text-xs sm:text-sm text-slate-500 hidden sm:flex items-center gap-2 mt-0.5">
+                            <p class="text-xs sm:text-sm text-slate-500 hidden sm:flex items-center gap-2 mt-0.5 whitespace-nowrap">
                                 <span class="font-medium text-slate-600">INSCRIPT (PVT) LTD &bull; Attendance Command</span>
                                 <span class="text-slate-300">&bull;</span>
                                 <span class="font-mono text-slate-500 font-semibold">{{ \Carbon\Carbon::now()->format('l, M d, Y') }}</span>
