@@ -166,42 +166,55 @@
     <!-- SIDEBAR (Modern Collapsible Floating Card Style Matching User Screenshot) -->
     <aside :class="[
         sidebarOpen ? 'translate-x-0' : '-translate-x-full',
-        sidebarCollapsed ? 'lg:w-20' : 'lg:w-72'
-    ]" class="fixed inset-y-0 left-0 z-50 w-72 bg-white text-slate-700 transition-all duration-300 ease-in-out lg:translate-x-0 lg:static lg:inset-0 flex flex-col shadow-sm border-r border-slate-200/90 shrink-0 relative lg:overflow-visible">
+        sidebarCollapsed ? 'w-20' : 'w-72'
+    ]" class="fixed inset-y-0 left-0 z-40 bg-white text-slate-700 transition-all duration-300 ease-in-out lg:translate-x-0 lg:relative flex flex-col shadow-sm border-r border-slate-200/90 shrink-0 relative lg:overflow-visible">
 
         <!-- Protruding Toggle Button on Right Edge (Matching Screenshot) -->
-        <button @click="toggleSidebar()" 
+        <button @click.stop="toggleSidebar()" 
                 type="button"
-                class="hidden lg:flex absolute -right-3.5 top-[3.25rem] w-7 h-7 bg-white border border-slate-200 rounded-full shadow-md items-center justify-center text-slate-500 hover:text-slate-900 hover:bg-slate-50 hover:scale-110 active:scale-95 transition-all z-40 cursor-pointer"
+                class="hidden lg:flex absolute -right-3.5 top-[3.25rem] w-7 h-7 bg-white hover:bg-slate-50 border border-slate-200/90 rounded-full shadow-md shadow-slate-300/40 items-center justify-center text-slate-600 hover:text-slate-900 hover:scale-110 active:scale-95 transition-all z-50 cursor-pointer"
                 :title="sidebarCollapsed ? 'Expand Sidebar' : 'Collapse Sidebar'"
                 :aria-label="sidebarCollapsed ? 'Expand Sidebar' : 'Collapse Sidebar'">
-            <span x-show="!sidebarCollapsed" class="flex items-center justify-center">
-                <x-icon name="chevron-left" class="w-3.5 h-3.5 text-slate-600" />
-            </span>
-            <span x-show="sidebarCollapsed" class="flex items-center justify-center" x-cloak>
-                <x-icon name="chevron-right" class="w-3.5 h-3.5 text-slate-600" />
-            </span>
+            <svg class="w-3.5 h-3.5 transition-transform duration-300 shrink-0 pointer-events-none"
+                 :class="sidebarCollapsed ? 'rotate-180' : ''"
+                 viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m15 18-6-6 6-6"/>
+            </svg>
         </button>
 
         <!-- Top Header & Mobile Close -->
-        <div class="px-5 pt-4 pb-2 flex items-center justify-between shrink-0">
+        <div class="pt-4 pb-2 flex items-center shrink-0 transition-all"
+             :class="sidebarCollapsed ? 'px-2 justify-center' : 'px-5 justify-between'">
+            <!-- Expanded Logo -->
             <a href="{{ auth()->check() ? route(auth()->user()->role . '.dashboard') : '#' }}" class="flex items-center gap-2 group" x-show="!sidebarCollapsed">
                 <img src="{{ asset('images/inscript-logo-official.png') }}" alt="INSCRIPT" class="h-6 sm:h-7 w-auto object-contain group-hover:scale-102 transition-transform">
                 <span class="text-[9px] uppercase font-black tracking-widest px-2 py-0.5 rounded-full {{ (auth()->user()->role ?? '') === 'admin' ? 'bg-red-50 text-[#E4262A] border border-red-200' : ((auth()->user()->role ?? '') === 'staff' ? 'bg-slate-100 text-slate-700 border border-slate-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200') }}">
                     {{ strtoupper(auth()->user()->role ?? 'USER') }}
                 </span>
             </a>
-            <div x-show="sidebarCollapsed" class="w-full flex justify-center py-1" x-cloak>
-                <span class="w-2.5 h-2.5 rounded-full bg-[#E4262A] shadow-xs animate-pulse"></span>
+
+            <!-- Collapsed Logo Mark -->
+            <div class="relative group" x-show="sidebarCollapsed" x-cloak>
+                <a href="{{ auth()->check() ? route(auth()->user()->role . '.dashboard') : '#' }}" 
+                   class="flex items-center justify-center p-1 rounded-xl hover:bg-slate-100/80 transition-all">
+                    <img src="{{ asset('images/inscript-mark.png') }}" alt="INSCRIPT" class="h-7 w-auto max-w-[42px] rounded-sm object-contain group-hover:scale-110 transition-transform">
+                </a>
+                <div class="absolute left-full top-1/2 -translate-y-1/2 pl-2.5 hidden group-hover:flex items-center z-50 pointer-events-none">
+                    <div class="relative bg-slate-900 text-white text-xs font-semibold px-3 py-1.5 rounded-xl shadow-xl whitespace-nowrap flex items-center gap-1.5">
+                        <div class="absolute -left-1 top-1/2 -translate-y-1/2 w-2 h-2 bg-slate-900 rotate-45"></div>
+                        <span>INSCRIPT (PVT) LTD</span>
+                    </div>
+                </div>
             </div>
-            <button @click="sidebarOpen = false" class="lg:hidden text-slate-400 hover:text-slate-700 p-1.5 rounded-xl hover:bg-slate-100 transition-colors" title="Close Sidebar" aria-label="Close Sidebar">
+
+            <button @click="sidebarOpen = false" class="lg:hidden text-slate-400 hover:text-slate-700 p-1.5 rounded-xl hover:bg-slate-100 transition-colors" title="Close Sidebar" aria-label="Close Sidebar" x-show="!sidebarCollapsed">
                 <x-icon name="x" class="w-5 h-5" />
             </button>
         </div>
 
         <!-- User Profile Card (Exactly Matching User Screenshot) -->
         <div class="flex items-center gap-3 transition-all shrink-0 relative group"
-             :class="sidebarCollapsed ? 'p-1.5 mx-auto bg-transparent border-0 justify-center' : 'px-3.5 py-3 mx-3 my-1 rounded-2xl bg-slate-50/80 border border-slate-100'">
+             :class="sidebarCollapsed ? 'p-1.5 mx-auto bg-transparent border-0 justify-center' : 'px-3.5 py-3 mx-3 my-1 rounded-2xl bg-slate-50/80 border border-slate-100/90'">
             <div class="relative shrink-0 mx-auto lg:mx-0">
                 <!-- Circular Avatar with Soft Rose/Coral Halo Ring like Screenshot -->
                 <div class="p-0.5 rounded-full bg-rose-100 ring-2 ring-rose-200/80 shadow-2xs">
@@ -220,7 +233,7 @@
             </div>
 
             <!-- Profile Tooltip when Collapsed -->
-            <div x-show="sidebarCollapsed" class="absolute left-full ml-3 top-1/2 -translate-y-1/2 hidden group-hover:flex items-center z-50 pointer-events-none" x-cloak>
+            <div x-show="sidebarCollapsed" class="absolute left-full top-1/2 -translate-y-1/2 pl-2.5 hidden group-hover:flex items-center z-50 pointer-events-none" x-cloak>
                 <div class="relative bg-slate-900 text-white text-xs font-semibold px-3 py-1.5 rounded-xl shadow-xl whitespace-nowrap flex flex-col">
                     <div class="absolute -left-1 top-1/2 -translate-y-1/2 w-2 h-2 bg-slate-900 rotate-45"></div>
                     <span class="text-[9px] uppercase font-bold text-slate-400">{{ auth()->user()->employee?->job_position ?? (strtoupper(auth()->user()->role) . ' MANAGER') }}</span>
@@ -230,7 +243,7 @@
         </div>
 
         <!-- Navigation Scrollable Area -->
-        <div class="flex-1 overflow-y-auto px-3 py-3 space-y-4" :class="sidebarCollapsed ? 'lg:overflow-visible' : 'overflow-y-auto'">
+        <div class="flex-1 px-3 py-3 space-y-4" :class="sidebarCollapsed ? 'overflow-visible' : 'overflow-y-auto'">
             @php $role = auth()->user()->role; @endphp
 
             @if($role === 'admin')
@@ -239,17 +252,17 @@
                     <p x-show="!sidebarCollapsed" class="px-3 text-[10px] font-black uppercase tracking-wider text-slate-400 mb-1.5">
                         MAIN
                     </p>
-                    <div x-show="sidebarCollapsed" class="w-6 h-px bg-slate-200 mx-auto my-2" x-cloak></div>
+                    <p x-show="sidebarCollapsed" class="text-[8px] font-black uppercase tracking-widest text-slate-500 text-center my-2 select-none" x-cloak>MAIN</p>
 
                     <!-- Dashboard -->
                     <div class="relative group">
                         <a href="{{ route('admin.dashboard') }}" 
-                           class="flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition-all duration-150 {{ request()->routeIs('admin.dashboard') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900' }}"
+                           class="flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition-all duration-150 {{ request()->routeIs('admin.dashboard') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50/80 transition-all duration-150' }}"
                            :class="sidebarCollapsed ? 'justify-center px-0 h-10 w-10 mx-auto' : ''">
-                            <x-icon name="layout-dashboard" class="w-4 h-4 shrink-0 {{ request()->routeIs('admin.dashboard') ? 'text-slate-900' : 'text-slate-500 group-hover:text-slate-900' }}" />
+                            <x-icon name="layout-dashboard" class="w-4 h-4 shrink-0 {{ request()->routeIs('admin.dashboard') ? 'text-slate-900' : 'text-slate-400 group-hover:text-slate-800' }}" />
                             <span x-show="!sidebarCollapsed" class="truncate">Dashboard</span>
                         </a>
-                        <div x-show="sidebarCollapsed" class="absolute left-full ml-3 top-1/2 -translate-y-1/2 hidden group-hover:flex items-center z-50 pointer-events-none" x-cloak>
+                        <div x-show="sidebarCollapsed" class="absolute left-full top-1/2 -translate-y-1/2 pl-2.5 hidden group-hover:flex items-center z-50 pointer-events-none" x-cloak>
                             <div class="relative bg-slate-900 text-white text-xs font-semibold px-3 py-1.5 rounded-xl shadow-xl whitespace-nowrap flex items-center gap-1.5">
                                 <div class="absolute -left-1 top-1/2 -translate-y-1/2 w-2 h-2 bg-slate-900 rotate-45"></div>
                                 <span>Executive Dashboard</span>
@@ -263,32 +276,36 @@
                         <button @click="open = !open" 
                                 x-show="!sidebarCollapsed"
                                 type="button"
-                                class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all duration-150 cursor-pointer {{ $attActive ? 'text-slate-900 font-bold bg-slate-100/70' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900' }}">
+                                class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all duration-150 cursor-pointer {{ $attActive ? 'text-slate-900 font-bold bg-slate-100/70' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50/80 transition-all duration-150' }}">
                             <div class="flex items-center gap-3 min-w-0">
-                                <x-icon name="calendar-check" class="w-4 h-4 shrink-0 {{ $attActive ? 'text-slate-900' : 'text-slate-500' }}" />
+                                <x-icon name="calendar-check" class="w-4 h-4 shrink-0 {{ $attActive ? 'text-slate-900' : 'text-slate-400' }}" />
                                 <span class="truncate">Attendance</span>
                             </div>
-                            <x-icon name="chevron-down" class="w-3.5 h-3.5 text-slate-400 transition-transform duration-200" ::class="open ? 'rotate-180 text-slate-700' : ''" />
+                            <svg class="w-3.5 h-3.5 transition-transform duration-200 shrink-0 pointer-events-none" 
+                                 :class="open ? 'rotate-180 text-slate-700' : 'text-slate-400'" 
+                                 viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="m6 9 6 6 6-6"/>
+                            </svg>
                         </button>
-                        <div x-show="open && !sidebarCollapsed" x-collapse class="relative ml-5 pl-3.5 my-1 space-y-1 border-l-2 border-slate-200">
-                            <a href="{{ route('admin.attendance.index') }}" class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('admin.attendance.*') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">
+                        <div x-show="open && !sidebarCollapsed" x-collapse class="relative ml-5 pl-3.5 my-1 space-y-1 border-l-2 border-slate-200/90">
+                            <a href="{{ route('admin.attendance.index') }}" class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('admin.attendance.*') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50 transition-all duration-150' }}">
                                 Attendance Ledger
                             </a>
-                            <a href="{{ route('admin.shifts.index') }}" class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('admin.shifts.*') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">
+                            <a href="{{ route('admin.shifts.index') }}" class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('admin.shifts.*') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50 transition-all duration-150' }}">
                                 Day & Night Shifts
                             </a>
                         </div>
-                        <button x-show="sidebarCollapsed" type="button" class="w-10 h-10 mx-auto rounded-xl flex items-center justify-center transition-all duration-150 cursor-pointer {{ $attActive ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900' }}" x-cloak>
+                        <a href="{{ route('admin.attendance.index') }}" x-show="sidebarCollapsed" title="Attendance Ledger" class="w-10 h-10 mx-auto rounded-xl flex items-center justify-center transition-all duration-150 cursor-pointer {{ $attActive ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:bg-slate-100/80 hover:text-slate-900' }}" x-cloak>
                             <x-icon name="calendar-check" class="w-4 h-4 shrink-0" />
-                        </button>
-                        <div x-show="sidebarCollapsed" class="absolute left-full ml-3 top-0 hidden group-hover:block z-50 min-w-[190px] pointer-events-auto" x-cloak>
-                            <div class="relative bg-slate-900 text-white text-xs rounded-2xl shadow-2xl p-2 space-y-1 border border-slate-800">
-                                <div class="absolute -left-1 top-4 w-2 h-2 bg-slate-900 rotate-45 border-l border-b border-slate-800"></div>
-                                <p class="px-2.5 py-1 text-[10px] font-black uppercase text-slate-400 tracking-wider border-b border-slate-800">Attendance</p>
-                                <a href="{{ route('admin.attendance.index') }}" class="block px-2.5 py-1.5 rounded-lg text-xs {{ request()->routeIs('admin.attendance.*') ? 'bg-slate-800 text-white font-bold' : 'text-slate-300 hover:text-white hover:bg-slate-800' }} transition-colors">
+                        </a>
+                        <div x-show="sidebarCollapsed" class="absolute left-full top-0 pl-2.5 hidden group-hover:block z-50 min-w-[200px] pointer-events-auto" x-cloak>
+                            <div class="relative bg-white text-slate-800 text-xs rounded-2xl shadow-2xl p-2 space-y-1 border border-slate-200/90">
+                                <div class="absolute -left-1 top-4 w-2 h-2 bg-white rotate-45 border-l border-b border-slate-200/90"></div>
+                                <p class="px-2.5 py-1 text-[10px] font-black uppercase text-slate-400 tracking-wider border-b border-slate-100">Attendance</p>
+                                <a href="{{ route('admin.attendance.index') }}" class="block px-2.5 py-1.5 rounded-lg text-xs {{ request()->routeIs('admin.attendance.*') ? 'bg-slate-100 text-slate-900 font-bold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50' }} transition-colors">
                                     Attendance Ledger
                                 </a>
-                                <a href="{{ route('admin.shifts.index') }}" class="block px-2.5 py-1.5 rounded-lg text-xs {{ request()->routeIs('admin.shifts.*') ? 'bg-slate-800 text-white font-bold' : 'text-slate-300 hover:text-white hover:bg-slate-800' }} transition-colors">
+                                <a href="{{ route('admin.shifts.index') }}" class="block px-2.5 py-1.5 rounded-lg text-xs {{ request()->routeIs('admin.shifts.*') ? 'bg-slate-100 text-slate-900 font-bold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50' }} transition-colors">
                                     Day & Night Shifts
                                 </a>
                             </div>
@@ -301,38 +318,42 @@
                         <button @click="open = !open" 
                                 x-show="!sidebarCollapsed"
                                 type="button"
-                                class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all duration-150 cursor-pointer {{ $wfActive ? 'text-slate-900 font-bold bg-slate-100/70' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900' }}">
+                                class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all duration-150 cursor-pointer {{ $wfActive ? 'text-slate-900 font-bold bg-slate-100/70' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50/80 transition-all duration-150' }}">
                             <div class="flex items-center gap-3 min-w-0">
-                                <x-icon name="users" class="w-4 h-4 shrink-0 {{ $wfActive ? 'text-slate-900' : 'text-slate-500' }}" />
+                                <x-icon name="users" class="w-4 h-4 shrink-0 {{ $wfActive ? 'text-slate-900' : 'text-slate-400' }}" />
                                 <span class="truncate">Workforce</span>
                             </div>
-                            <x-icon name="chevron-down" class="w-3.5 h-3.5 text-slate-400 transition-transform duration-200" ::class="open ? 'rotate-180 text-slate-700' : ''" />
+                            <svg class="w-3.5 h-3.5 transition-transform duration-200 shrink-0 pointer-events-none" 
+                                 :class="open ? 'rotate-180 text-slate-700' : 'text-slate-400'" 
+                                 viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="m6 9 6 6 6-6"/>
+                            </svg>
                         </button>
-                        <div x-show="open && !sidebarCollapsed" x-collapse class="relative ml-5 pl-3.5 my-1 space-y-1 border-l-2 border-slate-200">
-                            <a href="{{ route('admin.employees.index') }}" class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('admin.employees.*') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">
+                        <div x-show="open && !sidebarCollapsed" x-collapse class="relative ml-5 pl-3.5 my-1 space-y-1 border-l-2 border-slate-200/90">
+                            <a href="{{ route('admin.employees.index') }}" class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('admin.employees.*') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50 transition-all duration-150' }}">
                                 Employees
                             </a>
-                            <a href="{{ route('admin.staff.index') }}" class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('admin.staff.*') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">
+                            <a href="{{ route('admin.staff.index') }}" class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('admin.staff.*') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50 transition-all duration-150' }}">
                                 Staff Supervisors
                             </a>
-                            <a href="{{ route('admin.users.index') }}" class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('admin.users.*') || request()->routeIs('admin.invitations.*') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">
+                            <a href="{{ route('admin.users.index') }}" class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('admin.users.*') || request()->routeIs('admin.invitations.*') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50 transition-all duration-150' }}">
                                 User Management
                             </a>
                         </div>
-                        <button x-show="sidebarCollapsed" type="button" class="w-10 h-10 mx-auto rounded-xl flex items-center justify-center transition-all duration-150 cursor-pointer {{ $wfActive ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900' }}" x-cloak>
+                        <a href="{{ route('admin.employees.index') }}" x-show="sidebarCollapsed" title="Employees" class="w-10 h-10 mx-auto rounded-xl flex items-center justify-center transition-all duration-150 cursor-pointer {{ $wfActive ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:bg-slate-100/80 hover:text-slate-900' }}" x-cloak>
                             <x-icon name="users" class="w-4 h-4 shrink-0" />
-                        </button>
-                        <div x-show="sidebarCollapsed" class="absolute left-full ml-3 top-0 hidden group-hover:block z-50 min-w-[190px] pointer-events-auto" x-cloak>
-                            <div class="relative bg-slate-900 text-white text-xs rounded-2xl shadow-2xl p-2 space-y-1 border border-slate-800">
-                                <div class="absolute -left-1 top-4 w-2 h-2 bg-slate-900 rotate-45 border-l border-b border-slate-800"></div>
-                                <p class="px-2.5 py-1 text-[10px] font-black uppercase text-slate-400 tracking-wider border-b border-slate-800">Workforce</p>
-                                <a href="{{ route('admin.employees.index') }}" class="block px-2.5 py-1.5 rounded-lg text-xs {{ request()->routeIs('admin.employees.*') ? 'bg-slate-800 text-white font-bold' : 'text-slate-300 hover:text-white hover:bg-slate-800' }} transition-colors">
+                        </a>
+                        <div x-show="sidebarCollapsed" class="absolute left-full top-0 pl-2.5 hidden group-hover:block z-50 min-w-[200px] pointer-events-auto" x-cloak>
+                            <div class="relative bg-white text-slate-800 text-xs rounded-2xl shadow-2xl p-2 space-y-1 border border-slate-200/90">
+                                <div class="absolute -left-1 top-4 w-2 h-2 bg-white rotate-45 border-l border-b border-slate-200/90"></div>
+                                <p class="px-2.5 py-1 text-[10px] font-black uppercase text-slate-400 tracking-wider border-b border-slate-100">Workforce</p>
+                                <a href="{{ route('admin.employees.index') }}" class="block px-2.5 py-1.5 rounded-lg text-xs {{ request()->routeIs('admin.employees.*') ? 'bg-slate-100 text-slate-900 font-bold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50' }} transition-colors">
                                     Employees
                                 </a>
-                                <a href="{{ route('admin.staff.index') }}" class="block px-2.5 py-1.5 rounded-lg text-xs {{ request()->routeIs('admin.staff.*') ? 'bg-slate-800 text-white font-bold' : 'text-slate-300 hover:text-white hover:bg-slate-800' }} transition-colors">
+                                <a href="{{ route('admin.staff.index') }}" class="block px-2.5 py-1.5 rounded-lg text-xs {{ request()->routeIs('admin.staff.*') ? 'bg-slate-100 text-slate-900 font-bold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50' }} transition-colors">
                                     Staff Supervisors
                                 </a>
-                                <a href="{{ route('admin.users.index') }}" class="block px-2.5 py-1.5 rounded-lg text-xs {{ request()->routeIs('admin.users.*') || request()->routeIs('admin.invitations.*') ? 'bg-slate-800 text-white font-bold' : 'text-slate-300 hover:text-white hover:bg-slate-800' }} transition-colors">
+                                <a href="{{ route('admin.users.index') }}" class="block px-2.5 py-1.5 rounded-lg text-xs {{ request()->routeIs('admin.users.*') || request()->routeIs('admin.invitations.*') ? 'bg-slate-100 text-slate-900 font-bold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50' }} transition-colors">
                                     User Management
                                 </a>
                             </div>
@@ -345,7 +366,7 @@
                     <p x-show="!sidebarCollapsed" class="px-3 text-[10px] font-black uppercase tracking-wider text-slate-400 mt-4 mb-1.5">
                         OPERATIONS
                     </p>
-                    <div x-show="sidebarCollapsed" class="w-6 h-px bg-slate-200 mx-auto my-2" x-cloak></div>
+                    <div x-show="sidebarCollapsed" class="w-6 h-px bg-slate-800 mx-auto my-2" x-cloak></div>
 
                     <!-- Leaves & Overtime Tree Group -->
                     @php 
@@ -356,47 +377,51 @@
                         <button @click="open = !open" 
                                 x-show="!sidebarCollapsed"
                                 type="button"
-                                class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all duration-150 cursor-pointer {{ $opsActive ? 'text-slate-900 font-bold bg-slate-100/70' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900' }}">
+                                class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all duration-150 cursor-pointer {{ $opsActive ? 'text-slate-900 font-bold bg-slate-100/70' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50/80 transition-all duration-150' }}">
                             <div class="flex items-center gap-3 min-w-0">
-                                <x-icon name="calendar-days" class="w-4 h-4 shrink-0 {{ $opsActive ? 'text-slate-900' : 'text-slate-500' }}" />
+                                <x-icon name="calendar-days" class="w-4 h-4 shrink-0 {{ $opsActive ? 'text-slate-900' : 'text-slate-400' }}" />
                                 <span class="truncate">Leaves & Extra Work</span>
                                 @if($pendingExtraCount > 0)
                                     <span class="w-2 h-2 rounded-full bg-[#E4262A]"></span>
                                 @endif
                             </div>
-                            <x-icon name="chevron-down" class="w-3.5 h-3.5 text-slate-400 transition-transform duration-200" ::class="open ? 'rotate-180 text-slate-700' : ''" />
+                            <svg class="w-3.5 h-3.5 transition-transform duration-200 shrink-0 pointer-events-none" 
+                                 :class="open ? 'rotate-180 text-slate-700' : 'text-slate-400'" 
+                                 viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="m6 9 6 6 6-6"/>
+                            </svg>
                         </button>
-                        <div x-show="open && !sidebarCollapsed" x-collapse class="relative ml-5 pl-3.5 my-1 space-y-1 border-l-2 border-slate-200">
-                            <a href="{{ route('admin.leave.index') }}" class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('admin.leave.*') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">
+                        <div x-show="open && !sidebarCollapsed" x-collapse class="relative ml-5 pl-3.5 my-1 space-y-1 border-l-2 border-slate-200/90">
+                            <a href="{{ route('admin.leave.index') }}" class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('admin.leave.*') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50 transition-all duration-150' }}">
                                 Leave Requests
                             </a>
-                            <a href="{{ route('admin.overtime.index') }}" class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('admin.overtime.*') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">
+                            <a href="{{ route('admin.overtime.index') }}" class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('admin.overtime.*') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50 transition-all duration-150' }}">
                                 Overtime Tracker
                             </a>
-                            <a href="{{ route('admin.extra-work.index') }}" class="flex items-center justify-between px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('admin.extra-work.*') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">
+                            <a href="{{ route('admin.extra-work.index') }}" class="flex items-center justify-between px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('admin.extra-work.*') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50 transition-all duration-150' }}">
                                 <span>Remote & Extra Work</span>
                                 @if($pendingExtraCount > 0)
                                     <span class="px-1.5 py-0.2 text-[9px] font-black rounded-full bg-red-100 text-[#E4262A]">{{ $pendingExtraCount }}</span>
                                 @endif
                             </a>
                         </div>
-                        <button x-show="sidebarCollapsed" type="button" class="w-10 h-10 mx-auto rounded-xl flex items-center justify-center transition-all duration-150 relative cursor-pointer {{ $opsActive ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900' }}" x-cloak>
+                        <a href="{{ route('admin.leave.index') }}" x-show="sidebarCollapsed" title="Leaves & Extra Work" class="w-10 h-10 mx-auto rounded-xl flex items-center justify-center transition-all duration-150 relative cursor-pointer {{ $opsActive ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:bg-slate-100/80 hover:text-slate-900' }}" x-cloak>
                             <x-icon name="calendar-days" class="w-4 h-4 shrink-0" />
                             @if($pendingExtraCount > 0)
                                 <span class="w-2 h-2 rounded-full bg-[#E4262A] absolute top-2 right-2 ring-1 ring-white"></span>
                             @endif
-                        </button>
-                        <div x-show="sidebarCollapsed" class="absolute left-full ml-3 top-0 hidden group-hover:block z-50 min-w-[200px] pointer-events-auto" x-cloak>
-                            <div class="relative bg-slate-900 text-white text-xs rounded-2xl shadow-2xl p-2 space-y-1 border border-slate-800">
-                                <div class="absolute -left-1 top-4 w-2 h-2 bg-slate-900 rotate-45 border-l border-b border-slate-800"></div>
-                                <p class="px-2.5 py-1 text-[10px] font-black uppercase text-slate-400 tracking-wider border-b border-slate-800">Leaves & Activity</p>
-                                <a href="{{ route('admin.leave.index') }}" class="block px-2.5 py-1.5 rounded-lg text-xs {{ request()->routeIs('admin.leave.*') ? 'bg-slate-800 text-white font-bold' : 'text-slate-300 hover:text-white hover:bg-slate-800' }} transition-colors">
+                        </a>
+                        <div x-show="sidebarCollapsed" class="absolute left-full top-0 pl-2.5 hidden group-hover:block z-50 min-w-[200px] pointer-events-auto" x-cloak>
+                            <div class="relative bg-white text-slate-800 text-xs rounded-2xl shadow-2xl p-2 space-y-1 border border-slate-200/90">
+                                <div class="absolute -left-1 top-4 w-2 h-2 bg-white rotate-45 border-l border-b border-slate-200/90"></div>
+                                <p class="px-2.5 py-1 text-[10px] font-black uppercase text-slate-400 tracking-wider border-b border-slate-100">Leaves & Activity</p>
+                                <a href="{{ route('admin.leave.index') }}" class="block px-2.5 py-1.5 rounded-lg text-xs {{ request()->routeIs('admin.leave.*') ? 'bg-slate-100 text-slate-900 font-bold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50' }} transition-colors">
                                     Leave Requests
                                 </a>
-                                <a href="{{ route('admin.overtime.index') }}" class="block px-2.5 py-1.5 rounded-lg text-xs {{ request()->routeIs('admin.overtime.*') ? 'bg-slate-800 text-white font-bold' : 'text-slate-300 hover:text-white hover:bg-slate-800' }} transition-colors">
+                                <a href="{{ route('admin.overtime.index') }}" class="block px-2.5 py-1.5 rounded-lg text-xs {{ request()->routeIs('admin.overtime.*') ? 'bg-slate-100 text-slate-900 font-bold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50' }} transition-colors">
                                     Overtime Tracker
                                 </a>
-                                <a href="{{ route('admin.extra-work.index') }}" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs {{ request()->routeIs('admin.extra-work.*') ? 'bg-slate-800 text-white font-bold' : 'text-slate-300 hover:text-white hover:bg-slate-800' }} transition-colors">
+                                <a href="{{ route('admin.extra-work.index') }}" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs {{ request()->routeIs('admin.extra-work.*') ? 'bg-slate-100 text-slate-900 font-bold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50' }} transition-colors">
                                     <span>Remote & Extra Work</span>
                                     @if($pendingExtraCount > 0)
                                         <span class="px-1.5 py-0.2 text-[9px] font-black rounded-full bg-red-500 text-white">{{ $pendingExtraCount }}</span>
@@ -412,38 +437,42 @@
                         <button @click="open = !open" 
                                 x-show="!sidebarCollapsed"
                                 type="button"
-                                class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all duration-150 cursor-pointer {{ $repActive ? 'text-slate-900 font-bold bg-slate-100/70' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900' }}">
+                                class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all duration-150 cursor-pointer {{ $repActive ? 'text-slate-900 font-bold bg-slate-100/70' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50/80 transition-all duration-150' }}">
                             <div class="flex items-center gap-3 min-w-0">
-                                <x-icon name="clipboard-list" class="w-4 h-4 shrink-0 {{ $repActive ? 'text-slate-900' : 'text-slate-500' }}" />
+                                <x-icon name="clipboard-list" class="w-4 h-4 shrink-0 {{ $repActive ? 'text-slate-900' : 'text-slate-400' }}" />
                                 <span class="truncate">Audits & Reports</span>
                             </div>
-                            <x-icon name="chevron-down" class="w-3.5 h-3.5 text-slate-400 transition-transform duration-200" ::class="open ? 'rotate-180 text-slate-700' : ''" />
+                            <svg class="w-3.5 h-3.5 transition-transform duration-200 shrink-0 pointer-events-none" 
+                                 :class="open ? 'rotate-180 text-slate-700' : 'text-slate-400'" 
+                                 viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="m6 9 6 6 6-6"/>
+                            </svg>
                         </button>
-                        <div x-show="open && !sidebarCollapsed" x-collapse class="relative ml-5 pl-3.5 my-1 space-y-1 border-l-2 border-slate-200">
-                            <a href="{{ route('admin.reports.monthly') }}" class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('admin.reports.monthly*') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">
+                        <div x-show="open && !sidebarCollapsed" x-collapse class="relative ml-5 pl-3.5 my-1 space-y-1 border-l-2 border-slate-200/90">
+                            <a href="{{ route('admin.reports.monthly') }}" class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('admin.reports.monthly*') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50 transition-all duration-150' }}">
                                 Monthly Work Summary
                             </a>
-                            <a href="{{ route('admin.reports.analytics') }}" class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('admin.reports.analytics*') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">
+                            <a href="{{ route('admin.reports.analytics') }}" class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('admin.reports.analytics*') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50 transition-all duration-150' }}">
                                 Attendance Analytics
                             </a>
-                            <a href="{{ route('admin.reports.index') }}" class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('admin.reports.index') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">
+                            <a href="{{ route('admin.reports.index') }}" class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('admin.reports.index') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50 transition-all duration-150' }}">
                                 Reports & Exports
                             </a>
                         </div>
-                        <button x-show="sidebarCollapsed" type="button" class="w-10 h-10 mx-auto rounded-xl flex items-center justify-center transition-all duration-150 cursor-pointer {{ $repActive ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900' }}" x-cloak>
+                        <a href="{{ route('admin.reports.monthly') }}" x-show="sidebarCollapsed" title="Monthly Summary" class="w-10 h-10 mx-auto rounded-xl flex items-center justify-center transition-all duration-150 cursor-pointer {{ $repActive ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:bg-slate-100/80 hover:text-slate-900' }}" x-cloak>
                             <x-icon name="clipboard-list" class="w-4 h-4 shrink-0" />
-                        </button>
-                        <div x-show="sidebarCollapsed" class="absolute left-full ml-3 top-0 hidden group-hover:block z-50 min-w-[190px] pointer-events-auto" x-cloak>
-                            <div class="relative bg-slate-900 text-white text-xs rounded-2xl shadow-2xl p-2 space-y-1 border border-slate-800">
-                                <div class="absolute -left-1 top-4 w-2 h-2 bg-slate-900 rotate-45 border-l border-b border-slate-800"></div>
-                                <p class="px-2.5 py-1 text-[10px] font-black uppercase text-slate-400 tracking-wider border-b border-slate-800">Audits & Reports</p>
-                                <a href="{{ route('admin.reports.monthly') }}" class="block px-2.5 py-1.5 rounded-lg text-xs {{ request()->routeIs('admin.reports.monthly*') ? 'bg-slate-800 text-white font-bold' : 'text-slate-300 hover:text-white hover:bg-slate-800' }} transition-colors">
+                        </a>
+                        <div x-show="sidebarCollapsed" class="absolute left-full top-0 pl-2.5 hidden group-hover:block z-50 min-w-[200px] pointer-events-auto" x-cloak>
+                            <div class="relative bg-white text-slate-800 text-xs rounded-2xl shadow-2xl p-2 space-y-1 border border-slate-200/90">
+                                <div class="absolute -left-1 top-4 w-2 h-2 bg-white rotate-45 border-l border-b border-slate-200/90"></div>
+                                <p class="px-2.5 py-1 text-[10px] font-black uppercase text-slate-400 tracking-wider border-b border-slate-100">Audits & Reports</p>
+                                <a href="{{ route('admin.reports.monthly') }}" class="block px-2.5 py-1.5 rounded-lg text-xs {{ request()->routeIs('admin.reports.monthly*') ? 'bg-slate-100 text-slate-900 font-bold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50' }} transition-colors">
                                     Monthly Work Summary
                                 </a>
-                                <a href="{{ route('admin.reports.analytics') }}" class="block px-2.5 py-1.5 rounded-lg text-xs {{ request()->routeIs('admin.reports.analytics*') ? 'bg-slate-800 text-white font-bold' : 'text-slate-300 hover:text-white hover:bg-slate-800' }} transition-colors">
+                                <a href="{{ route('admin.reports.analytics') }}" class="block px-2.5 py-1.5 rounded-lg text-xs {{ request()->routeIs('admin.reports.analytics*') ? 'bg-slate-100 text-slate-900 font-bold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50' }} transition-colors">
                                     Attendance Analytics
                                 </a>
-                                <a href="{{ route('admin.reports.index') }}" class="block px-2.5 py-1.5 rounded-lg text-xs {{ request()->routeIs('admin.reports.index') ? 'bg-slate-800 text-white font-bold' : 'text-slate-300 hover:text-white hover:bg-slate-800' }} transition-colors">
+                                <a href="{{ route('admin.reports.index') }}" class="block px-2.5 py-1.5 rounded-lg text-xs {{ request()->routeIs('admin.reports.index') ? 'bg-slate-100 text-slate-900 font-bold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50' }} transition-colors">
                                     Reports & Exports
                                 </a>
                             </div>
@@ -456,63 +485,67 @@
                     <p x-show="!sidebarCollapsed" class="px-3 text-[10px] font-black uppercase tracking-wider text-slate-400 mt-4 mb-1.5">
                         PROJECTS & TASKS
                     </p>
-                    <div x-show="sidebarCollapsed" class="w-6 h-px bg-slate-200 mx-auto my-2" x-cloak></div>
+                    <div x-show="sidebarCollapsed" class="w-6 h-px bg-slate-800 mx-auto my-2" x-cloak></div>
 
                     @php $taskActive = request()->routeIs('tasktracker.*'); @endphp
                     <div x-data="{ open: {{ $taskActive ? 'true' : 'false' }} }" class="relative group">
                         <button @click="open = !open" 
                                 x-show="!sidebarCollapsed"
                                 type="button"
-                                class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all duration-150 cursor-pointer {{ $taskActive ? 'text-slate-900 font-bold bg-slate-100/70' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900' }}">
+                                class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all duration-150 cursor-pointer {{ $taskActive ? 'text-slate-900 font-bold bg-slate-100/70' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50/80 transition-all duration-150' }}">
                             <div class="flex items-center gap-3 min-w-0">
-                                <x-icon name="kanban" class="w-4 h-4 shrink-0 {{ $taskActive ? 'text-slate-900' : 'text-slate-500' }}" />
+                                <x-icon name="kanban" class="w-4 h-4 shrink-0 {{ $taskActive ? 'text-slate-900' : 'text-slate-400' }}" />
                                 <span class="truncate">Task Tracker</span>
                             </div>
-                            <x-icon name="chevron-down" class="w-3.5 h-3.5 text-slate-400 transition-transform duration-200" ::class="open ? 'rotate-180 text-slate-700' : ''" />
+                            <svg class="w-3.5 h-3.5 transition-transform duration-200 shrink-0 pointer-events-none" 
+                                 :class="open ? 'rotate-180 text-slate-700' : 'text-slate-400'" 
+                                 viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="m6 9 6 6 6-6"/>
+                            </svg>
                         </button>
-                        <div x-show="open && !sidebarCollapsed" x-collapse class="relative ml-5 pl-3.5 my-1 space-y-1 border-l-2 border-slate-200">
-                            <a href="{{ route('tasktracker.dashboard') }}" class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('tasktracker.dashboard') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">
+                        <div x-show="open && !sidebarCollapsed" x-collapse class="relative ml-5 pl-3.5 my-1 space-y-1 border-l-2 border-slate-200/90">
+                            <a href="{{ route('tasktracker.dashboard') }}" class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('tasktracker.dashboard') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50 transition-all duration-150' }}">
                                 Task Dashboard
                             </a>
-                            <a href="{{ route('tasktracker.projects.index') }}" class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('tasktracker.projects.*') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">
+                            <a href="{{ route('tasktracker.projects.index') }}" class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('tasktracker.projects.*') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50 transition-all duration-150' }}">
                                 Projects
                             </a>
-                            <a href="{{ route('tasktracker.tasks.index') }}" class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('tasktracker.tasks.*') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">
+                            <a href="{{ route('tasktracker.tasks.index') }}" class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('tasktracker.tasks.*') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50 transition-all duration-150' }}">
                                 All Tasks
                             </a>
-                            <a href="{{ route('tasktracker.workload') }}" class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('tasktracker.workload') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">
+                            <a href="{{ route('tasktracker.workload') }}" class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('tasktracker.workload') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50 transition-all duration-150' }}">
                                 Team Workload
                             </a>
-                            <a href="{{ route('tasktracker.reports') }}" class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('tasktracker.reports') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">
+                            <a href="{{ route('tasktracker.reports') }}" class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('tasktracker.reports') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50 transition-all duration-150' }}">
                                 Task Reports
                             </a>
-                            <a href="{{ route('tasktracker.reports.monthly-summary') }}" class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('tasktracker.reports.monthly-summary*') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">
+                            <a href="{{ route('tasktracker.reports.monthly-summary') }}" class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('tasktracker.reports.monthly-summary*') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50 transition-all duration-150' }}">
                                 Project Summary
                             </a>
                         </div>
-                        <button x-show="sidebarCollapsed" type="button" class="w-10 h-10 mx-auto rounded-xl flex items-center justify-center transition-all duration-150 cursor-pointer {{ $taskActive ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900' }}" x-cloak>
+                        <a href="{{ route('tasktracker.dashboard') }}" x-show="sidebarCollapsed" title="Task Dashboard" class="w-10 h-10 mx-auto rounded-xl flex items-center justify-center transition-all duration-150 cursor-pointer {{ $taskActive ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:bg-slate-100/80 hover:text-slate-900' }}" x-cloak>
                             <x-icon name="kanban" class="w-4 h-4 shrink-0" />
-                        </button>
-                        <div x-show="sidebarCollapsed" class="absolute left-full ml-3 top-0 hidden group-hover:block z-50 min-w-[200px] pointer-events-auto" x-cloak>
-                            <div class="relative bg-slate-900 text-white text-xs rounded-2xl shadow-2xl p-2 space-y-1 border border-slate-800">
-                                <div class="absolute -left-1 top-4 w-2 h-2 bg-slate-900 rotate-45 border-l border-b border-slate-800"></div>
-                                <p class="px-2.5 py-1 text-[10px] font-black uppercase text-slate-400 tracking-wider border-b border-slate-800">Task Tracker</p>
-                                <a href="{{ route('tasktracker.dashboard') }}" class="block px-2.5 py-1.5 rounded-lg text-xs {{ request()->routeIs('tasktracker.dashboard') ? 'bg-slate-800 text-white font-bold' : 'text-slate-300 hover:text-white hover:bg-slate-800' }} transition-colors">
+                        </a>
+                        <div x-show="sidebarCollapsed" class="absolute left-full top-0 pl-2.5 hidden group-hover:block z-50 min-w-[200px] pointer-events-auto" x-cloak>
+                            <div class="relative bg-white text-slate-800 text-xs rounded-2xl shadow-2xl p-2 space-y-1 border border-slate-200/90">
+                                <div class="absolute -left-1 top-4 w-2 h-2 bg-white rotate-45 border-l border-b border-slate-200/90"></div>
+                                <p class="px-2.5 py-1 text-[10px] font-black uppercase text-slate-400 tracking-wider border-b border-slate-100">Task Tracker</p>
+                                <a href="{{ route('tasktracker.dashboard') }}" class="block px-2.5 py-1.5 rounded-lg text-xs {{ request()->routeIs('tasktracker.dashboard') ? 'bg-slate-100 text-slate-900 font-bold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50' }} transition-colors">
                                     Task Dashboard
                                 </a>
-                                <a href="{{ route('tasktracker.projects.index') }}" class="block px-2.5 py-1.5 rounded-lg text-xs {{ request()->routeIs('tasktracker.projects.*') ? 'bg-slate-800 text-white font-bold' : 'text-slate-300 hover:text-white hover:bg-slate-800' }} transition-colors">
+                                <a href="{{ route('tasktracker.projects.index') }}" class="block px-2.5 py-1.5 rounded-lg text-xs {{ request()->routeIs('tasktracker.projects.*') ? 'bg-slate-100 text-slate-900 font-bold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50' }} transition-colors">
                                     Projects
                                 </a>
-                                <a href="{{ route('tasktracker.tasks.index') }}" class="block px-2.5 py-1.5 rounded-lg text-xs {{ request()->routeIs('tasktracker.tasks.*') ? 'bg-slate-800 text-white font-bold' : 'text-slate-300 hover:text-white hover:bg-slate-800' }} transition-colors">
+                                <a href="{{ route('tasktracker.tasks.index') }}" class="block px-2.5 py-1.5 rounded-lg text-xs {{ request()->routeIs('tasktracker.tasks.*') ? 'bg-slate-100 text-slate-900 font-bold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50' }} transition-colors">
                                     All Tasks
                                 </a>
-                                <a href="{{ route('tasktracker.workload') }}" class="block px-2.5 py-1.5 rounded-lg text-xs {{ request()->routeIs('tasktracker.workload') ? 'bg-slate-800 text-white font-bold' : 'text-slate-300 hover:text-white hover:bg-slate-800' }} transition-colors">
+                                <a href="{{ route('tasktracker.workload') }}" class="block px-2.5 py-1.5 rounded-lg text-xs {{ request()->routeIs('tasktracker.workload') ? 'bg-slate-100 text-slate-900 font-bold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50' }} transition-colors">
                                     Team Workload
                                 </a>
-                                <a href="{{ route('tasktracker.reports') }}" class="block px-2.5 py-1.5 rounded-lg text-xs {{ request()->routeIs('tasktracker.reports') ? 'bg-slate-800 text-white font-bold' : 'text-slate-300 hover:text-white hover:bg-slate-800' }} transition-colors">
+                                <a href="{{ route('tasktracker.reports') }}" class="block px-2.5 py-1.5 rounded-lg text-xs {{ request()->routeIs('tasktracker.reports') ? 'bg-slate-100 text-slate-900 font-bold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50' }} transition-colors">
                                     Task Reports
                                 </a>
-                                <a href="{{ route('tasktracker.reports.monthly-summary') }}" class="block px-2.5 py-1.5 rounded-lg text-xs {{ request()->routeIs('tasktracker.reports.monthly-summary*') ? 'bg-slate-800 text-white font-bold' : 'text-slate-300 hover:text-white hover:bg-slate-800' }} transition-colors">
+                                <a href="{{ route('tasktracker.reports.monthly-summary') }}" class="block px-2.5 py-1.5 rounded-lg text-xs {{ request()->routeIs('tasktracker.reports.monthly-summary*') ? 'bg-slate-100 text-slate-900 font-bold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50' }} transition-colors">
                                     Project Summary
                                 </a>
                             </div>
@@ -525,16 +558,16 @@
                     <p x-show="!sidebarCollapsed" class="px-3 text-[10px] font-black uppercase tracking-wider text-slate-400 mt-4 mb-1.5">
                         SETTINGS
                     </p>
-                    <div x-show="sidebarCollapsed" class="w-6 h-px bg-slate-200 mx-auto my-2" x-cloak></div>
+                    <p x-show="sidebarCollapsed" class="text-[8px] font-black uppercase tracking-widest text-slate-500 text-center my-2 select-none" x-cloak>SET</p>
 
                     <div class="relative group">
                         <a href="{{ route('admin.settings.index') }}" 
-                           class="flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition-all duration-150 {{ request()->routeIs('admin.settings.*') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900' }}"
+                           class="flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition-all duration-150 {{ request()->routeIs('admin.settings.*') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50/80 transition-all duration-150' }}"
                            :class="sidebarCollapsed ? 'justify-center px-0 h-10 w-10 mx-auto' : ''">
-                            <x-icon name="settings" class="w-4 h-4 shrink-0 {{ request()->routeIs('admin.settings.*') ? 'text-slate-900' : 'text-slate-500 group-hover:text-slate-900' }}" />
+                            <x-icon name="settings" class="w-4 h-4 shrink-0 {{ request()->routeIs('admin.settings.*') ? 'text-slate-900' : 'text-slate-400 group-hover:text-slate-800' }}" />
                             <span x-show="!sidebarCollapsed" class="truncate">System Settings</span>
                         </a>
-                        <div x-show="sidebarCollapsed" class="absolute left-full ml-3 top-1/2 -translate-y-1/2 hidden group-hover:flex items-center z-50 pointer-events-none" x-cloak>
+                        <div x-show="sidebarCollapsed" class="absolute left-full top-1/2 -translate-y-1/2 pl-2.5 hidden group-hover:flex items-center z-50 pointer-events-none" x-cloak>
                             <div class="relative bg-slate-900 text-white text-xs font-semibold px-3 py-1.5 rounded-xl shadow-xl whitespace-nowrap flex items-center gap-1.5">
                                 <div class="absolute -left-1 top-1/2 -translate-y-1/2 w-2 h-2 bg-slate-900 rotate-45"></div>
                                 <span>System Settings</span>
@@ -549,17 +582,17 @@
                     <p x-show="!sidebarCollapsed" class="px-3 text-[10px] font-black uppercase tracking-wider text-slate-400 mb-1.5">
                         MAIN
                     </p>
-                    <div x-show="sidebarCollapsed" class="w-6 h-px bg-slate-200 mx-auto my-2" x-cloak></div>
+                    <p x-show="sidebarCollapsed" class="text-[8px] font-black uppercase tracking-widest text-slate-500 text-center my-2 select-none" x-cloak>MAIN</p>
 
                     <!-- Monitoring Console -->
                     <div class="relative group">
                         <a href="{{ route('staff.dashboard') }}" 
-                           class="flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition-all duration-150 {{ request()->routeIs('staff.dashboard') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900' }}"
+                           class="flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition-all duration-150 {{ request()->routeIs('staff.dashboard') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50/80 transition-all duration-150' }}"
                            :class="sidebarCollapsed ? 'justify-center px-0 h-10 w-10 mx-auto' : ''">
-                            <x-icon name="layout-dashboard" class="w-4 h-4 shrink-0 {{ request()->routeIs('staff.dashboard') ? 'text-slate-900' : 'text-slate-500 group-hover:text-slate-900' }}" />
+                            <x-icon name="layout-dashboard" class="w-4 h-4 shrink-0 {{ request()->routeIs('staff.dashboard') ? 'text-slate-900' : 'text-slate-400 group-hover:text-slate-800' }}" />
                             <span x-show="!sidebarCollapsed" class="truncate">Monitoring Console</span>
                         </a>
-                        <div x-show="sidebarCollapsed" class="absolute left-full ml-3 top-1/2 -translate-y-1/2 hidden group-hover:flex items-center z-50 pointer-events-none" x-cloak>
+                        <div x-show="sidebarCollapsed" class="absolute left-full top-1/2 -translate-y-1/2 pl-2.5 hidden group-hover:flex items-center z-50 pointer-events-none" x-cloak>
                             <div class="relative bg-slate-900 text-white text-xs font-semibold px-3 py-1.5 rounded-xl shadow-xl whitespace-nowrap flex items-center gap-1.5">
                                 <div class="absolute -left-1 top-1/2 -translate-y-1/2 w-2 h-2 bg-slate-900 rotate-45"></div>
                                 <span>Monitoring Console</span>
@@ -570,12 +603,12 @@
                     <!-- View Employees -->
                     <div class="relative group">
                         <a href="{{ route('staff.employees.index') }}" 
-                           class="flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition-all duration-150 {{ request()->routeIs('staff.employees.*') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900' }}"
+                           class="flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition-all duration-150 {{ request()->routeIs('staff.employees.*') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50/80 transition-all duration-150' }}"
                            :class="sidebarCollapsed ? 'justify-center px-0 h-10 w-10 mx-auto' : ''">
-                            <x-icon name="users" class="w-4 h-4 shrink-0 {{ request()->routeIs('staff.employees.*') ? 'text-slate-900' : 'text-slate-500 group-hover:text-slate-900' }}" />
+                            <x-icon name="users" class="w-4 h-4 shrink-0 {{ request()->routeIs('staff.employees.*') ? 'text-slate-900' : 'text-slate-400 group-hover:text-slate-800' }}" />
                             <span x-show="!sidebarCollapsed" class="truncate">View Employees</span>
                         </a>
-                        <div x-show="sidebarCollapsed" class="absolute left-full ml-3 top-1/2 -translate-y-1/2 hidden group-hover:flex items-center z-50 pointer-events-none" x-cloak>
+                        <div x-show="sidebarCollapsed" class="absolute left-full top-1/2 -translate-y-1/2 pl-2.5 hidden group-hover:flex items-center z-50 pointer-events-none" x-cloak>
                             <div class="relative bg-slate-900 text-white text-xs font-semibold px-3 py-1.5 rounded-xl shadow-xl whitespace-nowrap flex items-center gap-1.5">
                                 <div class="absolute -left-1 top-1/2 -translate-y-1/2 w-2 h-2 bg-slate-900 rotate-45"></div>
                                 <span>View Employees</span>
@@ -589,38 +622,42 @@
                         <button @click="open = !open" 
                                 x-show="!sidebarCollapsed"
                                 type="button"
-                                class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all duration-150 cursor-pointer {{ $staffAttActive ? 'text-slate-900 font-bold bg-slate-100/70' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900' }}">
+                                class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all duration-150 cursor-pointer {{ $staffAttActive ? 'text-slate-900 font-bold bg-slate-100/70' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50/80 transition-all duration-150' }}">
                             <div class="flex items-center gap-3 min-w-0">
-                                <x-icon name="calendar-check" class="w-4 h-4 shrink-0 {{ $staffAttActive ? 'text-slate-900' : 'text-slate-500' }}" />
+                                <x-icon name="calendar-check" class="w-4 h-4 shrink-0 {{ $staffAttActive ? 'text-slate-900' : 'text-slate-400' }}" />
                                 <span class="truncate">Attendance Logs</span>
                             </div>
-                            <x-icon name="chevron-down" class="w-3.5 h-3.5 text-slate-400 transition-transform duration-200" ::class="open ? 'rotate-180 text-slate-700' : ''" />
+                            <svg class="w-3.5 h-3.5 transition-transform duration-200 shrink-0 pointer-events-none" 
+                                 :class="open ? 'rotate-180 text-slate-700' : 'text-slate-400'" 
+                                 viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="m6 9 6 6 6-6"/>
+                            </svg>
                         </button>
-                        <div x-show="open && !sidebarCollapsed" x-collapse class="relative ml-5 pl-3.5 my-1 space-y-1 border-l-2 border-slate-200">
-                            <a href="{{ route('staff.attendance.index') }}" class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('staff.attendance.index') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">
+                        <div x-show="open && !sidebarCollapsed" x-collapse class="relative ml-5 pl-3.5 my-1 space-y-1 border-l-2 border-slate-200/90">
+                            <a href="{{ route('staff.attendance.index') }}" class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('staff.attendance.index') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50 transition-all duration-150' }}">
                                 All Attendance
                             </a>
-                            <a href="{{ route('staff.attendance.dayShift') }}" class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('staff.attendance.dayShift') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">
+                            <a href="{{ route('staff.attendance.dayShift') }}" class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('staff.attendance.dayShift') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50 transition-all duration-150' }}">
                                 Day Shift Logs
                             </a>
-                            <a href="{{ route('staff.attendance.nightShift') }}" class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('staff.attendance.nightShift') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">
+                            <a href="{{ route('staff.attendance.nightShift') }}" class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('staff.attendance.nightShift') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50 transition-all duration-150' }}">
                                 Night Shift Logs
                             </a>
                         </div>
-                        <button x-show="sidebarCollapsed" type="button" class="w-10 h-10 mx-auto rounded-xl flex items-center justify-center transition-all duration-150 cursor-pointer {{ $staffAttActive ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900' }}" x-cloak>
+                        <a href="{{ route('staff.attendance.index') }}" x-show="sidebarCollapsed" title="All Attendance" class="w-10 h-10 mx-auto rounded-xl flex items-center justify-center transition-all duration-150 cursor-pointer {{ $staffAttActive ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:bg-slate-100/80 hover:text-slate-900' }}" x-cloak>
                             <x-icon name="calendar-check" class="w-4 h-4 shrink-0" />
-                        </button>
-                        <div x-show="sidebarCollapsed" class="absolute left-full ml-3 top-0 hidden group-hover:block z-50 min-w-[190px] pointer-events-auto" x-cloak>
-                            <div class="relative bg-slate-900 text-white text-xs rounded-2xl shadow-2xl p-2 space-y-1 border border-slate-800">
-                                <div class="absolute -left-1 top-4 w-2 h-2 bg-slate-900 rotate-45 border-l border-b border-slate-800"></div>
-                                <p class="px-2.5 py-1 text-[10px] font-black uppercase text-slate-400 tracking-wider border-b border-slate-800">Attendance Logs</p>
-                                <a href="{{ route('staff.attendance.index') }}" class="block px-2.5 py-1.5 rounded-lg text-xs {{ request()->routeIs('staff.attendance.index') ? 'bg-slate-800 text-white font-bold' : 'text-slate-300 hover:text-white hover:bg-slate-800' }} transition-colors">
+                        </a>
+                        <div x-show="sidebarCollapsed" class="absolute left-full top-0 pl-2.5 hidden group-hover:block z-50 min-w-[200px] pointer-events-auto" x-cloak>
+                            <div class="relative bg-white text-slate-800 text-xs rounded-2xl shadow-2xl p-2 space-y-1 border border-slate-200/90">
+                                <div class="absolute -left-1 top-4 w-2 h-2 bg-white rotate-45 border-l border-b border-slate-200/90"></div>
+                                <p class="px-2.5 py-1 text-[10px] font-black uppercase text-slate-400 tracking-wider border-b border-slate-100">Attendance Logs</p>
+                                <a href="{{ route('staff.attendance.index') }}" class="block px-2.5 py-1.5 rounded-lg text-xs {{ request()->routeIs('staff.attendance.index') ? 'bg-slate-100 text-slate-900 font-bold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50' }} transition-colors">
                                     All Attendance
                                 </a>
-                                <a href="{{ route('staff.attendance.dayShift') }}" class="block px-2.5 py-1.5 rounded-lg text-xs {{ request()->routeIs('staff.attendance.dayShift') ? 'bg-slate-800 text-white font-bold' : 'text-slate-300 hover:text-white hover:bg-slate-800' }} transition-colors">
+                                <a href="{{ route('staff.attendance.dayShift') }}" class="block px-2.5 py-1.5 rounded-lg text-xs {{ request()->routeIs('staff.attendance.dayShift') ? 'bg-slate-100 text-slate-900 font-bold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50' }} transition-colors">
                                     Day Shift Logs
                                 </a>
-                                <a href="{{ route('staff.attendance.nightShift') }}" class="block px-2.5 py-1.5 rounded-lg text-xs {{ request()->routeIs('staff.attendance.nightShift') ? 'bg-slate-800 text-white font-bold' : 'text-slate-300 hover:text-white hover:bg-slate-800' }} transition-colors">
+                                <a href="{{ route('staff.attendance.nightShift') }}" class="block px-2.5 py-1.5 rounded-lg text-xs {{ request()->routeIs('staff.attendance.nightShift') ? 'bg-slate-100 text-slate-900 font-bold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50' }} transition-colors">
                                     Night Shift Logs
                                 </a>
                             </div>
@@ -633,7 +670,7 @@
                     <p x-show="!sidebarCollapsed" class="px-3 text-[10px] font-black uppercase tracking-wider text-slate-400 mt-4 mb-1.5">
                         OPERATIONS
                     </p>
-                    <div x-show="sidebarCollapsed" class="w-6 h-px bg-slate-200 mx-auto my-2" x-cloak></div>
+                    <div x-show="sidebarCollapsed" class="w-6 h-px bg-slate-800 mx-auto my-2" x-cloak></div>
 
                     <!-- Workforce Activity Tree -->
                     @php $staffOpsActive = request()->routeIs('staff.leave.*') || request()->routeIs('staff.overtime.*') || request()->routeIs('staff.extra-work.*'); @endphp
@@ -641,38 +678,42 @@
                         <button @click="open = !open" 
                                 x-show="!sidebarCollapsed"
                                 type="button"
-                                class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all duration-150 cursor-pointer {{ $staffOpsActive ? 'text-slate-900 font-bold bg-slate-100/70' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900' }}">
+                                class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all duration-150 cursor-pointer {{ $staffOpsActive ? 'text-slate-900 font-bold bg-slate-100/70' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50/80 transition-all duration-150' }}">
                             <div class="flex items-center gap-3 min-w-0">
-                                <x-icon name="calendar-days" class="w-4 h-4 shrink-0 {{ $staffOpsActive ? 'text-slate-900' : 'text-slate-500' }}" />
+                                <x-icon name="calendar-days" class="w-4 h-4 shrink-0 {{ $staffOpsActive ? 'text-slate-900' : 'text-slate-400' }}" />
                                 <span class="truncate">Workforce Activity</span>
                             </div>
-                            <x-icon name="chevron-down" class="w-3.5 h-3.5 text-slate-400 transition-transform duration-200" ::class="open ? 'rotate-180 text-slate-700' : ''" />
+                            <svg class="w-3.5 h-3.5 transition-transform duration-200 shrink-0 pointer-events-none" 
+                                 :class="open ? 'rotate-180 text-slate-700' : 'text-slate-400'" 
+                                 viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="m6 9 6 6 6-6"/>
+                            </svg>
                         </button>
-                        <div x-show="open && !sidebarCollapsed" x-collapse class="relative ml-5 pl-3.5 my-1 space-y-1 border-l-2 border-slate-200">
-                            <a href="{{ route('staff.leave.index') }}" class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('staff.leave.*') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">
+                        <div x-show="open && !sidebarCollapsed" x-collapse class="relative ml-5 pl-3.5 my-1 space-y-1 border-l-2 border-slate-200/90">
+                            <a href="{{ route('staff.leave.index') }}" class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('staff.leave.*') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50 transition-all duration-150' }}">
                                 Leave Records
                             </a>
-                            <a href="{{ route('staff.overtime.index') }}" class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('staff.overtime.*') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">
+                            <a href="{{ route('staff.overtime.index') }}" class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('staff.overtime.*') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50 transition-all duration-150' }}">
                                 Overtime Ledger
                             </a>
-                            <a href="{{ route('staff.extra-work.index') }}" class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('staff.extra-work.*') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">
+                            <a href="{{ route('staff.extra-work.index') }}" class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('staff.extra-work.*') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50 transition-all duration-150' }}">
                                 Remote & Extra Work
                             </a>
                         </div>
-                        <button x-show="sidebarCollapsed" type="button" class="w-10 h-10 mx-auto rounded-xl flex items-center justify-center transition-all duration-150 cursor-pointer {{ $staffOpsActive ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900' }}" x-cloak>
+                        <a href="{{ route('staff.leave.index') }}" x-show="sidebarCollapsed" title="Leave Records" class="w-10 h-10 mx-auto rounded-xl flex items-center justify-center transition-all duration-150 cursor-pointer {{ $staffOpsActive ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:bg-slate-100/80 hover:text-slate-900' }}" x-cloak>
                             <x-icon name="calendar-days" class="w-4 h-4 shrink-0" />
-                        </button>
-                        <div x-show="sidebarCollapsed" class="absolute left-full ml-3 top-0 hidden group-hover:block z-50 min-w-[190px] pointer-events-auto" x-cloak>
-                            <div class="relative bg-slate-900 text-white text-xs rounded-2xl shadow-2xl p-2 space-y-1 border border-slate-800">
-                                <div class="absolute -left-1 top-4 w-2 h-2 bg-slate-900 rotate-45 border-l border-b border-slate-800"></div>
-                                <p class="px-2.5 py-1 text-[10px] font-black uppercase text-slate-400 tracking-wider border-b border-slate-800">Activity Logs</p>
-                                <a href="{{ route('staff.leave.index') }}" class="block px-2.5 py-1.5 rounded-lg text-xs {{ request()->routeIs('staff.leave.*') ? 'bg-slate-800 text-white font-bold' : 'text-slate-300 hover:text-white hover:bg-slate-800' }} transition-colors">
+                        </a>
+                        <div x-show="sidebarCollapsed" class="absolute left-full top-0 pl-2.5 hidden group-hover:block z-50 min-w-[200px] pointer-events-auto" x-cloak>
+                            <div class="relative bg-white text-slate-800 text-xs rounded-2xl shadow-2xl p-2 space-y-1 border border-slate-200/90">
+                                <div class="absolute -left-1 top-4 w-2 h-2 bg-white rotate-45 border-l border-b border-slate-200/90"></div>
+                                <p class="px-2.5 py-1 text-[10px] font-black uppercase text-slate-400 tracking-wider border-b border-slate-100">Activity Logs</p>
+                                <a href="{{ route('staff.leave.index') }}" class="block px-2.5 py-1.5 rounded-lg text-xs {{ request()->routeIs('staff.leave.*') ? 'bg-slate-100 text-slate-900 font-bold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50' }} transition-colors">
                                     Leave Records
                                 </a>
-                                <a href="{{ route('staff.overtime.index') }}" class="block px-2.5 py-1.5 rounded-lg text-xs {{ request()->routeIs('staff.overtime.*') ? 'bg-slate-800 text-white font-bold' : 'text-slate-300 hover:text-white hover:bg-slate-800' }} transition-colors">
+                                <a href="{{ route('staff.overtime.index') }}" class="block px-2.5 py-1.5 rounded-lg text-xs {{ request()->routeIs('staff.overtime.*') ? 'bg-slate-100 text-slate-900 font-bold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50' }} transition-colors">
                                     Overtime Ledger
                                 </a>
-                                <a href="{{ route('staff.extra-work.index') }}" class="block px-2.5 py-1.5 rounded-lg text-xs {{ request()->routeIs('staff.extra-work.*') ? 'bg-slate-800 text-white font-bold' : 'text-slate-300 hover:text-white hover:bg-slate-800' }} transition-colors">
+                                <a href="{{ route('staff.extra-work.index') }}" class="block px-2.5 py-1.5 rounded-lg text-xs {{ request()->routeIs('staff.extra-work.*') ? 'bg-slate-100 text-slate-900 font-bold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50' }} transition-colors">
                                     Remote & Extra Work
                                 </a>
                             </div>
@@ -685,32 +726,36 @@
                         <button @click="open = !open" 
                                 x-show="!sidebarCollapsed"
                                 type="button"
-                                class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all duration-150 cursor-pointer {{ $staffRepActive ? 'text-slate-900 font-bold bg-slate-100/70' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900' }}">
+                                class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all duration-150 cursor-pointer {{ $staffRepActive ? 'text-slate-900 font-bold bg-slate-100/70' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50/80 transition-all duration-150' }}">
                             <div class="flex items-center gap-3 min-w-0">
-                                <x-icon name="clipboard-list" class="w-4 h-4 shrink-0 {{ $staffRepActive ? 'text-slate-900' : 'text-slate-500' }}" />
+                                <x-icon name="clipboard-list" class="w-4 h-4 shrink-0 {{ $staffRepActive ? 'text-slate-900' : 'text-slate-400' }}" />
                                 <span class="truncate">Reports</span>
                             </div>
-                            <x-icon name="chevron-down" class="w-3.5 h-3.5 text-slate-400 transition-transform duration-200" ::class="open ? 'rotate-180 text-slate-700' : ''" />
+                            <svg class="w-3.5 h-3.5 transition-transform duration-200 shrink-0 pointer-events-none" 
+                                 :class="open ? 'rotate-180 text-slate-700' : 'text-slate-400'" 
+                                 viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="m6 9 6 6 6-6"/>
+                            </svg>
                         </button>
-                        <div x-show="open && !sidebarCollapsed" x-collapse class="relative ml-5 pl-3.5 my-1 space-y-1 border-l-2 border-slate-200">
-                            <a href="{{ route('staff.reports.monthly') }}" class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('staff.reports.monthly*') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">
+                        <div x-show="open && !sidebarCollapsed" x-collapse class="relative ml-5 pl-3.5 my-1 space-y-1 border-l-2 border-slate-200/90">
+                            <a href="{{ route('staff.reports.monthly') }}" class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('staff.reports.monthly*') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50 transition-all duration-150' }}">
                                 Monthly Summary
                             </a>
-                            <a href="{{ route('staff.reports.index') }}" class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('staff.reports.index') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">
+                            <a href="{{ route('staff.reports.index') }}" class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('staff.reports.index') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50 transition-all duration-150' }}">
                                 Exportable Reports
                             </a>
                         </div>
-                        <button x-show="sidebarCollapsed" type="button" class="w-10 h-10 mx-auto rounded-xl flex items-center justify-center transition-all duration-150 cursor-pointer {{ $staffRepActive ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900' }}" x-cloak>
+                        <a href="{{ route('staff.reports.monthly') }}" x-show="sidebarCollapsed" title="Monthly Summary" class="w-10 h-10 mx-auto rounded-xl flex items-center justify-center transition-all duration-150 cursor-pointer {{ $staffRepActive ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:bg-slate-100/80 hover:text-slate-900' }}" x-cloak>
                             <x-icon name="clipboard-list" class="w-4 h-4 shrink-0" />
-                        </button>
-                        <div x-show="sidebarCollapsed" class="absolute left-full ml-3 top-0 hidden group-hover:block z-50 min-w-[190px] pointer-events-auto" x-cloak>
-                            <div class="relative bg-slate-900 text-white text-xs rounded-2xl shadow-2xl p-2 space-y-1 border border-slate-800">
-                                <div class="absolute -left-1 top-4 w-2 h-2 bg-slate-900 rotate-45 border-l border-b border-slate-800"></div>
-                                <p class="px-2.5 py-1 text-[10px] font-black uppercase text-slate-400 tracking-wider border-b border-slate-800">Reports</p>
-                                <a href="{{ route('staff.reports.monthly') }}" class="block px-2.5 py-1.5 rounded-lg text-xs {{ request()->routeIs('staff.reports.monthly*') ? 'bg-slate-800 text-white font-bold' : 'text-slate-300 hover:text-white hover:bg-slate-800' }} transition-colors">
+                        </a>
+                        <div x-show="sidebarCollapsed" class="absolute left-full top-0 pl-2.5 hidden group-hover:block z-50 min-w-[200px] pointer-events-auto" x-cloak>
+                            <div class="relative bg-white text-slate-800 text-xs rounded-2xl shadow-2xl p-2 space-y-1 border border-slate-200/90">
+                                <div class="absolute -left-1 top-4 w-2 h-2 bg-white rotate-45 border-l border-b border-slate-200/90"></div>
+                                <p class="px-2.5 py-1 text-[10px] font-black uppercase text-slate-400 tracking-wider border-b border-slate-100">Reports</p>
+                                <a href="{{ route('staff.reports.monthly') }}" class="block px-2.5 py-1.5 rounded-lg text-xs {{ request()->routeIs('staff.reports.monthly*') ? 'bg-slate-100 text-slate-900 font-bold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50' }} transition-colors">
                                     Monthly Summary
                                 </a>
-                                <a href="{{ route('staff.reports.index') }}" class="block px-2.5 py-1.5 rounded-lg text-xs {{ request()->routeIs('staff.reports.index') ? 'bg-slate-800 text-white font-bold' : 'text-slate-300 hover:text-white hover:bg-slate-800' }} transition-colors">
+                                <a href="{{ route('staff.reports.index') }}" class="block px-2.5 py-1.5 rounded-lg text-xs {{ request()->routeIs('staff.reports.index') ? 'bg-slate-100 text-slate-900 font-bold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50' }} transition-colors">
                                     Exportable Reports
                                 </a>
                             </div>
@@ -723,45 +768,49 @@
                     <p x-show="!sidebarCollapsed" class="px-3 text-[10px] font-black uppercase tracking-wider text-slate-400 mt-4 mb-1.5">
                         PROJECT MONITORING
                     </p>
-                    <div x-show="sidebarCollapsed" class="w-6 h-px bg-slate-200 mx-auto my-2" x-cloak></div>
+                    <div x-show="sidebarCollapsed" class="w-6 h-px bg-slate-800 mx-auto my-2" x-cloak></div>
 
                     @php $staffTaskActive = request()->routeIs('tasktracker.*'); @endphp
                     <div x-data="{ open: {{ $staffTaskActive ? 'true' : 'false' }} }" class="relative group">
                         <button @click="open = !open" 
                                 x-show="!sidebarCollapsed"
                                 type="button"
-                                class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all duration-150 cursor-pointer {{ $staffTaskActive ? 'text-slate-900 font-bold bg-slate-100/70' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900' }}">
+                                class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all duration-150 cursor-pointer {{ $staffTaskActive ? 'text-slate-900 font-bold bg-slate-100/70' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50/80 transition-all duration-150' }}">
                             <div class="flex items-center gap-3 min-w-0">
-                                <x-icon name="kanban" class="w-4 h-4 shrink-0 {{ $staffTaskActive ? 'text-slate-900' : 'text-slate-500' }}" />
+                                <x-icon name="kanban" class="w-4 h-4 shrink-0 {{ $staffTaskActive ? 'text-slate-900' : 'text-slate-400' }}" />
                                 <span class="truncate">Task Monitoring</span>
                             </div>
-                            <x-icon name="chevron-down" class="w-3.5 h-3.5 text-slate-400 transition-transform duration-200" ::class="open ? 'rotate-180 text-slate-700' : ''" />
+                            <svg class="w-3.5 h-3.5 transition-transform duration-200 shrink-0 pointer-events-none" 
+                                 :class="open ? 'rotate-180 text-slate-700' : 'text-slate-400'" 
+                                 viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="m6 9 6 6 6-6"/>
+                            </svg>
                         </button>
-                        <div x-show="open && !sidebarCollapsed" x-collapse class="relative ml-5 pl-3.5 my-1 space-y-1 border-l-2 border-slate-200">
-                            <a href="{{ route('tasktracker.dashboard') }}" class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('tasktracker.dashboard') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">
+                        <div x-show="open && !sidebarCollapsed" x-collapse class="relative ml-5 pl-3.5 my-1 space-y-1 border-l-2 border-slate-200/90">
+                            <a href="{{ route('tasktracker.dashboard') }}" class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('tasktracker.dashboard') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50 transition-all duration-150' }}">
                                 Task Dashboard
                             </a>
-                            <a href="{{ route('tasktracker.projects.index') }}" class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('tasktracker.projects.*') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">
+                            <a href="{{ route('tasktracker.projects.index') }}" class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('tasktracker.projects.*') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50 transition-all duration-150' }}">
                                 Projects
                             </a>
-                            <a href="{{ route('tasktracker.workload') }}" class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('tasktracker.workload') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">
+                            <a href="{{ route('tasktracker.workload') }}" class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('tasktracker.workload') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50 transition-all duration-150' }}">
                                 Team Workload
                             </a>
                         </div>
-                        <button x-show="sidebarCollapsed" type="button" class="w-10 h-10 mx-auto rounded-xl flex items-center justify-center transition-all duration-150 cursor-pointer {{ $staffTaskActive ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900' }}" x-cloak>
+                        <a href="{{ route('tasktracker.dashboard') }}" x-show="sidebarCollapsed" title="Task Dashboard" class="w-10 h-10 mx-auto rounded-xl flex items-center justify-center transition-all duration-150 cursor-pointer {{ $staffTaskActive ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:bg-slate-100/80 hover:text-slate-900' }}" x-cloak>
                             <x-icon name="kanban" class="w-4 h-4 shrink-0" />
-                        </button>
-                        <div x-show="sidebarCollapsed" class="absolute left-full ml-3 top-0 hidden group-hover:block z-50 min-w-[190px] pointer-events-auto" x-cloak>
-                            <div class="relative bg-slate-900 text-white text-xs rounded-2xl shadow-2xl p-2 space-y-1 border border-slate-800">
-                                <div class="absolute -left-1 top-4 w-2 h-2 bg-slate-900 rotate-45 border-l border-b border-slate-800"></div>
-                                <p class="px-2.5 py-1 text-[10px] font-black uppercase text-slate-400 tracking-wider border-b border-slate-800">Task Monitoring</p>
-                                <a href="{{ route('tasktracker.dashboard') }}" class="block px-2.5 py-1.5 rounded-lg text-xs {{ request()->routeIs('tasktracker.dashboard') ? 'bg-slate-800 text-white font-bold' : 'text-slate-300 hover:text-white hover:bg-slate-800' }} transition-colors">
+                        </a>
+                        <div x-show="sidebarCollapsed" class="absolute left-full top-0 pl-2.5 hidden group-hover:block z-50 min-w-[200px] pointer-events-auto" x-cloak>
+                            <div class="relative bg-white text-slate-800 text-xs rounded-2xl shadow-2xl p-2 space-y-1 border border-slate-200/90">
+                                <div class="absolute -left-1 top-4 w-2 h-2 bg-white rotate-45 border-l border-b border-slate-200/90"></div>
+                                <p class="px-2.5 py-1 text-[10px] font-black uppercase text-slate-400 tracking-wider border-b border-slate-100">Task Monitoring</p>
+                                <a href="{{ route('tasktracker.dashboard') }}" class="block px-2.5 py-1.5 rounded-lg text-xs {{ request()->routeIs('tasktracker.dashboard') ? 'bg-slate-100 text-slate-900 font-bold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50' }} transition-colors">
                                     Task Dashboard
                                 </a>
-                                <a href="{{ route('tasktracker.projects.index') }}" class="block px-2.5 py-1.5 rounded-lg text-xs {{ request()->routeIs('tasktracker.projects.*') ? 'bg-slate-800 text-white font-bold' : 'text-slate-300 hover:text-white hover:bg-slate-800' }} transition-colors">
+                                <a href="{{ route('tasktracker.projects.index') }}" class="block px-2.5 py-1.5 rounded-lg text-xs {{ request()->routeIs('tasktracker.projects.*') ? 'bg-slate-100 text-slate-900 font-bold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50' }} transition-colors">
                                     Projects
                                 </a>
-                                <a href="{{ route('tasktracker.workload') }}" class="block px-2.5 py-1.5 rounded-lg text-xs {{ request()->routeIs('tasktracker.workload') ? 'bg-slate-800 text-white font-bold' : 'text-slate-300 hover:text-white hover:bg-slate-800' }} transition-colors">
+                                <a href="{{ route('tasktracker.workload') }}" class="block px-2.5 py-1.5 rounded-lg text-xs {{ request()->routeIs('tasktracker.workload') ? 'bg-slate-100 text-slate-900 font-bold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50' }} transition-colors">
                                     Team Workload
                                 </a>
                             </div>
@@ -775,17 +824,17 @@
                     <p x-show="!sidebarCollapsed" class="px-3 text-[10px] font-black uppercase tracking-wider text-slate-400 mb-1.5">
                         MAIN
                     </p>
-                    <div x-show="sidebarCollapsed" class="w-6 h-px bg-slate-200 mx-auto my-2" x-cloak></div>
+                    <p x-show="sidebarCollapsed" class="text-[8px] font-black uppercase tracking-widest text-slate-500 text-center my-2 select-none" x-cloak>MAIN</p>
 
                     <!-- My Dashboard -->
                     <div class="relative group">
                         <a href="{{ route('employee.dashboard') }}" 
-                           class="flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition-all duration-150 {{ request()->routeIs('employee.dashboard') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900' }}"
+                           class="flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition-all duration-150 {{ request()->routeIs('employee.dashboard') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50/80 transition-all duration-150' }}"
                            :class="sidebarCollapsed ? 'justify-center px-0 h-10 w-10 mx-auto' : ''">
-                            <x-icon name="layout-dashboard" class="w-4 h-4 shrink-0 {{ request()->routeIs('employee.dashboard') ? 'text-slate-900' : 'text-slate-500 group-hover:text-slate-900' }}" />
+                            <x-icon name="layout-dashboard" class="w-4 h-4 shrink-0 {{ request()->routeIs('employee.dashboard') ? 'text-slate-900' : 'text-slate-400 group-hover:text-slate-800' }}" />
                             <span x-show="!sidebarCollapsed" class="truncate">My Dashboard</span>
                         </a>
-                        <div x-show="sidebarCollapsed" class="absolute left-full ml-3 top-1/2 -translate-y-1/2 hidden group-hover:flex items-center z-50 pointer-events-none" x-cloak>
+                        <div x-show="sidebarCollapsed" class="absolute left-full top-1/2 -translate-y-1/2 pl-2.5 hidden group-hover:flex items-center z-50 pointer-events-none" x-cloak>
                             <div class="relative bg-slate-900 text-white text-xs font-semibold px-3 py-1.5 rounded-xl shadow-xl whitespace-nowrap flex items-center gap-1.5">
                                 <div class="absolute -left-1 top-1/2 -translate-y-1/2 w-2 h-2 bg-slate-900 rotate-45"></div>
                                 <span>My Dashboard</span>
@@ -799,38 +848,42 @@
                         <button @click="open = !open" 
                                 x-show="!sidebarCollapsed"
                                 type="button"
-                                class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all duration-150 cursor-pointer {{ $empAttActive ? 'text-slate-900 font-bold bg-slate-100/70' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900' }}">
+                                class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all duration-150 cursor-pointer {{ $empAttActive ? 'text-slate-900 font-bold bg-slate-100/70' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50/80 transition-all duration-150' }}">
                             <div class="flex items-center gap-3 min-w-0">
-                                <x-icon name="calendar-check" class="w-4 h-4 shrink-0 {{ $empAttActive ? 'text-slate-900' : 'text-slate-500' }}" />
+                                <x-icon name="calendar-check" class="w-4 h-4 shrink-0 {{ $empAttActive ? 'text-slate-900' : 'text-slate-400' }}" />
                                 <span class="truncate">Attendance & Work</span>
                             </div>
-                            <x-icon name="chevron-down" class="w-3.5 h-3.5 text-slate-400 transition-transform duration-200" ::class="open ? 'rotate-180 text-slate-700' : ''" />
+                            <svg class="w-3.5 h-3.5 transition-transform duration-200 shrink-0 pointer-events-none" 
+                                 :class="open ? 'rotate-180 text-slate-700' : 'text-slate-400'" 
+                                 viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="m6 9 6 6 6-6"/>
+                            </svg>
                         </button>
-                        <div x-show="open && !sidebarCollapsed" x-collapse class="relative ml-5 pl-3.5 my-1 space-y-1 border-l-2 border-slate-200">
-                            <a href="{{ route('employee.attendance.monthlySummary') }}" class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('employee.attendance.monthlySummary*') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">
+                        <div x-show="open && !sidebarCollapsed" x-collapse class="relative ml-5 pl-3.5 my-1 space-y-1 border-l-2 border-slate-200/90">
+                            <a href="{{ route('employee.attendance.monthlySummary') }}" class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('employee.attendance.monthlySummary*') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50 transition-all duration-150' }}">
                                 Monthly Summary
                             </a>
-                            <a href="{{ route('employee.attendance.index') }}" class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('employee.attendance.index') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">
+                            <a href="{{ route('employee.attendance.index') }}" class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('employee.attendance.index') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50 transition-all duration-150' }}">
                                 Attendance History
                             </a>
-                            <a href="{{ route('employee.extra-work.index') }}" class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('employee.extra-work.*') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">
+                            <a href="{{ route('employee.extra-work.index') }}" class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('employee.extra-work.*') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50 transition-all duration-150' }}">
                                 Remote & Extra Work
                             </a>
                         </div>
-                        <button x-show="sidebarCollapsed" type="button" class="w-10 h-10 mx-auto rounded-xl flex items-center justify-center transition-all duration-150 cursor-pointer {{ $empAttActive ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900' }}" x-cloak>
+                        <a href="{{ route('employee.attendance.monthlySummary') }}" x-show="sidebarCollapsed" title="Monthly Summary" class="w-10 h-10 mx-auto rounded-xl flex items-center justify-center transition-all duration-150 cursor-pointer {{ $empAttActive ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:bg-slate-100/80 hover:text-slate-900' }}" x-cloak>
                             <x-icon name="calendar-check" class="w-4 h-4 shrink-0" />
-                        </button>
-                        <div x-show="sidebarCollapsed" class="absolute left-full ml-3 top-0 hidden group-hover:block z-50 min-w-[190px] pointer-events-auto" x-cloak>
-                            <div class="relative bg-slate-900 text-white text-xs rounded-2xl shadow-2xl p-2 space-y-1 border border-slate-800">
-                                <div class="absolute -left-1 top-4 w-2 h-2 bg-slate-900 rotate-45 border-l border-b border-slate-800"></div>
-                                <p class="px-2.5 py-1 text-[10px] font-black uppercase text-slate-400 tracking-wider border-b border-slate-800">Attendance & Work</p>
-                                <a href="{{ route('employee.attendance.monthlySummary') }}" class="block px-2.5 py-1.5 rounded-lg text-xs {{ request()->routeIs('employee.attendance.monthlySummary*') ? 'bg-slate-800 text-white font-bold' : 'text-slate-300 hover:text-white hover:bg-slate-800' }} transition-colors">
+                        </a>
+                        <div x-show="sidebarCollapsed" class="absolute left-full top-0 pl-2.5 hidden group-hover:block z-50 min-w-[200px] pointer-events-auto" x-cloak>
+                            <div class="relative bg-white text-slate-800 text-xs rounded-2xl shadow-2xl p-2 space-y-1 border border-slate-200/90">
+                                <div class="absolute -left-1 top-4 w-2 h-2 bg-white rotate-45 border-l border-b border-slate-200/90"></div>
+                                <p class="px-2.5 py-1 text-[10px] font-black uppercase text-slate-400 tracking-wider border-b border-slate-100">Attendance & Work</p>
+                                <a href="{{ route('employee.attendance.monthlySummary') }}" class="block px-2.5 py-1.5 rounded-lg text-xs {{ request()->routeIs('employee.attendance.monthlySummary*') ? 'bg-slate-100 text-slate-900 font-bold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50' }} transition-colors">
                                     Monthly Summary
                                 </a>
-                                <a href="{{ route('employee.attendance.index') }}" class="block px-2.5 py-1.5 rounded-lg text-xs {{ request()->routeIs('employee.attendance.index') ? 'bg-slate-800 text-white font-bold' : 'text-slate-300 hover:text-white hover:bg-slate-800' }} transition-colors">
+                                <a href="{{ route('employee.attendance.index') }}" class="block px-2.5 py-1.5 rounded-lg text-xs {{ request()->routeIs('employee.attendance.index') ? 'bg-slate-100 text-slate-900 font-bold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50' }} transition-colors">
                                     Attendance History
                                 </a>
-                                <a href="{{ route('employee.extra-work.index') }}" class="block px-2.5 py-1.5 rounded-lg text-xs {{ request()->routeIs('employee.extra-work.*') ? 'bg-slate-800 text-white font-bold' : 'text-slate-300 hover:text-white hover:bg-slate-800' }} transition-colors">
+                                <a href="{{ route('employee.extra-work.index') }}" class="block px-2.5 py-1.5 rounded-lg text-xs {{ request()->routeIs('employee.extra-work.*') ? 'bg-slate-100 text-slate-900 font-bold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50' }} transition-colors">
                                     Remote & Extra Work
                                 </a>
                             </div>
@@ -843,16 +896,16 @@
                     <p x-show="!sidebarCollapsed" class="px-3 text-[10px] font-black uppercase tracking-wider text-slate-400 mt-4 mb-1.5">
                         LEAVES & QUOTAS
                     </p>
-                    <div x-show="sidebarCollapsed" class="w-6 h-px bg-slate-200 mx-auto my-2" x-cloak></div>
+                    <div x-show="sidebarCollapsed" class="w-6 h-px bg-slate-800 mx-auto my-2" x-cloak></div>
 
                     <div class="relative group">
                         <a href="{{ route('employee.leave.index') }}" 
-                           class="flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition-all duration-150 {{ request()->routeIs('employee.leave.*') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900' }}"
+                           class="flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition-all duration-150 {{ request()->routeIs('employee.leave.*') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50/80 transition-all duration-150' }}"
                            :class="sidebarCollapsed ? 'justify-center px-0 h-10 w-10 mx-auto' : ''">
-                            <x-icon name="calendar-days" class="w-4 h-4 shrink-0 {{ request()->routeIs('employee.leave.*') ? 'text-slate-900' : 'text-slate-500 group-hover:text-slate-900' }}" />
+                            <x-icon name="calendar-days" class="w-4 h-4 shrink-0 {{ request()->routeIs('employee.leave.*') ? 'text-slate-900' : 'text-slate-400 group-hover:text-slate-800' }}" />
                             <span x-show="!sidebarCollapsed" class="truncate">My Leaves & Quotas</span>
                         </a>
-                        <div x-show="sidebarCollapsed" class="absolute left-full ml-3 top-1/2 -translate-y-1/2 hidden group-hover:flex items-center z-50 pointer-events-none" x-cloak>
+                        <div x-show="sidebarCollapsed" class="absolute left-full top-1/2 -translate-y-1/2 pl-2.5 hidden group-hover:flex items-center z-50 pointer-events-none" x-cloak>
                             <div class="relative bg-slate-900 text-white text-xs font-semibold px-3 py-1.5 rounded-xl shadow-xl whitespace-nowrap flex items-center gap-1.5">
                                 <div class="absolute -left-1 top-1/2 -translate-y-1/2 w-2 h-2 bg-slate-900 rotate-45"></div>
                                 <span>My Leaves & Quotas</span>
@@ -866,67 +919,71 @@
                     <p x-show="!sidebarCollapsed" class="px-3 text-[10px] font-black uppercase tracking-wider text-slate-400 mt-4 mb-1.5">
                         TASKS & PROJECTS
                     </p>
-                    <div x-show="sidebarCollapsed" class="w-6 h-px bg-slate-200 mx-auto my-2" x-cloak></div>
+                    <div x-show="sidebarCollapsed" class="w-6 h-px bg-slate-800 mx-auto my-2" x-cloak></div>
 
                     @php $empTaskActive = request()->routeIs('tasktracker.*'); @endphp
                     <div x-data="{ open: {{ $empTaskActive ? 'true' : 'false' }} }" class="relative group">
                         <button @click="open = !open" 
                                 x-show="!sidebarCollapsed"
                                 type="button"
-                                class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all duration-150 cursor-pointer {{ $empTaskActive ? 'text-slate-900 font-bold bg-slate-100/70' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900' }}">
+                                class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all duration-150 cursor-pointer {{ $empTaskActive ? 'text-slate-900 font-bold bg-slate-100/70' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50/80 transition-all duration-150' }}">
                             <div class="flex items-center gap-3 min-w-0">
-                                <x-icon name="kanban" class="w-4 h-4 shrink-0 {{ $empTaskActive ? 'text-slate-900' : 'text-slate-500' }}" />
+                                <x-icon name="kanban" class="w-4 h-4 shrink-0 {{ $empTaskActive ? 'text-slate-900' : 'text-slate-400' }}" />
                                 <span class="truncate">Tasks & Board</span>
                             </div>
-                            <x-icon name="chevron-down" class="w-3.5 h-3.5 text-slate-400 transition-transform duration-200" ::class="open ? 'rotate-180 text-slate-700' : ''" />
+                            <svg class="w-3.5 h-3.5 transition-transform duration-200 shrink-0 pointer-events-none" 
+                                 :class="open ? 'rotate-180 text-slate-700' : 'text-slate-400'" 
+                                 viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="m6 9 6 6 6-6"/>
+                            </svg>
                         </button>
-                        <div x-show="open && !sidebarCollapsed" x-collapse class="relative ml-5 pl-3.5 my-1 space-y-1 border-l-2 border-slate-200">
-                            <a href="{{ route('tasktracker.dashboard') }}" class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('tasktracker.dashboard') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">
+                        <div x-show="open && !sidebarCollapsed" x-collapse class="relative ml-5 pl-3.5 my-1 space-y-1 border-l-2 border-slate-200/90">
+                            <a href="{{ route('tasktracker.dashboard') }}" class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('tasktracker.dashboard') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50 transition-all duration-150' }}">
                                 Task Overview
                             </a>
-                            <a href="{{ route('tasktracker.my-tasks') }}" class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('tasktracker.my-tasks*') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">
+                            <a href="{{ route('tasktracker.my-tasks') }}" class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('tasktracker.my-tasks*') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50 transition-all duration-150' }}">
                                 My Tasks & Board
                             </a>
-                            <a href="{{ route('tasktracker.my-projects') }}" class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('tasktracker.my-projects*') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">
+                            <a href="{{ route('tasktracker.my-projects') }}" class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('tasktracker.my-projects*') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50 transition-all duration-150' }}">
                                 My Projects
                             </a>
                             @if(auth()->user()->isProjectLeader())
-                                <a href="{{ route('tasktracker.workload') }}" class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('tasktracker.workload') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">
+                                <a href="{{ route('tasktracker.workload') }}" class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('tasktracker.workload') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50 transition-all duration-150' }}">
                                     Team Workload
                                 </a>
-                                <a href="{{ route('tasktracker.tasks.index') }}" class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('tasktracker.tasks.*') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">
+                                <a href="{{ route('tasktracker.tasks.index') }}" class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('tasktracker.tasks.*') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50 transition-all duration-150' }}">
                                     Project Tasks
                                 </a>
                             @endif
-                            <a href="{{ route('tasktracker.reports') }}" class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('tasktracker.reports*') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">
+                            <a href="{{ route('tasktracker.reports') }}" class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('tasktracker.reports*') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50 transition-all duration-150' }}">
                                 Task Reports
                             </a>
                         </div>
-                        <button x-show="sidebarCollapsed" type="button" class="w-10 h-10 mx-auto rounded-xl flex items-center justify-center transition-all duration-150 cursor-pointer {{ $empTaskActive ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900' }}" x-cloak>
+                        <a href="{{ route('tasktracker.dashboard') }}" x-show="sidebarCollapsed" title="Task Overview" class="w-10 h-10 mx-auto rounded-xl flex items-center justify-center transition-all duration-150 cursor-pointer {{ $empTaskActive ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:bg-slate-100/80 hover:text-slate-900' }}" x-cloak>
                             <x-icon name="kanban" class="w-4 h-4 shrink-0" />
-                        </button>
-                        <div x-show="sidebarCollapsed" class="absolute left-full ml-3 top-0 hidden group-hover:block z-50 min-w-[200px] pointer-events-auto" x-cloak>
-                            <div class="relative bg-slate-900 text-white text-xs rounded-2xl shadow-2xl p-2 space-y-1 border border-slate-800">
-                                <div class="absolute -left-1 top-4 w-2 h-2 bg-slate-900 rotate-45 border-l border-b border-slate-800"></div>
-                                <p class="px-2.5 py-1 text-[10px] font-black uppercase text-slate-400 tracking-wider border-b border-slate-800">Tasks & Projects</p>
-                                <a href="{{ route('tasktracker.dashboard') }}" class="block px-2.5 py-1.5 rounded-lg text-xs {{ request()->routeIs('tasktracker.dashboard') ? 'bg-slate-800 text-white font-bold' : 'text-slate-300 hover:text-white hover:bg-slate-800' }} transition-colors">
+                        </a>
+                        <div x-show="sidebarCollapsed" class="absolute left-full top-0 pl-2.5 hidden group-hover:block z-50 min-w-[200px] pointer-events-auto" x-cloak>
+                            <div class="relative bg-white text-slate-800 text-xs rounded-2xl shadow-2xl p-2 space-y-1 border border-slate-200/90">
+                                <div class="absolute -left-1 top-4 w-2 h-2 bg-white rotate-45 border-l border-b border-slate-200/90"></div>
+                                <p class="px-2.5 py-1 text-[10px] font-black uppercase text-slate-400 tracking-wider border-b border-slate-100">Tasks & Projects</p>
+                                <a href="{{ route('tasktracker.dashboard') }}" class="block px-2.5 py-1.5 rounded-lg text-xs {{ request()->routeIs('tasktracker.dashboard') ? 'bg-slate-100 text-slate-900 font-bold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50' }} transition-colors">
                                     Task Overview
                                 </a>
-                                <a href="{{ route('tasktracker.my-tasks') }}" class="block px-2.5 py-1.5 rounded-lg text-xs {{ request()->routeIs('tasktracker.my-tasks*') ? 'bg-slate-800 text-white font-bold' : 'text-slate-300 hover:text-white hover:bg-slate-800' }} transition-colors">
+                                <a href="{{ route('tasktracker.my-tasks') }}" class="block px-2.5 py-1.5 rounded-lg text-xs {{ request()->routeIs('tasktracker.my-tasks*') ? 'bg-slate-100 text-slate-900 font-bold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50' }} transition-colors">
                                     My Tasks & Board
                                 </a>
-                                <a href="{{ route('tasktracker.my-projects') }}" class="block px-2.5 py-1.5 rounded-lg text-xs {{ request()->routeIs('tasktracker.my-projects*') ? 'bg-slate-800 text-white font-bold' : 'text-slate-300 hover:text-white hover:bg-slate-800' }} transition-colors">
+                                <a href="{{ route('tasktracker.my-projects') }}" class="block px-2.5 py-1.5 rounded-lg text-xs {{ request()->routeIs('tasktracker.my-projects*') ? 'bg-slate-100 text-slate-900 font-bold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50' }} transition-colors">
                                     My Projects
                                 </a>
                                 @if(auth()->user()->isProjectLeader())
-                                    <a href="{{ route('tasktracker.workload') }}" class="block px-2.5 py-1.5 rounded-lg text-xs {{ request()->routeIs('tasktracker.workload') ? 'bg-slate-800 text-white font-bold' : 'text-slate-300 hover:text-white hover:bg-slate-800' }} transition-colors">
+                                    <a href="{{ route('tasktracker.workload') }}" class="block px-2.5 py-1.5 rounded-lg text-xs {{ request()->routeIs('tasktracker.workload') ? 'bg-slate-100 text-slate-900 font-bold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50' }} transition-colors">
                                         Team Workload
                                     </a>
-                                    <a href="{{ route('tasktracker.tasks.index') }}" class="block px-2.5 py-1.5 rounded-lg text-xs {{ request()->routeIs('tasktracker.tasks.*') ? 'bg-slate-800 text-white font-bold' : 'text-slate-300 hover:text-white hover:bg-slate-800' }} transition-colors">
+                                    <a href="{{ route('tasktracker.tasks.index') }}" class="block px-2.5 py-1.5 rounded-lg text-xs {{ request()->routeIs('tasktracker.tasks.*') ? 'bg-slate-100 text-slate-900 font-bold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50' }} transition-colors">
                                         Project Tasks
                                     </a>
                                 @endif
-                                <a href="{{ route('tasktracker.reports') }}" class="block px-2.5 py-1.5 rounded-lg text-xs {{ request()->routeIs('tasktracker.reports*') ? 'bg-slate-800 text-white font-bold' : 'text-slate-300 hover:text-white hover:bg-slate-800' }} transition-colors">
+                                <a href="{{ route('tasktracker.reports') }}" class="block px-2.5 py-1.5 rounded-lg text-xs {{ request()->routeIs('tasktracker.reports*') ? 'bg-slate-100 text-slate-900 font-bold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50' }} transition-colors">
                                     Task Reports
                                 </a>
                             </div>
@@ -939,16 +996,16 @@
                     <p x-show="!sidebarCollapsed" class="px-3 text-[10px] font-black uppercase tracking-wider text-slate-400 mt-4 mb-1.5">
                         SETTINGS
                     </p>
-                    <div x-show="sidebarCollapsed" class="w-6 h-px bg-slate-200 mx-auto my-2" x-cloak></div>
+                    <p x-show="sidebarCollapsed" class="text-[8px] font-black uppercase tracking-widest text-slate-500 text-center my-2 select-none" x-cloak>SET</p>
 
                     <div class="relative group">
                         <a href="{{ route('employee.profile.index') }}" 
-                           class="flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition-all duration-150 {{ request()->routeIs('employee.profile.*') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900' }}"
+                           class="flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition-all duration-150 {{ request()->routeIs('employee.profile.*') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50/80 transition-all duration-150' }}"
                            :class="sidebarCollapsed ? 'justify-center px-0 h-10 w-10 mx-auto' : ''">
-                            <x-icon name="user-round" class="w-4 h-4 shrink-0 {{ request()->routeIs('employee.profile.*') ? 'text-slate-900' : 'text-slate-500 group-hover:text-slate-900' }}" />
+                            <x-icon name="user-round" class="w-4 h-4 shrink-0 {{ request()->routeIs('employee.profile.*') ? 'text-slate-900' : 'text-slate-400 group-hover:text-slate-800' }}" />
                             <span x-show="!sidebarCollapsed" class="truncate">My Profile</span>
                         </a>
-                        <div x-show="sidebarCollapsed" class="absolute left-full ml-3 top-1/2 -translate-y-1/2 hidden group-hover:flex items-center z-50 pointer-events-none" x-cloak>
+                        <div x-show="sidebarCollapsed" class="absolute left-full top-1/2 -translate-y-1/2 pl-2.5 hidden group-hover:flex items-center z-50 pointer-events-none" x-cloak>
                             <div class="relative bg-slate-900 text-white text-xs font-semibold px-3 py-1.5 rounded-xl shadow-xl whitespace-nowrap flex items-center gap-1.5">
                                 <div class="absolute -left-1 top-1/2 -translate-y-1/2 w-2 h-2 bg-slate-900 rotate-45"></div>
                                 <span>My Profile</span>
@@ -964,13 +1021,13 @@
             <!-- Settings / Account Link -->
             <div class="relative group">
                 <a href="{{ route('profile.edit') }}" 
-                   class="flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition-all duration-150 text-slate-600 hover:bg-slate-100/80 hover:text-slate-900"
+                   class="flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition-all duration-150 text-slate-500 hover:bg-slate-100/80 hover:text-slate-900"
                    :class="sidebarCollapsed ? 'justify-center px-0 h-10 w-10 mx-auto' : ''"
                    title="Account & Profile">
-                    <x-icon name="user-round" class="w-4 h-4 shrink-0 text-slate-500 group-hover:text-slate-900" />
+                    <x-icon name="user-round" class="w-4 h-4 shrink-0 text-slate-400 group-hover:text-slate-700" />
                     <span x-show="!sidebarCollapsed" class="truncate">Account Profile</span>
                 </a>
-                <div x-show="sidebarCollapsed" class="absolute left-full ml-3 top-1/2 -translate-y-1/2 hidden group-hover:flex items-center z-50 pointer-events-none" x-cloak>
+                <div x-show="sidebarCollapsed" class="absolute left-full top-1/2 -translate-y-1/2 pl-2.5 hidden group-hover:flex items-center z-50 pointer-events-none" x-cloak>
                     <div class="relative bg-slate-900 text-white text-xs font-semibold px-3 py-1.5 rounded-xl shadow-xl whitespace-nowrap flex items-center gap-1.5">
                         <div class="absolute -left-1 top-1/2 -translate-y-1/2 w-2 h-2 bg-slate-900 rotate-45"></div>
                         <span>Account Profile</span>
@@ -983,14 +1040,14 @@
                 <form action="{{ route('logout') }}" method="POST">
                     @csrf
                     <button type="submit" 
-                            class="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 transition-all duration-150 cursor-pointer"
+                            class="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 hover:text-rose-700 transition-all duration-150 cursor-pointer"
                             :class="sidebarCollapsed ? 'justify-center px-0 h-10 w-10 mx-auto' : ''"
                             title="Sign Out">
                         <x-icon name="log-out" class="w-4 h-4 shrink-0 text-rose-500" />
                         <span x-show="!sidebarCollapsed" class="truncate font-bold">Sign Out</span>
                     </button>
                 </form>
-                <div x-show="sidebarCollapsed" class="absolute left-full ml-3 top-1/2 -translate-y-1/2 hidden group-hover:flex items-center z-50 pointer-events-none" x-cloak>
+                <div x-show="sidebarCollapsed" class="absolute left-full top-1/2 -translate-y-1/2 pl-2.5 hidden group-hover:flex items-center z-50 pointer-events-none" x-cloak>
                     <div class="relative bg-slate-900 text-white text-xs font-semibold px-3 py-1.5 rounded-xl shadow-xl whitespace-nowrap flex items-center gap-1.5">
                         <div class="absolute -left-1 top-1/2 -translate-y-1/2 w-2 h-2 bg-slate-900 rotate-45"></div>
                         <span>Sign Out</span>
