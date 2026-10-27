@@ -1,16 +1,20 @@
 <x-app-layout>
     <x-slot name="header">Edit Attendance Record</x-slot>
 
-    <div class="max-w-2xl mx-auto">
-        <div class="mb-6 flex items-center justify-between">
-            <div>
-                <h2 class="text-xl font-extrabold text-slate-900 tracking-tight">Edit Attendance: {{ $attendance->employee->full_name }}</h2>
-                <p class="text-xs text-slate-500">Shift Date: <span class="font-bold text-slate-800">{{ $attendance->attendance_date->format('M d, Y') }}</span> ({{ $attendance->employee->employee_id }})</p>
-            </div>
-            <a href="{{ route('admin.attendance.index') }}" class="text-xs font-semibold text-slate-600 hover:text-slate-900">&larr; Back to attendance</a>
-        </div>
-
-        <form action="{{ route('admin.attendance.update', $attendance) }}" method="POST" 
+    <div class="max-w-4xl mx-auto space-y-6">
+        <x-page-banner
+            title="Edit Attendance: {{ $attendance->employee->full_name }}"
+            subtitle="Shift Date: {{ $attendance->attendance_date->format('M d, Y') }} ({{ $attendance->employee->employee_id }})"
+            icon="calendar-check"
+            badge="Record Modification"
+        >
+            <x-slot:actions>
+                <a href="{{ route('admin.attendance.index') }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold backdrop-blur-md border border-white/25 transition-all">
+                    <span>&larr; Back to Records</span>
+                </a>
+            </x-slot:actions>
+        </x-page-banner>
+<form action="{{ route('admin.attendance.update', $attendance) }}" method="POST" 
               x-data="{
                   checkIn: '{{ old('check_in', $attendance->check_in ? $attendance->check_in->format('Y-m-d\TH:i') : '') }}',
                   status: '{{ old('status', $attendance->status) }}',

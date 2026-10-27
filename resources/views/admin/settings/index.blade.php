@@ -1,13 +1,14 @@
 <x-app-layout>
     <x-slot name="header">System & Organization Settings</x-slot>
 
-    <div class="max-w-3xl mx-auto">
-        <div class="mb-6">
-            <h2 class="text-xl font-black text-slate-900 tracking-tight font-display">Global Attendance & System Parameters</h2>
-            <p class="text-xs text-slate-500">Configure company metadata, attendance grace thresholds, and portal clock permissions</p>
-        </div>
-
-        <form action="{{ route('admin.settings.update') }}" method="POST" class="bg-white p-8 rounded-3xl border border-slate-200/90 shadow-sm space-y-6">
+    <div class="max-w-4xl mx-auto space-y-6">
+        <x-page-banner
+            title="Global Attendance & System Parameters"
+            subtitle="Configure company metadata, attendance grace thresholds, and portal clock permissions"
+            icon="settings"
+            badge="System Configuration"
+        />
+<form action="{{ route('admin.settings.update') }}" method="POST" class="bg-white p-8 rounded-3xl border border-slate-200/90 shadow-sm space-y-6">
             @csrf
 
             <!-- Company Profile -->

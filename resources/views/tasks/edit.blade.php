@@ -2,26 +2,19 @@
 
 @section('content')
 <div class="max-w-4xl mx-auto space-y-6">
-    <!-- Header -->
-    <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-between gap-4">
-        <div>
-            <div class="flex items-center gap-2 text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">
-                <a href="{{ route('tasktracker.tasks.show', $task) }}" class="hover:underline">{{ $task->task_code }}</a>
-                <span>&bull;</span>
-                <span class="text-[#E4262A] font-extrabold">EDIT TASK</span>
-            </div>
-            <h1 class="text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2.5">
-                <x-icon name="edit" class="w-6 h-6 text-[#E4262A]" />
-                <span>Edit Task: {{ $task->task_code }}</span>
-            </h1>
-        </div>
-
-        <a href="{{ route('tasktracker.tasks.show', $task) }}" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-all">
-            Cancel
-        </a>
-    </div>
-
-    @if($errors->any())
+        <x-page-banner
+        title="Edit Task: {{ $task->task_code }}"
+        subtitle="{{ $task->title }}"
+        icon="pencil"
+        badge="Task Tracker & Projects • EDIT TASK"
+    >
+        <x-slot:actions>
+            <a href="{{ route('tasktracker.tasks.show', $task) }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold backdrop-blur-md border border-white/25 transition-all">
+                <span>&larr; View Task</span>
+            </a>
+        </x-slot:actions>
+    </x-page-banner>
+@if($errors->any())
         <div class="p-4 bg-red-50 border border-red-200 rounded-xl text-red-700 text-xs font-medium space-y-1">
             <strong class="font-bold">Please correct the following errors:</strong>
             <ul class="list-disc list-inside">

@@ -21,51 +21,42 @@
 }">
 
     <!-- Top Action & View Switcher Bar -->
-    <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        <div>
-            <div class="flex items-center gap-2 text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">
-                <span>Personal Workspace</span>
-                <span>&bull;</span>
-                <span class="text-[#E4262A] font-extrabold">MY TASKS ACROSS PROJECTS</span>
+    <x-page-banner
+        title="My Tasks & Execution Board"
+        subtitle="Manage your assignments, move tasks across workflows, report obstacles, and track milestones."
+        icon="check-square"
+        badge="Personal Workspace • MY TASKS ACROSS PROJECTS"
+    >
+        <x-slot:actions>
+            <div class="flex items-center gap-1 bg-white/15 backdrop-blur-md p-1 rounded-xl border border-white/25">
+                <a href="{{ request()->fullUrlWithQuery(['view' => 'kanban']) }}" 
+                   class="px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1 transition-all {{ $viewMode === 'kanban' ? 'bg-white text-[#E4262A] shadow-xs font-black' : 'text-white/80 hover:text-white hover:bg-white/10' }}">
+                    <x-icon name="kanban" class="w-3 h-3" />
+                    <span>Kanban</span>
+                </a>
+                <a href="{{ request()->fullUrlWithQuery(['view' => 'list']) }}" 
+                   class="px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1 transition-all {{ $viewMode === 'list' ? 'bg-white text-[#E4262A] shadow-xs font-black' : 'text-white/80 hover:text-white hover:bg-white/10' }}">
+                    <x-icon name="list" class="w-3 h-3" />
+                    <span>List</span>
+                </a>
+                <a href="{{ request()->fullUrlWithQuery(['view' => 'calendar']) }}" 
+                   class="px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1 transition-all {{ $viewMode === 'calendar' ? 'bg-white text-[#E4262A] shadow-xs font-black' : 'text-white/80 hover:text-white hover:bg-white/10' }}">
+                    <x-icon name="calendar" class="w-3 h-3" />
+                    <span>Calendar</span>
+                </a>
+                <a href="{{ request()->fullUrlWithQuery(['view' => 'table']) }}" 
+                   class="px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1 transition-all {{ $viewMode === 'table' ? 'bg-white text-[#E4262A] shadow-xs font-black' : 'text-white/80 hover:text-white hover:bg-white/10' }}">
+                    <x-icon name="table" class="w-3 h-3" />
+                    <span>Table</span>
+                </a>
+                <a href="{{ request()->fullUrlWithQuery(['view' => 'project']) }}" 
+                   class="px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1 transition-all {{ $viewMode === 'project' ? 'bg-white text-[#E4262A] shadow-xs font-black' : 'text-white/80 hover:text-white hover:bg-white/10' }}">
+                    <x-icon name="folder-kanban" class="w-3 h-3" />
+                    <span>Project</span>
+                </a>
             </div>
-            <h1 class="text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2.5">
-                <x-icon name="check-square" class="w-6 h-6 text-[#E4262A]" />
-                <span>My Tasks & Execution Board</span>
-            </h1>
-            <p class="text-xs text-slate-500 mt-0.5">
-                Manage your assignments, move tasks across workflows, report obstacles, and track milestones.
-            </p>
-        </div>
-
-        <!-- View Mode Switcher Buttons -->
-        <div class="flex items-center gap-1.5 bg-slate-100 p-1.5 rounded-xl border border-slate-200 shrink-0 self-start md:self-auto">
-            <a href="{{ request()->fullUrlWithQuery(['view' => 'kanban']) }}" 
-               class="px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all {{ $viewMode === 'kanban' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500 hover:text-slate-800' }}">
-                <x-icon name="kanban" class="w-3.5 h-3.5" />
-                <span>Kanban</span>
-            </a>
-            <a href="{{ request()->fullUrlWithQuery(['view' => 'list']) }}" 
-               class="px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all {{ $viewMode === 'list' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500 hover:text-slate-800' }}">
-                <x-icon name="list" class="w-3.5 h-3.5" />
-                <span>List</span>
-            </a>
-            <a href="{{ request()->fullUrlWithQuery(['view' => 'calendar']) }}" 
-               class="px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all {{ $viewMode === 'calendar' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500 hover:text-slate-800' }}">
-                <x-icon name="calendar" class="w-3.5 h-3.5" />
-                <span>Calendar</span>
-            </a>
-            <a href="{{ request()->fullUrlWithQuery(['view' => 'table']) }}" 
-               class="px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all {{ $viewMode === 'table' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500 hover:text-slate-800' }}">
-                <x-icon name="table" class="w-3.5 h-3.5" />
-                <span>Table</span>
-            </a>
-            <a href="{{ request()->fullUrlWithQuery(['view' => 'project']) }}" 
-               class="px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all {{ $viewMode === 'project' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500 hover:text-slate-800' }}">
-                <x-icon name="folder-kanban" class="w-3.5 h-3.5" />
-                <span>By Project</span>
-            </a>
-        </div>
-    </div>
+        </x-slot:actions>
+    </x-page-banner>
 
     <!-- Filter & Search Toolbar -->
     <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs">

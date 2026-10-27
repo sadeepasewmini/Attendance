@@ -3,39 +3,30 @@
 @section('content')
 <div class="space-y-6" x-data="{ expandedEmployeeId: null }">
     <!-- Header -->
-    <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-            <div class="flex items-center gap-2 text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">
-                <span>Task Tracker & Projects</span>
-                <span>&bull;</span>
-                <span class="text-[#E4262A] font-extrabold">CAPACITY & WORKLOAD MANAGEMENT</span>
-            </div>
-            <h1 class="text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2.5">
-                <x-icon name="user-check" class="w-6 h-6 text-[#E4262A]" />
-                <span>Team Workload & Capacity</span>
-            </h1>
-            <p class="text-xs text-slate-500 mt-1">
-                Monitor team effort distribution, detect overloading, track blocked tasks, and balance allocations.
-            </p>
-        </div>
-
-        <!-- Filter by Project -->
-        <form method="GET" action="{{ route('tasktracker.workload') }}" class="flex items-center gap-2">
-            <select name="project_id" onchange="this.form.submit()" class="px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white text-slate-800 font-semibold focus:ring-2 focus:ring-[#E4262A] outline-none">
-                <option value="">All Authorized Projects</option>
-                @foreach($projects as $p)
-                    <option value="{{ $p->id }}" {{ $selectedProjectId == $p->id ? 'selected' : '' }}>
-                        {{ $p->code }} - {{ $p->name }}
-                    </option>
-                @endforeach
-            </select>
-            @if($selectedProjectId)
-                <a href="{{ route('tasktracker.workload') }}" class="p-2 text-slate-400 hover:text-red-500 rounded-lg hover:bg-red-50" title="Clear Filter">
-                    <x-icon name="x" class="w-4 h-4" />
-                </a>
-            @endif
-        </form>
-    </div>
+    <x-page-banner
+        title="Team Workload & Capacity"
+        subtitle="Monitor team effort distribution, detect overloading, track blocked tasks, and balance allocations."
+        icon="users"
+        badge="Task Tracker & Projects • CAPACITY & WORKLOAD MANAGEMENT"
+    >
+        <x-slot:actions>
+            <form method="GET" action="{{ route('tasktracker.workload') }}" class="flex items-center gap-2">
+                <select name="project_id" onchange="this.form.submit()" class="px-3 py-2 rounded-xl border border-white/30 text-xs bg-white/20 text-white font-semibold backdrop-blur-md focus:bg-white focus:text-slate-900 outline-none cursor-pointer">
+                    <option value="" class="text-slate-900">All Authorized Projects</option>
+                    @foreach($projects as $p)
+                        <option value="{{ $p->id }}" class="text-slate-900" {{ $selectedProjectId == $p->id ? 'selected' : '' }}>
+                            {{ $p->code }} - {{ $p->name }}
+                        </option>
+                    @endforeach
+                </select>
+                @if($selectedProjectId)
+                    <a href="{{ route('tasktracker.workload') }}" class="p-2 text-white/80 hover:text-white rounded-lg hover:bg-white/10" title="Clear Filter">
+                        <x-icon name="x" class="w-4 h-4" />
+                    </a>
+                @endif
+            </form>
+        </x-slot:actions>
+    </x-page-banner>
 
     <!-- Threshold Legend Banner -->
     <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs flex flex-wrap items-center justify-between gap-3 text-xs">

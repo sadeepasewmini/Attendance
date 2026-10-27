@@ -3,6 +3,26 @@
 
 <div class="space-y-8 pb-12" x-data="employeeAnalyticsApp()">
 
+    <!-- 1. TOP HEADER & EXECUTIVE ACTION BAR -->
+    <x-page-banner
+        title="Employee Attendance Analytics"
+        subtitle="Deep-dive monthly breakdown of regular office work, overtime, remote work, leave, late arrivals, and night work."
+        icon="chart-no-axes-combined"
+        badge="Executive Analytics • Strict Work Time Classification"
+        class="no-print"
+    >
+        <x-slot:actions>
+            <a href="{{ route('admin.reports.monthly', ['month' => $monthStr]) }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold backdrop-blur-md border border-white/25 transition-all duration-200 hover:border-white/40 cursor-pointer">
+                <x-icon name="chart-no-axes-combined" class="w-3.5 h-3.5 text-white" />
+                <span>Workforce Sheet</span>
+            </a>
+            <button type="button" onclick="window.print()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-[#E4262A] text-xs font-black shadow-md shadow-black/10 transition-all duration-200 hover:scale-105 active:scale-95 border border-white/80 cursor-pointer">
+                <x-icon name="printer" class="w-3.5 h-3.5 text-[#E4262A]" />
+                <span>Print Report</span>
+            </button>
+        </x-slot:actions>
+    </x-page-banner>
+
     <!-- PRINT STYLED HEADER -->
     <div class="hidden print:block mb-6 border-b-2 border-slate-900 pb-4">
         <div class="flex items-center justify-between">
@@ -14,36 +34,6 @@
                 <p class="text-sm font-bold text-slate-900">{{ $selectedEmployee?->full_name }} ({{ $selectedEmployee?->employee_id }})</p>
                 <p class="text-xs text-slate-600">{{ $analytics['month_name'] ?? $monthStr }}</p>
             </div>
-        </div>
-    </div>
-
-    <!-- 1. TOP HEADER & EXECUTIVE ACTION BAR -->
-    <div class="no-print flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-3xl border border-slate-200 shadow-2xs">
-        <div class="space-y-1">
-            <div class="flex items-center gap-2">
-                <span class="px-2.5 py-0.5 rounded-lg bg-red-100 text-[#E4262A] text-[11px] font-black uppercase tracking-wider">
-                    Executive Analytics
-                </span>
-                <span class="text-xs font-semibold text-slate-400">&bull;</span>
-                <span class="text-xs font-bold text-slate-600">Strict Work Time Classification</span>
-            </div>
-            <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight font-display flex items-center gap-2">
-                <span>Employee Attendance Analytics</span>
-            </h1>
-            <p class="text-xs sm:text-sm text-slate-500 font-medium">
-                Deep-dive monthly breakdown of regular office work, overtime, remote work, leave, late arrivals, and night work.
-            </p>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2.5">
-            <a href="{{ route('admin.reports.monthly', ['month' => $monthStr]) }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-colors">
-                <x-icon name="chart-no-axes-combined" class="w-4 h-4" />
-                <span>Workforce Sheet</span>
-            </a>
-            <button type="button" onclick="window.print()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition-colors shadow-2xs">
-                <x-icon name="printer" class="w-4 h-4" />
-                <span>Print Report</span>
-            </button>
         </div>
     </div>
 

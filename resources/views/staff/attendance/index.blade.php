@@ -2,23 +2,24 @@
     <x-slot name="header">Staff &bull; Attendance Monitoring</x-slot>
 
     <!-- Top Action Header -->
-    <div class="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-            <h2 class="text-xl font-black text-slate-900 tracking-tight font-display">{{ $title ?? 'Attendance Monitoring' }}</h2>
-            <p class="text-xs text-slate-500">Read-only monitoring of employee attendance, timestamps, and work hours</p>
-        </div>
-        <div class="flex items-center gap-2">
-            <a href="{{ route('staff.attendance.index') }}" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all {{ request()->routeIs('staff.attendance.index') ? 'bg-[#E4262A] text-white shadow-sm' : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-50' }}">
-                All Records
+    <x-page-banner
+        :title="$title ?? 'Attendance Monitoring'"
+        subtitle="Read-only monitoring of employee attendance, timestamps, and work hours"
+        icon="calendar-check"
+        badge="Staff Supervisory"
+    >
+        <x-slot:actions>
+            <a href="{{ route('staff.attendance.index') }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all {{ request()->routeIs('staff.attendance.index') ? 'bg-white text-[#E4262A] shadow-md font-black' : 'bg-white/15 text-white border border-white/25 hover:bg-white/25' }}">
+                <span>All Records</span>
             </a>
-            <a href="{{ route('staff.attendance.dayShift') }}" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all {{ request()->routeIs('staff.attendance.dayShift') ? 'bg-amber-500 text-white shadow-sm' : 'bg-white text-amber-700 border border-amber-200 hover:bg-amber-50' }}">
-                🌞 Day Shift
+            <a href="{{ route('staff.attendance.dayShift') }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all {{ request()->routeIs('staff.attendance.dayShift') ? 'bg-white text-amber-700 shadow-md font-black' : 'bg-white/15 text-white border border-white/25 hover:bg-white/25' }}">
+                <span>🌞 Day Shift</span>
             </a>
-            <a href="{{ route('staff.attendance.nightShift') }}" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all {{ request()->routeIs('staff.attendance.nightShift') ? 'bg-indigo-600 text-white shadow-sm' : 'bg-white text-indigo-700 border border-indigo-200 hover:bg-indigo-50' }}">
-                🌙 Night Shift (Midnight Crossings)
+            <a href="{{ route('staff.attendance.nightShift') }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all {{ request()->routeIs('staff.attendance.nightShift') ? 'bg-white text-indigo-800 shadow-md font-black' : 'bg-white/15 text-white border border-white/25 hover:bg-white/25' }}">
+                <span>🌙 Night Shift</span>
             </a>
-        </div>
-    </div>
+        </x-slot:actions>
+    </x-page-banner>
 
     <!-- Filters Bar -->
     <div class="bg-white p-5 rounded-3xl border border-slate-200/90 mb-6 shadow-sm">

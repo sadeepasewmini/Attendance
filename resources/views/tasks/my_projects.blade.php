@@ -3,27 +3,19 @@
 @section('content')
 <div class="space-y-6">
     <!-- Header -->
-    <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-            <div class="flex items-center gap-2 text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">
-                <span>Personal Workspace</span>
-                <span>&bull;</span>
-                <span class="text-[#E4262A] font-extrabold">MULTI-PROJECT PARTICIPATION</span>
-            </div>
-            <h1 class="text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2.5">
-                <x-icon name="folder-kanban" class="w-6 h-6 text-[#E4262A]" />
-                <span>My Active Projects</span>
-            </h1>
-            <p class="text-xs text-slate-500 mt-1">
-                Projects you are actively contributing to as a Project Leader or Team Member.
-            </p>
-        </div>
-
-        <a href="{{ route('tasktracker.my-tasks') }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-black text-white text-xs font-bold transition-all shadow-xs shrink-0 cursor-pointer">
-            <x-icon name="check-square" class="w-4 h-4 text-white" />
-            <span>Go to My Tasks Board</span>
-        </a>
-    </div>
+    <x-page-banner
+        title="My Active Projects"
+        subtitle="Projects you are actively contributing to as a Project Leader or Team Member."
+        icon="folder-kanban"
+        badge="Personal Workspace • MULTI-PROJECT PARTICIPATION"
+    >
+        <x-slot:actions>
+            <a href="{{ route('tasktracker.my-tasks') }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-[#E4262A] text-xs font-black shadow-md shadow-black/10 transition-all duration-200 hover:scale-105 active:scale-95 border border-white/80 shrink-0 cursor-pointer">
+                <x-icon name="check-square" class="w-3.5 h-3.5 text-[#E4262A]" />
+                <span>Go to My Tasks Board</span>
+            </a>
+        </x-slot:actions>
+    </x-page-banner>
 
     <!-- Projects Grid -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">

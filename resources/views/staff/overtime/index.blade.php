@@ -1,15 +1,18 @@
 <x-app-layout>
     <x-slot name="header">Staff &bull; Overtime Inspection</x-slot>
 
-    <div class="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-            <h2 class="text-xl font-extrabold text-slate-900 tracking-tight">Overtime Records (Read-Only)</h2>
-            <p class="text-xs text-slate-500">View logged overtime hours and verification status across shifts</p>
-        </div>
-        <span class="px-3 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-semibold">
-            Total Logged: {{ number_format($stats['total'], 1) }} hrs
-        </span>
-    </div>
+    <x-page-banner
+        title="Overtime Records (Read-Only)"
+        subtitle="View logged overtime hours and verification status across shifts"
+        icon="clock"
+        badge="Overtime Records"
+    >
+        <x-slot:actions>
+            <span class="px-3.5 py-2 rounded-xl bg-white/15 backdrop-blur-md border border-white/25 text-white text-xs font-bold">
+                Total Logged: <strong class="font-mono text-white">{{ number_format($stats['total'], 1) }} hrs</strong>
+            </span>
+        </x-slot:actions>
+    </x-page-banner>
 
     <!-- SUMMARY CARDS -->
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">

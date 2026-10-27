@@ -1,16 +1,22 @@
 <x-app-layout>
     <x-slot name="header">Create Staff Account</x-slot>
 
-    <div class="max-w-3xl mx-auto">
-        <div class="mb-6 flex items-center justify-between">
-            <div>
-                <h2 class="text-xl font-extrabold text-slate-900 tracking-tight">Add Staff Monitoring Member</h2>
-                <p class="text-xs text-slate-500">Staff accounts are granted display-only / monitoring rights</p>
-            </div>
-            <a href="{{ route('admin.staff.index') }}" class="text-xs font-semibold text-slate-600 hover:text-slate-900">
-                &larr; Back to staff list
-            </a>
-        </div>
+    <div class="max-w-4xl mx-auto space-y-6">
+        <x-page-banner 
+            title="Add Staff Monitoring Member"
+            subtitle="Create supervisory account with display-only monitoring rights for live attendance and reports"
+            icon="user-plus"
+            badge="Staff Access"
+            badge-icon="shield-check"
+        >
+            <x-slot:actions>
+                <a href="{{ route('admin.staff.index') }}" 
+                   class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold backdrop-blur-md border border-white/25 transition-all">
+                    <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+                    <span>Back to Staff List</span>
+                </a>
+            </x-slot:actions>
+        </x-page-banner>
 
         <form action="{{ route('admin.staff.store') }}" method="POST" enctype="multipart/form-data" class="bg-white p-8 rounded-3xl border border-slate-200 shadow-sm space-y-5">
             @csrf

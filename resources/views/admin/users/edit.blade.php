@@ -2,29 +2,19 @@
     <x-slot name="header">Edit User Account</x-slot>
 
     <div class="max-w-4xl mx-auto space-y-6">
-        
-        <!-- Top Header -->
-        <div class="flex items-center justify-between">
-            <div class="flex items-center gap-3">
-                <a href="{{ route('admin.users.index') }}" class="p-2 bg-white rounded-xl border border-slate-200 text-slate-500 hover:text-slate-900 shadow-2xs hover:bg-slate-50 transition-colors">
-                    <x-icon name="arrow-left" class="w-4 h-4" />
+        <x-page-banner
+            title="Edit User: {{ $user->name }}"
+            subtitle="Modify user profile, role permissions, linked employee identity, and account status."
+            icon="user"
+            badge="User Configuration • {{ strtoupper($user->role) }}"
+        >
+            <x-slot:actions>
+                <a href="{{ route('admin.users.index') }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold backdrop-blur-md border border-white/25 transition-all">
+                    <span>&larr; Back to Users</span>
                 </a>
-                <div>
-                    <h2 class="text-xl font-black text-slate-900 tracking-tight font-display flex items-center gap-2">
-                        <span>Edit User: {{ $user->name }}</span>
-                        @if($user->id === auth()->id())
-                            <span class="px-2 py-0.5 rounded text-[10px] font-black bg-blue-50 text-blue-600 border border-blue-200">YOUR ACCOUNT</span>
-                        @endif
-                    </h2>
-                    <p class="text-xs text-slate-500">Modify user profile, role permissions, linked employee identity, and account status.</p>
-                </div>
-            </div>
-            <a href="{{ route('admin.users.index') }}" class="text-xs font-bold text-slate-500 hover:text-slate-800">
-                Back to Directory
-            </a>
-        </div>
-
-        @if(session('success'))
+            </x-slot:actions>
+        </x-page-banner>
+@if(session('success'))
             <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center gap-2 shadow-2xs">
                 <span>✓</span>
                 <span>{{ session('success') }}</span>

@@ -1,105 +1,73 @@
 <x-app-layout>
     <x-slot name="header">Employee Portal &bull; Personal Workspace</x-slot>
 
-    <!-- EMPLOYEE PORTAL HERO BANNER (Inscript Red & White Theme - Executive Style Banner) -->
-    <div class="bg-gradient-to-r from-[#E4262A] via-[#C91F23] to-[#B91C1C] rounded-2xl p-5 sm:py-5 sm:px-8 text-white shadow-xl shadow-red-500/15 border border-red-400/30 relative overflow-hidden">
-        <!-- Ambient decorative accents -->
-        <div class="absolute -top-24 -right-24 w-96 h-96 bg-white/10 rounded-full blur-3xl pointer-events-none"></div>
-        <div class="absolute -bottom-24 -left-24 w-80 h-80 bg-black/10 rounded-full blur-3xl pointer-events-none"></div>
-        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full bg-[radial-gradient(#ffffff_1px,transparent_1px)] [background-size:16px_16px] opacity-10 pointer-events-none"></div>
+    <!-- EMPLOYEE PORTAL HERO BANNER -->
+    <x-page-banner>
+        <x-slot:badgeSlot>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-black tracking-wider uppercase bg-white/20 text-white border border-white/30 backdrop-blur-md shadow-xs">
+                <span class="w-2 h-2 rounded-full bg-white animate-ping"></span>
+                Employee Portal Workspace
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs text-white/90 font-medium bg-black/20 border border-white/15 backdrop-blur-md">
+                <x-icon name="calendar-range" class="w-3.5 h-3.5 text-white/90" />
+                <span>Shift Date: <strong class="text-white font-bold">{{ \Carbon\Carbon::now()->format('l, F d, Y') }}</strong></span>
+            </span>
+            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs text-white/90 font-medium bg-black/20 border border-white/15 backdrop-blur-md">
+                <span>ID: <strong class="text-white font-bold tabular-nums">{{ $employee->employee_id }}</strong></span>
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold backdrop-blur-md border {{ $todayAttendance && $todayAttendance->check_in && !$todayAttendance->check_out ? 'bg-emerald-500/25 border-emerald-300/40 text-emerald-200' : ($todayAttendance && $todayAttendance->check_out ? 'bg-white/20 border-white/30 text-white' : 'bg-black/20 border-white/15 text-white/90') }}">
+                @if(!$todayAttendance)
+                    <span class="w-1.5 h-1.5 rounded-full bg-white/60"></span>
+                    <span>Shift Scheduled &bull; Pending Check-In</span>
+                @elseif($todayAttendance->status === 'off_day')
+                    <span>Weekend Off</span>
+                @elseif($todayAttendance->status === 'absent')
+                    <span class="text-rose-200 font-bold">Marked Absent</span>
+                @elseif($todayAttendance->check_out)
+                    <span>Shift Completed ({{ $todayAttendance->formatted_duration }})</span>
+                @else
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span>Clocked In: {{ $todayAttendance->formatted_check_in }}</span>
+                @endif
+            </span>
+        </x-slot:badgeSlot>
 
-        <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-            
-            <!-- Left Info & Branding -->
-            <div class="space-y-1.5">
-                <div class="flex flex-wrap items-center gap-2">
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-black tracking-wider uppercase bg-white/20 text-white border border-white/30 backdrop-blur-md shadow-xs">
-                        <span class="w-2 h-2 rounded-full bg-white animate-ping"></span>
-                        Employee Portal Workspace
-                    </span>
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs text-white/90 font-medium bg-black/20 border border-white/15 backdrop-blur-md">
-                        <x-icon name="calendar-range" class="w-3.5 h-3.5 text-white/90" />
-                        <span>Shift Date: <strong class="text-white font-bold">{{ \Carbon\Carbon::now()->format('l, F d, Y') }}</strong></span>
-                    </span>
-                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs text-white/90 font-medium bg-black/20 border border-white/15 backdrop-blur-md">
-                        <span>ID: <strong class="text-white font-bold tabular-nums">{{ $employee->employee_id }}</strong></span>
-                    </span>
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold backdrop-blur-md border {{ $todayAttendance && $todayAttendance->check_in && !$todayAttendance->check_out ? 'bg-emerald-500/25 border-emerald-300/40 text-emerald-200' : ($todayAttendance && $todayAttendance->check_out ? 'bg-white/20 border-white/30 text-white' : 'bg-black/20 border-white/15 text-white/90') }}">
-                        @if(!$todayAttendance)
-                            <span class="w-1.5 h-1.5 rounded-full bg-white/60"></span>
-                            <span>Shift Scheduled &bull; Pending Check-In</span>
-                        @elseif($todayAttendance->status === 'off_day')
-                            <span>Weekend Off</span>
-                        @elseif($todayAttendance->status === 'absent')
-                            <span class="text-rose-200 font-bold">Marked Absent</span>
-                        @elseif($todayAttendance->check_out)
-                            <span>Shift Completed ({{ $todayAttendance->formatted_duration }})</span>
-                        @else
-                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                            <span>Clocked In: {{ $todayAttendance->formatted_check_in }}</span>
-                        @endif
-                    </span>
+        <x-slot:titleSlot>
+            <div class="flex items-center gap-3">
+                <div class="relative shrink-0">
+                    <img src="{{ $employee->avatar_url }}" alt="{{ $employee->full_name }}" class="w-7 h-7 sm:w-8 sm:h-8 rounded-full object-cover ring-2 ring-white/60 shadow-md">
+                    <span class="w-2.5 h-2.5 rounded-full absolute -bottom-0.5 -right-0.5 bg-emerald-400 ring-1 ring-[#C91F23] shadow-sm animate-pulse"></span>
                 </div>
-
-                <div class="flex items-center gap-3.5 pt-0.5">
-                    <div class="relative shrink-0">
-                        <img src="{{ $employee->avatar_url }}" alt="{{ $employee->full_name }}" class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl object-cover ring-2 ring-white/60 shadow-lg">
-                        <span class="w-3.5 h-3.5 rounded-full absolute -bottom-0.5 -right-0.5 bg-emerald-400 ring-2 ring-[#C91F23] shadow-sm animate-pulse"></span>
-                    </div>
-                    <div>
-                        <h2 class="text-xl sm:text-2xl font-black tracking-tight text-white flex flex-wrap items-center gap-2 font-display">
-                            <span>{{ $employee->full_name }}</span>
-                            <span class="text-white/80 font-normal">&bull; {{ $employee->job_position }}</span>
-                        </h2>
-                        <p class="text-xs sm:text-sm text-white/90 max-w-2xl leading-relaxed font-normal">
-                            {{ $employee->department ?? 'Engineering' }} &bull; Personal attendance monitoring, shift hours, overtime ledger, and leave management.
-                        </p>
-                    </div>
-                </div>
+                <span class="truncate">{{ $employee->full_name }}</span>
+                <span class="text-white/80 font-normal text-base sm:text-lg hidden sm:inline">&bull; {{ $employee->job_position }}</span>
             </div>
+        </x-slot:titleSlot>
 
-            <!-- Right Digital Clock & Quick Actions -->
-            <div class="flex flex-col sm:flex-row lg:flex-col items-start lg:items-end gap-2.5">
-                
-                <!-- Live Digital Clock Widget -->
-                <div class="px-4 py-2 rounded-xl bg-white/15 backdrop-blur-xl border border-white/25 shadow-md flex items-center gap-3">
-                    <div class="w-9 h-9 rounded-lg bg-white/20 text-white flex items-center justify-center border border-white/30 text-base shadow-inner">
-                        <x-icon name="clock" class="w-5 h-5" />
-                    </div>
-                    <div>
-                        <div id="liveClock" class="text-base sm:text-lg font-bold tracking-tight tabular-nums text-white drop-shadow-xs">
-                            {{ \Carbon\Carbon::now()->format('h:i:s A') }}
-                        </div>
-                        <div class="text-[10px] uppercase font-semibold text-white/80 tracking-wider">
-                            Sri Lanka Standard Time (UTC+5:30)
-                        </div>
-                    </div>
-                </div>
+        <x-slot:subtitleSlot>
+            <p class="text-xs sm:text-sm text-white/85 font-normal truncate max-w-2xl">
+                {{ $employee->department ?? 'Engineering' }} &bull; Personal attendance monitoring, shift hours, overtime ledger, and leave management.
+            </p>
+        </x-slot:subtitleSlot>
 
-                <!-- Action Button Group -->
-                <div class="flex flex-wrap items-center gap-2">
-                    <button type="button" onclick="document.getElementById('dashboardExtraWorkModal').classList.remove('hidden')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-[#E4262A] text-xs font-black shadow-md shadow-black/10 transition-all duration-200 hover:scale-105 active:scale-95 border border-white/80 cursor-pointer">
-                        <x-icon name="house" class="w-3.5 h-3.5 text-[#E4262A]" />
-                        <span>+ Add Extra Work</span>
-                    </button>
-                    <a href="{{ route('employee.extra-work.index') }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold backdrop-blur-md border border-white/25 transition-all duration-200 hover:border-white/40">
-                        <x-icon name="house" class="w-3.5 h-3.5 text-white" />
-                        <span>Extra Work Ledger</span>
-                    </a>
-                    <a href="{{ route('employee.attendance.index') }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold backdrop-blur-md border border-white/25 transition-all duration-200 hover:border-white/40">
-                        <x-icon name="calendar-check" class="w-3.5 h-3.5 text-white" />
-                        <span>Attendance History</span>
-                    </a>
-                    <a href="{{ route('employee.leave.index') }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold backdrop-blur-md border border-white/25 transition-all duration-200 hover:border-white/40">
-                        <x-icon name="calendar-days" class="w-3.5 h-3.5 text-white" />
-                        <span>Request Leave</span>
-                    </a>
-                </div>
-
-            </div>
-
-        </div>
-    </div>
+        <x-slot:actions>
+            <button type="button" onclick="document.getElementById('dashboardExtraWorkModal').classList.remove('hidden')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-[#E4262A] text-xs font-black shadow-md shadow-black/10 transition-all duration-200 hover:scale-105 active:scale-95 border border-white/80 cursor-pointer">
+                <x-icon name="house" class="w-3.5 h-3.5 text-[#E4262A]" />
+                <span>+ Add Extra Work</span>
+            </button>
+            <a href="{{ route('employee.extra-work.index') }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold backdrop-blur-md border border-white/25 transition-all duration-200 hover:border-white/40">
+                <x-icon name="house" class="w-3.5 h-3.5 text-white" />
+                <span>Extra Work Ledger</span>
+            </a>
+            <a href="{{ route('employee.attendance.index') }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold backdrop-blur-md border border-white/25 transition-all duration-200 hover:border-white/40">
+                <x-icon name="calendar-check" class="w-3.5 h-3.5 text-white" />
+                <span>Attendance History</span>
+            </a>
+            <a href="{{ route('employee.leave.index') }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold backdrop-blur-md border border-white/25 transition-all duration-200 hover:border-white/40">
+                <x-icon name="calendar-days" class="w-3.5 h-3.5 text-white" />
+                <span>Request Leave</span>
+            </a>
+        </x-slot:actions>
+    </x-page-banner>
 
     <!-- PRIMARY SUMMARY GRID -->
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">

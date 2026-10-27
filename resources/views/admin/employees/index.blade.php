@@ -2,16 +2,19 @@
     <x-slot name="header">Employee Management</x-slot>
 
     <!-- Top Action Header -->
-    <div class="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-            <h2 class="text-xl font-black text-slate-900 tracking-tight font-display">Active Employee Roster</h2>
-            <p class="text-xs text-slate-500">Manage employee accounts, shift assignments, and profile records</p>
-        </div>
-        <a href="{{ route('admin.employees.create') }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#E4262A] hover:bg-[#C91F23] text-white text-xs font-bold shadow-md shadow-red-500/20 transition-all cursor-pointer">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-            <span>Add New Employee</span>
-        </a>
-    </div>
+    <x-page-banner
+        title="Active Employee Roster"
+        subtitle="Manage employee accounts, shift assignments, and profile records"
+        icon="users"
+        badge="Employee Management"
+    >
+        <x-slot:actions>
+            <a href="{{ route('admin.employees.create') }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-[#E4262A] text-xs font-black shadow-md shadow-black/10 transition-all duration-200 hover:scale-105 active:scale-95 border border-white/80 cursor-pointer">
+                <x-icon name="plus" class="w-3.5 h-3.5 text-[#E4262A]" stroke-width="2.5" />
+                <span>Add New Employee</span>
+            </a>
+        </x-slot:actions>
+    </x-page-banner>
 
     <!-- Filters & Search Bar -->
     <div class="bg-white p-5 rounded-3xl border border-slate-200/90 mb-6 shadow-sm">

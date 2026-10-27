@@ -2,23 +2,19 @@
     <x-slot name="header">My Remote & Extra Work</x-slot>
 
     <!-- Top Action Header -->
-    <div class="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-            <div class="flex items-center gap-2.5">
-                <h2 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">Remote Work & Overtime Records</h2>
-                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-red-100 text-[#E4262A] border border-red-200">
-                    Dual Attendance
-                </span>
-            </div>
-            <p class="text-xs text-slate-500 mt-1 max-w-2xl">
-                Work performed outside scheduled office hours (remote work from home or overtime) is logged separately and does not automatically alter normal office attendance until approved by management.
-            </p>
-        </div>
-        <button onclick="document.getElementById('submitExtraWorkModal').classList.remove('hidden')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#E4262A] hover:bg-[#C91F23] text-white text-xs font-bold shadow-md shadow-red-500/20 transition-all cursor-pointer">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-            + Add Extra Work
-        </button>
-    </div>
+    <x-page-banner
+        title="Remote Work & Overtime Records"
+        subtitle="Work performed outside scheduled office hours (remote work from home or overtime) is logged separately."
+        icon="house"
+        badge="Dual Attendance • Remote & Overtime"
+    >
+        <x-slot:actions>
+            <button onclick="document.getElementById('submitExtraWorkModal').classList.remove('hidden')" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-[#E4262A] text-xs font-black shadow-md shadow-black/10 transition-all duration-200 hover:scale-105 active:scale-95 border border-white/80 cursor-pointer">
+                <x-icon name="plus" class="w-3.5 h-3.5 text-[#E4262A]" stroke-width="2.5" />
+                <span>+ Add Extra Work</span>
+            </button>
+        </x-slot:actions>
+    </x-page-banner>
 
     <!-- MY WORK: TODAY'S COMPARISON CARD -->
     <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-7 shadow-sm mb-6">

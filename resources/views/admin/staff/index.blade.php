@@ -1,16 +1,21 @@
 <x-app-layout>
     <x-slot name="header">Staff Monitors Management</x-slot>
 
-    <div class="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-            <h2 class="text-xl font-extrabold text-slate-900 tracking-tight">Staff Monitoring Accounts</h2>
-            <p class="text-xs text-slate-500">Staff members have display-only / read-only access to monitor live attendance and reports</p>
-        </div>
-        <a href="{{ route('admin.staff.create') }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#E4262A] hover:bg-[#c91f23] text-white text-xs font-bold shadow-md shadow-[#E4262A]/20 transition-all">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-            Add Staff Member
-        </a>
-    </div>
+    <x-page-banner
+        title="Staff Monitoring Accounts"
+        subtitle="Manage supervisory staff members with display-only monitoring access to attendance & reports"
+        icon="users"
+        badge="Access Control"
+        badge-icon="shield-check"
+    >
+        <x-slot:actions>
+            <a href="{{ route('admin.staff.create') }}" 
+               class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white text-[#E4262A] hover:bg-white/90 text-xs font-black shadow-lg shadow-black/10 transition-all duration-200 hover:scale-105 active:scale-95 border border-white/80 cursor-pointer">
+                <svg class="w-4 h-4 text-[#E4262A]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                <span>Add Staff Member</span>
+            </a>
+        </x-slot:actions>
+    </x-page-banner>
 
     <!-- Search bar -->
     <div class="bg-white p-5 rounded-3xl border border-slate-200 mb-6 shadow-sm">

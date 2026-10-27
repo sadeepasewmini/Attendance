@@ -592,24 +592,24 @@
     <div class="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
         
         <!-- MODERN TOPBAR (Full Width with Red Brand Accent) -->
-        <header class="h-24 shrink-0 bg-white border-b border-slate-200 sticky top-0 z-30 px-6 sm:px-10 flex items-center transition-all duration-200">
-            <div class="w-full flex items-center justify-between gap-4">
+        <header class="h-20 sm:h-24 shrink-0 bg-white border-b border-slate-200 sticky top-0 z-30 px-4 sm:px-10 flex items-center transition-all duration-200">
+            <div class="w-full flex items-center justify-between gap-3 sm:gap-4">
                 
                 <!-- Left Title & Mobile Menu -->
-                <div class="flex items-center gap-3 sm:gap-5 min-w-0 flex-1">
-                    <button @click="sidebarOpen = true" class="lg:hidden p-2.5 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-2xl transition-colors shrink-0" title="Open Navigation Menu" aria-label="Open Navigation Menu">
-                        <x-icon name="menu" class="w-6 h-6" />
+                <div class="flex items-center gap-2.5 sm:gap-5 min-w-0 flex-1">
+                    <button @click="sidebarOpen = true" class="lg:hidden p-2 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-2xl transition-colors shrink-0" title="Open Navigation Menu" aria-label="Open Navigation Menu">
+                        <x-icon name="menu" class="w-5 h-5 sm:w-6 sm:h-6" />
                     </button>
                     <a href="{{ auth()->check() ? route(auth()->user()->role . '.dashboard') : '#' }}" class="lg:hidden flex items-center shrink-0">
-                        <img src="{{ asset('images/inscript-logo-official.png') }}" alt="INSCRIPT" class="h-7 w-auto object-contain">
+                        <img src="{{ asset('images/inscript-logo-official.png') }}" alt="INSCRIPT" class="h-6 sm:h-7 w-auto object-contain">
                     </a>
-                    <div class="flex items-center gap-3 min-w-0">
-                        <span class="w-1.5 h-10 rounded-full bg-[#E4262A] shadow-xs shrink-0 hidden sm:inline-block"></span>
+                    <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                        <span class="w-1.5 h-8 sm:h-10 rounded-full bg-[#E4262A] shadow-xs shrink-0 hidden sm:inline-block"></span>
                         <div class="min-w-0">
-                            <h1 class="text-xl sm:text-2xl lg:text-[28px] font-black text-slate-900 tracking-tight leading-tight flex items-center gap-2 font-display whitespace-nowrap">
+                            <h1 class="text-base sm:text-xl lg:text-[22px] xl:text-2xl font-black text-slate-900 tracking-tight leading-tight flex items-center gap-2 font-display">
                                 <span class="truncate">{{ $header ?? 'Dashboard' }}</span>
                             </h1>
-                            <p class="text-xs sm:text-sm text-slate-500 hidden sm:flex items-center gap-2 mt-0.5 whitespace-nowrap">
+                            <p class="text-xs sm:text-sm text-slate-500 hidden md:flex items-center gap-2 mt-0.5 whitespace-nowrap">
                                 <span class="font-medium text-slate-600">INSCRIPT (PVT) LTD &bull; Attendance Command</span>
                                 <span class="text-slate-300">&bull;</span>
                                 <span class="font-mono text-slate-500 font-semibold">{{ \Carbon\Carbon::now()->format('l, M d, Y') }}</span>
@@ -622,10 +622,10 @@
                 <div class="flex items-center gap-3 sm:gap-4 shrink-0">
                     
                     <!-- Live Clock Pill -->
-                    <div class="hidden md:flex items-center gap-2.5 px-4 py-2 rounded-2xl bg-slate-50 hover:bg-white border border-slate-200 text-xs sm:text-sm text-slate-700 font-mono shadow-2xs transition-colors">
+                    <div class="hidden xl:flex items-center gap-2 px-3.5 py-1.5 rounded-2xl bg-slate-50 hover:bg-white border border-slate-200 text-xs text-slate-700 font-mono shadow-2xs transition-colors">
                         <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
                         <span id="topbarLiveClock" class="font-bold text-slate-900">{{ \Carbon\Carbon::now()->format('h:i A') }}</span>
-                        <span class="text-[10px] text-slate-400 uppercase font-sans font-bold">SLST (UTC+5:30)</span>
+                        <span class="text-[10px] text-slate-400 uppercase font-sans font-bold hidden 2xl:inline">SLST (UTC+5:30)</span>
                     </div>
 
                     @php
@@ -654,7 +654,7 @@
                              x-transition:leave="transition ease-in duration-100"
                              x-transition:leave-start="transform opacity-100 scale-100"
                              x-transition:leave-end="transform opacity-0 scale-95"
-                             class="absolute right-0 mt-3 w-80 sm:w-96 bg-white rounded-3xl shadow-2xl border border-slate-200 z-50 overflow-hidden divide-y divide-slate-100 text-slate-800">
+                             class="absolute right-0 mt-3 w-[calc(100vw-2rem)] max-w-sm sm:w-96 bg-white rounded-3xl shadow-2xl border border-slate-200 z-50 overflow-hidden divide-y divide-slate-100 text-slate-800">
                             <div class="p-4 bg-slate-50 border-b border-slate-100 flex items-center justify-between">
                                 <div class="flex items-center gap-2">
                                     <h3 class="text-sm font-black text-slate-900 tracking-tight">Notifications</h3>
@@ -702,12 +702,6 @@
                                 </a>
                             </div>
                         </div>
-                    </div>
-
-                    <!-- Role Badge Pill -->
-                    <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold {{ auth()->user()->role === 'admin' ? 'bg-red-50 text-[#E4262A] border border-red-200' : (auth()->user()->role === 'staff' ? 'bg-slate-100 text-slate-700 border border-slate-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200') }}">
-                        <span class="w-2 h-2 rounded-full {{ auth()->user()->role === 'admin' ? 'bg-[#E4262A]' : (auth()->user()->role === 'staff' ? 'bg-slate-700' : 'bg-emerald-500') }} animate-pulse"></span>
-                        <span class="tracking-wide uppercase text-[11px]">{{ ucfirst(auth()->user()->role) }} Console</span>
                     </div>
 
                     <!-- User Profile Dropdown Menu -->
@@ -766,53 +760,55 @@
         <!-- SCROLLABLE PAGE CONTENT AREA -->
         <div class="flex-1 overflow-y-auto">
             <!-- FLASH NOTIFICATIONS -->
-            <div class="px-6 sm:px-10 pt-6">
-                <div class="w-full">
-                    @if(session('success'))
-                        <div class="mb-4 rounded-2xl bg-emerald-50 border border-emerald-200 p-4 text-sm text-emerald-800 flex items-center justify-between shadow-xs">
-                            <div class="flex items-center gap-3">
-                                <div class="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold shadow-xs">
-                                    <x-icon name="check" class="w-4 h-4 text-white" />
+            @if(session('success') || session('error') || $errors->any())
+                <div class="px-4 sm:px-10 pt-4 sm:pt-6">
+                    <div class="w-full">
+                        @if(session('success'))
+                            <div class="mb-4 rounded-2xl bg-emerald-50 border border-emerald-200 p-4 text-sm text-emerald-800 flex items-center justify-between shadow-xs">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold shadow-xs">
+                                        <x-icon name="check" class="w-4 h-4 text-white" />
+                                    </div>
+                                    <span class="font-semibold text-emerald-900">{{ session('success') }}</span>
                                 </div>
-                                <span class="font-semibold text-emerald-900">{{ session('success') }}</span>
+                                <button onclick="this.parentElement.remove()" class="text-emerald-500 hover:text-emerald-800 text-lg font-bold p-1">&times;</button>
                             </div>
-                            <button onclick="this.parentElement.remove()" class="text-emerald-500 hover:text-emerald-800 text-lg font-bold p-1">&times;</button>
-                        </div>
-                    @endif
+                        @endif
 
-                    @if(session('error'))
-                        <div class="mb-4 rounded-2xl bg-red-50 border border-red-200 p-4 text-sm text-red-800 flex items-center justify-between shadow-xs">
-                            <div class="flex items-center gap-3">
-                                <div class="w-8 h-8 rounded-xl bg-[#E4262A] text-white flex items-center justify-center font-bold shadow-xs">
-                                    <x-icon name="alert-circle" class="w-4 h-4 text-white" />
+                        @if(session('error'))
+                            <div class="mb-4 rounded-2xl bg-red-50 border border-red-200 p-4 text-sm text-red-800 flex items-center justify-between shadow-xs">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-8 h-8 rounded-xl bg-[#E4262A] text-white flex items-center justify-center font-bold shadow-xs">
+                                        <x-icon name="alert-circle" class="w-4 h-4 text-white" />
+                                    </div>
+                                    <span class="font-semibold text-red-900">{{ session('error') }}</span>
                                 </div>
-                                <span class="font-semibold text-red-900">{{ session('error') }}</span>
+                                <button onclick="this.parentElement.remove()" class="text-red-500 hover:text-red-800 text-lg font-bold p-1">&times;</button>
                             </div>
-                            <button onclick="this.parentElement.remove()" class="text-red-500 hover:text-red-800 text-lg font-bold p-1">&times;</button>
-                        </div>
-                    @endif
+                        @endif
 
-                    @if($errors->any())
-                        <div class="mb-4 rounded-2xl bg-red-50 border border-red-200 p-4 text-sm text-red-800 shadow-xs">
-                            <p class="font-bold flex items-center gap-2 mb-2 text-red-900">
-                                <span class="w-5 h-5 rounded-lg bg-[#E4262A] text-white inline-flex items-center justify-center text-xs font-bold">
-                                    <x-icon name="alert-triangle" class="w-3.5 h-3.5 text-white" />
-                                </span>
-                                Please address the following errors:
-                            </p>
-                            <ul class="list-disc list-inside text-xs space-y-1 ml-5 text-red-700">
-                                @foreach($errors->all() as $err)
-                                    <li>{{ $err }}</li>
-                                @endforeach
-                            </ul>
-                        </div>
-                    @endif
+                        @if($errors->any())
+                            <div class="mb-4 rounded-2xl bg-red-50 border border-red-200 p-4 text-sm text-red-800 shadow-xs">
+                                <p class="font-bold flex items-center gap-2 mb-2 text-red-900">
+                                    <span class="w-5 h-5 rounded-lg bg-[#E4262A] text-white inline-flex items-center justify-center text-xs font-bold">
+                                        <x-icon name="alert-triangle" class="w-3.5 h-3.5 text-white" />
+                                    </span>
+                                    Please address the following errors:
+                                </p>
+                                <ul class="list-disc list-inside text-xs space-y-1 ml-5 text-red-700">
+                                    @foreach($errors->all() as $err)
+                                        <li>{{ $err }}</li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        @endif
+                    </div>
                 </div>
-            </div>
+            @endif
 
             <!-- MAIN PAGE CONTENT -->
-            <main class="flex-1 px-6 sm:px-10 py-6 sm:py-8">
-                <div class="w-full space-y-8">
+            <main class="flex-1 px-4 sm:px-10 py-5 sm:py-8">
+                <div class="w-full space-y-6">
                     @if(isset($slot) && !empty((string)$slot))
                         {{ $slot }}
                     @else

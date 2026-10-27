@@ -1,16 +1,20 @@
 <x-app-layout>
     <x-slot name="header">Record Manual Attendance</x-slot>
 
-    <div class="max-w-2xl mx-auto">
-        <div class="mb-6 flex items-center justify-between">
-            <div>
-                <h2 class="text-xl font-extrabold text-slate-900 tracking-tight">Manual Attendance Entry</h2>
-                <p class="text-xs text-slate-500">Working hours, late arrival, early departure, and overtime are calculated automatically</p>
-            </div>
-            <a href="{{ route('admin.attendance.index') }}" class="text-xs font-semibold text-slate-600 hover:text-slate-900">&larr; Back to attendance</a>
-        </div>
-
-        <form action="{{ route('admin.attendance.store') }}" method="POST" 
+    <div class="max-w-4xl mx-auto space-y-6">
+        <x-page-banner
+            title="Manual Attendance Entry"
+            subtitle="Working hours, late arrival, early departure, and overtime are calculated automatically"
+            icon="calendar-check"
+            badge="Attendance Entry"
+        >
+            <x-slot:actions>
+                <a href="{{ route('admin.attendance.index') }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold backdrop-blur-md border border-white/25 transition-all">
+                    <span>&larr; Back to Records</span>
+                </a>
+            </x-slot:actions>
+        </x-page-banner>
+<form action="{{ route('admin.attendance.store') }}" method="POST" 
               x-data="{
                   checkIn: '{{ old('check_in', '') }}',
                   selectedReason: '{{ old('late_reason', '') }}',

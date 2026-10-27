@@ -2,16 +2,19 @@
     <x-slot name="header">Staff &bull; Reports Monitoring</x-slot>
 
     <!-- Top Action Header -->
-    <div class="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-            <h2 class="text-xl font-extrabold text-slate-900 tracking-tight">System Reports (Read-Only)</h2>
-            <p class="text-xs text-slate-500">Inspect attendance audits, late arrivals, absences, and overtime logs</p>
-        </div>
-        <button onclick="window.print()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-all">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
-            Print Report
-        </button>
-    </div>
+    <x-page-banner
+        title="System Reports (Read-Only)"
+        subtitle="Inspect attendance audits, late arrivals, absences, and overtime logs"
+        icon="clipboard-list"
+        badge="Reporting & Audits"
+    >
+        <x-slot:actions>
+            <button onclick="window.print()" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-[#E4262A] text-xs font-black shadow-md shadow-black/10 transition-all duration-200 hover:scale-105 active:scale-95 border border-white/80 cursor-pointer">
+                <x-icon name="printer" class="w-3.5 h-3.5 text-[#E4262A]" />
+                <span>Print Report</span>
+            </button>
+        </x-slot:actions>
+    </x-page-banner>
 
     <!-- TABS -->
     <div class="flex flex-wrap items-center gap-2 mb-6 border-b border-slate-200 pb-3">

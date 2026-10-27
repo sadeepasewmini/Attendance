@@ -25,15 +25,22 @@
     }">
 
     <!-- Top Action Header -->
-    <div class="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-            <h2 class="text-xl font-extrabold text-slate-900 tracking-tight">Personal Attendance Log</h2>
-            <p class="text-xs text-slate-500">Review your past check-in, check-out, working hours, and status records</p>
-        </div>
-        <div class="flex items-center gap-4 text-xs font-mono">
-            <span class="text-slate-600 font-bold">Total Work: <strong class="text-slate-900 font-sans">{{ number_format($stats['total_hours'], 1) }} hrs</strong></span>
-        </div>
-    </div>
+    <x-page-banner
+        title="Personal Attendance Log"
+        subtitle="Review your past check-in, check-out, working hours, and status records"
+        icon="history"
+        badge="Attendance History"
+    >
+        <x-slot:actions>
+            <div class="px-3.5 py-2 rounded-xl bg-white/15 backdrop-blur-md border border-white/25 text-white text-xs font-mono">
+                <span class="text-white/80">Total Work:</span> <strong class="text-white font-bold">{{ number_format($stats['total_hours'], 1) }} hrs</strong>
+            </div>
+            <a href="{{ route('employee.attendance.monthlySummary') }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-[#E4262A] text-xs font-black shadow-md shadow-black/10 transition-all duration-200 hover:scale-105 active:scale-95 border border-white/80 cursor-pointer">
+                <x-icon name="clipboard-list" class="w-3.5 h-3.5 text-[#E4262A]" />
+                <span>Monthly Summary</span>
+            </a>
+        </x-slot:actions>
+    </x-page-banner>
 
     <!-- Stats Summary -->
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">

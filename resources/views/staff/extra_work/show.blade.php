@@ -1,28 +1,38 @@
 <x-app-layout>
     <x-slot name="header">Staff &bull; Extra Work Details</x-slot>
 
-    <div class="mb-6 flex items-center justify-between">
-        <div>
-            <a href="{{ route('staff.extra-work.index') }}" class="text-xs font-bold text-slate-500 hover:text-[#E4262A] inline-flex items-center gap-1 mb-2">
-                &larr; Back to Extra Work Logs
-            </a>
-            <h2 class="text-xl font-black text-slate-900 tracking-tight">Extra Work Record Details</h2>
-        </div>
-    </div>
+    <div class="max-w-4xl mx-auto space-y-6">
+        <x-page-banner 
+            title="Extra Work Record Details"
+            subtitle="{{ $extraWork->employee->full_name }} &bull; {{ $extraWork->work_date->format('M d, Y') }} &bull; {{ $extraWork->hours_worked }} Hours Logged"
+            icon="briefcase"
+            badge="Extra Work Inspection"
+            badge-icon="clock"
+        >
+            <x-slot:actions>
+                <a href="{{ route('staff.extra-work.index') }}" 
+                   class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white text-[#E4262A] hover:bg-white/90 text-xs font-black shadow-lg shadow-black/10 transition-all duration-200 hover:scale-105 active:scale-95 border border-white/80 cursor-pointer w-full sm:w-auto justify-center">
+                    <svg class="w-4 h-4 text-[#E4262A]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+                    <span>Back to Logs</span>
+                </a>
+            </x-slot:actions>
+        </x-page-banner>
 
-    @php
-        $typeBadge = $extraWork->type_badge;
-        $statusBadge = $extraWork->status_badge;
-    @endphp
+        @php
+            $typeBadge = $extraWork->type_badge;
+            $statusBadge = $extraWork->status_badge;
+        @endphp
 
-    <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 max-w-2xl shadow-sm">
-        <div class="flex items-center gap-4 pb-6 border-b border-slate-100">
-            <img src="{{ $extraWork->employee->avatar_url }}" alt="" class="w-14 h-14 rounded-2xl object-cover ring-2 ring-slate-100">
-            <div>
-                <h3 class="text-lg font-black text-slate-900">{{ $extraWork->employee->full_name }}</h3>
-                <p class="text-xs text-slate-400 font-mono">{{ $extraWork->employee->employee_id }} &bull; {{ $extraWork->employee->designation }}</p>
+        <div class="bg-white rounded-2xl sm:rounded-3xl border border-slate-200 p-5 sm:p-8 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-100">
+            <div class="flex items-center gap-3 sm:gap-4">
+                <img src="{{ $extraWork->employee->avatar_url }}" alt="" class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl object-cover ring-2 ring-slate-100 shrink-0">
+                <div class="min-w-0">
+                    <h3 class="text-base sm:text-lg font-black text-slate-900 truncate">{{ $extraWork->employee->full_name }}</h3>
+                    <p class="text-xs text-slate-400 font-mono">{{ $extraWork->employee->employee_id }} &bull; {{ $extraWork->employee->designation }}</p>
+                </div>
             </div>
-            <div class="ml-auto">
+            <div class="self-start sm:self-auto shrink-0">
                 <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold {{ $statusBadge['bg'] }} {{ $statusBadge['text'] }} border {{ $statusBadge['border'] }}">
                     <span>{{ $statusBadge['icon'] }}</span>
                     <span>{{ $statusBadge['label'] }}</span>
@@ -30,7 +40,7 @@
             </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-6 py-6 border-b border-slate-100 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 py-6 border-b border-slate-100 text-xs">
             <div>
                 <p class="text-[11px] font-bold uppercase text-slate-400">Date of Work</p>
                 <p class="font-bold text-slate-900 text-sm mt-1">{{ $extraWork->work_date->format('M d, Y') }} ({{ $extraWork->work_date->format('l') }})</p>
@@ -61,7 +71,7 @@
         @if($extraWork->attendance)
             <div class="py-6 border-b border-slate-100">
                 <p class="text-[11px] font-bold uppercase text-slate-400 mb-2">Linked Office Attendance on This Day</p>
-                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between text-xs">
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
                     <div>
                         <span class="font-bold text-slate-900">Office Attendance:</span>
                         <span class="font-mono text-slate-600 ml-1">
@@ -70,7 +80,7 @@
                             {{ $extraWork->attendance->check_out ? \Carbon\Carbon::parse($extraWork->attendance->check_out)->format('h:i A') : '--' }}
                         </span>
                     </div>
-                    <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
+                    <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 self-start sm:self-auto">
                         {{ ucfirst($extraWork->attendance->status) }} ({{ number_format($extraWork->attendance->working_hours, 1) }}h)
                     </span>
                 </div>
@@ -88,5 +98,6 @@
                 @endif
             </div>
         @endif
+    </div>
     </div>
 </x-app-layout>

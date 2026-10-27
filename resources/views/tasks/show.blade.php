@@ -13,52 +13,23 @@
 }">
 
     <!-- Top Action & Navigation Header -->
-    <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        <div>
-            <div class="flex items-center gap-2 text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">
-                @if($task->project)
-                    <a href="{{ route('tasktracker.projects.show', $task->project) }}" class="hover:underline flex items-center gap-1">
-                        <x-icon name="folder" class="w-3.5 h-3.5 text-slate-400" />
-                        <span>{{ $task->project->code }} - {{ $task->project->name }}</span>
-                    </a>
-                    <span>&bull;</span>
-                @endif
-                <span class="font-mono text-[#E4262A] font-extrabold">{{ $task->task_code }}</span>
-            </div>
-            <h1 class="text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2.5">
-                <span>{{ $task->title }}</span>
-            </h1>
-            <div class="flex flex-wrap items-center gap-2 mt-2">
-                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold border {{ $task->status_badge_color }}">
-                    {{ $task->status_label }}
-                </span>
-                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold border {{ $task->priority_badge_color }}">
-                    {{ ucfirst($task->priority) }} Priority
-                </span>
-                <span class="text-xs text-slate-400 font-mono">&bull;</span>
-                <span class="text-xs text-slate-500 font-mono">
-                    {{ $task->due_date ? 'Due: ' . $task->due_date->format('M d, Y') : 'No due date' }}
-                </span>
-                @if($task->isOverdue())
-                    <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-red-100 text-red-700 border border-red-200">
-                        OVERDUE
-                    </span>
-                @endif
-            </div>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2">
-            <!-- Quick Status Change Button -->
+    <x-page-banner
+        title="{{ $task->title }}"
+        subtitle="{{ $task->task_code }} • {{ $task->project ? $task->project->name : 'No Project' }} • {{ $task->status_label }} • {{ ucfirst($task->priority) }} Priority"
+        icon="check-square"
+        badge="{{ $task->task_code }} • {{ $task->status_label }}"
+    >
+        <x-slot:actions>
             <button type="button" @click="statusModalOpen = true" 
-                    class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-black text-white text-xs font-bold transition-all shadow-xs flex items-center gap-1.5 cursor-pointer">
-                <x-icon name="refresh-cw" class="w-4 h-4 text-white" />
+                    class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-[#E4262A] text-xs font-black shadow-md shadow-black/10 transition-all duration-200 hover:scale-105 active:scale-95 border border-white/80 cursor-pointer">
+                <x-icon name="refresh-cw" class="w-3.5 h-3.5 text-[#E4262A]" />
                 <span>Update Status</span>
             </button>
 
             @can('update', $task)
                 <a href="{{ route('tasktracker.tasks.edit', $task) }}" 
-                   class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer">
-                    <x-icon name="edit" class="w-4 h-4 text-slate-600" />
+                   class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold backdrop-blur-md border border-white/25 transition-all cursor-pointer">
+                    <x-icon name="edit" class="w-3.5 h-3.5 text-white" />
                     <span>Edit</span>
                 </a>
             @endcan
@@ -67,13 +38,13 @@
                 <form action="{{ route('tasktracker.tasks.destroy', $task) }}" method="POST" onsubmit="return confirm('Delete this task permanently?')">
                     @csrf
                     @method('DELETE')
-                    <button type="submit" class="p-2.5 rounded-xl border border-red-200 hover:bg-red-50 text-red-600 text-xs font-bold transition-all cursor-pointer" title="Delete Task">
-                        <x-icon name="trash-2" class="w-4 h-4" />
+                    <button type="submit" class="p-2 rounded-xl bg-white/15 hover:bg-red-700/80 text-white text-xs font-bold backdrop-blur-md border border-white/25 transition-all cursor-pointer" title="Delete Task">
+                        <x-icon name="trash-2" class="w-4 h-4 text-white" />
                     </button>
                 </form>
             @endcan
-        </div>
-    </div>
+        </x-slot:actions>
+    </x-page-banner>
 
     <!-- Blocker Alert Banner (if task is blocked) -->
     @if($task->status === 'blocked')

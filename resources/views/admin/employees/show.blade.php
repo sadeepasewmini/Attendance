@@ -2,38 +2,27 @@
     <x-slot name="header">Employee Profile</x-slot>
 
     <!-- Header Actions -->
-    <div class="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <a href="{{ route('admin.employees.index') }}" class="text-xs font-semibold text-slate-500 hover:text-slate-800 flex items-center gap-1.5">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
-            Back to Employee Roster
-        </a>
-        <div class="flex items-center gap-2">
-            @if($employee->profile_photo && file_exists(public_path('uploads/'.$employee->profile_photo)))
-                <form action="{{ route('admin.employees.removePhoto', $employee) }}" method="POST" onsubmit="return confirm('Remove profile photo and revert to initials avatar?');">
-                    @csrf
-                    <button type="submit" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition-all cursor-pointer" title="Remove profile photo">
-                        <svg class="w-4 h-4 text-rose-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
-                        Remove Photo
-                    </button>
-                </form>
-            @endif
-            <a href="{{ route('admin.reports.analytics', ['employee_id' => $employee->id]) }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-red-50 hover:bg-[#E4262A] text-[#E4262A] hover:text-white text-xs font-bold transition-all shadow-2xs">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z"/></svg>
-                Attendance Analytics
+    <x-page-banner
+        title="{{ $employee->full_name }}"
+        subtitle="{{ $employee->job_position }} • {{ $employee->department ?? 'General' }} • ID: {{ $employee->employee_id }}"
+        icon="user"
+        badge="Employee Profile"
+        class="mb-6"
+    >
+        <x-slot:actions>
+            <a href="{{ route('admin.employees.index') }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold backdrop-blur-md border border-white/25 transition-all">
+                <span>&larr; Back to Roster</span>
             </a>
-            <a href="{{ route('admin.employees.edit', $employee) }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-all">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
-                Edit Profile
+            <a href="{{ route('admin.reports.analytics', ['employee_id' => $employee->id]) }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold backdrop-blur-md border border-white/25 transition-all">
+                <x-icon name="chart-no-axes-combined" class="w-3.5 h-3.5 text-white" />
+                <span>Analytics</span>
             </a>
-            <form action="{{ route('admin.employees.destroy', $employee) }}" method="POST" onsubmit="return confirm('Delete this employee and their records?');">
-                @csrf
-                @method('DELETE')
-                <button type="submit" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition-all">
-                    Delete Employee
-                </button>
-            </form>
-        </div>
-    </div>
+            <a href="{{ route('admin.employees.edit', $employee) }}" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white hover:bg-slate-50 text-[#E4262A] text-xs font-black shadow-md shadow-black/10 transition-all border border-white/80 cursor-pointer">
+                <x-icon name="pencil" class="w-3.5 h-3.5 text-[#E4262A]" />
+                <span>Edit Profile</span>
+            </a>
+        </x-slot:actions>
+    </x-page-banner>
 
     <!-- Main Profile Hero Card -->
     <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 mb-8 shadow-sm">

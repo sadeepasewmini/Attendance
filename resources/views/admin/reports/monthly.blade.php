@@ -21,6 +21,29 @@
         $chartOvertimeHours = $summary->pluck('total_overtime')->map(fn($ot) => round((float)$ot, 1))->toArray();
     @endphp
 
+    <!-- 1. STANDARDIZED PAGE BANNER -->
+    <x-page-banner class="no-print"
+        title="Monthly Work Summary"
+        subtitle="Period: {{ $dateRangeFormatted }} ({{ $rangeLabel }}) &bull; {{ $totalWorkingDaysInMonth ?? 22 }} Working Days (Mon&ndash;Fri) &bull; {{ $totalWeekendDaysInMonth ?? 8 }} Weekend Off"
+        icon="clipboard-list"
+        badge="End of Month Work Summary"
+        badge-icon="chart-bar"
+    >
+        <x-slot:actions>
+            <button onclick="window.print()" type="button" 
+                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold backdrop-blur-md border border-white/25 transition-all cursor-pointer">
+                <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                <span>Print Sheet</span>
+            </button>
+
+            <a href="{{ route('admin.reports.monthly.export', array_merge(request()->query(), ['range' => $range, 'start_date' => $startDate->toDateString(), 'end_date' => $endDate->toDateString()])) }}" 
+               class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 text-[#E4262A] text-xs font-black shadow-lg shadow-black/10 transition-all duration-200 hover:scale-105 active:scale-95 border border-white/80 cursor-pointer">
+                <svg class="w-4 h-4 text-[#E4262A]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                <span>Export CSV Report</span>
+            </a>
+        </x-slot:actions>
+    </x-page-banner>
+
     <!-- PRINT-ONLY EXECUTIVE AUDIT HEADER (Visible only on print / PDF save) -->
     <div class="print-only mb-6 p-6 border-b-2 border-slate-900 bg-white">
         <div class="flex items-center justify-between">
@@ -67,57 +90,23 @@
         </div>
     </div>
 
-    <!-- 1. MONTHLY SELECTION & TOP COMMAND HERO -->
-    <div class="no-print bg-gradient-to-r from-[#E4262A] via-[#C91F23] to-[#B91C1C] rounded-3xl p-6 sm:p-8 text-white shadow-xl shadow-red-500/10 border border-red-400/30 relative z-30">
-        <!-- Ambient decorative accents (safely contained) -->
-        <div class="absolute inset-0 rounded-3xl overflow-hidden pointer-events-none">
-            <div class="absolute -top-24 -right-24 w-96 h-96 bg-white/10 rounded-full blur-3xl"></div>
-            <div class="absolute -bottom-24 -left-24 w-80 h-80 bg-black/10 rounded-full blur-3xl"></div>
-            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full bg-[radial-gradient(#ffffff_1px,transparent_1px)] [background-size:16px_16px] opacity-10"></div>
+    <!-- DATE RANGE SELECTION & FILTER BAR -->
+    <div class="no-print bg-white dark:bg-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 dark:border-slate-700/80 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex flex-wrap items-center gap-2.5">
+            <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-400 border border-indigo-100 dark:border-indigo-800/50 text-xs font-bold">
+                <svg class="w-4 h-4 text-indigo-600 dark:text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                <span>Active Period: <strong class="font-mono">{{ $dateRangeFormatted }}</strong></span>
+            </span>
+            <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300">
+                {{ $rangeLabel }}
+            </span>
+            <span class="text-xs text-slate-500 dark:text-slate-400 hidden md:inline">
+                &bull; Complete monthly work and attendance summary of all employees in one table
+            </span>
         </div>
 
-        <div class="relative z-30 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-            
-            <!-- Left Info -->
-            <div class="space-y-3">
-                <div class="flex flex-wrap items-center gap-2.5">
-                    <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-black tracking-wider uppercase bg-white/20 text-white border border-white/30 backdrop-blur-md shadow-xs">
-                        <span class="w-2 h-2 rounded-full bg-white animate-pulse"></span>
-                        End of Month Work Summary
-                    </span>
-                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs text-white/90 font-mono bg-black/15 border border-white/15 backdrop-blur-md">
-                        <svg class="w-3.5 h-3.5 text-white/80" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                        <span>{{ $totalWorkingDaysInMonth ?? 22 }} Working Days (Mon&ndash;Fri) &bull; {{ $totalWeekendDaysInMonth ?? 8 }} Weekend Off</span>
-                    </span>
-                </div>
-
-                <!-- Page Title -->
-                <h1 class="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight text-white font-display">
-                    Monthly Work Summary
-                </h1>
-
-                <!-- Selected Date Range Display (Clearly displayed above report) -->
-                <div class="flex flex-wrap items-center gap-2 pt-0.5">
-                    <div class="inline-flex items-center gap-2.5 px-4 py-2 rounded-2xl bg-black/25 backdrop-blur-md border border-white/25 text-white font-mono text-xs sm:text-sm font-black shadow-inner">
-                        <svg class="w-4 h-4 text-white/90" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-                        </svg>
-                        <span>{{ $dateRangeFormatted }}</span>
-                        <span class="text-[11px] font-sans font-bold px-2.5 py-0.5 rounded-lg bg-white/20 text-white">
-                            {{ $rangeLabel }}
-                        </span>
-                    </div>
-                </div>
-                
-                <p class="text-xs sm:text-sm text-white/90 max-w-2xl leading-relaxed">
-                    Complete monthly work and attendance summary of <strong>ALL employees in one single sheet/table</strong> for <strong class="text-white font-mono underline decoration-white/40 decoration-2 underline-offset-4">{{ $dateRangeFormatted }}</strong>. Mon&ndash;Fri working schedule, Saturdays &amp; Sundays off. <span class="hidden" aria-hidden="true">{{ $parsedDate->format('F Y') }}</span>
-                </p>
-            </div>
-
-            <!-- Right: Interactive Date Range Dropdown & Action Controls -->
-            <div class="flex flex-col sm:flex-row lg:flex-col items-start lg:items-end gap-3.5">
-                
-                <!-- 1. MODERN DATE RANGE DROPDOWN -->
+        <div>
+            <!-- 1. MODERN DATE RANGE DROPDOWN -->
                 <div x-data="{
                     open: false,
                     selectedRange: '{{ $range }}',
@@ -296,24 +285,6 @@
 
                     </div>
                 </div>
-
-                <!-- Action Button Group (Print Sheet / Export CSV / Excel) -->
-                <div class="flex flex-wrap items-center gap-2">
-                    <button onclick="window.print()" type="button" 
-                            class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold backdrop-blur-md border border-white/25 transition-all cursor-pointer">
-                        <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
-                        <span>Print Sheet</span>
-                    </button>
-
-                    <a href="{{ route('admin.reports.monthly.export', array_merge(request()->query(), ['range' => $range, 'start_date' => $startDate->toDateString(), 'end_date' => $endDate->toDateString()])) }}" 
-                       class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-[#E4262A] text-xs font-black shadow-lg shadow-black/10 transition-all duration-200 hover:scale-105 active:scale-95 border border-white/80 cursor-pointer">
-                        <svg class="w-4 h-4 text-[#E4262A]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                        <span>Export CSV Report</span>
-                    </a>
-                </div>
-
-            </div>
-
         </div>
     </div>
 

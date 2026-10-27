@@ -2,16 +2,19 @@
     <x-slot name="header">Overtime Management</x-slot>
 
     <!-- Top Action Header -->
-    <div class="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-            <h2 class="text-xl font-extrabold text-slate-900 tracking-tight">Overtime Hours & Approvals</h2>
-            <p class="text-xs text-slate-500">Track and approve overtime hours worked beyond scheduled shift limits</p>
-        </div>
-        <button onclick="document.getElementById('recordOvertimeModal').classList.remove('hidden')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#E4262A] hover:bg-[#C91F23] text-white text-xs font-bold shadow-md shadow-red-500/20 transition-all cursor-pointer">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-            Record Manual Overtime
-        </button>
-    </div>
+    <x-page-banner
+        title="Overtime Hours & Approvals"
+        subtitle="Track and approve overtime hours worked beyond scheduled shift limits"
+        icon="clock"
+        badge="Overtime Ledger"
+    >
+        <x-slot:actions>
+            <button onclick="document.getElementById('recordOvertimeModal').classList.remove('hidden')" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-[#E4262A] text-xs font-black shadow-md shadow-black/10 transition-all duration-200 hover:scale-105 active:scale-95 border border-white/80 cursor-pointer">
+                <x-icon name="plus" class="w-3.5 h-3.5 text-[#E4262A]" stroke-width="2.5" />
+                <span>Record Manual Overtime</span>
+            </button>
+        </x-slot:actions>
+    </x-page-banner>
 
     <!-- OVERTIME SUMMARY CARDS -->
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">

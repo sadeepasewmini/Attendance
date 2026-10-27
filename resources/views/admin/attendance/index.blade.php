@@ -2,22 +2,23 @@
     <x-slot name="header">Attendance Management</x-slot>
 
     <!-- Header Actions -->
-    <div class="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-            <h2 class="text-xl font-black text-slate-900 tracking-tight font-display">Master Attendance Records</h2>
-            <p class="text-xs text-slate-500">Live & historical check-ins, day/night shifts, working duration & late penalties</p>
-        </div>
-        <div class="flex items-center gap-2">
-            <button onclick="document.getElementById('quickClockModal').classList.remove('hidden')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 text-xs font-bold border border-slate-200 shadow-2xs transition-all cursor-pointer">
-                <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+    <x-page-banner
+        title="Master Attendance Records"
+        subtitle="Live & historical check-ins, day/night shifts, working duration & late penalties"
+        icon="calendar-check"
+        badge="Attendance Command"
+    >
+        <x-slot:actions>
+            <button onclick="document.getElementById('quickClockModal').classList.remove('hidden')" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold backdrop-blur-md border border-white/25 transition-all duration-200 hover:border-white/40 cursor-pointer">
+                <x-icon name="clock" class="w-3.5 h-3.5 text-white" />
                 <span>Admin Quick Clock</span>
             </button>
-            <a href="{{ route('admin.attendance.create') }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#E4262A] hover:bg-[#C91F23] text-white text-xs font-bold shadow-md shadow-red-500/20 transition-all cursor-pointer">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+            <a href="{{ route('admin.attendance.create') }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-[#E4262A] text-xs font-black shadow-md shadow-black/10 transition-all duration-200 hover:scale-105 active:scale-95 border border-white/80 cursor-pointer">
+                <x-icon name="plus" class="w-3.5 h-3.5 text-[#E4262A]" stroke-width="2.5" />
                 <span>Manual Attendance Entry</span>
             </a>
-        </div>
-    </div>
+        </x-slot:actions>
+    </x-page-banner>
 
     <!-- Search & Dynamic Filter Panel -->
     <div class="bg-white p-6 rounded-3xl border border-slate-200/90 mb-6 shadow-sm">
