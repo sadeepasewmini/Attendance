@@ -64,8 +64,8 @@
                         <th class="px-6 py-4 text-left align-middle">Name</th>
                         <th class="px-6 py-4 text-left align-middle">In Time</th>
                         <th class="px-6 py-4 text-left align-middle">Out Time</th>
-                        <th class="px-4 py-4 text-center align-middle">Day</th>
-                        <th class="px-4 py-4 text-center align-middle">Night</th>
+                        <th class="px-4 py-4 text-center align-middle"><span class="inline-flex items-center justify-center gap-1"><span>🌞</span><span>Day</span></span></th>
+                        <th class="px-4 py-4 text-center align-middle"><span class="inline-flex items-center justify-center gap-1"><span>🌙</span><span>Night</span></span></th>
                         <th class="px-6 py-4 text-center align-middle">Work Hours</th>
                         <th class="px-6 py-4 text-center align-middle">Status</th>
                         <th class="px-6 py-4 text-right align-middle">Inspection</th>
@@ -126,7 +126,7 @@
                                 @elseif($att->is_day_shift)
                                     <span class="inline-flex items-center justify-center w-7 h-7 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 font-black text-xs" title="Day Shift (Assigned)">🌞</span>
                                 @else
-                                    <span class="inline-flex items-center justify-center w-7 h-7 rounded-xl border border-slate-200 bg-slate-50 text-slate-400 font-mono text-xs">☐</span>
+                                    <span class="inline-flex items-center justify-center w-7 h-7 rounded-xl border border-slate-200 bg-slate-50 text-slate-400 text-xs opacity-35" title="Not Assigned to Day Shift">🌞</span>
                                 @endif
                             </td>
                             <td class="px-4 py-4 text-center align-middle">
@@ -137,7 +137,7 @@
                                 @elseif($att->is_night_shift)
                                     <span class="inline-flex items-center justify-center w-7 h-7 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-700 font-black text-xs" title="Night Shift (Assigned)">🌙</span>
                                 @else
-                                    <span class="inline-flex items-center justify-center w-7 h-7 rounded-xl border border-slate-200 bg-slate-50 text-slate-400 font-mono text-xs">☐</span>
+                                    <span class="inline-flex items-center justify-center w-7 h-7 rounded-xl border border-slate-200 bg-slate-50 text-slate-400 text-xs opacity-35" title="Not Assigned to Night Shift">🌙</span>
                                 @endif
                             </td>
                             <td class="px-6 py-4 font-mono text-center align-middle">

@@ -87,8 +87,8 @@
                         <th class="px-6 py-4 text-left align-middle">Name</th>
                         <th class="px-6 py-4 text-left align-middle">In Time</th>
                         <th class="px-6 py-4 text-left align-middle">Out Time</th>
-                        <th class="px-4 py-4 text-center align-middle">Day</th>
-                        <th class="px-4 py-4 text-center align-middle">Night</th>
+                        <th class="px-4 py-4 text-center align-middle"><span class="inline-flex items-center justify-center gap-1"><span>🌞</span><span>Day</span></span></th>
+                        <th class="px-4 py-4 text-center align-middle"><span class="inline-flex items-center justify-center gap-1"><span>🌙</span><span>Night</span></span></th>
                         <th class="px-6 py-4 text-center align-middle">Duration</th>
                         <th class="px-6 py-4 text-center align-middle">Status</th>
                         <th class="px-6 py-4 text-right align-middle">Actions</th>
@@ -173,8 +173,7 @@
                                         <button type="submit" 
                                                 class="group relative inline-flex items-center justify-center w-7 h-7 rounded-xl border border-slate-200 bg-slate-50 hover:bg-amber-50 hover:border-amber-300 text-slate-400 hover:text-amber-600 transition-all duration-200 shadow-2xs hover:shadow-2xs hover:scale-110 cursor-pointer" 
                                                 title="Click to assign {{ $att->employee?->full_name ?? 'Employee' }} to Day Shift">
-                                            <span class="group-hover:hidden font-mono text-xs text-slate-400">☐</span>
-                                            <span class="hidden group-hover:inline text-xs transition-transform duration-200">🌞</span>
+                                            <span class="text-xs opacity-35 group-hover:opacity-100 group-hover:scale-110 transition-all duration-200">🌞</span>
                                         </button>
                                     @endif
                                 </form>
@@ -204,8 +203,7 @@
                                         <button type="submit" 
                                                 class="group relative inline-flex items-center justify-center w-7 h-7 rounded-xl border border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-300 text-slate-400 hover:text-indigo-600 transition-all duration-200 shadow-2xs hover:shadow-2xs hover:scale-110 cursor-pointer" 
                                                 title="Click to assign {{ $att->employee?->full_name ?? 'Employee' }} to Night Shift">
-                                            <span class="group-hover:hidden font-mono text-xs text-slate-400">☐</span>
-                                            <span class="hidden group-hover:inline text-xs transition-transform duration-200">🌙</span>
+                                            <span class="text-xs opacity-35 group-hover:opacity-100 group-hover:scale-110 transition-all duration-200">🌙</span>
                                         </button>
                                     @endif
                                 </form>
