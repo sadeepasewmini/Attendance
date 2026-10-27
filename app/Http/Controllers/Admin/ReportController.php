@@ -431,12 +431,12 @@ class ReportController extends Controller
                     ->get();
 
                 foreach ($records as $r) {
-                    $expected = Carbon::parse($r->shift->start_time)->format('h:i A');
+                    $expected = $r->shift ? Carbon::parse($r->shift->start_time)->format('h:i A') : 'N/A';
                     $actual = $r->check_in ? $r->check_in->format('h:i A') : 'N/A';
                     fputcsv($handle, [
-                        $r->employee->employee_id ?? 'N/A',
-                        $r->employee->full_name ?? 'N/A',
-                        $r->shift->name ?? 'N/A',
+                        $r->employee?->employee_id ?? 'N/A',
+                        $r->employee?->full_name ?? 'Former Employee',
+                        $r->shift?->name ?? 'Standard Shift',
                         $r->attendance_date->format('Y-m-d'),
                         $expected,
                         $actual,
@@ -457,9 +457,9 @@ class ReportController extends Controller
 
                 foreach ($records as $r) {
                     fputcsv($handle, [
-                        $r->employee->employee_id ?? 'N/A',
-                        $r->employee->full_name ?? 'N/A',
-                        $r->shift->name ?? 'N/A',
+                        $r->employee?->employee_id ?? 'N/A',
+                        $r->employee?->full_name ?? 'Former Employee',
+                        $r->shift?->name ?? 'Standard Shift',
                         $r->attendance_date->format('Y-m-d'),
                         'Absent',
                         $r->notes ?? '',
@@ -475,9 +475,9 @@ class ReportController extends Controller
 
                 foreach ($records as $r) {
                     fputcsv($handle, [
-                        $r->employee->employee_id ?? 'N/A',
-                        $r->employee->full_name ?? 'N/A',
-                        $r->shift->name ?? 'N/A',
+                        $r->employee?->employee_id ?? 'N/A',
+                        $r->employee?->full_name ?? 'Former Employee',
+                        $r->shift?->name ?? 'Standard Shift',
                         $r->date->format('Y-m-d'),
                         $r->regular_hours,
                         $r->overtime_hours,
@@ -498,9 +498,9 @@ class ReportController extends Controller
 
                 foreach ($records as $r) {
                     fputcsv($handle, [
-                        $r->employee->employee_id ?? 'N/A',
-                        $r->employee->full_name ?? 'N/A',
-                        $r->leaveType->name ?? 'N/A',
+                        $r->employee?->employee_id ?? 'N/A',
+                        $r->employee?->full_name ?? 'Former Employee',
+                        $r->leaveType?->name ?? 'N/A',
                         $r->start_date->format('Y-m-d'),
                         $r->end_date->format('Y-m-d'),
                         $r->days,
@@ -535,9 +535,9 @@ class ReportController extends Controller
 
                 foreach ($records as $r) {
                     fputcsv($handle, [
-                        $r->employee->employee_id ?? 'N/A',
-                        $r->employee->full_name ?? 'N/A',
-                        $r->shift->name ?? 'N/A',
+                        $r->employee?->employee_id ?? 'N/A',
+                        $r->employee?->full_name ?? 'Former Employee',
+                        $r->shift?->name ?? 'Standard Shift',
                         $r->attendance_date->format('Y-m-d'),
                         $r->check_in ? $r->check_in->format('Y-m-d h:i A') : '',
                         $r->check_out ? $r->check_out->format('Y-m-d h:i A') : '',

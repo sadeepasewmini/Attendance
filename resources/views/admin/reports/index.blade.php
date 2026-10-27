@@ -108,10 +108,10 @@
                     <tbody class="divide-y divide-slate-100">
                         @forelse($data as $r)
                             <tr class="hover:bg-red-50/20 transition-colors group">
-                                <td class="px-6 py-4 font-black text-slate-900 align-middle">{{ $r->employee->full_name }} ({{ $r->employee->employee_id }})</td>
+                                <td class="px-6 py-4 font-black text-slate-900 align-middle">{{ $r->employee?->full_name ?? 'Former Employee' }} @if($r->employee)({{ $r->employee->employee_id }})@endif</td>
                                 <td class="px-6 py-4 font-mono font-bold text-slate-900 align-middle">{{ $r->attendance_date->format('M d, Y') }}</td>
-                                <td class="px-6 py-4 align-middle text-slate-700">{{ $r->shift->name }}</td>
-                                <td class="px-6 py-4 font-mono text-slate-500 align-middle">{{ \Carbon\Carbon::parse($r->shift->start_time)->format('h:i A') }}</td>
+                                <td class="px-6 py-4 align-middle text-slate-700">{{ $r->shift?->name ?? 'Standard Shift' }}</td>
+                                <td class="px-6 py-4 font-mono text-slate-500 align-middle">{{ $r->shift ? \Carbon\Carbon::parse($r->shift->start_time)->format('h:i A') : '—' }}</td>
                                 <td class="px-6 py-4 font-mono font-bold text-slate-900 align-middle">{{ $r->formatted_check_in }}</td>
                                 <td class="px-6 py-4 font-mono font-black text-amber-700 bg-amber-50 text-center align-middle">+{{ $r->late_minutes }} minutes</td>
                                 <td class="px-6 py-4 text-slate-500 align-middle">{{ $r->notes ?? '—' }}</td>
@@ -137,9 +137,9 @@
                     <tbody class="divide-y divide-slate-100">
                         @forelse($data as $r)
                             <tr class="hover:bg-red-50/20 transition-colors group">
-                                <td class="px-6 py-4 font-black text-slate-900 align-middle">{{ $r->employee->full_name }} ({{ $r->employee->employee_id }})</td>
+                                <td class="px-6 py-4 font-black text-slate-900 align-middle">{{ $r->employee?->full_name ?? 'Former Employee' }} @if($r->employee)({{ $r->employee->employee_id }})@endif</td>
                                 <td class="px-6 py-4 font-mono font-medium text-slate-900 align-middle">{{ $r->attendance_date->format('l, M d, Y') }}</td>
-                                <td class="px-6 py-4 align-middle text-slate-700">{{ $r->shift->name }}</td>
+                                <td class="px-6 py-4 align-middle text-slate-700">{{ $r->shift?->name ?? 'Standard Shift' }}</td>
                                 <td class="px-6 py-4 text-center align-middle"><span class="px-2.5 py-0.5 rounded-full text-xs font-black bg-rose-50 text-rose-700 border border-rose-200">🔴 Absent</span></td>
                                 <td class="px-6 py-4 text-slate-500 align-middle">{{ $r->notes ?? 'Unexcused' }}</td>
                             </tr>
@@ -167,8 +167,8 @@
                         @forelse($data as $r)
                             <tr class="hover:bg-red-50/20 transition-colors group">
                                 <td class="px-6 py-4 font-mono font-bold text-slate-900 align-middle">{{ $r->date->format('M d, Y') }}</td>
-                                <td class="px-6 py-4 font-black text-slate-900 align-middle">{{ $r->employee->full_name }} ({{ $r->employee->employee_id }})</td>
-                                <td class="px-6 py-4 align-middle text-slate-700">{{ $r->shift->name }}</td>
+                                <td class="px-6 py-4 font-black text-slate-900 align-middle">{{ $r->employee?->full_name ?? 'Former Employee' }} @if($r->employee)({{ $r->employee->employee_id }})@endif</td>
+                                <td class="px-6 py-4 align-middle text-slate-700">{{ $r->shift?->name ?? 'Standard Shift' }}</td>
                                 <td class="px-6 py-4 font-mono text-center text-slate-700 align-middle">{{ $r->regular_hours }} hrs</td>
                                 <td class="px-6 py-4 font-mono font-black text-purple-700 text-center align-middle">+{{ $r->overtime_hours }} hrs</td>
                                 <td class="px-6 py-4 text-slate-500 align-middle">{{ $r->reason }}</td>
@@ -197,8 +197,8 @@
                     <tbody class="divide-y divide-slate-100">
                         @forelse($data as $r)
                             <tr class="hover:bg-red-50/20 transition-colors group">
-                                <td class="px-6 py-4 font-black text-slate-900 align-middle">{{ $r->employee->full_name }}</td>
-                                <td class="px-6 py-4 font-bold text-slate-800 align-middle">{{ $r->leaveType->name }}</td>
+                                <td class="px-6 py-4 font-black text-slate-900 align-middle">{{ $r->employee?->full_name ?? 'Former Employee' }} @if($r->employee)({{ $r->employee->employee_id }})@endif</td>
+                                <td class="px-6 py-4 font-bold text-slate-800 align-middle">{{ $r->leaveType?->name ?? 'Leave' }}</td>
                                 <td class="px-6 py-4 font-mono text-slate-700 align-middle">{{ $r->start_date->format('M d, Y') }}</td>
                                 <td class="px-6 py-4 font-mono text-slate-700 align-middle">{{ $r->end_date->format('M d, Y') }}</td>
                                 <td class="px-6 py-4 font-black text-slate-900 text-center align-middle">{{ $r->days }} days</td>
@@ -235,8 +235,8 @@
                             @php $badge = $r->status_badge; @endphp
                             <tr class="hover:bg-red-50/20 transition-colors group">
                                 <td class="px-6 py-4 font-mono font-bold text-slate-900 align-middle">{{ $r->attendance_date->format('M d, Y') }}</td>
-                                <td class="px-6 py-4 font-black text-slate-900 align-middle">{{ $r->employee->full_name }} ({{ $r->employee->employee_id }})</td>
-                                <td class="px-6 py-4 align-middle text-slate-700">{{ $r->shift->name }}</td>
+                                <td class="px-6 py-4 font-black text-slate-900 align-middle">{{ $r->employee?->full_name ?? 'Former Employee' }} @if($r->employee)({{ $r->employee->employee_id }})@endif</td>
+                                <td class="px-6 py-4 align-middle text-slate-700">{{ $r->shift?->name ?? 'Standard Shift' }}</td>
                                 <td class="px-6 py-4 font-mono text-slate-900 align-middle">{{ $r->formatted_check_in ?? '—' }}</td>
                                 <td class="px-6 py-4 font-mono text-slate-900 align-middle">{{ $r->formatted_check_out ?? '—' }}</td>
                                 <td class="px-6 py-4 font-mono text-center text-slate-900 align-middle">{{ $r->formatted_duration }}</td>
