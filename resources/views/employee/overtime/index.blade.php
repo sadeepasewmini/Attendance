@@ -1,16 +1,18 @@
 <x-app-layout>
     <x-slot name="header">My Overtime History</x-slot>
 
-    <!-- Top Action Header -->
-    <div class="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-            <h2 class="text-xl font-extrabold text-slate-900 tracking-tight">Personal Overtime Records</h2>
-            <p class="text-xs text-slate-500">Track approved overtime hours logged beyond your regular shift schedule</p>
-        </div>
-        <span class="px-3 py-1 rounded-full bg-purple-100 text-purple-800 text-xs font-bold">
-            Total Overtime: {{ number_format($stats['total'], 1) }} hrs
-        </span>
-    </div>
+    <x-page-banner
+        title="Personal Overtime Records"
+        subtitle="Track approved overtime hours logged beyond your regular shift schedule"
+        icon="clock"
+        badge="Overtime Ledger"
+    >
+        <x-slot:actions>
+            <span class="px-3.5 py-2 rounded-xl bg-white/15 backdrop-blur-md border border-white/25 text-white text-xs font-bold">
+                Total Overtime: <strong class="font-mono text-white">{{ number_format($stats['total'], 1) }} hrs</strong>
+            </span>
+        </x-slot:actions>
+    </x-page-banner>
 
     <!-- Summary Cards -->
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">

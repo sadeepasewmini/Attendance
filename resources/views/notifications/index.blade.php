@@ -1,21 +1,23 @@
 <x-app-layout>
     <x-slot name="header">System Notifications</x-slot>
 
-    <div class="max-w-3xl mx-auto">
-        <div class="mb-6 flex items-center justify-between">
-            <div>
-                <h2 class="text-xl font-extrabold text-slate-900 tracking-tight">System Alerts & Notifications</h2>
-                <p class="text-xs text-slate-500">Notifications regarding late arrivals, absences, leave requests, and schedule rotations</p>
-            </div>
-            <form action="{{ route('notifications.readAll') }}" method="POST">
-                @csrf
-                <button type="submit" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-all">
-                    Mark All as Read
-                </button>
-            </form>
-        </div>
-
-        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+    <div class="max-w-4xl mx-auto space-y-6">
+        <x-page-banner
+            title="System Alerts & Notifications"
+            subtitle="Notifications regarding late arrivals, absences, leave requests, and schedule rotations"
+            icon="bell"
+            badge="Notifications Center"
+        >
+            <x-slot:actions>
+                <form action="{{ route('notifications.readAll') }}" method="POST">
+                    @csrf
+                    <button type="submit" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-[#E4262A] text-xs font-black shadow-md shadow-black/10 transition-all border border-white/80 cursor-pointer mb-6">
+                        <span>Mark All as Read</span>
+                    </button>
+                </form>
+            </x-slot:actions>
+        </x-page-banner>
+<div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
             <div class="divide-y divide-slate-100">
                 @forelse($notifications as $notif)
                     <div class="p-6 hover:bg-slate-50/60 transition-colors flex items-start justify-between gap-4 {{ $notif->is_read ? 'opacity-70' : 'bg-brand-50/20' }}">

@@ -38,6 +38,69 @@
         $emptyLeadingSlots = $startDayOfWeek - 1; // 0 for Monday, up to 6 for Sunday
     @endphp
 
+    <!-- PERSONAL WORK SUMMARY HERO BANNER & MONTH STEPPER -->
+    <x-page-banner class="no-print">
+        <x-slot:badgeSlot>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-white/20 text-white border border-white/30 backdrop-blur-md">
+                <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>
+                Personal Work Summary
+            </span>
+            <span class="text-white/60">&bull;</span>
+            <span class="text-xs text-white/90 font-mono font-bold">{{ $employee->employee_id }}</span>
+        </x-slot:badgeSlot>
+
+        <x-slot:titleSlot>
+            <div class="flex items-center gap-3">
+                <div class="relative shrink-0">
+                    <img src="{{ $employee->avatar_url }}" alt="{{ $employee->full_name }}" class="w-7 h-7 sm:w-8 sm:h-8 rounded-full object-cover ring-2 ring-white/60 shadow-md">
+                    <span class="w-2.5 h-2.5 rounded-full absolute -bottom-0.5 -right-0.5 bg-emerald-400 ring-1 ring-[#C91F23] shadow-sm animate-pulse"></span>
+                </div>
+                <span class="truncate">{{ $employee->full_name }}</span>
+            </div>
+        </x-slot:titleSlot>
+
+        <x-slot:subtitleSlot>
+            <p class="text-xs sm:text-sm text-white/85 font-normal truncate max-w-2xl">
+                {{ $employee->job_position }} &bull; Shift: <strong class="text-white">{{ $employee->shift ? $employee->shift->name : 'Standard' }}</strong>
+                @if($employee->shift)
+                    <span class="font-mono text-white/80 ml-1">({{ $employee->shift->formatted_start_time }} &ndash; {{ $employee->shift->formatted_end_time }})</span>
+                @endif
+            </p>
+        </x-slot:subtitleSlot>
+
+        <x-slot:actions>
+            <div class="bg-white/15 backdrop-blur-xl px-2 py-1 rounded-xl border border-white/25 shadow-md flex items-center gap-1">
+                <a href="{{ route('employee.attendance.monthlySummary', ['month' => $prevMonth]) }}" 
+                   class="p-1.5 rounded-lg text-white/80 hover:text-white hover:bg-white/15 transition-colors" title="Previous Month">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+                </a>
+
+                <form action="{{ route('employee.attendance.monthlySummary') }}" method="GET" class="flex items-center gap-1">
+                    <input type="month" id="month" name="month" value="{{ $month }}" onchange="this.form.submit()" 
+                           class="bg-transparent text-xs font-black text-white font-mono focus:outline-none cursor-pointer text-center">
+                </form>
+
+                <a href="{{ route('employee.attendance.monthlySummary', ['month' => $nextMonth]) }}" 
+                   class="p-1.5 rounded-lg text-white/80 hover:text-white hover:bg-white/15 transition-colors" title="Next Month">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                </a>
+            </div>
+
+            @if(!$isCurrentMonth)
+                <a href="{{ route('employee.attendance.monthlySummary', ['month' => \Carbon\Carbon::now()->format('Y-m')]) }}" 
+                   class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold backdrop-blur-md border border-white/25 transition-all">
+                    <span>Current Month</span>
+                </a>
+            @endif
+
+            <button onclick="window.print()" type="button" 
+                    class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-[#E4262A] text-xs font-black shadow-md shadow-black/10 transition-all hover:scale-105 active:scale-95 border border-white/80 cursor-pointer">
+                <svg class="w-3.5 h-3.5 text-[#E4262A]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                <span>Print Statement</span>
+            </button>
+        </x-slot:actions>
+    </x-page-banner>
+
     <!-- PRINT-ONLY OFFICIAL TIME CARD HEADER (Hidden on screen, visible on print) -->
     <div class="print-only mb-6 p-6 border-b-2 border-slate-900 bg-white">
         <div class="flex items-center justify-between">
@@ -88,80 +151,6 @@
                 <span class="text-[10px] text-slate-500 uppercase font-bold block">Total Productive</span>
                 <span class="font-black font-mono text-slate-950">{{ number_format($grandTotalHours, 1) }}h</span>
             </div>
-        </div>
-    </div>
-
-    <!-- PERSONAL WORK SUMMARY HERO BANNER & MONTH STEPPER -->
-    <div class="no-print bg-gradient-to-r from-[#E4262A] via-[#C91F23] to-[#B91C1C] rounded-3xl p-6 sm:p-8 text-white shadow-xl shadow-red-500/10 border border-red-400/30 relative overflow-hidden">
-        <!-- Ambient decorative accents -->
-        <div class="absolute -top-24 -right-24 w-96 h-96 bg-white/10 rounded-full blur-3xl pointer-events-none"></div>
-        <div class="absolute -bottom-24 -left-24 w-80 h-80 bg-black/10 rounded-full blur-3xl pointer-events-none"></div>
-        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full bg-[radial-gradient(#ffffff_1px,transparent_1px)] [background-size:16px_16px] opacity-10 pointer-events-none"></div>
-
-        <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-            
-            <!-- Employee Profile & Greeting -->
-            <div class="flex items-center gap-4 sm:gap-5">
-                <div class="relative shrink-0">
-                    <img src="{{ $employee->avatar_url }}" alt="{{ $employee->full_name }}" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover ring-4 ring-white/40 shadow-xl">
-                    <span class="w-4 h-4 rounded-full absolute -bottom-1 -right-1 bg-emerald-400 ring-4 ring-[#C91F23] shadow-sm animate-pulse"></span>
-                </div>
-                <div class="space-y-1">
-                    <div class="flex flex-wrap items-center gap-2">
-                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-white/20 text-white border border-white/30 backdrop-blur-md">
-                            <span class="w-2 h-2 rounded-full bg-white animate-pulse"></span>
-                            Personal Work Summary
-                        </span>
-                        <span class="text-white/60">&bull;</span>
-                        <span class="text-xs text-white/90 font-mono font-bold">{{ $employee->employee_id }}</span>
-                    </div>
-                    <h2 class="text-2xl sm:text-3xl font-black tracking-tight text-white font-display">
-                        {{ $employee->full_name }}
-                    </h2>
-                    <p class="text-xs sm:text-sm text-white/90 font-sans">
-                        {{ $employee->job_position }} &bull; Shift: <strong class="text-white">{{ $employee->shift ? $employee->shift->name : 'Standard' }}</strong>
-                        @if($employee->shift)
-                            <span class="font-mono text-white/80 ml-1">({{ $employee->shift->formatted_start_time }} &ndash; {{ $employee->shift->formatted_end_time }})</span>
-                        @endif
-                    </p>
-                </div>
-            </div>
-
-            <!-- Right: Interactive Month Stepper & Print Action -->
-            <div class="flex flex-col sm:flex-row md:flex-col items-start md:items-end gap-3">
-                <div class="bg-white/15 backdrop-blur-xl p-2 rounded-2xl border border-white/25 shadow-lg flex items-center gap-2">
-                    <a href="{{ route('employee.attendance.monthlySummary', ['month' => $prevMonth]) }}" 
-                       class="p-2 rounded-xl text-white/80 hover:text-white hover:bg-white/15 transition-colors" title="Previous Month ({{ \Carbon\Carbon::parse($prevMonth.'-01')->format('M Y') }})">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
-                    </a>
-
-                    <form action="{{ route('employee.attendance.monthlySummary') }}" method="GET" class="flex items-center gap-2 px-2">
-                        <input type="month" id="month" name="month" value="{{ $month }}" onchange="this.form.submit()" 
-                               class="bg-transparent text-sm font-black text-white font-mono focus:outline-none cursor-pointer text-center">
-                    </form>
-
-                    <a href="{{ route('employee.attendance.monthlySummary', ['month' => $nextMonth]) }}" 
-                       class="p-2 rounded-xl text-white/80 hover:text-white hover:bg-white/15 transition-colors" title="Next Month ({{ \Carbon\Carbon::parse($nextMonth.'-01')->format('M Y') }})">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-                    </a>
-                </div>
-
-                <div class="flex items-center gap-2">
-                    @if(!$isCurrentMonth)
-                        <a href="{{ route('employee.attendance.monthlySummary', ['month' => \Carbon\Carbon::now()->format('Y-m')]) }}" 
-                           class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold backdrop-blur-md border border-white/25 transition-all">
-                            <span>Current Month</span>
-                        </a>
-                    @endif
-
-                    <button onclick="window.print()" type="button" 
-                            class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white hover:bg-slate-50 text-[#E4262A] text-xs font-black shadow-lg shadow-black/10 transition-all hover:scale-105 active:scale-95 border border-white/80 cursor-pointer">
-                        <svg class="w-4 h-4 text-[#E4262A]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
-                        <span>Print Statement</span>
-                    </button>
-                </div>
-            </div>
-
         </div>
     </div>
 

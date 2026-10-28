@@ -19,58 +19,32 @@
 }">
 
     <!-- Top Action & Navigation Header -->
-    <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        <div>
-            <div class="flex items-center gap-2 text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">
-                <a href="{{ route('tasktracker.projects.index') }}" class="hover:underline">Projects</a>
-                <span>&bull;</span>
-                <span class="font-mono text-slate-700">{{ $project->code }}</span>
-                @if($project->is_archived)
-                    <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-slate-200 text-slate-600">ARCHIVED</span>
-                @endif
-            </div>
-            <h1 class="text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2.5">
-                <span>{{ $project->name }}</span>
-            </h1>
-            <div class="flex flex-wrap items-center gap-2 mt-2">
-                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold border {{ $project->status_badge_color }}">
-                    {{ ucfirst(str_replace('_', ' ', $project->status)) }}
-                </span>
-                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold border {{ $project->priority_badge_color }}">
-                    {{ ucfirst($project->priority) }} Priority
-                </span>
-                <span class="text-xs text-slate-400 font-mono">&bull;</span>
-                <span class="text-xs text-slate-500 font-mono">
-                    {{ $project->deadline ? 'Deadline: ' . $project->deadline->format('M d, Y') : 'No deadline' }}
-                </span>
-                @if($project->isOverdue())
-                    <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-red-100 text-red-700 border border-red-200">
-                        OVERDUE
-                    </span>
-                @endif
-            </div>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2">
+    <x-page-banner
+        title="{{ $project->name }}"
+        subtitle="{{ $project->code }} • {{ ucfirst(str_replace('_', ' ', $project->status)) }} • {{ ucfirst($project->priority) }} Priority • {{ $project->deadline ? 'Deadline: ' . $project->deadline->format('M d, Y') : 'No deadline' }}"
+        icon="folder-kanban"
+        badge="{{ $project->code }} • {{ ucfirst(str_replace('_', ' ', $project->status)) }}"
+    >
+        <x-slot:actions>
             @can('create', [\App\Models\Task::class, $project])
                 <a href="{{ route('tasktracker.tasks.create', ['project_id' => $project->id]) }}" 
-                   class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#E4262A] hover:bg-[#c71d21] text-white text-xs font-bold transition-all shadow-md shadow-red-500/20 cursor-pointer">
-                    <x-icon name="plus" class="w-4 h-4 text-white" />
+                   class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-[#E4262A] text-xs font-black shadow-md shadow-black/10 transition-all duration-200 hover:scale-105 active:scale-95 border border-white/80 cursor-pointer">
+                    <x-icon name="plus" class="w-3.5 h-3.5 text-[#E4262A]" stroke-width="2.5" />
                     <span>Add Task</span>
                 </a>
             @endcan
 
             @can('update', $project)
                 <a href="{{ route('tasktracker.projects.edit', $project) }}" 
-                   class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-all cursor-pointer">
-                    <x-icon name="edit" class="w-4 h-4 text-slate-600" />
+                   class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold backdrop-blur-md border border-white/25 transition-all cursor-pointer">
+                    <x-icon name="edit" class="w-3.5 h-3.5 text-white" />
                     <span>Edit</span>
                 </a>
 
                 <form action="{{ route('tasktracker.projects.toggleArchive', $project) }}" method="POST">
                     @csrf
-                    <button type="submit" class="px-3.5 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 text-xs font-bold transition-all cursor-pointer">
-                        {{ $project->is_archived ? 'Restore' : 'Archive' }}
+                    <button type="submit" class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold backdrop-blur-md border border-white/25 transition-all cursor-pointer">
+                        <span>{{ $project->is_archived ? 'Restore' : 'Archive' }}</span>
                     </button>
                 </form>
             @endcan
@@ -79,13 +53,13 @@
                 <form action="{{ route('tasktracker.projects.destroy', $project) }}" method="POST" onsubmit="return confirm('Permanently delete project and all its tasks?')">
                     @csrf
                     @method('DELETE')
-                    <button type="submit" class="p-2.5 rounded-xl border border-red-200 hover:bg-red-50 text-red-600 text-xs font-bold transition-all cursor-pointer" title="Delete Project">
-                        <x-icon name="trash-2" class="w-4 h-4" />
+                    <button type="submit" class="p-2 rounded-xl bg-white/15 hover:bg-red-700/80 text-white text-xs font-bold backdrop-blur-md border border-white/25 transition-all cursor-pointer" title="Delete Project">
+                        <x-icon name="trash-2" class="w-4 h-4 text-white" />
                     </button>
                 </form>
             @endcan
-        </div>
-    </div>
+        </x-slot:actions>
+    </x-page-banner>
 
     <!-- Description & Progress Overview -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">

@@ -3,38 +3,28 @@
 @section('content')
 <div class="space-y-6">
     <!-- Header & Action Ribbon -->
-    <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-        <div>
-            <div class="flex items-center gap-2 text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">
-                <span>Task Tracker & Projects</span>
-                <span>&bull;</span>
-                <span class="text-[#E4262A] font-extrabold">EXECUTIVE LEDGER</span>
-            </div>
-            <h1 class="text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2.5">
-                <x-icon name="table-2" class="w-6 h-6 text-[#E4262A]" />
-                <span>Monthly Project Summary</span>
-            </h1>
-            <p class="text-xs text-slate-500 mt-1">
-                Spreadsheet-style operational summary comparing active projects, deliverables, and completion rates across all employees in one view.
-            </p>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2.5">
-            <a href="{{ route('tasktracker.reports') }}" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50 transition-colors flex items-center gap-1.5">
-                <x-icon name="chart-pie" class="w-4 h-4 text-slate-500" />
+    <x-page-banner
+        title="Monthly Project Summary"
+        subtitle="Spreadsheet-style operational summary comparing active projects, deliverables, and completion rates across all employees in one view."
+        icon="table-2"
+        badge="Task Tracker & Projects • EXECUTIVE LEDGER"
+    >
+        <x-slot:actions>
+            <a href="{{ route('tasktracker.reports') }}" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold backdrop-blur-md border border-white/25 transition-all duration-200 hover:border-white/40 cursor-pointer">
+                <x-icon name="chart-pie" class="w-3.5 h-3.5 text-white" />
                 <span>Analytics Charts</span>
             </a>
-            <button onclick="window.print()" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50 transition-colors flex items-center gap-1.5 cursor-pointer">
-                <x-icon name="printer" class="w-4 h-4 text-slate-500" />
+            <button onclick="window.print()" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold backdrop-blur-md border border-white/25 transition-all duration-200 hover:border-white/40 cursor-pointer">
+                <x-icon name="printer" class="w-3.5 h-3.5 text-white" />
                 <span>Print Ledger</span>
             </button>
             <a href="{{ route('tasktracker.reports.monthly-summary-export', request()->all()) }}" 
-               class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900 hover:bg-black text-white text-xs font-bold transition-all shadow-xs cursor-pointer">
-                <x-icon name="download" class="w-4 h-4 text-white" />
+               class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-[#E4262A] text-xs font-black shadow-md shadow-black/10 transition-all duration-200 hover:scale-105 active:scale-95 border border-white/80 cursor-pointer">
+                <x-icon name="download" class="w-3.5 h-3.5 text-[#E4262A]" />
                 <span>Export CSV Report</span>
             </a>
-        </div>
-    </div>
+        </x-slot:actions>
+    </x-page-banner>
 
     <!-- KPI Metric Summary Tiles -->
     <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">

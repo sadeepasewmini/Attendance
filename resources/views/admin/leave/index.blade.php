@@ -2,16 +2,19 @@
     <x-slot name="header">Employee Leave Management</x-slot>
 
     <!-- Top Action Header -->
-    <div class="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-            <h2 class="text-xl font-extrabold text-slate-900 tracking-tight">Leave Approvals & Records</h2>
-            <p class="text-xs text-slate-500">Review employee time-off requests, approve leaves, and monitor leave balances</p>
-        </div>
-        <button onclick="document.getElementById('recordLeaveModal').classList.remove('hidden')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#E4262A] hover:bg-[#C91F23] text-white text-xs font-bold shadow-md shadow-red-500/20 transition-all cursor-pointer">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-            Record Manual Leave
-        </button>
-    </div>
+    <x-page-banner
+        title="Leave Approvals & Records"
+        subtitle="Review employee time-off requests, approve leaves, and monitor leave balances"
+        icon="calendar"
+        badge="Time Off & Absences"
+    >
+        <x-slot:actions>
+            <button onclick="document.getElementById('recordLeaveModal').classList.remove('hidden')" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-[#E4262A] text-xs font-black shadow-md shadow-black/10 transition-all duration-200 hover:scale-105 active:scale-95 border border-white/80 cursor-pointer">
+                <x-icon name="plus" class="w-3.5 h-3.5 text-[#E4262A]" stroke-width="2.5" />
+                <span>Record Manual Leave</span>
+            </button>
+        </x-slot:actions>
+    </x-page-banner>
 
     <!-- STATS SUMMARY CARDS -->
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">

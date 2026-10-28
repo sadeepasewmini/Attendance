@@ -2,44 +2,34 @@
 
 @section('content')
 <div class="space-y-6">
-    <!-- Top Action & Header Bar -->
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs">
-        <div>
-            <div class="flex items-center gap-2 text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">
-                <span>Task Tracker & Projects</span>
-                <span>&bull;</span>
-                <span class="text-[#E4262A] font-extrabold">{{ strtoupper(auth()->user()->role) }} CONSOLE</span>
-            </div>
-            <h1 class="text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2.5">
-                <x-icon name="kanban" class="w-6 h-6 text-[#E4262A]" />
-                <span>Project Management Dashboard</span>
-            </h1>
-            <p class="text-xs text-slate-500 mt-1">
-                Monitor team tasks, track project deadlines, identify blockers, and manage capacity efficiently.
-            </p>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2.5">
-            <a href="{{ route('tasktracker.my-tasks') }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition-all cursor-pointer">
-                <x-icon name="layout-grid" class="w-4 h-4 text-slate-600" />
+    <!-- Top Standardized Page Banner -->
+    <x-page-banner
+        title="Project Management Dashboard"
+        subtitle="Monitor team tasks, track project deadlines, identify blockers, and manage capacity efficiently."
+        icon="kanban"
+        badge="Task Tracker & Projects • {{ strtoupper(auth()->user()->role) }} CONSOLE"
+    >
+        <x-slot:actions>
+            <a href="{{ route('tasktracker.my-tasks') }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold backdrop-blur-md border border-white/25 transition-all duration-200 hover:border-white/40 cursor-pointer">
+                <x-icon name="layout-grid" class="w-3.5 h-3.5 text-white" />
                 <span>My Kanban Board</span>
             </a>
 
             @if(auth()->user()->isAdmin() || auth()->user()->isProjectLeader())
-                <a href="{{ route('tasktracker.tasks.create') }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-black text-white text-xs font-bold transition-all shadow-xs cursor-pointer">
-                    <x-icon name="plus" class="w-4 h-4 text-white" />
+                <a href="{{ route('tasktracker.tasks.create') }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/20 hover:bg-white/30 text-white text-xs font-bold backdrop-blur-md border border-white/30 transition-all duration-200 hover:scale-105 cursor-pointer">
+                    <x-icon name="plus" class="w-3.5 h-3.5 text-white" />
                     <span>New Task</span>
                 </a>
             @endif
 
             @if(auth()->user()->isAdmin())
-                <a href="{{ route('tasktracker.projects.create') }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#E4262A] hover:bg-[#c71d21] text-white text-xs font-bold transition-all shadow-md shadow-red-500/20 cursor-pointer">
-                    <x-icon name="folder-plus" class="w-4 h-4 text-white" />
+                <a href="{{ route('tasktracker.projects.create') }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-[#E4262A] text-xs font-black shadow-md shadow-black/10 transition-all duration-200 hover:scale-105 active:scale-95 border border-white/80 cursor-pointer">
+                    <x-icon name="folder-plus" class="w-3.5 h-3.5 text-[#E4262A]" />
                     <span>New Project</span>
                 </a>
             @endif
-        </div>
-    </div>
+        </x-slot:actions>
+    </x-page-banner>
 
     <!-- 8 Summary Cards Grid -->
     <div class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4">

@@ -1,9 +1,20 @@
 <x-app-layout>
     <x-slot name="header">My Shift & Rotation Schedule</x-slot>
 
-    <div class="max-w-4xl mx-auto space-y-8">
-        
-        <!-- Current Shift Card -->
+    <div class="max-w-4xl mx-auto space-y-6">
+        <x-page-banner
+            title="My Shift & Rotation Schedule"
+            subtitle="View your current assigned work shift hours, midnight crossing rules, and grace periods"
+            icon="clock"
+            badge="Shift Information"
+        >
+            <x-slot:actions>
+                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-white/20 text-white border border-white/30 backdrop-blur-md mb-6">
+                    {{ $employee->shift?->crossesMidnight() ? '🌙 Night Shift' : '🌞 Day Shift' }}
+                </span>
+            </x-slot:actions>
+        </x-page-banner>
+<!-- Current Shift Card -->
         <div class="bg-white rounded-3xl border {{ $employee->shift?->crossesMidnight() ? 'border-indigo-200 shadow-indigo-100/50' : 'border-amber-200 shadow-amber-100/50' }} p-8 shadow-lg">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
                 <div>

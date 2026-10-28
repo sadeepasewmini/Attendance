@@ -3,29 +3,21 @@
 @section('content')
 <div class="space-y-6">
     <!-- Header -->
-    <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-            <div class="flex items-center gap-2 text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">
-                <span>Task Tracker & Projects</span>
-                <span>&bull;</span>
-                <span class="text-[#E4262A] font-extrabold">PROJECT REPOSITORY</span>
-            </div>
-            <h1 class="text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2.5">
-                <x-icon name="folder-kanban" class="w-6 h-6 text-[#E4262A]" />
-                <span>Projects Management</span>
-            </h1>
-            <p class="text-xs text-slate-500 mt-1">
-                Track organizational initiatives, assign project leaders, review weighted progress, and monitor delivery timelines.
-            </p>
-        </div>
-
+    <x-page-banner
+        title="Projects Management"
+        subtitle="Track organizational initiatives, assign project leaders, review weighted progress, and monitor delivery timelines."
+        icon="folder-kanban"
+        badge="Task Tracker & Projects • PROJECT REPOSITORY"
+    >
         @if(auth()->user()->isAdmin())
-            <a href="{{ route('tasktracker.projects.create') }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#E4262A] hover:bg-[#c71d21] text-white text-xs font-bold transition-all shadow-md shadow-red-500/20 shrink-0 cursor-pointer">
-                <x-icon name="plus" class="w-4 h-4 text-white" />
-                <span>Create New Project</span>
-            </a>
+            <x-slot:actions>
+                <a href="{{ route('tasktracker.projects.create') }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-[#E4262A] text-xs font-black shadow-md shadow-black/10 transition-all duration-200 hover:scale-105 active:scale-95 border border-white/80 shrink-0 cursor-pointer">
+                    <x-icon name="plus" class="w-3.5 h-3.5 text-[#E4262A]" stroke-width="2.5" />
+                    <span>Create New Project</span>
+                </a>
+            </x-slot:actions>
         @endif
-    </div>
+    </x-page-banner>
 
     <!-- Filter & Search Toolbar -->
     <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs">

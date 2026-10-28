@@ -1,18 +1,20 @@
 <x-app-layout>
     <x-slot name="header">Edit Employee Profile</x-slot>
 
-    <div class="max-w-4xl mx-auto">
-        <div class="mb-6 flex items-center justify-between">
-            <div>
-                <h2 class="text-xl font-extrabold text-slate-900 tracking-tight">Edit: {{ $employee->full_name }}</h2>
-                <p class="text-xs text-slate-500">{{ $employee->employee_id }} &bull; {{ $employee->job_position }}</p>
-            </div>
-            <a href="{{ route('admin.employees.show', $employee) }}" class="text-xs font-semibold text-slate-600 hover:text-slate-900">
-                &larr; Back to profile
-            </a>
-        </div>
-
-        <form action="{{ route('admin.employees.update', $employee) }}" method="POST" enctype="multipart/form-data" class="bg-white p-8 rounded-3xl border border-slate-200 shadow-sm space-y-6">
+    <div class="max-w-4xl mx-auto space-y-6">
+        <x-page-banner
+            title="Edit: {{ $employee->full_name }}"
+            subtitle="{{ $employee->employee_id }} &bull; {{ $employee->job_position }}"
+            icon="user"
+            badge="Profile Modification"
+        >
+            <x-slot:actions>
+                <a href="{{ route('admin.employees.show', $employee) }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold backdrop-blur-md border border-white/25 transition-all">
+                    <span>&larr; Back to Profile</span>
+                </a>
+            </x-slot:actions>
+        </x-page-banner>
+<form action="{{ route('admin.employees.update', $employee) }}" method="POST" enctype="multipart/form-data" class="bg-white p-8 rounded-3xl border border-slate-200 shadow-sm space-y-6">
             @csrf
             @method('PUT')
 

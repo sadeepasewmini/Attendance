@@ -10,22 +10,23 @@
     }" class="space-y-6">
 
         <!-- Top Action Header -->
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-                <h2 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight font-display">User Accounts & Access Control</h2>
-                <p class="text-xs text-slate-500 mt-0.5">Administer accounts, role privileges, login permissions, and secure single-use employee invitations.</p>
-            </div>
-            <div class="flex items-center gap-2.5">
-                <button @click="inviteModalOpen = true" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-black text-white text-xs font-bold shadow-md transition-all cursor-pointer">
-                    <x-icon name="mail-plus" class="w-4 h-4 text-red-400" />
+        <x-page-banner
+            title="User Accounts & Access Control"
+            subtitle="Administer accounts, role privileges, login permissions, and secure single-use employee invitations."
+            icon="shield-check"
+            badge="Access & Security"
+        >
+            <x-slot:actions>
+                <button @click="inviteModalOpen = true" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold backdrop-blur-md border border-white/25 transition-all duration-200 hover:border-white/40 cursor-pointer">
+                    <x-icon name="mail-plus" class="w-3.5 h-3.5 text-white" />
                     <span>Invite User</span>
                 </button>
-                <a href="{{ route('admin.users.create') }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#E4262A] hover:bg-[#C91F23] text-white text-xs font-bold shadow-md shadow-red-500/20 transition-all cursor-pointer">
-                    <x-icon name="user-plus" class="w-4 h-4" />
+                <a href="{{ route('admin.users.create') }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-[#E4262A] text-xs font-black shadow-md shadow-black/10 transition-all duration-200 hover:scale-105 active:scale-95 border border-white/80 cursor-pointer">
+                    <x-icon name="user-plus" class="w-3.5 h-3.5 text-[#E4262A]" stroke-width="2.5" />
                     <span>Create User</span>
                 </a>
-            </div>
-        </div>
+            </x-slot:actions>
+        </x-page-banner>
 
         <!-- Success & Status Messages -->
         @if(session('success'))

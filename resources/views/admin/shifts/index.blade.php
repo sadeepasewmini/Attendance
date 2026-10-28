@@ -2,22 +2,23 @@
     <x-slot name="header">Day & Night Working Shifts</x-slot>
 
     <!-- Top Action Header -->
-    <div class="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-            <h2 class="text-xl font-black text-slate-900 tracking-tight font-display">Shift Schedules & Midnight Crossing Rules</h2>
-            <p class="text-xs text-slate-500">Day Shifts (e.g. 08:00 AM - 05:00 PM) & Night Shifts (e.g. 08:00 PM - 05:00 AM crossing midnight)</p>
-        </div>
-        <div class="flex items-center gap-2">
-            <button onclick="document.getElementById('assignShiftModal').classList.remove('hidden')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 text-xs font-bold border border-slate-200 shadow-2xs transition-all cursor-pointer">
-                <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
+    <x-page-banner
+        title="Shift Schedules & Midnight Crossing Rules"
+        subtitle="Day Shifts (e.g. 08:00 AM - 05:00 PM) & Night Shifts (e.g. 08:00 PM - 05:00 AM crossing midnight)"
+        icon="clock"
+        badge="Shift Scheduling"
+    >
+        <x-slot:actions>
+            <button onclick="document.getElementById('assignShiftModal').classList.remove('hidden')" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold backdrop-blur-md border border-white/25 transition-all duration-200 hover:border-white/40 cursor-pointer">
+                <x-icon name="repeat" class="w-3.5 h-3.5 text-white" />
                 <span>Assign / Rotate Shift</span>
             </button>
-            <a href="{{ route('admin.shifts.create') }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#E4262A] hover:bg-[#C91F23] text-white text-xs font-bold shadow-md shadow-red-500/20 transition-all cursor-pointer">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+            <a href="{{ route('admin.shifts.create') }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-[#E4262A] text-xs font-black shadow-md shadow-black/10 transition-all duration-200 hover:scale-105 active:scale-95 border border-white/80 cursor-pointer">
+                <x-icon name="plus" class="w-3.5 h-3.5 text-[#E4262A]" stroke-width="2.5" />
                 <span>Create New Shift</span>
             </a>
-        </div>
-    </div>
+        </x-slot:actions>
+    </x-page-banner>
 
     <!-- Night Shift Logic Callout Banner -->
     <div class="mb-6 p-4 rounded-3xl bg-red-50 border border-red-100 text-slate-800 text-xs flex items-start gap-3 shadow-2xs">

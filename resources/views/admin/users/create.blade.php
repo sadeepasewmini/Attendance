@@ -2,24 +2,19 @@
     <x-slot name="header">Create User Account</x-slot>
 
     <div class="max-w-4xl mx-auto space-y-6">
-        
-        <!-- Top Back Header -->
-        <div class="flex items-center justify-between">
-            <div class="flex items-center gap-3">
-                <a href="{{ route('admin.users.index') }}" class="p-2 bg-white rounded-xl border border-slate-200 text-slate-500 hover:text-slate-900 shadow-2xs hover:bg-slate-50 transition-colors">
-                    <x-icon name="arrow-left" class="w-4 h-4" />
+        <x-page-banner
+            title="Provision New User Account"
+            subtitle="Create an authenticated corporate user account with immediate access credentials."
+            icon="user-plus"
+            badge="Access & Security"
+        >
+            <x-slot:actions>
+                <a href="{{ route('admin.users.index') }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold backdrop-blur-md border border-white/25 transition-all">
+                    <span>&larr; Back to Users</span>
                 </a>
-                <div>
-                    <h2 class="text-xl font-black text-slate-900 tracking-tight font-display">Provision New User Account</h2>
-                    <p class="text-xs text-slate-500">Create an authenticated corporate user account with immediate access credentials.</p>
-                </div>
-            </div>
-            <a href="{{ route('admin.users.index') }}" class="text-xs font-bold text-slate-500 hover:text-slate-800">
-                Cancel
-            </a>
-        </div>
-
-        @if($errors->any())
+            </x-slot:actions>
+        </x-page-banner>
+@if($errors->any())
             <div class="p-4 rounded-2xl bg-red-50 border border-red-200 text-[#E4262A] text-xs font-semibold shadow-2xs">
                 <div class="font-bold mb-1">Please correct the errors below:</div>
                 <ul class="list-disc list-inside space-y-0.5 pl-2 text-[11px] text-red-700">

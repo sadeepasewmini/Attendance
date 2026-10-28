@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="max-w-4xl mx-auto space-y-8" x-data="{
+<div class="max-w-4xl mx-auto space-y-6" x-data="{
     showCurrentEmailPass: false,
     showCurrentPass: false,
     showNewPass: false,
@@ -9,37 +9,24 @@
     newPasswordInput: '',
     confirmPasswordInput: ''
 }">
-
-    <!-- Page Header Bar -->
-    <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-            <div class="flex items-center gap-2 text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">
-                <span>Account Center</span>
-                <span>&bull;</span>
-                <span class="text-[#E4262A] font-extrabold">{{ strtoupper(auth()->user()->role) }} PROFILE</span>
-            </div>
-            <h1 class="text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2.5">
-                <x-icon name="user-cog" class="w-6 h-6 text-[#E4262A]" />
-                <span>My Profile & Account Settings</span>
-            </h1>
-            <p class="text-xs text-slate-500 mt-1">
-                Manage your personal contact details, login credentials, and session security.
-            </p>
-        </div>
-
-        <!-- Quick Section Links -->
-        <div class="flex items-center gap-2">
-            <a href="#personal-info" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-all">
-                Personal Info
+    <x-page-banner
+        title="My Profile & Account Settings"
+        subtitle="Manage your personal contact details, login credentials, and session security."
+        icon="user-cog"
+        badge="Account Center • {{ strtoupper(auth()->user()->role) }} PROFILE"
+    >
+        <x-slot:actions>
+            <a href="#personal-info" class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold backdrop-blur-md border border-white/25 transition-all flex-1 sm:flex-initial text-center">
+                <span>Personal Info</span>
             </a>
-            <a href="#change-email" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-all">
-                Change Email
+            <a href="#change-email" class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold backdrop-blur-md border border-white/25 transition-all flex-1 sm:flex-initial text-center">
+                <span>Change Email</span>
             </a>
-            <a href="#change-password" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-black text-white text-xs font-bold transition-all shadow-xs">
-                Change Password
+            <a href="#change-password" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white hover:bg-slate-50 text-[#E4262A] text-xs font-black shadow-md shadow-black/10 transition-all border border-white/80 cursor-pointer flex-1 sm:flex-initial text-center">
+                <span>Change Password</span>
             </a>
-        </div>
-    </div>
+        </x-slot:actions>
+    </x-page-banner>
 
     <!-- Flash Status Messages -->
     @if(session('success'))
@@ -68,7 +55,7 @@
     @endif
 
     <!-- SECTION A: Personal Information & Profile Details -->
-    <div id="personal-info" class="bg-white rounded-2xl border border-slate-200/80 p-6 sm:p-8 shadow-xs space-y-6">
+    <div id="personal-info" class="bg-white rounded-2xl sm:rounded-3xl border border-slate-200/80 p-5 sm:p-8 shadow-xs space-y-6">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-100 pb-5">
             <div>
                 <h2 class="text-base font-extrabold text-slate-900 tracking-tight flex items-center gap-2">
@@ -206,7 +193,7 @@
             </div>
 
             <div class="pt-3 flex justify-end">
-                <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#E4262A] hover:bg-[#c71d21] text-white text-xs font-bold shadow-md shadow-red-500/20 transition-all cursor-pointer">
+                <button type="submit" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#E4262A] hover:bg-[#c71d21] text-white text-xs font-bold shadow-md shadow-red-500/20 transition-all cursor-pointer text-center">
                     Save Personal Information
                 </button>
             </div>
@@ -214,7 +201,7 @@
     </div>
 
     <!-- SECTION B: Change Email Address -->
-    <div id="change-email" class="bg-white rounded-2xl border border-slate-200/80 p-6 sm:p-8 shadow-xs space-y-6">
+    <div id="change-email" class="bg-white rounded-2xl sm:rounded-3xl border border-slate-200/80 p-5 sm:p-8 shadow-xs space-y-6">
         <div class="border-b border-slate-100 pb-5">
             <h2 class="text-base font-extrabold text-slate-900 tracking-tight flex items-center gap-2">
                 <x-icon name="mail" class="w-4 h-4 text-[#E4262A]" />
@@ -286,7 +273,7 @@
             <div class="pt-3 flex justify-end">
                 <button type="submit" 
                         onclick="return confirm('Are you sure you want to change your account email address? You will need to use the new email address for future logins.');"
-                        class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-black text-white text-xs font-bold shadow-xs transition-all cursor-pointer">
+                        class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-black text-white text-xs font-bold shadow-xs transition-all cursor-pointer text-center">
                     Update Email Address
                 </button>
             </div>
@@ -294,7 +281,7 @@
     </div>
 
     <!-- SECTION C: Change Password & Session Security -->
-    <div id="change-password" class="bg-white rounded-2xl border border-slate-200/80 p-6 sm:p-8 shadow-xs space-y-6">
+    <div id="change-password" class="bg-white rounded-2xl sm:rounded-3xl border border-slate-200/80 p-5 sm:p-8 shadow-xs space-y-6">
         <div class="border-b border-slate-100 pb-5">
             <h2 class="text-base font-extrabold text-slate-900 tracking-tight flex items-center gap-2">
                 <x-icon name="key-round" class="w-4 h-4 text-[#E4262A]" />
@@ -402,7 +389,7 @@
             <div class="pt-3 flex justify-end">
                 <button type="submit" 
                         onclick="return confirm('Update your password now? All other device sessions will be signed out.');"
-                        class="px-5 py-2.5 rounded-xl bg-[#E4262A] hover:bg-[#c71d21] text-white text-xs font-bold shadow-md shadow-red-500/20 transition-all cursor-pointer">
+                        class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#E4262A] hover:bg-[#c71d21] text-white text-xs font-bold shadow-md shadow-red-500/20 transition-all cursor-pointer text-center">
                     Change Password & Sign Out Other Sessions
                 </button>
             </div>

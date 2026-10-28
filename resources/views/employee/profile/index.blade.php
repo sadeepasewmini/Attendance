@@ -1,8 +1,23 @@
 <x-app-layout>
     <x-slot name="header">My Profile & Security Settings</x-slot>
 
-    <div class="max-w-3xl mx-auto space-y-6">
-        
+    <div class="max-w-4xl mx-auto space-y-6">
+        <x-page-banner 
+            title="My Profile & Security Settings"
+            subtitle="{{ $employee->full_name }} &bull; {{ $employee->job_position }} &bull; ID: {{ $employee->employee_id }}"
+            icon="user"
+            badge="Personal Portal"
+            badge-icon="shield-check"
+        >
+            <x-slot:actions>
+                <a href="{{ route('employee.dashboard') }}" 
+                   class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold backdrop-blur-md border border-white/25 transition-all">
+                    <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg> </svg>
+                    <span>Dashboard</span>
+                </a>
+            </x-slot:actions>
+        </x-page-banner>
+
         <!-- Profile Overview Card -->
         <div class="bg-white rounded-3xl border border-slate-200 p-8 shadow-sm">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-6 border-b border-slate-100">
@@ -92,6 +107,5 @@
                 </div>
             </form>
         </div>
-
     </div>
 </x-app-layout>

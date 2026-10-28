@@ -1,16 +1,21 @@
 <x-app-layout>
     <x-slot name="header">Staff &bull; Employee Details</x-slot>
 
-    <!-- Back Button -->
-    <div class="mb-6 flex items-center justify-between">
-        <a href="{{ route('staff.employees.index') }}" class="text-xs font-semibold text-slate-500 hover:text-slate-800 flex items-center gap-1.5">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
-            Back to Employee Directory
-        </a>
-        <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-bold uppercase">
-            Display Only
-        </span>
-    </div>
+    <x-page-banner
+        title="{{ $employee->full_name }}"
+        subtitle="{{ $employee->job_position }} &bull; ID: {{ $employee->employee_id }} &bull; Shift: {{ $employee->shift->name ?? 'Unassigned' }}"
+        icon="user"
+        badge="Display Only &bull; Staff View"
+        badge-icon="eye"
+    >
+        <x-slot:actions>
+            <a href="{{ route('staff.employees.index') }}" 
+               class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white text-[#E4262A] hover:bg-white/90 text-xs font-black shadow-lg shadow-black/10 transition-all duration-200 hover:scale-105 active:scale-95 border border-white/80 cursor-pointer">
+                <svg class="w-4 h-4 text-[#E4262A]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+                <span>Back to Roster</span>
+            </a>
+        </x-slot:actions>
+    </x-page-banner>
 
     <!-- Main Profile Card -->
     <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 mb-8 shadow-sm">
