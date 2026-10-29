@@ -231,8 +231,8 @@ class TaskController extends Controller
             'activityLogs.user',
         ]);
 
-        $projectMembers = $task->project->members;
-        $allTasksInProject = $task->project->tasks()->where('id', '!=', $task->id)->get();
+        $projectMembers = $task->project?->members ?? collect();
+        $allTasksInProject = $task->project ? $task->project->tasks()->where('id', '!=', $task->id)->get() : collect();
 
         return view('tasks.show', [
             'task' => $task,
@@ -248,9 +248,9 @@ class TaskController extends Controller
         $task->load(['project', 'assignee', 'dependencies']);
         $project = $task->project;
         $employees = Employee::orderBy('full_name')->get();
-        $otherTasks = Task::where('project_id', $project->id)
-            ->where('id', '!=', $task->id)
-            ->get();
+        $otherTasks = $project
+            ? Task::where('project_id', $project->id)->where('id', '!=', $task->id)->get()
+            : collect();
 
         return view('tasks.edit', [
             'task' => $task,
@@ -302,7 +302,9 @@ class TaskController extends Controller
                 'description' => "Task details updated by {$request->user()->name}.",
             ]);
 
-            $this->progressService->recalculate($task->project);
+            if ($task->project) {
+                $this->progressService->recalculate($task->project);
+            }
         });
 
         return redirect()->route('tasktracker.tasks.show', $task)
@@ -317,7 +319,9 @@ class TaskController extends Controller
         $title = $task->title;
         $task->delete();
 
-        $this->progressService->recalculate($project);
+        if ($project) {
+            $this->progressService->recalculate($project);
+        }
 
         return redirect()->route('tasktracker.tasks.index')
             ->with('success', "Task '{$title}' was deleted.");
