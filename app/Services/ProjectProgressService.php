@@ -10,8 +10,12 @@ class ProjectProgressService
      * Recalculates and persists project progress and total estimated hours.
      * Uses weighted calculation based on estimated hours when available.
      */
-    public function recalculate(Project $project): Project
+    public function recalculate(?Project $project): ?Project
     {
+        if (! $project) {
+            return null;
+        }
+
         $tasks = $project->tasks()->get();
 
         if ($tasks->isEmpty()) {
