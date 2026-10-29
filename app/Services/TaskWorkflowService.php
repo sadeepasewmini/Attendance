@@ -147,7 +147,9 @@ class TaskWorkflowService
             }
 
             // 5. Recalculate Project Progress
-            $this->progressService->recalculate($task->project);
+            if ($task->project) {
+                $this->progressService->recalculate($task->project);
+            }
 
             return $task;
         });
