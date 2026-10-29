@@ -99,8 +99,8 @@ class TaskReportController extends Controller
                 fputcsv($handle, [
                     $task->task_code,
                     $task->title,
-                    $task->project->code,
-                    $task->project->name,
+                    $task->project?->code ?? 'N/A',
+                    $task->project?->name ?? 'N/A',
                     $task->assignee?->full_name ?? 'Unassigned',
                     ucfirst($task->priority),
                     $task->status_label,
