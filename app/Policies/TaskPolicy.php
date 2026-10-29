@@ -32,8 +32,10 @@ class TaskPolicy
             $employeeId = $user->employee->id;
 
             return $task->assigned_to === $employeeId ||
-                $task->project->leader_id === $employeeId ||
-                $task->project->members()->where('employees.id', $employeeId)->exists();
+                ($task->project && (
+                    $task->project->leader_id === $employeeId ||
+                    $task->project->members()->where('employees.id', $employeeId)->exists()
+                ));
         }
 
         return false;
@@ -53,7 +55,7 @@ class TaskPolicy
         if ($user->isEmployee() && $user->employee) {
             $employeeId = $user->employee->id;
 
-            return $task->project->leader_id === $employeeId;
+            return $task->project ? $task->project->leader_id === $employeeId : false;
         }
 
         return false;
@@ -62,7 +64,7 @@ class TaskPolicy
     public function delete(User $user, Task $task): bool
     {
         if ($user->isEmployee() && $user->employee) {
-            return $task->project->leader_id === $user->employee->id;
+            return $task->project ? $task->project->leader_id === $user->employee->id : false;
         }
 
         return false;
@@ -74,7 +76,7 @@ class TaskPolicy
             $employeeId = $user->employee->id;
 
             return $task->assigned_to === $employeeId ||
-                $task->project->leader_id === $employeeId;
+                ($task->project ? $task->project->leader_id === $employeeId : false);
         }
 
         return false;
@@ -83,7 +85,7 @@ class TaskPolicy
     public function review(User $user, Task $task): bool
     {
         if ($user->isEmployee() && $user->employee) {
-            return $task->project->leader_id === $user->employee->id;
+            return $task->project ? $task->project->leader_id === $user->employee->id : false;
         }
 
         return false;
