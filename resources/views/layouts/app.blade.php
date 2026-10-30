@@ -226,9 +226,6 @@
             </div>
             
             <div class="min-w-0 flex-1" x-show="!sidebarCollapsed" x-transition>
-                <p class="text-[9px] font-black uppercase tracking-wider text-slate-400 truncate">
-                    {{ auth()->user()->employee?->job_position ?? (strtoupper(auth()->user()->role) . ' MANAGER') }}
-                </p>
                 <p class="text-xs font-black text-slate-900 truncate tracking-tight">
                     {{ auth()->user()->name }}
                 </p>
@@ -238,7 +235,6 @@
             <div x-show="sidebarCollapsed" class="absolute left-full top-1/2 -translate-y-1/2 pl-2.5 hidden group-hover:flex items-center z-50 pointer-events-none" x-cloak>
                 <div class="relative bg-slate-900 text-white text-xs font-semibold px-3 py-1.5 rounded-xl shadow-xl whitespace-nowrap flex flex-col">
                     <div class="absolute -left-1 top-1/2 -translate-y-1/2 w-2 h-2 bg-slate-900 rotate-45"></div>
-                    <span class="text-[9px] uppercase font-bold text-slate-400">{{ auth()->user()->employee?->job_position ?? (strtoupper(auth()->user()->role) . ' MANAGER') }}</span>
                     <span class="text-xs font-bold text-white">{{ auth()->user()->name }}</span>
                 </div>
             </div>

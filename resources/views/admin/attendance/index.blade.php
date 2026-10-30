@@ -4,17 +4,16 @@
     <!-- Header Actions -->
     <x-page-banner
         title="Master Attendance Records"
-        subtitle="Live & historical check-ins, day/night shifts, working duration & late penalties"
         icon="calendar-check"
         badge="Attendance Command"
     >
         <x-slot:actions>
-            <div class="flex flex-col xs:flex-row items-stretch xs:items-center gap-2 w-full sm:w-auto">
-                <button onclick="document.getElementById('quickClockModal').classList.remove('hidden')" type="button" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold backdrop-blur-md border border-white/25 transition-all duration-200 hover:border-white/40 cursor-pointer shadow-xs active:scale-95">
+            <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                <button onclick="document.getElementById('quickClockModal').classList.remove('hidden')" type="button" class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold backdrop-blur-md border border-white/25 transition-all duration-200 hover:border-white/40 cursor-pointer shadow-xs active:scale-95 text-center shrink-0">
                     <x-icon name="clock" class="w-3.5 h-3.5 text-white shrink-0" />
                     <span class="whitespace-nowrap">Admin Quick Clock</span>
                 </button>
-                <a href="{{ route('admin.attendance.create') }}" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 rounded-xl bg-white hover:bg-slate-50 text-[#E4262A] text-xs font-black shadow-md shadow-black/10 transition-all duration-200 hover:scale-105 active:scale-95 border border-white/80 cursor-pointer">
+                <a href="{{ route('admin.attendance.create') }}" class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-[#E4262A] text-xs font-black shadow-md shadow-black/10 transition-all duration-200 hover:scale-105 active:scale-95 border border-white/80 cursor-pointer text-center shrink-0">
                     <x-icon name="plus" class="w-3.5 h-3.5 text-[#E4262A] shrink-0" stroke-width="2.5" />
                     <span class="whitespace-nowrap">Manual Entry</span>
                 </a>
@@ -22,64 +21,75 @@
         </x-slot:actions>
     </x-page-banner>
 
-    <!-- Search & Dynamic Filter Panel -->
-    <div class="bg-white p-4 sm:p-5 lg:p-6 rounded-2xl sm:rounded-3xl border border-slate-200/90 mb-5 sm:mb-6 shadow-xs">
+    <!-- Search & Dynamic Filter Panel (Pixel-Perfect Alignment Across Viewports) -->
+    <div class="bg-white p-4 sm:p-5 lg:p-6 rounded-2xl sm:rounded-3xl border border-slate-200/90 shadow-xs">
         <form action="{{ route('admin.attendance.index') }}" method="GET" class="space-y-3.5 sm:space-y-4">
-            <div class="grid grid-cols-1 xs:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
+            <div class="grid grid-cols-1 xs:grid-cols-2 md:grid-cols-12 gap-3 sm:gap-4 items-end">
                 
-                <!-- Employee Search -->
-                <div class="xs:col-span-2 md:col-span-1 lg:col-span-1">
-                    <label class="block text-[10px] sm:text-[11px] font-bold uppercase text-slate-500 mb-1 tracking-wider">Search Employee</label>
-                    <div class="relative">
-                        <input type="text" name="search" value="{{ request('search') }}" placeholder="Name or EMP-ID..." class="w-full pl-8 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 placeholder-slate-400 shadow-2xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#E4262A] transition-all">
-                        <x-icon name="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <!-- Employee Search (Generous width to avoid placeholder truncation) -->
+                <div class="xs:col-span-2 md:col-span-4 flex flex-col">
+                    <label class="h-5 flex items-center text-[10px] sm:text-[11px] font-bold uppercase text-slate-500 mb-1.5 tracking-wider whitespace-nowrap truncate">Search Employee</label>
+                    <div class="relative h-10">
+                        <input type="text" name="search" value="{{ request('search') }}" placeholder="Search by name or EMP-ID..." class="w-full h-full pl-9 pr-3 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 placeholder-slate-400 shadow-2xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#E4262A] transition-all">
+                        <x-icon name="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                     </div>
                 </div>
 
                 <!-- Specific Date -->
-                <div>
-                    <label class="block text-[10px] sm:text-[11px] font-bold uppercase text-slate-500 mb-1 tracking-wider">Single Date</label>
-                    <input type="date" name="date" value="{{ request('date') }}" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono text-slate-800 shadow-2xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#E4262A] transition-all">
+                <div class="col-span-1 md:col-span-2 flex flex-col">
+                    <label class="h-5 flex items-center text-[10px] sm:text-[11px] font-bold uppercase text-slate-500 mb-1.5 tracking-wider whitespace-nowrap truncate">Single Date</label>
+                    <div class="h-10">
+                        <input type="date" name="date" value="{{ request('date') }}" class="w-full h-full px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono text-slate-800 shadow-2xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#E4262A] transition-all">
+                    </div>
                 </div>
 
                 <!-- Shift Filter -->
-                <div>
-                    <label class="block text-[10px] sm:text-[11px] font-bold uppercase text-slate-500 mb-1 tracking-wider">Shift</label>
-                    <select name="shift_id" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 shadow-2xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#E4262A] transition-all cursor-pointer">
-                        <option value="">All Shifts</option>
-                        @foreach($shifts as $s)
-                            <option value="{{ $s->id }}" {{ request('shift_id') == $s->id ? 'selected' : '' }}>
-                                {{ $s->type === 'night' ? '🌙' : '🌞' }} {{ $s->name }}
-                            </option>
-                        @endforeach
-                    </select>
+                <div class="col-span-1 md:col-span-2 flex flex-col">
+                    <label class="h-5 flex items-center text-[10px] sm:text-[11px] font-bold uppercase text-slate-500 mb-1.5 tracking-wider whitespace-nowrap truncate">Shift</label>
+                    <div class="h-10">
+                        <select name="shift_id" class="w-full h-full px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 shadow-2xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#E4262A] transition-all cursor-pointer">
+                            <option value="">All Shifts</option>
+                            @foreach($shifts as $s)
+                                <option value="{{ $s->id }}" {{ request('shift_id') == $s->id ? 'selected' : '' }}>
+                                    {{ $s->type === 'night' ? '🌙' : '🌞' }} {{ $s->name }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
                 </div>
 
                 <!-- Status Filter -->
-                <div>
-                    <label class="block text-[10px] sm:text-[11px] font-bold uppercase text-slate-500 mb-1 tracking-wider">Status</label>
-                    <select name="status" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 shadow-2xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#E4262A] transition-all cursor-pointer">
-                        <option value="">All Statuses</option>
-                        <option value="present" {{ request('status') === 'present' ? 'selected' : '' }}>🟢 Present</option>
-                        <option value="late" {{ request('status') === 'late' ? 'selected' : '' }}>🟠 Late</option>
-                        <option value="absent" {{ request('status') === 'absent' ? 'selected' : '' }}>🔴 Absent</option>
-                        <option value="half_day" {{ request('status') === 'half_day' ? 'selected' : '' }}>🟡 Half Day</option>
-                        <option value="leave" {{ request('status') === 'leave' ? 'selected' : '' }}>🔵 Leave</option>
-                        <option value="off_day" {{ request('status') === 'off_day' ? 'selected' : '' }}>⚪ Weekend Off</option>
-                    </select>
+                <div class="xs:col-span-2 md:col-span-2 flex flex-col">
+                    <label class="h-5 flex items-center text-[10px] sm:text-[11px] font-bold uppercase text-slate-500 mb-1.5 tracking-wider whitespace-nowrap truncate">Status</label>
+                    <div class="h-10">
+                        <select name="status" class="w-full h-full px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 shadow-2xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#E4262A] transition-all cursor-pointer">
+                            <option value="">All Statuses</option>
+                            <option value="present" {{ request('status') === 'present' ? 'selected' : '' }}>🟢 Present</option>
+                            <option value="late" {{ request('status') === 'late' ? 'selected' : '' }}>🟠 Late</option>
+                            <option value="absent" {{ request('status') === 'absent' ? 'selected' : '' }}>🔴 Absent</option>
+                            <option value="half_day" {{ request('status') === 'half_day' ? 'selected' : '' }}>🟡 Half Day</option>
+                            <option value="leave" {{ request('status') === 'leave' ? 'selected' : '' }}>🔵 Leave</option>
+                            <option value="off_day" {{ request('status') === 'off_day' ? 'selected' : '' }}>⚪ Weekend Off</option>
+                        </select>
+                    </div>
                 </div>
 
-                <!-- Actions -->
-                <div class="flex items-end gap-2 xs:col-span-2 md:col-span-2 lg:col-span-1 pt-1 lg:pt-0">
-                    <button type="submit" class="flex-1 py-2 px-4 bg-[#E4262A] hover:bg-[#C91F23] active:scale-95 text-white rounded-xl text-xs font-bold shadow-sm shadow-red-500/20 transition-all cursor-pointer text-center inline-flex items-center justify-center gap-1.5">
-                        <x-icon name="filter" class="w-3.5 h-3.5 text-white" />
-                        <span>Filter</span>
-                    </button>
-                    @if(request()->hasAny(['search', 'date', 'shift_id', 'status', 'start_date', 'end_date']))
-                        <a href="{{ route('admin.attendance.index') }}" class="py-2 px-3 bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 rounded-xl text-xs font-bold border border-slate-200 transition-all text-center" title="Reset all filters">
-                            Clear
-                        </a>
-                    @endif
+                <!-- Actions Filter & Reset (Uniform Baseline & Height) -->
+                <div class="xs:col-span-2 md:col-span-2 flex flex-col">
+                    <div class="h-5 mb-1.5 hidden md:flex items-center">
+                        <span class="invisible select-none text-[10px] sm:text-[11px] font-bold uppercase tracking-wider">&nbsp;</span>
+                    </div>
+                    <div class="h-10 flex items-center gap-2">
+                        <button type="submit" class="flex-1 h-full px-4 bg-[#E4262A] hover:bg-[#C91F23] active:scale-95 text-white rounded-xl text-xs font-bold shadow-sm shadow-red-500/20 transition-all cursor-pointer text-center inline-flex items-center justify-center gap-1.5 whitespace-nowrap">
+                            <x-icon name="filter" class="w-3.5 h-3.5 text-white shrink-0" />
+                            <span>Filter</span>
+                        </button>
+                        @if(request()->hasAny(['search', 'date', 'shift_id', 'status', 'start_date', 'end_date']))
+                            <a href="{{ route('admin.attendance.index') }}" class="h-full px-3.5 bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 rounded-xl text-xs font-bold border border-slate-200 transition-all text-center inline-flex items-center justify-center shrink-0" title="Reset all filters">
+                                Clear
+                            </a>
+                        @endif
+                    </div>
                 </div>
 
             </div>
@@ -119,7 +129,7 @@
     <!-- Attendance Ledger Container with Dual Presentation (Card / Table View) -->
     <div x-data="{ viewMode: (window.innerWidth < 768 ? 'cards' : 'table') }" 
          @resize.window="if(window.innerWidth >= 1024 && viewMode === 'cards') { viewMode = 'table'; }"
-         class="bg-white rounded-2xl sm:rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden mb-6">
+         class="bg-white rounded-2xl sm:rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden">
         
         <!-- Header Controls Bar (Counts & View Mode Switcher) -->
         <div class="px-4 sm:px-6 py-3.5 sm:py-4 bg-slate-50/70 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2.5">
@@ -373,17 +383,17 @@
         <!-- 2. FULL MASTER ATTENDANCE TABLE (Horizontally Scrollable Container) -->
         <div x-show="viewMode === 'table'" class="overflow-x-auto w-full">
             <table class="w-full text-left text-xs min-w-[960px]">
-                <thead class="bg-slate-50 text-slate-600 font-extrabold uppercase tracking-wider border-b border-slate-200 select-none">
+                <thead class="bg-slate-50/90 text-slate-600 font-extrabold uppercase tracking-wider border-b border-slate-200 select-none text-[11px]">
                     <tr>
-                        <th class="px-5 py-3.5 text-left align-middle whitespace-nowrap">Date</th>
-                        <th class="px-5 py-3.5 text-left align-middle whitespace-nowrap">Employee</th>
-                        <th class="px-5 py-3.5 text-left align-middle whitespace-nowrap">In Time</th>
-                        <th class="px-5 py-3.5 text-left align-middle whitespace-nowrap">Out Time</th>
-                        <th class="px-3.5 py-3.5 text-center align-middle whitespace-nowrap"><span class="inline-flex items-center justify-center gap-1"><span>🌞</span><span>Day</span></span></th>
-                        <th class="px-3.5 py-3.5 text-center align-middle whitespace-nowrap"><span class="inline-flex items-center justify-center gap-1"><span>🌙</span><span>Night</span></span></th>
-                        <th class="px-5 py-3.5 text-center align-middle whitespace-nowrap">Duration</th>
-                        <th class="px-5 py-3.5 text-center align-middle whitespace-nowrap">Status</th>
-                        <th class="px-5 py-3.5 text-right align-middle whitespace-nowrap">Actions</th>
+                        <th class="w-[110px] px-5 py-3.5 text-left align-middle whitespace-nowrap">Date</th>
+                        <th class="min-w-[200px] px-5 py-3.5 text-left align-middle whitespace-nowrap">Employee</th>
+                        <th class="min-w-[125px] px-5 py-3.5 text-left align-middle whitespace-nowrap">In Time</th>
+                        <th class="min-w-[125px] px-5 py-3.5 text-left align-middle whitespace-nowrap">Out Time</th>
+                        <th class="w-16 px-3 py-3.5 text-center align-middle whitespace-nowrap"><span class="inline-flex items-center justify-center gap-1"><span>🌞</span><span>Day</span></span></th>
+                        <th class="w-16 px-3 py-3.5 text-center align-middle whitespace-nowrap"><span class="inline-flex items-center justify-center gap-1"><span>🌙</span><span>Night</span></span></th>
+                        <th class="min-w-[110px] px-5 py-3.5 text-center align-middle whitespace-nowrap">Duration</th>
+                        <th class="min-w-[130px] px-5 py-3.5 text-center align-middle whitespace-nowrap">Status</th>
+                        <th class="min-w-[160px] px-5 py-3.5 text-right align-middle whitespace-nowrap">Actions</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
@@ -391,15 +401,15 @@
                         @php $badge = $att->status_badge; @endphp
                         <tr class="hover:bg-red-50/20 transition-colors group">
                             <!-- Date Column -->
-                            <td class="px-5 py-3.5 font-mono font-bold text-slate-900 align-middle whitespace-nowrap">
+                            <td class="w-[110px] px-5 py-3.5 font-mono font-bold text-slate-900 align-middle whitespace-nowrap">
                                 {{ $att->attendance_date->format('d/m/Y') }}
                                 <span class="block text-[10px] text-slate-500 font-normal font-sans">{{ $att->attendance_date->format('l') }}</span>
                             </td>
 
                             <!-- Name Column -->
-                            <td class="px-5 py-3.5 align-middle">
+                            <td class="min-w-[200px] px-5 py-3.5 align-middle">
                                 @if($att->employee)
-                                <div class="flex items-center gap-3 min-w-[180px]">
+                                <div class="flex items-center gap-3">
                                     <img src="{{ $att->employee->avatar_url }}" alt="" class="w-8 h-8 rounded-xl object-cover ring-2 ring-slate-100 group-hover:ring-red-200 shadow-2xs transition-all shrink-0">
                                     <div class="min-w-0">
                                         <a href="{{ route('admin.employees.show', $att->employee) }}" class="font-black text-slate-900 hover:text-[#E4262A] block truncate transition-colors text-xs">
@@ -414,7 +424,7 @@
                             </td>
 
                             <!-- In Time Column -->
-                            <td class="px-5 py-3.5 font-mono align-middle whitespace-nowrap">
+                            <td class="min-w-[125px] px-5 py-3.5 font-mono align-middle whitespace-nowrap">
                                 @if($att->check_in)
                                     <span class="font-black text-slate-900 text-xs">{{ $att->formatted_check_in }}</span>
                                     @if($att->late_minutes > 0)
@@ -428,7 +438,7 @@
                             </td>
 
                             <!-- Out Time Column -->
-                            <td class="px-5 py-3.5 font-mono align-middle whitespace-nowrap">
+                            <td class="min-w-[125px] px-5 py-3.5 font-mono align-middle whitespace-nowrap">
                                 @if($att->check_out)
                                     <span class="font-black text-slate-900 text-xs">{{ $att->formatted_check_out }}</span>
                                     @if($att->early_departure_minutes > 0)
@@ -449,8 +459,8 @@
                             </td>
 
                             <!-- Day Shift Column -->
-                            <td class="px-3.5 py-3.5 text-center align-middle whitespace-nowrap">
-                                <form action="{{ route('admin.attendance.toggleDayShift', $att) }}" method="POST" class="inline" onsubmit="return confirm('{{ $att->is_day_shift ? 'Remove Day Shift for ' . addslashes($att->employee?->full_name ?? 'this employee') . '?' : 'Assign Day Shift to ' . addslashes($att->employee?->full_name ?? 'this employee') . '?' }}');">
+                            <td class="w-16 px-3 py-3.5 text-center align-middle whitespace-nowrap">
+                                <form action="{{ route('admin.attendance.toggleDayShift', $att) }}" method="POST" class="inline-flex items-center justify-center" onsubmit="return confirm('{{ $att->is_day_shift ? 'Remove Day Shift for ' . addslashes($att->employee?->full_name ?? 'this employee') . '?' : 'Assign Day Shift to ' . addslashes($att->employee?->full_name ?? 'this employee') . '?' }}');">
                                     @csrf
                                     @if($att->is_day_shift && $att->check_out)
                                         <button type="submit" 
@@ -481,8 +491,8 @@
                             </td>
 
                             <!-- Night Shift Column -->
-                            <td class="px-3.5 py-3.5 text-center align-middle whitespace-nowrap">
-                                <form action="{{ route('admin.attendance.toggleNightShift', $att) }}" method="POST" class="inline" onsubmit="return confirm('{{ $att->is_night_shift ? 'Remove Night Shift for ' . addslashes($att->employee?->full_name ?? 'this employee') . '?' : 'Assign Night Shift to ' . addslashes($att->employee?->full_name ?? 'this employee') . '?' }}');">
+                            <td class="w-16 px-3 py-3.5 text-center align-middle whitespace-nowrap">
+                                <form action="{{ route('admin.attendance.toggleNightShift', $att) }}" method="POST" class="inline-flex items-center justify-center" onsubmit="return confirm('{{ $att->is_night_shift ? 'Remove Night Shift for ' . addslashes($att->employee?->full_name ?? 'this employee') . '?' : 'Assign Night Shift to ' . addslashes($att->employee?->full_name ?? 'this employee') . '?' }}');">
                                     @csrf
                                     @if($att->is_night_shift && $att->check_out)
                                         <button type="submit" 
@@ -513,7 +523,7 @@
                             </td>
 
                             <!-- Duration Column -->
-                            <td class="px-5 py-3.5 font-mono text-center align-middle whitespace-nowrap">
+                            <td class="min-w-[110px] px-5 py-3.5 font-mono text-center align-middle whitespace-nowrap">
                                 <span class="font-black text-slate-900 text-xs">{{ $att->formatted_duration }}</span>
                                 @if($att->overtime_hours > 0)
                                     <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-black text-purple-700 bg-purple-50 border border-purple-200 mt-0.5 block w-max mx-auto">
@@ -523,7 +533,7 @@
                             </td>
 
                             <!-- Status Column -->
-                            <td class="px-5 py-3.5 text-center align-middle whitespace-nowrap">
+                            <td class="min-w-[130px] px-5 py-3.5 text-center align-middle whitespace-nowrap">
                                 <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-black border shadow-2xs {{ $badge['color'] }}">
                                     <span>{{ $badge['icon'] }}</span>
                                     <span>{{ $badge['label'] }}</span>
@@ -531,7 +541,7 @@
                             </td>
 
                             <!-- Actions Column -->
-                            <td class="px-5 py-3.5 text-right align-middle whitespace-nowrap">
+                            <td class="min-w-[160px] px-5 py-3.5 text-right align-middle whitespace-nowrap">
                                 <div class="flex items-center justify-end gap-1.5">
                                     @if($att->check_in && !$att->check_out)
                                         <form action="{{ route('admin.attendance.quickClock') }}" method="POST" class="inline" onsubmit="return confirm('Punch out {{ $att->employee?->full_name ?? 'this employee' }} now?');">
