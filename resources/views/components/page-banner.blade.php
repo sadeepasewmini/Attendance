@@ -7,7 +7,7 @@
 ])
 
 <!-- GLOBAL STANDARDIZED PAGE BANNER (Inscript Signature Red Gradient) -->
-<div {{ $attributes->merge(['class' => 'bg-gradient-to-r from-[#E4262A] via-[#C91F23] to-[#B91C1C] rounded-2xl p-3.5 sm:p-5 sm:px-8 text-white shadow-xl shadow-red-500/15 border border-red-400/30 relative overflow-hidden min-h-[104px] sm:min-h-[116px] flex flex-col justify-center']) }}>
+<div {{ $attributes->merge(['class' => 'bg-gradient-to-r from-[#E4262A] via-[#C91F23] to-[#B91C1C] rounded-2xl p-3.5 sm:p-5 sm:px-6 md:px-8 text-white shadow-xl shadow-red-500/15 border border-red-400/30 relative overflow-hidden min-h-[104px] sm:min-h-[116px] flex flex-col justify-center']) }}>
     <!-- Ambient decorative accents -->
     <div class="absolute -top-24 -right-24 w-96 h-96 bg-white/10 rounded-full blur-3xl pointer-events-none"></div>
     <div class="absolute -bottom-24 -left-24 w-80 h-80 bg-black/10 rounded-full blur-3xl pointer-events-none"></div>

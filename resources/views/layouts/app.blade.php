@@ -171,8 +171,8 @@
     <!-- SIDEBAR (Modern Collapsible Floating Card Style Matching User Screenshot) -->
     <aside :class="[
         sidebarOpen ? 'translate-x-0' : '-translate-x-full',
-        sidebarCollapsed ? 'w-20' : 'w-72'
-    ]" class="fixed inset-y-0 left-0 z-40 bg-white text-slate-700 transition-all duration-300 ease-in-out lg:translate-x-0 lg:relative flex flex-col shadow-sm border-r border-slate-200/90 shrink-0 relative lg:overflow-visible">
+        sidebarCollapsed ? 'w-72 lg:w-20' : 'w-72'
+    ]" class="fixed inset-y-0 left-0 z-40 bg-white text-slate-700 transition-all duration-300 ease-in-out lg:translate-x-0 lg:relative flex flex-col shadow-sm border-r border-slate-200/90 shrink-0 lg:overflow-visible">
 
         <!-- Protruding Toggle Button on Right Edge (Matching Screenshot) -->
         <button @click.stop="toggleSidebar()" 

@@ -22,23 +22,23 @@
         </x-slot:badgeSlot>
 
         <x-slot:actions>
-            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full xl:w-auto">
-                <a href="{{ route('admin.attendance.create') }}" class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-[#E4262A] text-xs font-black shadow-md shadow-black/10 transition-all duration-200 hover:scale-105 active:scale-95 border border-white/80 cursor-pointer">
+            <div class="flex flex-wrap items-center gap-2 w-full xl:w-auto">
+                <a href="{{ route('admin.attendance.create') }}" class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-[#E4262A] text-xs font-black shadow-md shadow-black/10 transition-all duration-200 hover:scale-105 active:scale-95 border border-white/80 cursor-pointer shrink-0">
                     <x-icon name="plus" class="w-3.5 h-3.5 text-[#E4262A]" stroke-width="2.5" />
                     <span>Add Attendance</span>
                 </a>
-                <div class="grid grid-cols-3 sm:flex items-center gap-1.5 sm:gap-2 w-full sm:w-auto">
-                    <a href="{{ route('admin.extra-work.index') }}" class="inline-flex items-center justify-center gap-1 px-2.5 sm:px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-[11px] sm:text-xs font-bold backdrop-blur-md border border-white/25 transition-all text-center">
+                <div class="flex flex-1 sm:flex-initial items-center gap-1.5 sm:gap-2 w-full sm:w-auto">
+                    <a href="{{ route('admin.extra-work.index') }}" class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1 px-2.5 sm:px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-[11px] sm:text-xs font-bold backdrop-blur-md border border-white/25 transition-all text-center whitespace-nowrap">
                         <x-icon name="house" class="w-3.5 h-3.5 text-white shrink-0" />
-                        <span class="truncate">Extra @if($pendingExtraWorksCount > 0)<span class="px-1 py-0.2 bg-white text-[#E4262A] rounded-full text-[9px] font-black">{{ $pendingExtraWorksCount }}</span>@endif</span>
+                        <span>Extra @if($pendingExtraWorksCount > 0)<span class="px-1.5 py-0.5 bg-white text-[#E4262A] rounded-full text-[9px] font-black">{{ $pendingExtraWorksCount }}</span>@endif</span>
                     </a>
-                    <a href="{{ route('admin.reports.monthly') }}" class="inline-flex items-center justify-center gap-1 px-2.5 sm:px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-[11px] sm:text-xs font-bold backdrop-blur-md border border-white/25 transition-all text-center">
+                    <a href="{{ route('admin.reports.monthly') }}" class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1 px-2.5 sm:px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-[11px] sm:text-xs font-bold backdrop-blur-md border border-white/25 transition-all text-center whitespace-nowrap">
                         <x-icon name="clipboard-list" class="w-3.5 h-3.5 text-white shrink-0" />
-                        <span class="truncate">Monthly</span>
+                        <span>Monthly</span>
                     </a>
-                    <a href="{{ route('admin.reports.export', ['type' => 'attendance']) }}" class="inline-flex items-center justify-center gap-1 px-2.5 sm:px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-[11px] sm:text-xs font-bold backdrop-blur-md border border-white/25 transition-all text-center" title="Export Current Attendance CSV">
+                    <a href="{{ route('admin.reports.export', ['type' => 'attendance']) }}" class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1 px-2.5 sm:px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-[11px] sm:text-xs font-bold backdrop-blur-md border border-white/25 transition-all text-center whitespace-nowrap" title="Export Current Attendance CSV">
                         <x-icon name="download" class="w-3.5 h-3.5 text-white shrink-0" />
-                        <span class="truncate">Export</span>
+                        <span>Export</span>
                     </a>
                 </div>
             </div>
