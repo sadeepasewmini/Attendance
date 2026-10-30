@@ -19,10 +19,6 @@
         tailwind.config = {
             theme: {
                 extend: {
-                    screens: {
-                        '2xs': '360px',
-                        'xs': '400px',
-                    },
                     fontFamily: {
                         sans: ['"Inter"', 'ui-sans-serif', 'system-ui', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', 'Helvetica', 'Arial', 'sans-serif'],
                         display: ['"Inter"', 'ui-sans-serif', 'system-ui', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', 'Helvetica', 'Arial', 'sans-serif'],
@@ -1074,22 +1070,21 @@
     <div class="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
         
         <!-- MODERN TOPBAR (Full Width with Red Brand Accent) -->
-        <header class="h-16 sm:h-20 lg:h-24 shrink-0 bg-white border-b border-slate-200 sticky top-0 z-30 px-3.5 sm:px-6 lg:px-8 xl:px-10 flex items-center transition-all duration-200">
-            <div class="w-full flex items-center justify-between gap-2.5 sm:gap-4">
+        <header class="h-20 sm:h-24 shrink-0 bg-white border-b border-slate-200 sticky top-0 z-30 px-4 sm:px-10 flex items-center transition-all duration-200">
+            <div class="w-full flex items-center justify-between gap-3 sm:gap-4">
                 
                 <!-- Left Title & Mobile Menu -->
-                <div class="flex items-center gap-2 sm:gap-4 min-w-0 flex-1">
-                    <button @click="sidebarOpen = true" class="lg:hidden p-1.5 sm:p-2 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-xl transition-colors shrink-0" title="Open Navigation Menu" aria-label="Open Navigation Menu">
+                <div class="flex items-center gap-2.5 sm:gap-5 min-w-0 flex-1">
+                    <button @click="sidebarOpen = true" class="lg:hidden p-2 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-2xl transition-colors shrink-0" title="Open Navigation Menu" aria-label="Open Navigation Menu">
                         <x-icon name="menu" class="w-5 h-5 sm:w-6 sm:h-6" />
                     </button>
                     <a href="{{ auth()->check() ? route(auth()->user()->role . '.dashboard') : '#' }}" class="lg:hidden flex items-center shrink-0">
-                        <img src="{{ asset('images/inscript-mark.png') }}" alt="INSCRIPT" class="h-7 w-auto object-contain block sm:hidden">
-                        <img src="{{ asset('images/inscript-logo-official.png') }}" alt="INSCRIPT" class="h-6 sm:h-7 w-auto object-contain hidden sm:block">
+                        <img src="{{ asset('images/inscript-logo-official.png') }}" alt="INSCRIPT" class="h-6 sm:h-7 w-auto object-contain">
                     </a>
-                    <div class="flex items-center gap-2 sm:gap-3 min-w-0">
-                        <span class="w-1.5 h-7 sm:h-10 rounded-full bg-[#E4262A] shadow-xs shrink-0 hidden sm:inline-block"></span>
+                    <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                        <span class="w-1.5 h-8 sm:h-10 rounded-full bg-[#E4262A] shadow-xs shrink-0 hidden sm:inline-block"></span>
                         <div class="min-w-0">
-                            <h1 class="text-sm sm:text-lg lg:text-[22px] xl:text-2xl font-black text-slate-900 tracking-tight leading-tight flex items-center gap-2 font-display">
+                            <h1 class="text-base sm:text-xl lg:text-[22px] xl:text-2xl font-black text-slate-900 tracking-tight leading-tight flex items-center gap-2 font-display">
                                 <span class="truncate">{{ $header ?? 'Dashboard' }}</span>
                             </h1>
                             <p class="text-xs sm:text-sm text-slate-500 hidden md:flex items-center gap-2 mt-0.5 whitespace-nowrap">
@@ -1102,7 +1097,7 @@
                 </div>
 
                 <!-- Topbar Right Actions -->
-                <div class="flex items-center gap-2 sm:gap-4 shrink-0">
+                <div class="flex items-center gap-3 sm:gap-4 shrink-0">
                     
                     <!-- Live Clock Pill -->
                     <div class="hidden xl:flex items-center gap-2 px-3.5 py-1.5 rounded-2xl bg-slate-50 hover:bg-white border border-slate-200 text-xs text-slate-700 font-mono shadow-2xs transition-colors">
@@ -1290,7 +1285,7 @@
             @endif
 
             <!-- MAIN PAGE CONTENT -->
-            <main class="flex-1 px-3.5 sm:px-6 lg:px-8 xl:px-10 py-4 sm:py-6 lg:py-8">
+            <main class="flex-1 px-4 sm:px-10 py-5 sm:py-8">
                 <div class="w-full space-y-6">
                     @if(isset($slot) && !empty((string)$slot))
                         {{ $slot }}
