@@ -4,36 +4,44 @@
     <!-- EXECUTIVE COMMAND HERO BANNER -->
     <x-page-banner
         title="Admin Analytics • Live Command Matrix"
-        subtitle="Real-time workforce monitoring, dual-shift synchronization (Day 09:00–17:00 & Night 20:00–05:00), overtime ledger, and attendance governance."
     >
         <x-slot:badgeSlot>
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-black tracking-wider uppercase bg-white/20 text-white border border-white/30 backdrop-blur-md shadow-xs">
-                <span class="w-2 h-2 rounded-full bg-white animate-ping"></span>
-                Live Operations Command
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[9px] sm:text-[10px] font-black tracking-wider uppercase bg-white/20 text-white border border-white/30 backdrop-blur-md shadow-xs whitespace-nowrap">
+                <span class="w-1.5 h-1.5 rounded-full bg-white animate-ping shrink-0"></span>
+                <span class="hidden sm:inline">Live Operations Command</span>
+                <span class="sm:hidden">Live Operations</span>
             </span>
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs text-white/90 bg-black/20 border border-white/15 backdrop-blur-md">
-                <x-icon name="calendar-range" class="w-3.5 h-3.5 text-white/90" />
-                <span>Shift Date: <strong class="text-white font-sans font-bold">{{ \Carbon\Carbon::parse($todayDateStr)->format('l, F d, Y') }}</strong></span>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] sm:text-xs text-white/90 bg-black/20 border border-white/15 backdrop-blur-md whitespace-nowrap">
+                <x-icon name="calendar-range" class="w-3 h-3 sm:w-3.5 sm:h-3.5 text-white/90 shrink-0" />
+                <span>
+                    <span class="hidden sm:inline">Shift Date: </span>
+                    <strong class="text-white font-sans font-bold hidden sm:inline">{{ \Carbon\Carbon::parse($todayDateStr)->format('l, F d, Y') }}</strong>
+                    <strong class="text-white font-sans font-bold sm:hidden">{{ \Carbon\Carbon::parse($todayDateStr)->format('D, M d, Y') }}</strong>
+                </span>
             </span>
         </x-slot:badgeSlot>
 
         <x-slot:actions>
-            <a href="{{ route('admin.attendance.create') }}" class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-[#E4262A] text-xs font-black shadow-md shadow-black/10 transition-all duration-200 hover:scale-105 active:scale-95 border border-white/80 cursor-pointer">
-                <x-icon name="plus" class="w-3.5 h-3.5 text-[#E4262A]" stroke-width="2.5" />
-                <span>Add Attendance</span>
-            </a>
-            <a href="{{ route('admin.extra-work.index') }}" class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold backdrop-blur-md border border-white/25 transition-all duration-200 hover:border-white/40">
-                <x-icon name="house" class="w-3.5 h-3.5 text-white" />
-                <span>Extra Work @if($pendingExtraWorksCount > 0)<span class="px-1.5 py-0.5 bg-white text-[#E4262A] rounded-full text-[10px] font-black">{{ $pendingExtraWorksCount }}</span>@endif</span>
-            </a>
-            <a href="{{ route('admin.reports.monthly') }}" class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold backdrop-blur-md border border-white/25 transition-all duration-200 hover:border-white/40">
-                <x-icon name="clipboard-list" class="w-3.5 h-3.5 text-white" />
-                <span>Monthly Summary</span>
-            </a>
-            <a href="{{ route('admin.reports.export', ['type' => 'attendance']) }}" class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold backdrop-blur-md border border-white/25 transition-all duration-200 hover:border-white/40" title="Export Current Attendance CSV">
-                <x-icon name="download" class="w-3.5 h-3.5 text-white" />
-                <span>Export CSV</span>
-            </a>
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full xl:w-auto">
+                <a href="{{ route('admin.attendance.create') }}" class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-[#E4262A] text-xs font-black shadow-md shadow-black/10 transition-all duration-200 hover:scale-105 active:scale-95 border border-white/80 cursor-pointer">
+                    <x-icon name="plus" class="w-3.5 h-3.5 text-[#E4262A]" stroke-width="2.5" />
+                    <span>Add Attendance</span>
+                </a>
+                <div class="grid grid-cols-3 sm:flex items-center gap-1.5 sm:gap-2 w-full sm:w-auto">
+                    <a href="{{ route('admin.extra-work.index') }}" class="inline-flex items-center justify-center gap-1 px-2.5 sm:px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-[11px] sm:text-xs font-bold backdrop-blur-md border border-white/25 transition-all text-center">
+                        <x-icon name="house" class="w-3.5 h-3.5 text-white shrink-0" />
+                        <span class="truncate">Extra @if($pendingExtraWorksCount > 0)<span class="px-1 py-0.2 bg-white text-[#E4262A] rounded-full text-[9px] font-black">{{ $pendingExtraWorksCount }}</span>@endif</span>
+                    </a>
+                    <a href="{{ route('admin.reports.monthly') }}" class="inline-flex items-center justify-center gap-1 px-2.5 sm:px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-[11px] sm:text-xs font-bold backdrop-blur-md border border-white/25 transition-all text-center">
+                        <x-icon name="clipboard-list" class="w-3.5 h-3.5 text-white shrink-0" />
+                        <span class="truncate">Monthly</span>
+                    </a>
+                    <a href="{{ route('admin.reports.export', ['type' => 'attendance']) }}" class="inline-flex items-center justify-center gap-1 px-2.5 sm:px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-[11px] sm:text-xs font-bold backdrop-blur-md border border-white/25 transition-all text-center" title="Export Current Attendance CSV">
+                        <x-icon name="download" class="w-3.5 h-3.5 text-white shrink-0" />
+                        <span class="truncate">Export</span>
+                    </a>
+                </div>
+            </div>
         </x-slot:actions>
     </x-page-banner>
 

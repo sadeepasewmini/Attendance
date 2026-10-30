@@ -191,11 +191,8 @@
         <div class="pt-4 pb-2 flex items-center shrink-0 transition-all"
              :class="sidebarCollapsed ? 'px-2 justify-center' : 'px-5 justify-between'">
             <!-- Expanded Logo -->
-            <a href="{{ auth()->check() ? route(auth()->user()->role . '.dashboard') : '#' }}" class="flex items-center gap-2 group" x-show="!sidebarCollapsed">
+            <a href="{{ auth()->check() ? route(auth()->user()->role . '.dashboard') : '#' }}" class="flex items-center group" x-show="!sidebarCollapsed">
                 <img src="{{ asset('images/inscript-logo-official.png') }}" alt="INSCRIPT" class="h-6 sm:h-7 w-auto object-contain group-hover:scale-102 transition-transform">
-                <span class="text-[9px] uppercase font-black tracking-widest px-2 py-0.5 rounded-full {{ (auth()->user()->role ?? '') === 'admin' ? 'bg-red-50 text-[#E4262A] border border-red-200' : ((auth()->user()->role ?? '') === 'staff' ? 'bg-slate-100 text-slate-700 border border-slate-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200') }}">
-                    {{ strtoupper(auth()->user()->role ?? 'USER') }}
-                </span>
             </a>
 
             <!-- Collapsed Logo Mark -->
@@ -1074,35 +1071,35 @@
     <div class="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
         
         <!-- MODERN TOPBAR (Full Width with Red Brand Accent) -->
-        <header class="h-16 sm:h-20 lg:h-24 shrink-0 bg-white border-b border-slate-200 sticky top-0 z-30 px-3.5 sm:px-6 lg:px-8 xl:px-10 flex items-center transition-all duration-200">
-            <div class="w-full flex items-center justify-between gap-2.5 sm:gap-4">
+        <header class="h-16 sm:h-20 lg:h-24 shrink-0 bg-white border-b border-slate-200 sticky top-0 z-30 px-3.5 sm:px-4 md:px-5 lg:px-8 xl:px-10 flex items-center transition-all duration-200">
+            <div class="w-full flex items-center justify-between gap-2 sm:gap-3 md:gap-4">
                 
                 <!-- Left Title & Mobile Menu -->
-                <div class="flex items-center gap-2 sm:gap-4 min-w-0 flex-1">
-                    <button @click="sidebarOpen = true" class="lg:hidden p-1.5 sm:p-2 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-xl transition-colors shrink-0" title="Open Navigation Menu" aria-label="Open Navigation Menu">
+                <div class="flex items-center gap-1.5 sm:gap-2.5 md:gap-3 min-w-0 flex-1">
+                    <button @click="sidebarOpen = true" class="lg:hidden p-1.5 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-xl transition-colors shrink-0" title="Open Navigation Menu" aria-label="Open Navigation Menu">
                         <x-icon name="menu" class="w-5 h-5 sm:w-6 sm:h-6" />
                     </button>
                     <a href="{{ auth()->check() ? route(auth()->user()->role . '.dashboard') : '#' }}" class="lg:hidden flex items-center shrink-0">
-                        <img src="{{ asset('images/inscript-mark.png') }}" alt="INSCRIPT" class="h-7 w-auto object-contain block sm:hidden">
-                        <img src="{{ asset('images/inscript-logo-official.png') }}" alt="INSCRIPT" class="h-6 sm:h-7 w-auto object-contain hidden sm:block">
+                        <img src="{{ asset('images/inscript-mark.png') }}" alt="INSCRIPT" class="h-6 sm:h-6.5 w-auto object-contain block sm:hidden">
+                        <img src="{{ asset('images/inscript-logo-official.png') }}" alt="INSCRIPT" class="h-5.5 sm:h-6 md:h-6.5 lg:h-7 w-auto object-contain hidden sm:block">
                     </a>
-                    <div class="flex items-center gap-2 sm:gap-3 min-w-0">
-                        <span class="w-1.5 h-7 sm:h-10 rounded-full bg-[#E4262A] shadow-xs shrink-0 hidden sm:inline-block"></span>
+                    <div class="hidden sm:flex items-center gap-1.5 sm:gap-2.5 md:gap-3 min-w-0">
+                        <span class="w-1 h-5 md:h-6 lg:h-8 rounded-full bg-[#E4262A] shadow-xs shrink-0 inline-block"></span>
                         <div class="min-w-0">
-                            <h1 class="text-sm sm:text-lg lg:text-[22px] xl:text-2xl font-black text-slate-900 tracking-tight leading-tight flex items-center gap-2 font-display">
+                            <h1 class="text-[13px] md:text-[15px] lg:text-[20px] xl:text-2xl font-black text-slate-900 tracking-tight leading-tight flex items-center gap-1.5 sm:gap-2 font-display">
                                 <span class="truncate">{{ $header ?? 'Dashboard' }}</span>
                             </h1>
-                            <p class="text-xs sm:text-sm text-slate-500 hidden md:flex items-center gap-2 mt-0.5 whitespace-nowrap">
-                                <span class="font-medium text-slate-600">INSCRIPT (PVT) LTD &bull; Attendance Command</span>
+                            <p class="text-xs sm:text-sm text-slate-500 hidden xl:flex items-center gap-2 mt-0.5 min-w-0">
+                                <span class="font-medium text-slate-600 truncate">INSCRIPT (PVT) LTD &bull; Attendance Command</span>
                                 <span class="text-slate-300">&bull;</span>
-                                <span class="font-mono text-slate-500 font-semibold">{{ \Carbon\Carbon::now()->format('l, M d, Y') }}</span>
+                                <span class="font-mono text-slate-500 font-semibold shrink-0">{{ \Carbon\Carbon::now()->format('l, M d, Y') }}</span>
                             </p>
                         </div>
                     </div>
                 </div>
 
                 <!-- Topbar Right Actions -->
-                <div class="flex items-center gap-2 sm:gap-4 shrink-0">
+                <div class="flex items-center gap-1 sm:gap-2.5 md:gap-3 lg:gap-4 shrink-0">
                     
                     <!-- Live Clock Pill -->
                     <div class="hidden xl:flex items-center gap-2 px-3.5 py-1.5 rounded-2xl bg-slate-50 hover:bg-white border border-slate-200 text-xs text-slate-700 font-mono shadow-2xs transition-colors">
@@ -1119,10 +1116,10 @@
 
                     <!-- Notifications Dropdown -->
                     <div class="relative" x-data="{ open: false }">
-                        <button @click="open = !open" class="relative p-3 text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-2xl transition-all duration-150" title="Notifications" aria-label="Notifications">
+                        <button @click="open = !open" class="relative p-2 sm:p-3 text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-2xl transition-all duration-150" title="Notifications" aria-label="Notifications">
                             <x-icon name="bell" class="w-5 h-5" />
                             @if($unreadNotifs->count() > 0)
-                                <span class="absolute top-2 right-2 w-4 h-4 bg-[#E4262A] text-white text-[10px] font-black rounded-full flex items-center justify-center ring-2 ring-white animate-pulse">
+                                <span class="absolute top-1.5 right-1.5 sm:top-2 sm:right-2 w-4 h-4 bg-[#E4262A] text-white text-[10px] font-black rounded-full flex items-center justify-center ring-2 ring-white animate-pulse">
                                     {{ $unreadNotifs->count() }}
                                 </span>
                             @endif
@@ -1189,13 +1186,13 @@
 
                     <!-- User Profile Dropdown Menu -->
                     <div class="relative" x-data="{ open: false }">
-                        <button @click="open = !open" class="flex items-center gap-2.5 p-1.5 rounded-2xl hover:bg-slate-100 transition-all duration-150 border border-transparent hover:border-slate-200" title="User Menu" aria-label="User Menu">
-                            <img src="{{ auth()->user()->avatar_url }}" alt="{{ auth()->user()->name }}" class="w-9 h-9 rounded-xl object-cover ring-2 ring-red-100 shadow-xs">
+                        <button @click="open = !open" class="flex items-center gap-1 sm:gap-2.5 p-1 sm:p-1.5 rounded-2xl hover:bg-slate-100 transition-all duration-150 border border-transparent hover:border-slate-200" title="User Menu" aria-label="User Menu">
+                            <img src="{{ auth()->user()->avatar_url }}" alt="{{ auth()->user()->name }}" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl object-cover ring-2 ring-red-100 shadow-xs">
                             <div class="hidden lg:block text-left">
                                 <span class="block text-xs font-extrabold text-slate-900 tracking-tight leading-tight">{{ auth()->user()->name }}</span>
                                 <span class="block text-[10px] text-slate-500 capitalize">{{ auth()->user()->role }}</span>
                             </div>
-                            <x-icon name="chevron-down" class="w-4 h-4 text-slate-400" />
+                            <x-icon name="chevron-down" class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-400" />
                         </button>
 
                         <div x-show="open" 
