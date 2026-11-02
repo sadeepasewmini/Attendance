@@ -588,19 +588,17 @@
 
     <!-- LIVE ATTENDANCE MONITOR TABLE (Pure White Paper Container with Red Accents) -->
     <div x-data="{ 
-            viewMode: (window.innerWidth < 1024 ? 'cards' : 'table'),
-            init() {
-                window.addEventListener('resize', () => {
-                    if (window.innerWidth < 1024 && this.viewMode === 'table') {
-                        this.viewMode = 'cards';
-                    } else if (window.innerWidth >= 1024 && this.viewMode === 'cards') {
-                        this.viewMode = 'table';
-                    }
-                });
+            viewMode: window.innerWidth > 1023 ? 'table' : 'cards',
+            updateView() {
+                if (window.innerWidth > 1023) {
+                    if (this.viewMode === 'cards') this.viewMode = 'table';
+                } else {
+                    if (this.viewMode === 'table') this.viewMode = 'cards';
+                }
             }
          }"
-         @resize.window="if(window.innerWidth < 1024 && viewMode === 'table') { viewMode = 'cards'; } else if(window.innerWidth >= 1024 && viewMode === 'cards') { viewMode = 'table'; }"
-         class="bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden">
+         x-init="window.addEventListener('resize', () => updateView())"
+         class="mt-6 sm:mt-8 bg-white rounded-2xl sm:rounded-3xl border border-slate-200/90 shadow-xs sm:shadow-sm overflow-hidden">
         
         <!-- Table Header & Interactive Control Toolbar -->
         <div class="p-4 sm:p-6 border-b border-slate-200 bg-white flex flex-col md:flex-row md:items-center justify-between gap-4">
