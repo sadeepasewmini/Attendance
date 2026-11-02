@@ -765,7 +765,7 @@
         </div>
 
         <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs">
+            <table class="w-full min-w-[700px] text-left text-xs whitespace-nowrap">
                 <thead class="bg-slate-50/90 text-slate-500 font-extrabold uppercase tracking-wider border-b border-slate-200">
                     <tr>
                         <th class="px-6 py-4 text-left align-middle">Shift Date</th>

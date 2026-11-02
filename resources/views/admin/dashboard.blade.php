@@ -664,16 +664,16 @@
 
         <!-- Table View -->
         <div class="overflow-x-auto">
-            <table class="w-full min-w-[700px] text-left text-xs">
+            <table class="w-full min-w-[900px] text-left text-xs whitespace-nowrap">
                 <thead class="bg-slate-50 text-slate-600 font-extrabold uppercase tracking-wider border-b border-slate-200">
                     <tr>
-                        <th class="px-4 sm:px-6 py-3.5 sm:py-4 text-left align-middle">Employee & Role</th>
-                        <th class="px-3 sm:px-6 py-3.5 sm:py-4 text-left align-middle">In Time</th>
-                        <th class="px-3 sm:px-6 py-3.5 sm:py-4 text-left align-middle">Out Time</th>
-                        <th class="px-3 sm:px-4 py-3.5 sm:py-4 text-center align-middle"><span class="inline-flex items-center justify-center gap-1"><span>🌞</span><span>Day</span></span></th>
-                        <th class="px-3 sm:px-4 py-3.5 sm:py-4 text-center align-middle"><span class="inline-flex items-center justify-center gap-1"><span>🌙</span><span>Night</span></span></th>
-                        <th class="px-3 sm:px-6 py-3.5 sm:py-4 text-center align-middle">Duration</th>
-                        <th class="px-4 sm:px-6 py-3.5 sm:py-4 text-center align-middle">Status</th>
+                        <th class="min-w-[260px] px-4 sm:px-6 py-3.5 sm:py-4 text-left align-middle whitespace-nowrap">Employee & Role</th>
+                        <th class="min-w-[130px] px-3 sm:px-6 py-3.5 sm:py-4 text-left align-middle whitespace-nowrap">In Time</th>
+                        <th class="min-w-[130px] px-3 sm:px-6 py-3.5 sm:py-4 text-left align-middle whitespace-nowrap">Out Time</th>
+                        <th class="w-20 min-w-[75px] px-3 sm:px-4 py-3.5 sm:py-4 text-center align-middle whitespace-nowrap"><span class="inline-flex items-center justify-center gap-1"><span>🌞</span><span>Day</span></span></th>
+                        <th class="w-20 min-w-[75px] px-3 sm:px-4 py-3.5 sm:py-4 text-center align-middle whitespace-nowrap"><span class="inline-flex items-center justify-center gap-1"><span>🌙</span><span>Night</span></span></th>
+                        <th class="min-w-[120px] px-3 sm:px-6 py-3.5 sm:py-4 text-center align-middle whitespace-nowrap">Duration</th>
+                        <th class="min-w-[140px] px-4 sm:px-6 py-3.5 sm:py-4 text-center align-middle whitespace-nowrap">Status</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
@@ -682,7 +682,7 @@
                         <tr class="hover:bg-red-50/20 transition-colors group">
                             
                             <!-- Employee Column -->
-                            <td class="px-3 sm:px-6 py-3 sm:py-4 align-middle">
+                            <td class="min-w-[260px] px-4 sm:px-6 py-3 sm:py-4 align-middle whitespace-nowrap">
                                 @if($att->employee)
                                 <div class="flex items-center gap-2.5 sm:gap-3">
                                     <div class="relative shrink-0">
@@ -693,20 +693,20 @@
                                         <a href="{{ route('admin.employees.show', $att->employee) }}" class="font-black text-slate-900 hover:text-[#E4262A] block text-xs tracking-tight transition-colors">
                                             {{ $att->employee->full_name }}
                                         </a>
-                                        <div class="flex items-center gap-1.5 mt-0.5">
-                                            <span class="text-[10px] text-slate-500 font-semibold tabular-nums">{{ $att->employee->employee_id }}</span>
-                                            <span class="text-slate-300">&bull;</span>
-                                            <span class="text-[10px] font-bold px-1.5 sm:px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200">
+                                        <div class="flex items-center gap-1.5 mt-0.5 whitespace-nowrap">
+                                            <span class="text-[10px] text-slate-500 font-semibold tabular-nums whitespace-nowrap shrink-0">{{ $att->employee->employee_id }}</span>
+                                            <span class="text-slate-300 shrink-0">&bull;</span>
+                                            <span class="text-[10px] font-bold px-1.5 sm:px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200 whitespace-nowrap shrink-0">
                                                 {{ $att->employee->job_position }}
                                             </span>
                                         </div>
 
                                         @if($att->extraWorks->isNotEmpty())
-                                            <div class="mt-1 flex items-center gap-1.5 flex-wrap">
+                                            <div class="mt-1 flex items-center gap-1.5 flex-wrap whitespace-nowrap">
                                                 @foreach($att->extraWorks as $ew)
                                                     @php $ewBadge = $ew->type_badge; @endphp
-                                                    <a href="{{ route('admin.extra-work.index', ['employee_id' => $att->employee_id]) }}" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold {{ $ew->status === 'approved' ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : ($ew->status === 'rejected' ? 'bg-rose-50 text-rose-800 border border-rose-200' : 'bg-amber-50 text-amber-800 border border-amber-200') }}" title="{{ $ewBadge['label'] }}: {{ \Carbon\Carbon::parse($ew->start_time)->format('h:i A') }} - {{ \Carbon\Carbon::parse($ew->end_time)->format('h:i A') }} ({{ $ew->formatted_duration }})">
-                                                        <x-icon :name="$ew->work_type === 'remote_work' ? 'house' : ($ew->work_type === 'night_work' ? 'moon' : 'clock')" class="w-3 h-3" />
+                                                    <a href="{{ route('admin.extra-work.index', ['employee_id' => $att->employee_id]) }}" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold whitespace-nowrap shrink-0 {{ $ew->status === 'approved' ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : ($ew->status === 'rejected' ? 'bg-rose-50 text-rose-800 border border-rose-200' : 'bg-amber-50 text-amber-800 border border-amber-200') }}" title="{{ $ewBadge['label'] }}: {{ \Carbon\Carbon::parse($ew->start_time)->format('h:i A') }} - {{ \Carbon\Carbon::parse($ew->end_time)->format('h:i A') }} ({{ $ew->formatted_duration }})">
+                                                        <x-icon :name="$ew->work_type === 'remote_work' ? 'house' : ($ew->work_type === 'night_work' ? 'moon' : 'clock')" class="w-3 h-3 shrink-0" />
                                                         <span>{{ $ewBadge['label'] }} +{{ $ew->formatted_duration }}</span>
                                                         <span class="text-[9px] uppercase font-semibold">({{ $ew->status }})</span>
                                                     </a>
@@ -721,46 +721,46 @@
                             </td>
 
                             <!-- In Time -->
-                            <td class="px-3 sm:px-6 py-3 sm:py-4 align-middle tabular-nums">
+                            <td class="min-w-[130px] px-3 sm:px-6 py-3 sm:py-4 align-middle tabular-nums whitespace-nowrap">
                                 @if($att->check_in)
-                                    <div class="font-bold text-slate-900 text-xs">{{ $att->formatted_check_in }}</div>
+                                    <div class="font-bold text-slate-900 text-xs whitespace-nowrap">{{ $att->formatted_check_in }}</div>
                                     @if($att->late_minutes > 0)
-                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200 mt-0.5">
-                                            <x-icon name="clock-alert" class="w-3 h-3 text-amber-600" />
+                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200 mt-0.5 whitespace-nowrap shrink-0">
+                                            <x-icon name="clock-alert" class="w-3 h-3 text-amber-600 shrink-0" />
                                             <span>+{{ $att->late_minutes }}m late</span>
                                         </span>
                                     @else
-                                        <span class="text-[10px] text-emerald-600 font-semibold block mt-0.5">On time</span>
+                                        <span class="text-[10px] text-emerald-600 font-semibold block mt-0.5 whitespace-nowrap shrink-0">On time</span>
                                     @endif
                                 @else
-                                    <span class="text-slate-400 italic text-xs">No check-in</span>
+                                    <span class="text-slate-400 italic text-xs whitespace-nowrap">No check-in</span>
                                 @endif
                             </td>
 
                             <!-- Out Time -->
-                            <td class="px-3 sm:px-6 py-3 sm:py-4 align-middle tabular-nums">
+                            <td class="min-w-[130px] px-3 sm:px-6 py-3 sm:py-4 align-middle tabular-nums whitespace-nowrap">
                                 @if($att->check_out)
-                                    <div class="font-bold text-slate-900 text-xs">{{ $att->formatted_check_out }}</div>
+                                    <div class="font-bold text-slate-900 text-xs whitespace-nowrap">{{ $att->formatted_check_out }}</div>
                                     @if($att->early_departure_minutes > 0)
-                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200 mt-0.5">
-                                            <x-icon name="clock-alert" class="w-3 h-3 text-rose-600" />
+                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200 mt-0.5 whitespace-nowrap shrink-0">
+                                            <x-icon name="clock-alert" class="w-3 h-3 text-rose-600 shrink-0" />
                                             <span>-{{ $att->early_departure_minutes }}m early</span>
                                         </span>
                                     @endif
                                 @else
                                     @if($att->check_in)
-                                        <span class="inline-flex items-center gap-1.5 text-emerald-700 font-bold text-[11px] bg-emerald-50 px-2 sm:px-2.5 py-1 rounded-full border border-emerald-200 shadow-2xs whitespace-nowrap">
-                                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping"></span>
+                                        <span class="inline-flex items-center gap-1.5 text-emerald-700 font-bold text-[11px] bg-emerald-50 px-2 sm:px-2.5 py-1 rounded-full border border-emerald-200 shadow-2xs whitespace-nowrap shrink-0">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping shrink-0"></span>
                                             In progress
                                         </span>
                                     @else
-                                        <span class="text-slate-400 font-sans">&mdash;</span>
+                                        <span class="text-slate-400 font-sans whitespace-nowrap">&mdash;</span>
                                     @endif
                                 @endif
                             </td>
 
                             <!-- Day Checkbox Column -->
-                            <td class="px-2 sm:px-4 py-3 sm:py-4 text-center align-middle">
+                            <td class="w-20 min-w-[75px] px-2 sm:px-4 py-3 sm:py-4 text-center align-middle whitespace-nowrap">
                                 <form action="{{ route('admin.attendance.toggleDayShift', $att) }}" method="POST" class="inline" onsubmit="return confirm('{{ $att->is_day_shift ? 'Remove Day Shift for ' . addslashes($att->employee?->full_name ?? 'this employee') . '?' : 'Assign Day Shift to ' . addslashes($att->employee?->full_name ?? 'this employee') . '?' }}');">
                                     @csrf
                                     @if($att->is_day_shift && $att->check_out)
@@ -794,7 +794,7 @@
                             </td>
 
                             <!-- Night Checkbox Column -->
-                            <td class="px-2 sm:px-4 py-3 sm:py-4 text-center align-middle">
+                            <td class="w-20 min-w-[75px] px-2 sm:px-4 py-3 sm:py-4 text-center align-middle whitespace-nowrap">
                                 <form action="{{ route('admin.attendance.toggleNightShift', $att) }}" method="POST" class="inline" onsubmit="return confirm('{{ $att->is_night_shift ? 'Remove Night Shift for ' . addslashes($att->employee?->full_name ?? 'this employee') . '?' : 'Assign Night Shift to ' . addslashes($att->employee?->full_name ?? 'this employee') . '?' }}');">
                                     @csrf
                                     @if($att->is_night_shift && $att->check_out)
@@ -828,10 +828,10 @@
                             </td>
 
                             <!-- Duration & Overtime -->
-                            <td class="px-3 sm:px-6 py-3 sm:py-4 text-center align-middle tabular-nums">
-                                <div class="font-bold text-slate-900 text-xs">{{ $att->check_in ? $att->formatted_duration : '—' }}</div>
+                            <td class="min-w-[120px] px-3 sm:px-6 py-3 sm:py-4 text-center align-middle tabular-nums whitespace-nowrap">
+                                <div class="font-bold text-slate-900 text-xs whitespace-nowrap">{{ $att->check_in ? $att->formatted_duration : '—' }}</div>
                                 @if($att->overtime_hours > 0)
-                                     <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold text-purple-700 bg-purple-50 border border-purple-200 mt-0.5">
+                                     <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold text-purple-700 bg-purple-50 border border-purple-200 mt-0.5 whitespace-nowrap shrink-0">
                                          +{{ $att->overtime_hours }}h OT
                                      </span>
                                 @endif
@@ -840,19 +840,19 @@
                                         $approvedExtra = $att->extraWorks->where('status', 'approved')->sum('duration_hours');
                                         $pendingExtra = $att->extraWorks->where('status', 'pending')->sum('duration_hours');
                                     @endphp
-                                    <div class="mt-1 pt-1 border-t border-slate-100 text-[10px] tabular-nums">
+                                    <div class="mt-1 pt-1 border-t border-slate-100 text-[10px] tabular-nums whitespace-nowrap">
                                         @if($approvedExtra > 0)
-                                            <span class="block text-emerald-700 font-semibold">+{{ number_format($approvedExtra, 1) }}h Appr Extra</span>
+                                            <span class="block text-emerald-700 font-semibold whitespace-nowrap">+{{ number_format($approvedExtra, 1) }}h Appr Extra</span>
                                         @endif
                                         @if($pendingExtra > 0)
-                                            <span class="block text-amber-700 font-semibold">+{{ number_format($pendingExtra, 1) }}h Pending Extra</span>
+                                            <span class="block text-amber-700 font-semibold whitespace-nowrap">+{{ number_format($pendingExtra, 1) }}h Pending Extra</span>
                                         @endif
                                     </div>
                                 @endif
                             </td>
 
                             <!-- Status Badge -->
-                            <td class="px-3 sm:px-6 py-3 sm:py-4 text-center align-middle">
+                            <td class="min-w-[140px] px-3 sm:px-6 py-3 sm:py-4 text-center align-middle whitespace-nowrap">
                                 <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black border shadow-2xs whitespace-nowrap shrink-0 {{ $badge['color'] }}">
                                     <x-icon :name="$badge['lucide_icon'] ?? 'calendar'" class="w-3.5 h-3.5" />
                                     <span>{{ $badge['label'] }}</span>
