@@ -139,7 +139,7 @@
                             <td class="px-6 py-3.5 font-mono text-center align-middle">{{ $att->formatted_duration }}</td>
                             <td class="px-6 py-3.5 font-mono text-center align-middle">{{ $att->overtime_hours > 0 ? '+' . $att->overtime_hours . 'h' : '—' }}</td>
                             <td class="px-6 py-3.5 text-center align-middle">
-                                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border {{ $badge['color'] }}">
+                                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border whitespace-nowrap shrink-0 {{ $badge['color'] }}">
                                     <span>{{ $badge['icon'] }}</span>
                                     <span>{{ $badge['label'] }}</span>
                                 </span>

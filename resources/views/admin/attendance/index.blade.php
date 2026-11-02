@@ -175,7 +175,7 @@
                             <span class="font-mono font-bold text-xs text-slate-900">{{ $att->attendance_date->format('d/m/Y') }}</span>
                             <span class="text-[10px] text-slate-500 font-sans font-medium">({{ $att->attendance_date->format('D') }})</span>
                         </div>
-                        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-black border shadow-2xs {{ $badge['color'] }}">
+                        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-black border shadow-2xs whitespace-nowrap shrink-0 {{ $badge['color'] }}">
                             <span>{{ $badge['icon'] }}</span>
                             <span>{{ $badge['label'] }}</span>
                         </span>
@@ -230,7 +230,7 @@
                                 @endif
                             @else
                                 @if($att->check_in)
-                                    <span class="inline-flex items-center gap-1 text-emerald-700 font-black text-[10px] bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+                                    <span class="inline-flex items-center gap-1 text-emerald-700 font-black text-[10px] bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200 whitespace-nowrap shrink-0">
                                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping shrink-0"></span>
                                         In progress
                                     </span>
@@ -313,17 +313,17 @@
                                     <input type="hidden" name="employee_id" value="{{ $att->employee_id }}">
                                     <input type="hidden" name="attendance_id" value="{{ $att->id }}">
                                     <input type="hidden" name="action" value="clock_out">
-                                    <button type="submit" class="px-3 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 font-black text-xs border border-red-200 shadow-2xs transition-all active:scale-95 cursor-pointer inline-flex items-center gap-1">
+                                    <button type="submit" class="px-3 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 font-black text-xs border border-red-200 shadow-2xs transition-all active:scale-95 cursor-pointer inline-flex items-center gap-1 whitespace-nowrap shrink-0">
                                         <x-icon name="log-out" class="w-3.5 h-3.5" />
                                         <span>Punch Out</span>
                                     </button>
                                 </form>
                             @elseif(!$att->check_in && $att->status === 'leave')
-                                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 font-bold text-xs border border-blue-200">
+                                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 font-bold text-xs border border-blue-200 whitespace-nowrap shrink-0">
                                     Leave
                                 </span>
                             @elseif(!$att->check_in && $att->status === 'off_day')
-                                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 font-bold text-xs border border-slate-200">
+                                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 font-bold text-xs border border-slate-200 whitespace-nowrap shrink-0">
                                     Weekend Off
                                 </span>
                             @elseif(!$att->check_in)
@@ -332,7 +332,7 @@
                                     <input type="hidden" name="employee_id" value="{{ $att->employee_id }}">
                                     <input type="hidden" name="attendance_id" value="{{ $att->id }}">
                                     <input type="hidden" name="action" value="clock_in">
-                                    <button type="submit" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-black text-xs border border-emerald-200 shadow-2xs transition-all active:scale-95 cursor-pointer inline-flex items-center gap-1">
+                                    <button type="submit" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-black text-xs border border-emerald-200 shadow-2xs transition-all active:scale-95 cursor-pointer inline-flex items-center gap-1 whitespace-nowrap shrink-0">
                                         <x-icon name="log-in" class="w-3.5 h-3.5" />
                                         <span>Punch In</span>
                                     </button>
@@ -343,7 +343,7 @@
                                     <input type="hidden" name="employee_id" value="{{ $att->employee_id }}">
                                     <input type="hidden" name="attendance_id" value="{{ $att->id }}">
                                     <input type="hidden" name="action" value="undo_clock_out">
-                                    <button type="submit" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 font-black text-xs border border-amber-200 shadow-2xs transition-all active:scale-95 cursor-pointer" title="Undo punch out">
+                                    <button type="submit" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 font-black text-xs border border-amber-200 shadow-2xs transition-all active:scale-95 cursor-pointer whitespace-nowrap shrink-0" title="Undo punch out">
                                         <x-icon name="undo-2" class="w-3.5 h-3.5 text-amber-600" />
                                         <span>Undo Out</span>
                                     </button>
@@ -457,7 +457,7 @@
                                     @endif
                                 @else
                                     @if($att->check_in)
-                                        <span class="inline-flex items-center gap-1.5 text-emerald-700 font-black text-[11px] bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200 shadow-2xs">
+                                        <span class="inline-flex items-center gap-1.5 text-emerald-700 font-black text-[11px] bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200 shadow-2xs whitespace-nowrap shrink-0">
                                             <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping shrink-0"></span>
                                             In progress
                                         </span>
@@ -543,7 +543,7 @@
 
                             <!-- Status Column -->
                             <td class="min-w-[130px] px-5 py-3.5 text-center align-middle whitespace-nowrap">
-                                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-black border shadow-2xs {{ $badge['color'] }}">
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-black border shadow-2xs whitespace-nowrap shrink-0 {{ $badge['color'] }}">
                                     <span>{{ $badge['icon'] }}</span>
                                     <span>{{ $badge['label'] }}</span>
                                 </span>
@@ -558,16 +558,16 @@
                                             <input type="hidden" name="employee_id" value="{{ $att->employee_id }}">
                                             <input type="hidden" name="attendance_id" value="{{ $att->id }}">
                                             <input type="hidden" name="action" value="clock_out">
-                                            <button type="submit" class="px-3 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 hover:text-red-700 font-black text-[11px] border border-red-200 shadow-2xs transition-all hover:scale-105 active:scale-95 cursor-pointer" title="Punch Out">
+                                            <button type="submit" class="px-3 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 hover:text-red-700 font-black text-[11px] border border-red-200 shadow-2xs transition-all hover:scale-105 active:scale-95 cursor-pointer whitespace-nowrap shrink-0" title="Punch Out">
                                                 Punch Out
                                             </button>
                                         </form>
                                     @elseif(!$att->check_in && $att->status === 'leave')
-                                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 font-bold text-[11px] border border-blue-200">
+                                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 font-bold text-[11px] border border-blue-200 whitespace-nowrap shrink-0">
                                             Leave
                                         </span>
                                     @elseif(!$att->check_in && $att->status === 'off_day')
-                                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 font-bold text-[11px] border border-slate-200" title="Non-working weekend day">
+                                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 font-bold text-[11px] border border-slate-200 whitespace-nowrap shrink-0" title="Non-working weekend day">
                                             Weekend Off
                                         </span>
                                     @elseif(!$att->check_in)
@@ -576,7 +576,7 @@
                                             <input type="hidden" name="employee_id" value="{{ $att->employee_id }}">
                                             <input type="hidden" name="attendance_id" value="{{ $att->id }}">
                                             <input type="hidden" name="action" value="clock_in">
-                                            <button type="submit" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-black text-[11px] border border-emerald-200 shadow-2xs transition-all hover:scale-105 active:scale-95 cursor-pointer" title="Punch In">
+                                            <button type="submit" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-black text-[11px] border border-emerald-200 shadow-2xs transition-all hover:scale-105 active:scale-95 cursor-pointer whitespace-nowrap shrink-0" title="Punch In">
                                                 Punch In
                                             </button>
                                         </form>
@@ -586,7 +586,7 @@
                                             <input type="hidden" name="employee_id" value="{{ $att->employee_id }}">
                                             <input type="hidden" name="attendance_id" value="{{ $att->id }}">
                                             <input type="hidden" name="action" value="undo_clock_out">
-                                            <button type="submit" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 font-black text-[11px] border border-amber-200 shadow-2xs transition-all hover:scale-105 active:scale-95 cursor-pointer" title="Accidental punch out? Click to undo and restore shift in progress">
+                                            <button type="submit" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 font-black text-[11px] border border-amber-200 shadow-2xs transition-all hover:scale-105 active:scale-95 cursor-pointer whitespace-nowrap shrink-0" title="Accidental punch out? Click to undo and restore shift in progress">
                                                 <x-icon name="undo-2" class="w-3.5 h-3.5 text-amber-600" />
                                                 <span>Undo Out</span>
                                             </button>

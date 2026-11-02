@@ -629,12 +629,12 @@
                         </span>
                         @if($todayAttendance)
                             @php $badge = $todayAttendance->status_badge; @endphp
-                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold {{ $badge['color'] }}">
+                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold whitespace-nowrap shrink-0 {{ $badge['color'] }}">
                                 <x-icon name="{{ $badge['lucide_icon'] ?? 'calendar-check' }}" class="w-3.5 h-3.5" />
                                 <span>{{ $badge['label'] }}</span>
                             </span>
                         @else
-                            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-200 text-slate-600">
+                            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-200 text-slate-600 whitespace-nowrap shrink-0">
                                 Not Clocked In
                             </span>
                         @endif
@@ -811,7 +811,7 @@
                                 @if($att->check_out)
                                     <div class="font-bold text-slate-800 tabular-nums">{{ $att->formatted_check_out }}</div>
                                 @elseif($att->check_in)
-                                    <span class="inline-flex items-center gap-1.5 text-emerald-700 font-bold text-[11px] bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200 shadow-2xs">
+                                    <span class="inline-flex items-center gap-1.5 text-emerald-700 font-bold text-[11px] bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200 shadow-2xs whitespace-nowrap shrink-0">
                                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping"></span>
                                         In progress
                                     </span>
@@ -826,7 +826,7 @@
                                 {{ $att->overtime_hours > 0 ? '+' . $att->overtime_hours . 'h OT' : '—' }}
                             </td>
                             <td class="px-6 py-4 text-center align-middle">
-                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black border shadow-2xs {{ $badge['color'] }}">
+                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black border shadow-2xs whitespace-nowrap shrink-0 {{ $badge['color'] }}">
                                     <x-icon name="{{ $badge['lucide_icon'] ?? 'calendar-check' }}" class="w-3.5 h-3.5" />
                                     <span>{{ $badge['label'] }}</span>
                                 </span>

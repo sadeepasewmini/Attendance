@@ -83,7 +83,7 @@
                             <td class="px-6 py-3.5 align-middle font-mono">{{ $att->formatted_check_out ?? ($att->check_in ? 'In progress' : '—') }}</td>
                             <td class="px-6 py-3.5 text-center align-middle font-mono">{{ $att->formatted_duration }}</td>
                             <td class="px-6 py-3.5 text-center align-middle">
-                                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border {{ $badge['color'] }}">
+                                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border whitespace-nowrap shrink-0 {{ $badge['color'] }}">
                                     <span>{{ $badge['icon'] }}</span>
                                     <span>{{ $badge['label'] }}</span>
                                 </span>

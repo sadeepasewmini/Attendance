@@ -758,7 +758,7 @@
                                         <span class="font-black text-slate-800">{{ $att->formatted_check_out }}</span>
                                     @else
                                         @if($att->check_in)
-                                            <span class="inline-flex items-center gap-1.5 text-emerald-700 font-bold text-[11px] bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200 shadow-2xs">
+                                            <span class="inline-flex items-center gap-1.5 text-emerald-700 font-bold text-[11px] bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200 shadow-2xs whitespace-nowrap shrink-0">
                                                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping"></span>
                                                 In progress
                                             </span>
@@ -805,7 +805,7 @@
                                 </td>
                                 <td class="px-4 py-3.5 text-center align-middle">
                                     <div class="flex flex-col items-center gap-1.5">
-                                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black border shadow-2xs {{ $badge['color'] }}">
+                                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black border shadow-2xs whitespace-nowrap shrink-0 {{ $badge['color'] }}">
                                             <span>{{ $badge['icon'] }}</span>
                                             <span>{{ $badge['label'] }}</span>
                                         </span>

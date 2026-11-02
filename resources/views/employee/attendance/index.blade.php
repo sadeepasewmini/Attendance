@@ -125,7 +125,7 @@
                             <td class="px-6 py-4 font-mono font-bold text-purple-700 text-center align-middle">{{ $att->overtime_hours > 0 ? '+' . $att->overtime_hours . 'h' : '—' }}</td>
                             <td class="px-6 py-4 text-center align-middle">
                                 <div class="flex flex-col items-center gap-1.5">
-                                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border {{ $badge['color'] }}">
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border whitespace-nowrap shrink-0 {{ $badge['color'] }}">
                                         <span>{{ $badge['icon'] }}</span>
                                         <span>{{ $badge['label'] }}</span>
                                     </span>

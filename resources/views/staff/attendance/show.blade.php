@@ -29,7 +29,7 @@
                         <p class="text-xs text-slate-500 font-mono truncate">{{ $attendance->employee->employee_id }} &bull; {{ $attendance->employee->job_position }}</p>
                     </div>
                 </div>
-                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border self-start sm:self-auto {{ $badge['color'] }}">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border self-start sm:self-auto whitespace-nowrap shrink-0 {{ $badge['color'] }}">
                     <span>{{ $badge['icon'] }}</span>
                     <span>{{ $badge['label'] }}</span>
                 </span>

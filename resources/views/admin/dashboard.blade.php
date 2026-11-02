@@ -853,7 +853,7 @@
 
                             <!-- Status Badge -->
                             <td class="px-3 sm:px-6 py-3 sm:py-4 text-center align-middle">
-                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black border shadow-2xs {{ $badge['color'] }}">
+                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black border shadow-2xs whitespace-nowrap shrink-0 {{ $badge['color'] }}">
                                     <x-icon :name="$badge['lucide_icon'] ?? 'calendar'" class="w-3.5 h-3.5" />
                                     <span>{{ $badge['label'] }}</span>
                                 </span>
