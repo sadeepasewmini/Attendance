@@ -20,7 +20,7 @@
                     <span class="w-1.5 h-1.5 rounded-full bg-white/60"></span>
                     <span>Shift Scheduled &bull; Pending Check-In</span>
                 @elseif($todayAttendance->status === 'off_day')
-                    <span>Weekend Off</span>
+                    <span class="whitespace-nowrap" style="white-space: nowrap !important;">Weekend&nbsp;Off</span>
                 @elseif($todayAttendance->status === 'absent')
                     <span class="text-rose-200 font-bold">Marked Absent</span>
                 @elseif($todayAttendance->check_out)
@@ -82,9 +82,9 @@
                     </span>
                     @if($todayAttendance)
                         @php $b = $todayAttendance->status_badge; @endphp
-                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black border shadow-2xs {{ $b['color'] }}">
-                            <x-icon name="{{ $b['lucide_icon'] ?? 'calendar-check' }}" class="w-3.5 h-3.5" />
-                            <span>{{ $b['label'] }}</span>
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black border shadow-2xs whitespace-nowrap shrink-0 {{ $b['color'] }}" style="white-space: nowrap !important;">
+                            <x-icon name="{{ $b['lucide_icon'] ?? 'calendar-check' }}" class="w-3.5 h-3.5 shrink-0" />
+                            <span class="whitespace-nowrap" style="white-space: nowrap !important;">{!! str_replace(' ', '&nbsp;', $b['label']) !!}</span>
                         </span>
                     @else
                         <span class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600 border border-slate-200">Pending</span>
@@ -629,9 +629,9 @@
                         </span>
                         @if($todayAttendance)
                             @php $badge = $todayAttendance->status_badge; @endphp
-                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold whitespace-nowrap shrink-0 {{ $badge['color'] }}">
-                                <x-icon name="{{ $badge['lucide_icon'] ?? 'calendar-check' }}" class="w-3.5 h-3.5" />
-                                <span>{{ $badge['label'] }}</span>
+                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold whitespace-nowrap shrink-0 {{ $badge['color'] }}" style="white-space: nowrap !important;">
+                                <x-icon name="{{ $badge['lucide_icon'] ?? 'calendar-check' }}" class="w-3.5 h-3.5 shrink-0" />
+                                <span class="whitespace-nowrap" style="white-space: nowrap !important;">{!! str_replace(' ', '&nbsp;', $badge['label']) !!}</span>
                             </span>
                         @else
                             <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-200 text-slate-600 whitespace-nowrap shrink-0">
@@ -811,9 +811,9 @@
                                 @if($att->check_out)
                                     <div class="font-bold text-slate-800 tabular-nums">{{ $att->formatted_check_out }}</div>
                                 @elseif($att->check_in)
-                                    <span class="inline-flex items-center gap-1.5 text-emerald-700 font-bold text-[11px] bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200 shadow-2xs whitespace-nowrap shrink-0">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping"></span>
-                                        In progress
+                                    <span class="inline-flex items-center gap-1.5 text-emerald-700 font-bold text-[11px] bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200 shadow-2xs whitespace-nowrap shrink-0" style="white-space: nowrap !important;">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping shrink-0"></span>
+                                        <span class="whitespace-nowrap" style="white-space: nowrap !important;">In&nbsp;progress</span>
                                     </span>
                                 @else
                                     <span class="text-slate-400">&mdash;</span>
@@ -826,9 +826,9 @@
                                 {{ $att->overtime_hours > 0 ? '+' . $att->overtime_hours . 'h OT' : '—' }}
                             </td>
                             <td class="px-6 py-4 text-center align-middle">
-                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black border shadow-2xs whitespace-nowrap shrink-0 {{ $badge['color'] }}">
-                                    <x-icon name="{{ $badge['lucide_icon'] ?? 'calendar-check' }}" class="w-3.5 h-3.5" />
-                                    <span>{{ $badge['label'] }}</span>
+                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black border shadow-2xs whitespace-nowrap shrink-0 {{ $badge['color'] }}" style="white-space: nowrap !important;">
+                                    <x-icon name="{{ $badge['lucide_icon'] ?? 'calendar-check' }}" class="w-3.5 h-3.5 shrink-0" />
+                                    <span class="whitespace-nowrap" style="white-space: nowrap !important;">{!! str_replace(' ', '&nbsp;', $badge['label']) !!}</span>
                                 </span>
                             </td>
                         </tr>

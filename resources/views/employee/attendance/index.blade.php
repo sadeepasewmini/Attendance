@@ -119,15 +119,24 @@
                                 @endif
                             </td>
                             <td class="px-6 py-4 font-mono align-middle">
-                                {{ $att->formatted_check_out ?? ($att->check_in ? 'In progress' : '—') }}
+                                @if($att->check_out)
+                                    {{ $att->formatted_check_out }}
+                                @elseif($att->check_in)
+                                    <span class="inline-flex items-center gap-1.5 text-emerald-700 font-bold text-[11px] bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200 shadow-2xs whitespace-nowrap shrink-0" style="white-space: nowrap !important;">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping shrink-0"></span>
+                                        <span class="whitespace-nowrap" style="white-space: nowrap !important;">In&nbsp;progress</span>
+                                    </span>
+                                @else
+                                    &mdash;
+                                @endif
                             </td>
                             <td class="px-6 py-4 font-mono font-bold text-slate-800 text-center align-middle">{{ $att->formatted_duration }}</td>
                             <td class="px-6 py-4 font-mono font-bold text-purple-700 text-center align-middle">{{ $att->overtime_hours > 0 ? '+' . $att->overtime_hours . 'h' : '—' }}</td>
                             <td class="px-6 py-4 text-center align-middle">
                                 <div class="flex flex-col items-center gap-1.5">
-                                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border whitespace-nowrap shrink-0 {{ $badge['color'] }}">
-                                        <span>{{ $badge['icon'] }}</span>
-                                        <span>{{ $badge['label'] }}</span>
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border whitespace-nowrap shrink-0 {{ $badge['color'] }}" style="white-space: nowrap !important;">
+                                        <span class="shrink-0">{{ $badge['icon'] }}</span>
+                                        <span class="whitespace-nowrap" style="white-space: nowrap !important;">{!! str_replace(' ', '&nbsp;', $badge['label']) !!}</span>
                                     </span>
                                     @if($att->status === 'late' || (int)$att->late_minutes > 0 || $att->late_reason)
                                         <div class="mt-0.5 flex flex-col items-center gap-1">

@@ -80,12 +80,23 @@
                             <td class="px-6 py-3.5 align-middle font-mono font-medium text-slate-900">{{ $att->attendance_date->format('M d, Y') }}</td>
                             <td class="px-6 py-3.5 align-middle">{{ $att->shift->name ?? 'N/A' }}</td>
                             <td class="px-6 py-3.5 align-middle font-mono">{{ $att->formatted_check_in ?? '—' }}</td>
-                            <td class="px-6 py-3.5 align-middle font-mono">{{ $att->formatted_check_out ?? ($att->check_in ? 'In progress' : '—') }}</td>
+                            <td class="px-6 py-3.5 align-middle font-mono">
+                                @if($att->check_out)
+                                    {{ $att->formatted_check_out }}
+                                @elseif($att->check_in)
+                                    <span class="inline-flex items-center gap-1.5 text-emerald-700 font-bold text-[11px] bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200 shadow-2xs whitespace-nowrap shrink-0" style="white-space: nowrap !important;">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping shrink-0"></span>
+                                        <span class="whitespace-nowrap" style="white-space: nowrap !important;">In&nbsp;progress</span>
+                                    </span>
+                                @else
+                                    &mdash;
+                                @endif
+                            </td>
                             <td class="px-6 py-3.5 text-center align-middle font-mono">{{ $att->formatted_duration }}</td>
                             <td class="px-6 py-3.5 text-center align-middle">
-                                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border whitespace-nowrap shrink-0 {{ $badge['color'] }}">
-                                    <span>{{ $badge['icon'] }}</span>
-                                    <span>{{ $badge['label'] }}</span>
+                                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border whitespace-nowrap shrink-0 {{ $badge['color'] }}" style="white-space: nowrap !important;">
+                                    <span class="shrink-0">{{ $badge['icon'] }}</span>
+                                    <span class="whitespace-nowrap" style="white-space: nowrap !important;">{!! str_replace(' ', '&nbsp;', $badge['label']) !!}</span>
                                 </span>
                             </td>
                         </tr>

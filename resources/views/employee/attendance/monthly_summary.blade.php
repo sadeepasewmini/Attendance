@@ -805,9 +805,9 @@
                                 </td>
                                 <td class="px-4 py-3.5 text-center align-middle">
                                     <div class="flex flex-col items-center gap-1.5">
-                                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black border shadow-2xs whitespace-nowrap shrink-0 {{ $badge['color'] }}">
-                                            <span>{{ $badge['icon'] }}</span>
-                                            <span>{{ $badge['label'] }}</span>
+                                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black border shadow-2xs whitespace-nowrap shrink-0 {{ $badge['color'] }}" style="white-space: nowrap !important;">
+                                            <span class="shrink-0">{{ $badge['icon'] }}</span>
+                                            <span class="whitespace-nowrap" style="white-space: nowrap !important;">{!! str_replace(' ', '&nbsp;', $badge['label']) !!}</span>
                                         </span>
                                         @if($att->status === 'late' || (int)$att->late_minutes > 0 || $att->late_reason)
                                             <div class="mt-1 flex flex-col items-center gap-1">

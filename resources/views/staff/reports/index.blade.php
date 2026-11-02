@@ -201,9 +201,9 @@
                                 <td class="px-6 py-4 font-mono">{{ $r->formatted_check_out ?? '—' }}</td>
                                 <td class="px-6 py-4 font-mono">{{ $r->formatted_duration }}</td>
                                 <td class="px-6 py-4">
-                                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border whitespace-nowrap shrink-0 {{ $badge['color'] }}">
-                                        <span>{{ $badge['icon'] }}</span>
-                                        <span>{{ $badge['label'] }}</span>
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border whitespace-nowrap shrink-0 {{ $badge['color'] }}" style="white-space: nowrap !important;">
+                                        <span class="shrink-0">{{ $badge['icon'] }}</span>
+                                        <span class="whitespace-nowrap" style="white-space: nowrap !important;">{!! str_replace(' ', '&nbsp;', $badge['label']) !!}</span>
                                     </span>
                                 </td>
                             </tr>
