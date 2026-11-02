@@ -9,11 +9,11 @@
     >
         <x-slot:actions>
             <div class="flex flex-col xs:flex-row items-stretch xs:items-center gap-2 w-full sm:w-auto">
-                <button onclick="document.getElementById('assignShiftModal').classList.remove('hidden')" type="button" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold backdrop-blur-md border border-white/25 transition-all duration-200 hover:border-white/40 cursor-pointer shadow-xs active:scale-95">
+                <button onclick="document.getElementById('assignShiftModal').classList.remove('hidden')" type="button" class="w-full xs:w-auto xs:flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold backdrop-blur-md border border-white/25 transition-all duration-200 hover:border-white/40 cursor-pointer shadow-xs active:scale-95 text-center shrink-0">
                     <x-icon name="repeat" class="w-3.5 h-3.5 text-white shrink-0" />
                     <span class="whitespace-nowrap">Assign / Rotate Shift</span>
                 </button>
-                <a href="{{ route('admin.shifts.create') }}" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 rounded-xl bg-white hover:bg-slate-50 text-[#E4262A] text-xs font-black shadow-md shadow-black/10 transition-all duration-200 hover:scale-105 active:scale-95 border border-white/80 cursor-pointer">
+                <a href="{{ route('admin.shifts.create') }}" class="w-full xs:w-auto xs:flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 rounded-xl bg-white hover:bg-slate-50 text-[#E4262A] text-xs font-black shadow-md shadow-black/10 transition-all duration-200 hover:scale-105 active:scale-95 border border-white/80 cursor-pointer text-center shrink-0">
                     <x-icon name="plus" class="w-3.5 h-3.5 text-[#E4262A] shrink-0" stroke-width="2.5" />
                     <span class="whitespace-nowrap">Create New Shift</span>
                 </a>
@@ -22,7 +22,7 @@
     </x-page-banner>
 
     <!-- Night Shift Logic Callout Banner -->
-    <div class="mb-5 sm:mb-6 p-4 sm:p-5 rounded-2xl sm:rounded-3xl bg-red-50/80 border border-red-100 text-slate-800 text-xs flex items-start gap-3 shadow-2xs">
+    <div class="mb-5 sm:mb-6 p-3.5 sm:p-5 rounded-2xl sm:rounded-3xl bg-red-50/80 border border-red-100 text-slate-800 text-xs flex items-start gap-3 shadow-2xs">
         <span class="text-2xl flex-shrink-0 select-none">🌙</span>
         <div class="min-w-0">
             <strong class="font-black text-[#E4262A] block sm:inline">Overnight Night-Shift Rule Activated:</strong>
@@ -34,7 +34,7 @@
 
     <!-- Shifts Dashboard with Interactive Search, Filter & Dual View Modes -->
     <div x-data="{ 
-            viewMode: (window.innerWidth < 768 ? 'cards' : 'table'), 
+            viewMode: (window.innerWidth < 1024 ? 'cards' : 'table'), 
             searchQuery: '',
             filterType: 'all'
          }"
@@ -56,30 +56,30 @@
                 </div>
 
                 <!-- Shift Type Filter Tabs -->
-                <div class="flex items-center gap-1 p-0.5 bg-slate-100 rounded-xl text-xs font-bold overflow-x-auto">
+                <div class="flex items-center gap-1 p-0.5 bg-slate-100 rounded-xl text-xs font-bold overflow-x-auto overscroll-x-contain w-full sm:w-auto">
                     <button type="button" 
                             @click="filterType = 'all'" 
                             :class="filterType === 'all' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-500 hover:text-slate-900'"
-                            class="px-2.5 py-1.5 rounded-lg transition-all cursor-pointer whitespace-nowrap">
+                            class="flex-1 sm:flex-initial text-center px-2.5 py-1.5 rounded-lg transition-all cursor-pointer whitespace-nowrap">
                         All Shifts ({{ $shifts->count() }})
                     </button>
                     <button type="button" 
                             @click="filterType = 'day'" 
                             :class="filterType === 'day' ? 'bg-white text-amber-700 shadow-2xs' : 'text-slate-500 hover:text-amber-700'"
-                            class="px-2.5 py-1.5 rounded-lg transition-all cursor-pointer whitespace-nowrap">
+                            class="flex-1 sm:flex-initial text-center px-2.5 py-1.5 rounded-lg transition-all cursor-pointer whitespace-nowrap">
                         🌞 Day
                     </button>
                     <button type="button" 
                             @click="filterType = 'night'" 
                             :class="filterType === 'night' ? 'bg-white text-indigo-700 shadow-2xs' : 'text-slate-500 hover:text-indigo-700'"
-                            class="px-2.5 py-1.5 rounded-lg transition-all cursor-pointer whitespace-nowrap">
+                            class="flex-1 sm:flex-initial text-center px-2.5 py-1.5 rounded-lg transition-all cursor-pointer whitespace-nowrap">
                         🌙 Night
                     </button>
                 </div>
             </div>
 
             <!-- Right: View Mode Toggle -->
-            <div class="inline-flex items-center self-end sm:self-auto p-0.5 bg-slate-200/70 rounded-xl text-xs font-bold shrink-0">
+            <div class="inline-flex items-center self-end md:self-auto p-0.5 bg-slate-200/70 rounded-xl text-xs font-bold shrink-0">
                 <button type="button" 
                         @click="viewMode = 'cards'" 
                         :class="viewMode === 'cards' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-600 hover:text-slate-900'"
@@ -179,8 +179,16 @@
 
         <!-- 2. SHIFTS COMPARISON TABLE VIEW (Horizontally Scrollable Container) -->
         <div x-show="viewMode === 'table'" class="bg-white rounded-2xl sm:rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden mb-8">
-            <div class="overflow-x-auto w-full">
-                <table class="w-full text-left text-xs min-w-[760px]">
+            <!-- Table Horizontal Scroll Hint on Mobile / Tablet -->
+            <div class="lg:hidden px-4 py-2 bg-slate-50 border-b border-slate-200/80 flex items-center justify-between text-[11px] text-slate-500">
+                <span class="inline-flex items-center gap-1.5 font-medium">
+                    <x-icon name="arrow-left-right" class="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                    <span>Swipe table horizontally to view full shift details</span>
+                </span>
+                <span class="font-mono text-[10px] text-slate-400 uppercase tracking-wider font-bold">10 Columns</span>
+            </div>
+            <div class="overflow-x-auto w-full overscroll-x-contain">
+                <table class="w-full text-left text-xs min-w-[840px]">
                     <thead class="bg-slate-50 text-slate-600 font-extrabold uppercase tracking-wider border-b border-slate-200 select-none">
                         <tr>
                             <th class="px-5 py-3.5 text-left align-middle whitespace-nowrap">Shift Name</th>
@@ -296,7 +304,7 @@
 
     <!-- SHIFT ASSIGNMENT / ROTATION MODAL -->
     <div id="assignShiftModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3.5 sm:p-4">
-        <div class="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-8 max-w-lg w-full shadow-2xl border border-slate-200 text-slate-800 max-h-[92vh] overflow-y-auto">
+        <div class="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 lg:p-8 max-w-lg w-full shadow-2xl border border-slate-200 text-slate-800 max-h-[92vh] overflow-y-auto">
             <div class="flex items-center justify-between mb-3 sm:mb-4">
                 <div class="flex items-center gap-2">
                     <div class="w-8 h-8 rounded-xl bg-red-50 text-[#E4262A] flex items-center justify-center">
@@ -345,10 +353,10 @@
                 </div>
 
                 <div class="pt-4 flex flex-col-reverse xs:flex-row items-stretch xs:items-center justify-end gap-2.5 sm:gap-3 border-t border-slate-100">
-                    <button type="button" onclick="document.getElementById('assignShiftModal').classList.add('hidden')" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold border border-slate-200 cursor-pointer transition-colors text-center">
+                    <button type="button" onclick="document.getElementById('assignShiftModal').classList.add('hidden')" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold border border-slate-200 cursor-pointer transition-colors text-center">
                         Cancel
                     </button>
-                    <button type="submit" class="px-5 py-2 bg-[#E4262A] hover:bg-[#C91F23] active:scale-95 text-white rounded-xl text-xs font-bold shadow-md shadow-red-500/20 cursor-pointer transition-all text-center">
+                    <button type="submit" class="px-5 py-2.5 bg-[#E4262A] hover:bg-[#C91F23] active:scale-95 text-white rounded-xl text-xs font-bold shadow-md shadow-red-500/20 cursor-pointer transition-all text-center">
                         Confirm Shift Change
                     </button>
                 </div>

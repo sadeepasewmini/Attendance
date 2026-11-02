@@ -16,7 +16,7 @@
             </x-slot:actions>
         </x-page-banner>
 
-        <form action="{{ route('admin.shifts.store') }}" method="POST" class="bg-white p-5 sm:p-8 rounded-2xl sm:rounded-3xl border border-slate-200/90 shadow-xs space-y-4 sm:space-y-5">
+        <form action="{{ route('admin.shifts.store') }}" method="POST" class="bg-white p-4 sm:p-6 lg:p-8 rounded-2xl sm:rounded-3xl border border-slate-200/90 shadow-xs space-y-4 sm:space-y-5">
             @csrf
 
             <!-- Shift Name -->
