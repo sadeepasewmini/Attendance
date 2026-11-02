@@ -554,10 +554,10 @@
                                         <a href="{{ route('staff.employees.show', $att->employee) }}" class="font-black text-slate-900 hover:text-[#E4262A] block text-xs tracking-tight">
                                             {{ $att->employee->full_name }}
                                         </a>
-                                        <div class="flex items-center gap-1.5 mt-0.5 whitespace-nowrap">
-                                            <span class="text-[10px] text-slate-400 font-semibold tabular-nums whitespace-nowrap shrink-0">{{ $att->employee->employee_id }}</span>
+                                        <div class="flex items-center gap-1.5 mt-0.5 overflow-hidden">
+                                            <span class="text-[10px] text-slate-400 font-semibold tabular-nums whitespace-nowrap shrink-0 max-w-[120px] truncate" title="{{ $att->employee->employee_id }}">{{ $att->employee->employee_id }}</span>
                                             <span class="text-slate-300 shrink-0">&bull;</span>
-                                            <span class="text-[10px] font-bold text-slate-700 bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200 whitespace-nowrap shrink-0">
+                                            <span class="text-[10px] font-bold text-slate-700 bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200 whitespace-nowrap shrink-0 max-w-[110px] truncate" title="{{ $att->employee->job_position }}">
                                                 {{ $att->employee->job_position }}
                                             </span>
                                         </div>

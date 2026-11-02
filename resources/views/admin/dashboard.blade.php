@@ -587,8 +587,19 @@
     </div>
 
     <!-- LIVE ATTENDANCE MONITOR TABLE (Pure White Paper Container with Red Accents) -->
-    <div x-data="{ viewMode: (window.innerWidth < 1024 ? 'cards' : 'table') }" 
-         @resize.window="if(window.innerWidth >= 1024 && viewMode === 'cards') { viewMode = 'table'; }"
+    <div x-data="{ 
+            viewMode: (window.innerWidth < 1024 ? 'cards' : 'table'),
+            init() {
+                window.addEventListener('resize', () => {
+                    if (window.innerWidth < 1024 && this.viewMode === 'table') {
+                        this.viewMode = 'cards';
+                    } else if (window.innerWidth >= 1024 && this.viewMode === 'cards') {
+                        this.viewMode = 'table';
+                    }
+                });
+            }
+         }"
+         @resize.window="if(window.innerWidth < 1024 && viewMode === 'table') { viewMode = 'cards'; } else if(window.innerWidth >= 1024 && viewMode === 'cards') { viewMode = 'table'; }"
          class="bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden">
         
         <!-- Table Header & Interactive Control Toolbar -->
@@ -860,11 +871,11 @@
 
         <!-- 2. FULL ATTENDANCE TABLE VIEW -->
         <div x-show="viewMode === 'table'" class="overflow-x-auto w-full overscroll-x-contain">
-            <table class="w-full text-left text-xs whitespace-nowrap min-w-[920px]" style="min-width: 920px;">
+            <table class="w-full text-left text-xs whitespace-nowrap min-w-[960px]" style="min-width: 960px;">
                 <thead class="bg-slate-50 text-slate-600 font-extrabold uppercase tracking-wider border-b border-slate-200">
                     <tr>
-                        <th class="w-[260px] min-w-[260px] px-4 sm:px-6 py-3.5 sm:py-4 text-left align-middle whitespace-nowrap" style="min-width: 260px; width: 260px;">
-                            <div class="min-w-[240px] whitespace-nowrap">Employee & Role</div>
+                        <th class="w-[290px] min-w-[290px] max-w-[290px] px-4 sm:px-6 py-3.5 sm:py-4 text-left align-middle whitespace-nowrap overflow-hidden" style="min-width: 290px; max-width: 290px; width: 290px;">
+                            <div class="whitespace-nowrap">Employee & Role</div>
                         </th>
                         <th class="w-[130px] min-w-[130px] px-3 sm:px-6 py-3.5 sm:py-4 text-left align-middle whitespace-nowrap" style="min-width: 130px; width: 130px;">
                             <div class="min-w-[110px] whitespace-nowrap">In Time</div>
@@ -892,21 +903,21 @@
                         <tr class="hover:bg-red-50/20 transition-colors group">
                             
                             <!-- Employee Column -->
-                            <td class="w-[260px] min-w-[260px] px-4 sm:px-6 py-3 sm:py-4 align-middle whitespace-nowrap" style="min-width: 260px; width: 260px;">
+                            <td class="w-[290px] min-w-[290px] max-w-[290px] px-4 sm:px-6 py-3 sm:py-4 align-middle whitespace-nowrap overflow-hidden" style="min-width: 290px; max-width: 290px; width: 290px;">
                                 @if($att->employee)
-                                <div class="min-w-[240px] flex items-center gap-2.5 sm:gap-3">
+                                <div class="w-full flex items-center gap-2.5 sm:gap-3 overflow-hidden">
                                     <div class="relative shrink-0">
                                         <img src="{{ $att->employee->avatar_url }}" alt="{{ $att->employee->full_name }}" class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl object-cover ring-2 ring-slate-100 shadow-2xs group-hover:ring-red-200 transition-all">
                                         <span class="w-2.5 h-2.5 rounded-full absolute -bottom-0.5 -right-0.5 {{ $att->check_in && !$att->check_out ? 'bg-emerald-500 ring-2 ring-white animate-pulse' : ($att->check_out ? 'bg-indigo-500 ring-2 ring-white' : 'bg-slate-400 ring-2 ring-white') }}"></span>
                                     </div>
-                                    <div class="min-w-0">
-                                        <a href="{{ route('admin.employees.show', $att->employee) }}" class="font-black text-slate-900 hover:text-[#E4262A] block text-xs tracking-tight transition-colors truncate">
+                                    <div class="min-w-0 flex-1 overflow-hidden">
+                                        <a href="{{ route('admin.employees.show', $att->employee) }}" class="font-black text-slate-900 hover:text-[#E4262A] block text-xs tracking-tight transition-colors truncate" title="{{ $att->employee->full_name }}">
                                             {{ $att->employee->full_name }}
                                         </a>
-                                        <div class="flex items-center gap-1.5 mt-0.5 whitespace-nowrap shrink-0">
-                                            <span class="text-[10px] text-slate-500 font-semibold tabular-nums whitespace-nowrap shrink-0">{{ $att->employee->employee_id }}</span>
+                                        <div class="flex items-center gap-1.5 mt-0.5 overflow-hidden">
+                                            <span class="text-[10px] text-slate-500 font-semibold tabular-nums whitespace-nowrap shrink-0 max-w-[120px] truncate" title="{{ $att->employee->employee_id }}">{{ $att->employee->employee_id }}</span>
                                             <span class="text-slate-300 shrink-0">&bull;</span>
-                                            <span class="text-[10px] font-bold px-1.5 sm:px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200 whitespace-nowrap shrink-0">
+                                            <span class="text-[10px] font-bold px-1.5 sm:px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200 whitespace-nowrap shrink-0 max-w-[110px] truncate" title="{{ $att->employee->job_position }}">
                                                 {{ $att->employee->job_position }}
                                             </span>
                                         </div>

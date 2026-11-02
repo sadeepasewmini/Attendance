@@ -24,11 +24,11 @@
     <!-- Search & Dynamic Filter Panel (Pixel-Perfect Alignment Across Viewports) -->
     <div class="bg-white p-3.5 xs:p-4 sm:p-5 lg:p-6 rounded-2xl sm:rounded-3xl border border-slate-200/90 shadow-xs">
         <form action="{{ route('admin.attendance.index') }}" method="GET" class="space-y-3 sm:space-y-4">
-            <div class="grid grid-cols-1 xs:grid-cols-2 md:grid-cols-6 xl:grid-cols-12 gap-3 sm:gap-3.5 xl:gap-4 items-end">
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-6 lg:grid-cols-12 gap-3 sm:gap-3.5 xl:gap-4 items-end">
                 
                 <!-- Employee Search (Generous width to avoid placeholder truncation) -->
-                <div class="xs:col-span-2 md:col-span-3 xl:col-span-4 flex flex-col">
-                    <label class="h-5 flex items-center text-[10px] sm:text-[11px] font-bold uppercase text-slate-500 mb-1.5 tracking-wider whitespace-nowrap truncate">Search Employee</label>
+                <div class="sm:col-span-2 md:col-span-3 lg:col-span-4 flex flex-col">
+                    <label class="h-5 flex items-center text-[10px] sm:text-[11px] font-bold uppercase text-slate-500 mb-1.5 tracking-wider whitespace-nowrap">Search Employee</label>
                     <div class="relative h-10">
                         <input type="text" name="search" value="{{ request('search') }}" placeholder="Search by name or EMP-ID..." class="w-full h-full pl-9 pr-3 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 placeholder-slate-400 shadow-2xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#E4262A] transition-all">
                         <x-icon name="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -36,16 +36,16 @@
                 </div>
 
                 <!-- Specific Date -->
-                <div class="col-span-1 md:col-span-3 xl:col-span-2 flex flex-col">
-                    <label class="h-5 flex items-center text-[10px] sm:text-[11px] font-bold uppercase text-slate-500 mb-1.5 tracking-wider whitespace-nowrap truncate">Single Date</label>
+                <div class="col-span-1 md:col-span-3 lg:col-span-2 flex flex-col">
+                    <label class="h-5 flex items-center text-[10px] sm:text-[11px] font-bold uppercase text-slate-500 mb-1.5 tracking-wider whitespace-nowrap">Single Date</label>
                     <div class="h-10">
                         <input type="date" name="date" value="{{ request('date') }}" class="w-full h-full px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono text-slate-800 shadow-2xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#E4262A] transition-all">
                     </div>
                 </div>
 
                 <!-- Shift Filter -->
-                <div class="col-span-1 md:col-span-2 xl:col-span-2 flex flex-col">
-                    <label class="h-5 flex items-center text-[10px] sm:text-[11px] font-bold uppercase text-slate-500 mb-1.5 tracking-wider whitespace-nowrap truncate">Shift</label>
+                <div class="col-span-1 md:col-span-2 lg:col-span-2 flex flex-col">
+                    <label class="h-5 flex items-center text-[10px] sm:text-[11px] font-bold uppercase text-slate-500 mb-1.5 tracking-wider whitespace-nowrap">Shift</label>
                     <div class="h-10">
                         <select name="shift_id" class="w-full h-full px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 shadow-2xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#E4262A] transition-all cursor-pointer">
                             <option value="">All Shifts</option>
@@ -59,8 +59,8 @@
                 </div>
 
                 <!-- Status Filter -->
-                <div class="xs:col-span-2 md:col-span-2 xl:col-span-2 flex flex-col">
-                    <label class="h-5 flex items-center text-[10px] sm:text-[11px] font-bold uppercase text-slate-500 mb-1.5 tracking-wider whitespace-nowrap truncate">Status</label>
+                <div class="col-span-1 sm:col-span-1 md:col-span-2 lg:col-span-2 flex flex-col">
+                    <label class="h-5 flex items-center text-[10px] sm:text-[11px] font-bold uppercase text-slate-500 mb-1.5 tracking-wider whitespace-nowrap">Status</label>
                     <div class="h-10">
                         <select name="status" class="w-full h-full px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 shadow-2xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#E4262A] transition-all cursor-pointer">
                             <option value="">All Statuses</option>
@@ -75,8 +75,8 @@
                 </div>
 
                 <!-- Actions Filter & Reset (Uniform Baseline & Height) -->
-                <div class="xs:col-span-2 md:col-span-2 xl:col-span-2 flex flex-col">
-                    <div class="h-5 mb-1.5 hidden md:flex items-center">
+                <div class="col-span-1 sm:col-span-1 md:col-span-2 lg:col-span-2 flex flex-col">
+                    <div class="h-5 mb-1.5 hidden sm:flex items-center">
                         <span class="invisible select-none text-[10px] sm:text-[11px] font-bold uppercase tracking-wider">&nbsp;</span>
                     </div>
                     <div class="h-10 flex items-center gap-2">
@@ -424,7 +424,7 @@
                                         <a href="{{ route('admin.employees.show', $att->employee) }}" class="font-black text-slate-900 hover:text-[#E4262A] block truncate transition-colors text-xs">
                                             {{ $att->employee->full_name }}
                                         </a>
-                                        <span class="text-[10px] text-slate-500 font-mono">{{ $att->employee->employee_id }}</span>
+                                        <span class="text-[10px] text-slate-500 font-mono max-w-[140px] truncate block" title="{{ $att->employee->employee_id }}">{{ $att->employee->employee_id }}</span>
                                     </div>
                                 </div>
                                 @else
