@@ -14,7 +14,8 @@
                 </a>
             </x-slot:actions>
         </x-page-banner>
-@if(session('success'))
+
+        @if(session('success'))
             <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center gap-2 shadow-2xs">
                 <span>✓</span>
                 <span>{{ session('success') }}</span>
@@ -33,7 +34,7 @@
         @endif
 
         <!-- Account Info Summary Header -->
-        <div class="bg-white p-5 rounded-3xl border border-slate-200/90 shadow-2xs flex flex-wrap items-center justify-between gap-4">
+        <div class="bg-white p-4 sm:p-5 rounded-3xl border border-slate-200/90 shadow-2xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div class="flex items-center gap-3.5">
                 <img src="{{ $user->avatar_url }}" alt="{{ $user->name }}" class="w-12 h-12 rounded-2xl object-cover ring-2 ring-slate-100">
                 <div>
@@ -49,10 +50,10 @@
             </div>
 
             <!-- Quick Recovery Dispatch -->
-            <div>
+            <div class="w-full sm:w-auto">
                 <form action="{{ route('admin.users.sendReset', $user) }}" method="POST">
                     @csrf
-                    <button type="submit" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors">
+                    <button type="submit" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors">
                         <x-icon name="key-round" class="w-3.5 h-3.5 text-slate-500" />
                         <span>Send Password Reset Link</span>
                     </button>
@@ -66,7 +67,7 @@
                 @csrf
                 @method('PUT')
 
-                <div class="p-6 sm:p-8 space-y-6">
+                <div class="p-4 sm:p-6 md:p-8 space-y-6">
                     
                     <!-- Section 1: Profile & Identity -->
                     <div>
@@ -175,11 +176,11 @@
 
                 </div>
 
-                <div class="p-6 bg-slate-50/80 border-t border-slate-100 flex items-center justify-between">
-                    <a href="{{ route('admin.users.index') }}" class="px-4 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold transition-colors">
+                <div class="p-4 sm:p-6 bg-slate-50/80 border-t border-slate-100 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-3">
+                    <a href="{{ route('admin.users.index') }}" class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold transition-colors text-center">
                         Cancel
                     </a>
-                    <button type="submit" class="px-6 py-2.5 rounded-xl bg-[#E4262A] hover:bg-[#C91F23] text-white text-xs font-bold shadow-md shadow-red-500/20 transition-all">
+                    <button type="submit" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-[#E4262A] hover:bg-[#C91F23] text-white text-xs font-bold shadow-md shadow-red-500/20 transition-all text-center">
                         Save Changes
                     </button>
                 </div>

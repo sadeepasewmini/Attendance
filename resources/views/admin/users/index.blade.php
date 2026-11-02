@@ -17,14 +17,16 @@
             badge="Access & Security"
         >
             <x-slot:actions>
-                <button @click="inviteModalOpen = true" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold backdrop-blur-md border border-white/25 transition-all duration-200 hover:border-white/40 cursor-pointer">
-                    <x-icon name="mail-plus" class="w-3.5 h-3.5 text-white" />
-                    <span>Invite User</span>
-                </button>
-                <a href="{{ route('admin.users.create') }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-[#E4262A] text-xs font-black shadow-md shadow-black/10 transition-all duration-200 hover:scale-105 active:scale-95 border border-white/80 cursor-pointer">
-                    <x-icon name="user-plus" class="w-3.5 h-3.5 text-[#E4262A]" stroke-width="2.5" />
-                    <span>Create User</span>
-                </a>
+                <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                    <button @click="inviteModalOpen = true" type="button" class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold backdrop-blur-md border border-white/25 transition-all duration-200 hover:border-white/40 cursor-pointer whitespace-nowrap">
+                        <x-icon name="mail-plus" class="w-3.5 h-3.5 text-white" />
+                        <span>Invite User</span>
+                    </button>
+                    <a href="{{ route('admin.users.create') }}" class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-[#E4262A] text-xs font-black shadow-md shadow-black/10 transition-all duration-200 hover:scale-105 active:scale-95 border border-white/80 cursor-pointer whitespace-nowrap">
+                        <x-icon name="user-plus" class="w-3.5 h-3.5 text-[#E4262A]" stroke-width="2.5" />
+                        <span>Create User</span>
+                    </a>
+                </div>
             </x-slot:actions>
         </x-page-banner>
 
@@ -54,52 +56,52 @@
         @endif
 
         <!-- Quick Metrics KPI Grid -->
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <div class="bg-white p-4 rounded-2xl border border-slate-200/90 shadow-2xs">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/90 shadow-2xs">
                 <div class="flex items-center justify-between mb-2">
                     <span class="text-[10px] font-black uppercase tracking-wider text-slate-400">Total Directory</span>
                     <span class="p-1.5 rounded-lg bg-slate-100 text-slate-600"><x-icon name="users" class="w-4 h-4" /></span>
                 </div>
-                <div class="text-2xl font-black text-slate-900 font-mono">{{ $stats['total_users'] }}</div>
+                <div class="text-xl sm:text-2xl font-black text-slate-900 font-mono">{{ $stats['total_users'] }}</div>
                 <span class="text-[10px] text-slate-500">Registered platform users</span>
             </div>
 
-            <div class="bg-white p-4 rounded-2xl border border-slate-200/90 shadow-2xs">
+            <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/90 shadow-2xs">
                 <div class="flex items-center justify-between mb-2">
                     <span class="text-[10px] font-black uppercase tracking-wider text-slate-400">Active Accounts</span>
                     <span class="p-1.5 rounded-lg bg-emerald-50 text-emerald-600"><x-icon name="user-check" class="w-4 h-4" /></span>
                 </div>
-                <div class="text-2xl font-black text-emerald-600 font-mono">{{ $stats['active_users'] }}</div>
+                <div class="text-xl sm:text-2xl font-black text-emerald-600 font-mono">{{ $stats['active_users'] }}</div>
                 <span class="text-[10px] text-slate-500">Eligible to authenticate</span>
             </div>
 
-            <div class="bg-white p-4 rounded-2xl border border-slate-200/90 shadow-2xs">
+            <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/90 shadow-2xs">
                 <div class="flex items-center justify-between mb-2">
                     <span class="text-[10px] font-black uppercase tracking-wider text-slate-400">Administrators</span>
                     <span class="p-1.5 rounded-lg bg-red-50 text-[#E4262A]"><x-icon name="shield-check" class="w-4 h-4" /></span>
                 </div>
-                <div class="text-2xl font-black text-[#E4262A] font-mono">{{ $stats['admins'] }}</div>
+                <div class="text-xl sm:text-2xl font-black text-[#E4262A] font-mono">{{ $stats['admins'] }}</div>
                 <span class="text-[10px] text-slate-500">With full system control</span>
             </div>
 
-            <div class="bg-white p-4 rounded-2xl border border-slate-200/90 shadow-2xs">
+            <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/90 shadow-2xs">
                 <div class="flex items-center justify-between mb-2">
                     <span class="text-[10px] font-black uppercase tracking-wider text-slate-400">Pending Invites</span>
                     <span class="p-1.5 rounded-lg bg-amber-50 text-amber-600"><x-icon name="mail" class="w-4 h-4" /></span>
                 </div>
-                <div class="text-2xl font-black text-amber-600 font-mono">{{ $stats['pending_invitations'] }}</div>
+                <div class="text-xl sm:text-2xl font-black text-amber-600 font-mono">{{ $stats['pending_invitations'] }}</div>
                 <span class="text-[10px] text-slate-500">Awaiting password setup</span>
             </div>
         </div>
 
         <!-- Navigation Tabs: Users Directory vs Invitations Ledger -->
-        <div class="border-b border-slate-200 flex items-center gap-6">
-            <button @click="currentTab = 'users'" type="button" :class="currentTab === 'users' ? 'border-[#E4262A] text-[#E4262A] font-bold' : 'border-transparent text-slate-500 hover:text-slate-800 font-semibold'" class="pb-3 text-sm border-b-2 flex items-center gap-2 transition-all">
+        <div class="border-b border-slate-200 flex items-center gap-4 sm:gap-6 overflow-x-auto pb-px">
+            <button @click="currentTab = 'users'" type="button" :class="currentTab === 'users' ? 'border-[#E4262A] text-[#E4262A] font-bold' : 'border-transparent text-slate-500 hover:text-slate-800 font-semibold'" class="pb-3 text-xs sm:text-sm border-b-2 flex items-center gap-2 transition-all whitespace-nowrap shrink-0">
                 <x-icon name="users" class="w-4 h-4" />
                 <span>User Accounts Directory</span>
                 <span class="px-2 py-0.5 rounded-full text-[10px] bg-slate-100 text-slate-700 font-mono font-bold">{{ $users->total() }}</span>
             </button>
-            <button @click="currentTab = 'invitations'" type="button" :class="currentTab === 'invitations' ? 'border-[#E4262A] text-[#E4262A] font-bold' : 'border-transparent text-slate-500 hover:text-slate-800 font-semibold'" class="pb-3 text-sm border-b-2 flex items-center gap-2 transition-all">
+            <button @click="currentTab = 'invitations'" type="button" :class="currentTab === 'invitations' ? 'border-[#E4262A] text-[#E4262A] font-bold' : 'border-transparent text-slate-500 hover:text-slate-800 font-semibold'" class="pb-3 text-xs sm:text-sm border-b-2 flex items-center gap-2 transition-all whitespace-nowrap shrink-0">
                 <x-icon name="send" class="w-4 h-4" />
                 <span>Invitations & Tokens</span>
                 @if($stats['pending_invitations'] > 0)
@@ -114,10 +116,10 @@
         <div x-show="currentTab === 'users'" class="space-y-6">
 
             <!-- Filter Bar -->
-            <div class="bg-white p-5 rounded-3xl border border-slate-200/90 shadow-2xs">
+            <div class="bg-white p-4 sm:p-5 rounded-3xl border border-slate-200/90 shadow-2xs">
                 <form action="{{ route('admin.users.index') }}" method="GET" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-3">
                     <input type="hidden" name="tab" value="users">
-                    <div class="md:col-span-2">
+                    <div class="sm:col-span-2">
                         <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1 tracking-wider">Search Users</label>
                         <input type="text" name="search" value="{{ request('search') }}" placeholder="Search by name, email, phone, or employee ID..." class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 shadow-2xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#E4262A]">
                     </div>
@@ -155,10 +157,165 @@
                 </form>
             </div>
 
-            <!-- Users Table -->
+            <!-- Users Container (Cards on Mobile, Table on Desktop) -->
             <div class="bg-white rounded-3xl border border-slate-200/90 shadow-2xs overflow-hidden">
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse">
+                
+                <!-- MOBILE CARDS VIEW (md:hidden) -->
+                <div class="md:hidden divide-y divide-slate-100">
+                    @forelse($users as $user)
+                        <div class="p-4 space-y-3 hover:bg-slate-50/50 transition-colors">
+                            <!-- Card Header: Avatar, Name, Email, Badges -->
+                            <div class="flex items-start justify-between gap-3">
+                                <div class="flex items-center gap-3 min-w-0">
+                                    <img src="{{ $user->avatar_url }}" alt="{{ $user->name }}" class="w-10 h-10 rounded-xl object-cover ring-2 ring-slate-100 shrink-0">
+                                    <div class="min-w-0">
+                                        <div class="font-bold text-slate-900 text-xs flex items-center gap-1.5 flex-wrap">
+                                            <span class="truncate">{{ $user->name }}</span>
+                                            @if($user->id === auth()->id())
+                                                <span class="px-1.5 py-0.2 rounded text-[9px] font-black bg-blue-50 text-blue-600 border border-blue-200 whitespace-nowrap">YOU</span>
+                                            @endif
+                                        </div>
+                                        <div class="text-[11px] text-slate-500 font-mono break-all">{{ $user->email }}</div>
+                                        @if($user->phone)
+                                            <div class="text-[10px] text-slate-400 font-mono">{{ $user->phone }}</div>
+                                        @endif
+                                    </div>
+                                </div>
+                                <div class="flex flex-col items-end gap-1 shrink-0">
+                                    <!-- Role Badge -->
+                                    @if($user->role === 'admin')
+                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-red-50 text-[#E4262A] border border-red-200 whitespace-nowrap">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-[#E4262A]"></span>
+                                            Admin
+                                        </span>
+                                    @elseif($user->role === 'staff')
+                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-slate-100 text-slate-700 border border-slate-200 whitespace-nowrap">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-slate-700"></span>
+                                            Staff
+                                        </span>
+                                    @else
+                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                            Employee
+                                        </span>
+                                        @if($user->isProjectLeader())
+                                            <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[9px] font-bold bg-amber-50 text-amber-700 border border-amber-200 whitespace-nowrap">
+                                                ★ Leader
+                                            </span>
+                                        @endif
+                                    @endif
+
+                                    <!-- Status Badge -->
+                                    @if($user->status === 'active')
+                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                                            Active
+                                        </span>
+                                    @elseif($user->status === 'inactive')
+                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200 whitespace-nowrap">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+                                            Inactive
+                                        </span>
+                                    @else
+                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-50 text-[#E4262A] border border-red-200 whitespace-nowrap">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-[#E4262A]"></span>
+                                            Suspended
+                                        </span>
+                                    @endif
+                                </div>
+                            </div>
+
+                            <!-- Meta Details Grid -->
+                            <div class="grid grid-cols-2 gap-2 text-[11px] pt-1 border-t border-slate-50">
+                                <div class="bg-slate-50 rounded-xl p-2">
+                                    <span class="text-[9px] font-extrabold uppercase text-slate-400 block">Linked Profile</span>
+                                    @if($user->employee)
+                                        <span class="font-bold text-slate-800 font-mono">{{ $user->employee->employee_id }}</span>
+                                        <span class="text-[10px] text-slate-500 block truncate">{{ $user->employee->job_position ?? 'Employee' }}</span>
+                                    @elseif($user->staff)
+                                        <span class="font-bold text-slate-800 font-mono">{{ $user->staff->staff_code }}</span>
+                                        <span class="text-[10px] text-slate-500 block truncate">{{ $user->staff->designation ?? 'Staff Member' }}</span>
+                                    @else
+                                        <span class="text-slate-400 italic">Unlinked</span>
+                                    @endif
+                                </div>
+
+                                <div class="bg-slate-50 rounded-xl p-2">
+                                    <span class="text-[9px] font-extrabold uppercase text-slate-400 block">Verification & Login</span>
+                                    @if($user->email_verified_at)
+                                        <span class="text-emerald-700 font-bold">✓ Verified</span>
+                                    @else
+                                        <span class="text-amber-600 font-medium">• Unverified</span>
+                                    @endif
+                                    <div class="text-[10px] text-slate-400 font-mono truncate mt-0.5">
+                                        {{ $user->last_login_at ? $user->last_login_at->format('M d, Y') : 'Never logged in' }}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Mobile Actions Bar -->
+                            <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-100">
+                                <a href="{{ route('admin.users.edit', $user) }}" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors">
+                                    <x-icon name="pencil" class="w-3.5 h-3.5" />
+                                    <span>Edit</span>
+                                </a>
+
+                                <form action="{{ route('admin.users.sendReset', $user) }}" method="POST" class="flex-1">
+                                    @csrf
+                                    <button type="submit" class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors">
+                                        <x-icon name="key-round" class="w-3.5 h-3.5 text-slate-500" />
+                                        <span>Reset</span>
+                                    </button>
+                                </form>
+
+                                @if($user->status !== 'active')
+                                    <form action="{{ route('admin.users.toggleStatus', $user) }}" method="POST">
+                                        @csrf
+                                        @method('PATCH')
+                                        <input type="hidden" name="status" value="active">
+                                        <button type="submit" class="px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold border border-emerald-200 transition-colors" title="Activate Account">
+                                            <x-icon name="check-circle" class="w-3.5 h-3.5" />
+                                        </button>
+                                    </form>
+                                @endif
+
+                                @if($user->status !== 'inactive')
+                                    <form action="{{ route('admin.users.toggleStatus', $user) }}" method="POST" onsubmit="return confirm('Deactivate this user account? The user will be immediately logged out.');">
+                                        @csrf
+                                        @method('PATCH')
+                                        <input type="hidden" name="status" value="inactive">
+                                        <button type="submit" class="px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 text-xs font-bold border border-amber-200 transition-colors" title="Deactivate Account">
+                                            <x-icon name="pause-circle" class="w-3.5 h-3.5" />
+                                        </button>
+                                    </form>
+                                @endif
+
+                                @if($user->status !== 'suspended')
+                                    <form action="{{ route('admin.users.toggleStatus', $user) }}" method="POST" onsubmit="return confirm('Suspend this user account? The user will be immediately barred from access.');">
+                                        @csrf
+                                        @method('PATCH')
+                                        <input type="hidden" name="status" value="suspended">
+                                        <button type="submit" class="px-2.5 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold border border-red-200 transition-colors" title="Suspend Account">
+                                            <x-icon name="ban" class="w-3.5 h-3.5" />
+                                        </button>
+                                    </form>
+                                @endif
+                            </div>
+                        </div>
+                    @empty
+                        <div class="py-12 text-center text-slate-400 text-xs px-4">
+                            <div class="w-12 h-12 rounded-2xl bg-slate-100 flex items-center justify-center mx-auto mb-2 text-slate-400">
+                                <x-icon name="users" class="w-6 h-6" />
+                            </div>
+                            <p class="font-bold text-slate-700">No user accounts found</p>
+                            <p class="text-slate-400 text-[11px] mt-0.5">Try adjusting your search criteria or create a new user account.</p>
+                        </div>
+                    @endforelse
+                </div>
+
+                <!-- DESKTOP TABLE VIEW (hidden md:block) -->
+                <div class="hidden md:block overflow-x-auto">
+                    <table class="w-full min-w-[900px] text-left border-collapse whitespace-nowrap">
                         <thead>
                             <tr class="bg-slate-50/75 border-b border-slate-200/80 text-[10px] uppercase font-black tracking-wider text-slate-500">
                                 <th class="py-3.5 px-4 sm:px-6">User Account</th>
@@ -195,23 +352,23 @@
                                     <!-- Role -->
                                     <td class="py-3.5 px-4 whitespace-nowrap">
                                         @if($user->role === 'admin')
-                                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-red-50 text-[#E4262A] border border-red-200">
+                                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-red-50 text-[#E4262A] border border-red-200 whitespace-nowrap">
                                                 <span class="w-1.5 h-1.5 rounded-full bg-[#E4262A]"></span>
                                                 Admin
                                             </span>
                                         @elseif($user->role === 'staff')
-                                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-slate-100 text-slate-700 border border-slate-200">
+                                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-slate-100 text-slate-700 border border-slate-200 whitespace-nowrap">
                                                 <span class="w-1.5 h-1.5 rounded-full bg-slate-700"></span>
                                                 Staff
                                             </span>
                                         @else
                                             <div class="flex flex-col gap-1 items-start">
-                                                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">
                                                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                                                     Employee
                                                 </span>
                                                 @if($user->isProjectLeader())
-                                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[9px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
+                                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[9px] font-bold bg-amber-50 text-amber-700 border border-amber-200 whitespace-nowrap">
                                                         ★ Project Leader
                                                     </span>
                                                 @endif
@@ -243,17 +400,17 @@
                                     <!-- Status -->
                                     <td class="py-3.5 px-4 whitespace-nowrap">
                                         @if($user->status === 'active')
-                                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">
                                                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
                                                 Active
                                             </span>
                                         @elseif($user->status === 'inactive')
-                                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200">
+                                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200 whitespace-nowrap">
                                                 <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
                                                 Inactive
                                             </span>
                                         @else
-                                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-red-50 text-[#E4262A] border border-red-200">
+                                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-red-50 text-[#E4262A] border border-red-200 whitespace-nowrap">
                                                 <span class="w-1.5 h-1.5 rounded-full bg-[#E4262A]"></span>
                                                 Suspended
                                             </span>
@@ -263,11 +420,11 @@
                                     <!-- Email Verification -->
                                     <td class="py-3.5 px-4 whitespace-nowrap">
                                         @if($user->email_verified_at)
-                                            <span class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-600">
+                                            <span class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-600 whitespace-nowrap">
                                                 <span>✓</span> Verified
                                             </span>
                                         @else
-                                            <span class="inline-flex items-center gap-1 text-[11px] font-medium text-amber-600">
+                                            <span class="inline-flex items-center gap-1 text-[11px] font-medium text-amber-600 whitespace-nowrap">
                                                 <span>•</span> Unverified
                                             </span>
                                         @endif
@@ -292,7 +449,7 @@
 
                                             <!-- Context Dropdown -->
                                             <div class="relative">
-                                                <button @click="openMenu = !openMenu" type="button" class="p-1.5 text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors" title="More Actions">
+                                                <button @click="openMenu = !openMenu" type="button" class="p-1.5 text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer" title="More Actions">
                                                     <x-icon name="ellipsis-vertical" class="w-4 h-4" />
                                                 </button>
 
@@ -396,7 +553,7 @@
         <div x-show="currentTab === 'invitations'" class="space-y-6">
 
             <!-- Invitations Filter -->
-            <div class="bg-white p-5 rounded-3xl border border-slate-200/90 shadow-2xs">
+            <div class="bg-white p-4 sm:p-5 rounded-3xl border border-slate-200/90 shadow-2xs">
                 <form action="{{ route('admin.users.index') }}" method="GET" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <input type="hidden" name="tab" value="invitations">
                     <div>
@@ -428,10 +585,101 @@
                 </form>
             </div>
 
-            <!-- Invitations Table -->
+            <!-- Invitations Container (Cards on Mobile, Table on Desktop) -->
             <div class="bg-white rounded-3xl border border-slate-200/90 shadow-2xs overflow-hidden">
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse">
+                
+                <!-- MOBILE CARDS VIEW (md:hidden) -->
+                <div class="md:hidden divide-y divide-slate-100">
+                    @forelse($invitations as $invitation)
+                        <div class="p-4 space-y-3 hover:bg-slate-50/50 transition-colors">
+                            <div class="flex items-start justify-between gap-3">
+                                <div class="min-w-0">
+                                    <div class="font-bold text-slate-900 text-xs truncate">{{ $invitation->name }}</div>
+                                    <div class="text-[11px] text-slate-500 font-mono break-all">{{ $invitation->email }}</div>
+                                </div>
+                                <div class="shrink-0">
+                                    @if($invitation->status === 'accepted')
+                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">
+                                            ✓ Accepted
+                                        </span>
+                                    @elseif($invitation->status === 'revoked')
+                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200 whitespace-nowrap">
+                                            Revoked
+                                        </span>
+                                    @elseif($invitation->isExpired() || $invitation->status === 'expired')
+                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-red-50 text-red-600 border border-red-200 whitespace-nowrap">
+                                            Expired
+                                        </span>
+                                    @else
+                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200 whitespace-nowrap">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+                                            Pending
+                                        </span>
+                                    @endif
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-2 text-[11px] pt-1 border-t border-slate-50">
+                                <div class="bg-slate-50 rounded-xl p-2">
+                                    <span class="text-[9px] font-extrabold uppercase text-slate-400 block">Role & Link</span>
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-slate-100 text-slate-700 border border-slate-200 mt-0.5 whitespace-nowrap">
+                                        {{ ucfirst($invitation->role) }}
+                                    </span>
+                                    @if($invitation->employee)
+                                        <span class="text-[10px] text-slate-600 block truncate mt-1">EMP: {{ $invitation->employee->employee_id }}</span>
+                                    @endif
+                                </div>
+
+                                <div class="bg-slate-50 rounded-xl p-2">
+                                    <span class="text-[9px] font-extrabold uppercase text-slate-400 block">Invited & Expiry</span>
+                                    <span class="text-slate-600 truncate block text-[10px]">By: {{ $invitation->invitedBy->name ?? 'Admin' }}</span>
+                                    <div class="text-[10px] font-mono mt-0.5 {{ $invitation->isExpired() ? 'text-red-500 font-bold' : 'text-slate-500' }}">
+                                        @if($invitation->status === 'accepted' && $invitation->accepted_at)
+                                            <span class="text-emerald-700">Done {{ $invitation->accepted_at->format('M d') }}</span>
+                                        @else
+                                            <span>Exp: {{ $invitation->expires_at->diffForHumans() }}</span>
+                                        @endif
+                                    </div>
+                                </div>
+                            </div>
+
+                            @if($invitation->status !== 'accepted')
+                                <div class="flex items-center justify-end gap-2 pt-1 border-t border-slate-100">
+                                    <!-- Resend Invitation -->
+                                    <form action="{{ route('admin.invitations.resend', $invitation) }}" method="POST" class="flex-1 sm:flex-initial">
+                                        @csrf
+                                        <button type="submit" class="w-full sm:w-auto px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors text-center" title="Generate fresh single-use token and resend email">
+                                            Resend
+                                        </button>
+                                    </form>
+
+                                    @if($invitation->status === 'pending')
+                                        <!-- Revoke Invitation -->
+                                        <form action="{{ route('admin.invitations.revoke', $invitation) }}" method="POST" onsubmit="return confirm('Revoke this pending invitation? The existing link will immediately stop working.');" class="flex-1 sm:flex-initial">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="w-full sm:w-auto px-3 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-[#E4262A] text-xs font-bold transition-colors text-center" title="Revoke token">
+                                                Revoke
+                                            </button>
+                                        </form>
+                                    @endif
+                                </div>
+                            @endif
+                        </div>
+                    @empty
+                        <div class="py-12 text-center text-slate-400 text-xs px-4">
+                            <div class="w-12 h-12 rounded-2xl bg-slate-100 flex items-center justify-center mx-auto mb-2 text-slate-400">
+                                <x-icon name="mail" class="w-6 h-6" />
+                            </div>
+                            <p class="font-bold text-slate-700">No invitations found</p>
+                            <p class="text-slate-400 text-[11px] mt-0.5">Issue an invitation to securely invite a new staff or employee user.</p>
+                        </div>
+                    @endforelse
+                </div>
+
+                <!-- DESKTOP TABLE VIEW (hidden md:block) -->
+                <div class="hidden md:block overflow-x-auto">
+                    <table class="w-full min-w-[850px] text-left border-collapse whitespace-nowrap">
                         <thead>
                             <tr class="bg-slate-50/75 border-b border-slate-200/80 text-[10px] uppercase font-black tracking-wider text-slate-500">
                                 <th class="py-3.5 px-4 sm:px-6">Invitee</th>
@@ -452,7 +700,7 @@
                                     </td>
 
                                     <td class="py-3.5 px-4 whitespace-nowrap">
-                                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-slate-100 text-slate-700 border border-slate-200">
+                                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-slate-100 text-slate-700 border border-slate-200 whitespace-nowrap">
                                             {{ ucfirst($invitation->role) }}
                                         </span>
                                     </td>
@@ -468,19 +716,19 @@
 
                                     <td class="py-3.5 px-4 whitespace-nowrap">
                                         @if($invitation->status === 'accepted')
-                                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">
                                                 ✓ Accepted
                                             </span>
                                         @elseif($invitation->status === 'revoked')
-                                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200">
+                                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200 whitespace-nowrap">
                                                 Revoked
                                             </span>
                                         @elseif($invitation->isExpired() || $invitation->status === 'expired')
-                                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-red-50 text-red-600 border border-red-200">
+                                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-red-50 text-red-600 border border-red-200 whitespace-nowrap">
                                                 Expired
                                             </span>
                                         @else
-                                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
+                                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200 whitespace-nowrap">
                                                 <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
                                                 Pending
                                             </span>
@@ -510,7 +758,7 @@
                                                 <!-- Resend Invitation -->
                                                 <form action="{{ route('admin.invitations.resend', $invitation) }}" method="POST">
                                                     @csrf
-                                                    <button type="submit" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold transition-colors" title="Generate fresh single-use token and resend email">
+                                                    <button type="submit" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold transition-colors cursor-pointer" title="Generate fresh single-use token and resend email">
                                                         Resend
                                                     </button>
                                                 </form>
@@ -520,7 +768,7 @@
                                                     <form action="{{ route('admin.invitations.revoke', $invitation) }}" method="POST" onsubmit="return confirm('Revoke this pending invitation? The existing link will immediately stop working.');">
                                                         @csrf
                                                         @method('DELETE')
-                                                        <button type="submit" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-[#E4262A] text-[11px] font-bold transition-colors" title="Revoke token">
+                                                        <button type="submit" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-[#E4262A] text-[11px] font-bold transition-colors cursor-pointer" title="Revoke token">
                                                             Revoke
                                                         </button>
                                                     </form>
@@ -560,7 +808,7 @@
              role="dialog" 
              aria-modal="true">
             
-            <div class="flex items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+            <div class="flex items-center justify-center min-h-screen pt-4 px-3 sm:px-4 pb-20 text-center sm:block sm:p-0">
                 <div x-show="inviteModalOpen" 
                      x-transition:enter="ease-out duration-300"
                      x-transition:enter-start="opacity-0"
@@ -580,28 +828,28 @@
                      x-transition:leave="ease-in duration-200"
                      x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100"
                      x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
-                     class="inline-block align-bottom bg-white rounded-3xl text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full border border-slate-200">
+                     class="inline-block align-bottom bg-white rounded-3xl text-left overflow-hidden shadow-2xl transform transition-all my-8 sm:align-middle w-full max-w-lg border border-slate-200">
                     
                     <form action="{{ route('admin.invitations.store') }}" method="POST">
                         @csrf
-                        <div class="bg-gradient-to-r from-slate-900 via-black to-slate-900 p-6 text-white relative">
+                        <div class="bg-gradient-to-r from-slate-900 via-black to-slate-900 p-4 sm:p-6 text-white relative">
                             <div class="flex items-center justify-between">
                                 <div class="flex items-center gap-3">
-                                    <div class="w-10 h-10 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center text-red-400">
+                                    <div class="w-10 h-10 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center text-red-400 shrink-0">
                                         <x-icon name="mail-plus" class="w-5 h-5" />
                                     </div>
                                     <div>
-                                        <h3 class="text-base font-black tracking-tight" id="modal-title">Invite Authorized User</h3>
-                                        <p class="text-xs text-slate-300">Issue a cryptographically secure, expiring invitation token</p>
+                                        <h3 class="text-sm sm:text-base font-black tracking-tight" id="modal-title">Invite Authorized User</h3>
+                                        <p class="text-[11px] sm:text-xs text-slate-300">Issue a cryptographically secure, expiring invitation token</p>
                                     </div>
                                 </div>
-                                <button type="button" @click="inviteModalOpen = false" class="text-slate-400 hover:text-white p-1">
+                                <button type="button" @click="inviteModalOpen = false" class="text-slate-400 hover:text-white p-1 cursor-pointer">
                                     ✕
                                 </button>
                             </div>
                         </div>
 
-                        <div class="p-6 space-y-4">
+                        <div class="p-4 sm:p-6 space-y-4">
                             <div>
                                 <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Recipient Full Name *</label>
                                 <input type="text" name="name" required placeholder="e.g. Nimasha Perera" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#E4262A]">
@@ -647,11 +895,11 @@
                             </div>
                         </div>
 
-                        <div class="p-6 bg-slate-50 border-t border-slate-100 flex items-center justify-end gap-3">
-                            <button type="button" @click="inviteModalOpen = false" class="px-4 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold transition-colors">
+                        <div class="p-4 sm:p-6 bg-slate-50 border-t border-slate-100 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2 sm:gap-3">
+                            <button type="button" @click="inviteModalOpen = false" class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold transition-colors cursor-pointer text-center">
                                 Cancel
                             </button>
-                            <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#E4262A] hover:bg-[#C91F23] text-white text-xs font-bold shadow-md shadow-red-500/20 transition-all">
+                            <button type="submit" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#E4262A] hover:bg-[#C91F23] text-white text-xs font-bold shadow-md shadow-red-500/20 transition-all cursor-pointer text-center">
                                 Dispatch Invitation Email
                             </button>
                         </div>

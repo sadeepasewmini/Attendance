@@ -14,7 +14,8 @@
                 </a>
             </x-slot:actions>
         </x-page-banner>
-@if($errors->any())
+
+        @if($errors->any())
             <div class="p-4 rounded-2xl bg-red-50 border border-red-200 text-[#E4262A] text-xs font-semibold shadow-2xs">
                 <div class="font-bold mb-1">Please correct the errors below:</div>
                 <ul class="list-disc list-inside space-y-0.5 pl-2 text-[11px] text-red-700">
@@ -30,7 +31,7 @@
             <form action="{{ route('admin.users.store') }}" method="POST" x-data="{ showPass: false, showPassConfirm: false }">
                 @csrf
 
-                <div class="p-6 sm:p-8 space-y-6">
+                <div class="p-4 sm:p-6 md:p-8 space-y-6">
                     
                     <!-- Section 1: Account Identity -->
                     <div>
@@ -136,11 +137,11 @@
 
                 </div>
 
-                <div class="p-6 bg-slate-50/80 border-t border-slate-100 flex items-center justify-between">
-                    <a href="{{ route('admin.users.index') }}" class="px-4 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold transition-colors">
+                <div class="p-4 sm:p-6 bg-slate-50/80 border-t border-slate-100 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-3">
+                    <a href="{{ route('admin.users.index') }}" class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold transition-colors text-center">
                         Cancel
                     </a>
-                    <button type="submit" class="px-6 py-2.5 rounded-xl bg-[#E4262A] hover:bg-[#C91F23] text-white text-xs font-bold shadow-md shadow-red-500/20 transition-all">
+                    <button type="submit" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-[#E4262A] hover:bg-[#C91F23] text-white text-xs font-bold shadow-md shadow-red-500/20 transition-all text-center">
                         Create User Account
                     </button>
                 </div>

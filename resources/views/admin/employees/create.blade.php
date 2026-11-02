@@ -14,7 +14,7 @@
                 </a>
             </x-slot:actions>
         </x-page-banner>
-<form action="{{ route('admin.employees.store') }}" method="POST" enctype="multipart/form-data" class="bg-white p-8 rounded-3xl border border-slate-200 shadow-sm space-y-6">
+<form action="{{ route('admin.employees.store') }}" method="POST" enctype="multipart/form-data" class="bg-white p-4 sm:p-6 md:p-8 rounded-3xl border border-slate-200 shadow-sm space-y-6">
             @csrf
 
             <!-- Section 1: Basic Credentials & Identity -->
@@ -113,9 +113,9 @@
                 </div>
             </div>
 
-            <div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
-                <a href="{{ route('admin.employees.index') }}" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-all">Cancel</a>
-                <button type="submit" class="px-6 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-bold shadow-md shadow-brand-500/20 transition-all">Save & Register Employee</button>
+            <div class="pt-4 border-t border-slate-100 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-3">
+                <a href="{{ route('admin.employees.index') }}" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold text-center transition-all">Cancel</a>
+                <button type="submit" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-[#E4262A] hover:bg-[#C91F23] text-white text-xs font-bold text-center shadow-md shadow-red-500/20 transition-all cursor-pointer">Save & Register Employee</button>
             </div>
         </form>
     </div>
