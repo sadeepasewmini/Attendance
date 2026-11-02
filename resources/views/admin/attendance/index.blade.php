@@ -8,12 +8,12 @@
         badge="Attendance Command"
     >
         <x-slot:actions>
-            <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
-                <button onclick="document.getElementById('quickClockModal').classList.remove('hidden')" type="button" class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold backdrop-blur-md border border-white/25 transition-all duration-200 hover:border-white/40 cursor-pointer shadow-xs active:scale-95 text-center shrink-0">
+            <div class="flex flex-col xs:flex-row items-stretch xs:items-center gap-2 w-full sm:w-auto">
+                <button onclick="document.getElementById('quickClockModal').classList.remove('hidden')" type="button" class="w-full xs:w-auto xs:flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold backdrop-blur-md border border-white/25 transition-all duration-200 hover:border-white/40 cursor-pointer shadow-xs active:scale-95 text-center shrink-0">
                     <x-icon name="clock" class="w-3.5 h-3.5 text-white shrink-0" />
                     <span class="whitespace-nowrap">Admin Quick Clock</span>
                 </button>
-                <a href="{{ route('admin.attendance.create') }}" class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-[#E4262A] text-xs font-black shadow-md shadow-black/10 transition-all duration-200 hover:scale-105 active:scale-95 border border-white/80 cursor-pointer text-center shrink-0">
+                <a href="{{ route('admin.attendance.create') }}" class="w-full xs:w-auto xs:flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 rounded-xl bg-white hover:bg-slate-50 text-[#E4262A] text-xs font-black shadow-md shadow-black/10 transition-all duration-200 hover:scale-105 active:scale-95 border border-white/80 cursor-pointer text-center shrink-0">
                     <x-icon name="plus" class="w-3.5 h-3.5 text-[#E4262A] shrink-0" stroke-width="2.5" />
                     <span class="whitespace-nowrap">Manual Entry</span>
                 </a>
@@ -22,12 +22,12 @@
     </x-page-banner>
 
     <!-- Search & Dynamic Filter Panel (Pixel-Perfect Alignment Across Viewports) -->
-    <div class="bg-white p-4 sm:p-5 lg:p-6 rounded-2xl sm:rounded-3xl border border-slate-200/90 shadow-xs">
-        <form action="{{ route('admin.attendance.index') }}" method="GET" class="space-y-3.5 sm:space-y-4">
-            <div class="grid grid-cols-1 xs:grid-cols-2 md:grid-cols-12 gap-3 sm:gap-4 items-end">
+    <div class="bg-white p-3.5 xs:p-4 sm:p-5 lg:p-6 rounded-2xl sm:rounded-3xl border border-slate-200/90 shadow-xs">
+        <form action="{{ route('admin.attendance.index') }}" method="GET" class="space-y-3 sm:space-y-4">
+            <div class="grid grid-cols-1 xs:grid-cols-2 md:grid-cols-6 xl:grid-cols-12 gap-3 sm:gap-3.5 xl:gap-4 items-end">
                 
                 <!-- Employee Search (Generous width to avoid placeholder truncation) -->
-                <div class="xs:col-span-2 md:col-span-4 flex flex-col">
+                <div class="xs:col-span-2 md:col-span-3 xl:col-span-4 flex flex-col">
                     <label class="h-5 flex items-center text-[10px] sm:text-[11px] font-bold uppercase text-slate-500 mb-1.5 tracking-wider whitespace-nowrap truncate">Search Employee</label>
                     <div class="relative h-10">
                         <input type="text" name="search" value="{{ request('search') }}" placeholder="Search by name or EMP-ID..." class="w-full h-full pl-9 pr-3 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 placeholder-slate-400 shadow-2xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#E4262A] transition-all">
@@ -36,7 +36,7 @@
                 </div>
 
                 <!-- Specific Date -->
-                <div class="col-span-1 md:col-span-2 flex flex-col">
+                <div class="col-span-1 md:col-span-3 xl:col-span-2 flex flex-col">
                     <label class="h-5 flex items-center text-[10px] sm:text-[11px] font-bold uppercase text-slate-500 mb-1.5 tracking-wider whitespace-nowrap truncate">Single Date</label>
                     <div class="h-10">
                         <input type="date" name="date" value="{{ request('date') }}" class="w-full h-full px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono text-slate-800 shadow-2xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#E4262A] transition-all">
@@ -44,7 +44,7 @@
                 </div>
 
                 <!-- Shift Filter -->
-                <div class="col-span-1 md:col-span-2 flex flex-col">
+                <div class="col-span-1 md:col-span-2 xl:col-span-2 flex flex-col">
                     <label class="h-5 flex items-center text-[10px] sm:text-[11px] font-bold uppercase text-slate-500 mb-1.5 tracking-wider whitespace-nowrap truncate">Shift</label>
                     <div class="h-10">
                         <select name="shift_id" class="w-full h-full px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 shadow-2xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#E4262A] transition-all cursor-pointer">
@@ -59,7 +59,7 @@
                 </div>
 
                 <!-- Status Filter -->
-                <div class="xs:col-span-2 md:col-span-2 flex flex-col">
+                <div class="xs:col-span-2 md:col-span-2 xl:col-span-2 flex flex-col">
                     <label class="h-5 flex items-center text-[10px] sm:text-[11px] font-bold uppercase text-slate-500 mb-1.5 tracking-wider whitespace-nowrap truncate">Status</label>
                     <div class="h-10">
                         <select name="status" class="w-full h-full px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 shadow-2xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#E4262A] transition-all cursor-pointer">
@@ -75,7 +75,7 @@
                 </div>
 
                 <!-- Actions Filter & Reset (Uniform Baseline & Height) -->
-                <div class="xs:col-span-2 md:col-span-2 flex flex-col">
+                <div class="xs:col-span-2 md:col-span-2 xl:col-span-2 flex flex-col">
                     <div class="h-5 mb-1.5 hidden md:flex items-center">
                         <span class="invisible select-none text-[10px] sm:text-[11px] font-bold uppercase tracking-wider">&nbsp;</span>
                     </div>
@@ -127,15 +127,15 @@
     </div>
 
     <!-- Attendance Ledger Container with Dual Presentation (Card / Table View) -->
-    <div x-data="{ viewMode: (window.innerWidth < 768 ? 'cards' : 'table') }" 
+    <div x-data="{ viewMode: (window.innerWidth < 1024 ? 'cards' : 'table') }" 
          @resize.window="if(window.innerWidth >= 1024 && viewMode === 'cards') { viewMode = 'table'; }"
          class="bg-white rounded-2xl sm:rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden">
         
         <!-- Header Controls Bar (Counts & View Mode Switcher) -->
-        <div class="px-4 sm:px-6 py-3.5 sm:py-4 bg-slate-50/70 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2.5">
+        <div class="px-3.5 sm:px-6 py-3 sm:py-3.5 bg-slate-50/70 border-b border-slate-200 flex flex-col xs:flex-row items-start xs:items-center justify-between gap-2.5">
             <div class="flex items-center gap-2 min-w-0">
                 <span class="w-2 h-2 rounded-full bg-[#E4262A] shrink-0"></span>
-                <p class="text-xs font-bold text-slate-700 truncate">
+                <p class="text-xs font-bold text-slate-700">
                     @if($attendances->total() > 0)
                         Showing <span class="font-extrabold text-slate-900">{{ $attendances->firstItem() }}</span> to <span class="font-extrabold text-slate-900">{{ $attendances->lastItem() }}</span> of <span class="font-extrabold text-slate-900">{{ $attendances->total() }}</span> attendance entries
                     @else
@@ -145,18 +145,18 @@
             </div>
 
             <!-- View Switcher (Visible on mobile/tablet) -->
-            <div class="inline-flex items-center p-0.5 bg-slate-200/70 rounded-xl text-xs font-bold shrink-0">
+            <div class="inline-flex items-center p-0.5 bg-slate-200/70 rounded-xl text-xs font-bold shrink-0 self-end xs:self-auto">
                 <button type="button" 
                         @click="viewMode = 'cards'" 
-                        :class="viewMode === 'cards' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-600 hover:text-slate-900'"
-                        class="px-2.5 py-1 rounded-lg transition-all duration-150 inline-flex items-center gap-1.5 cursor-pointer">
+                        :class="viewMode === 'cards' ? 'bg-white text-slate-900 shadow-2xs font-black' : 'text-slate-600 hover:text-slate-900 font-bold'"
+                        class="px-2.5 py-1.5 rounded-lg transition-all duration-150 inline-flex items-center gap-1.5 cursor-pointer">
                     <x-icon name="layout-grid" class="w-3.5 h-3.5" />
                     <span>Cards</span>
                 </button>
                 <button type="button" 
                         @click="viewMode = 'table'" 
-                        :class="viewMode === 'table' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-600 hover:text-slate-900'"
-                        class="px-2.5 py-1 rounded-lg transition-all duration-150 inline-flex items-center gap-1.5 cursor-pointer">
+                        :class="viewMode === 'table' ? 'bg-white text-slate-900 shadow-2xs font-black' : 'text-slate-600 hover:text-slate-900 font-bold'"
+                        class="px-2.5 py-1.5 rounded-lg transition-all duration-150 inline-flex items-center gap-1.5 cursor-pointer">
                     <x-icon name="table" class="w-3.5 h-3.5" />
                     <span>Table</span>
                 </button>
@@ -164,7 +164,7 @@
         </div>
 
         <!-- 1. MOBILE RESPONSIVE CARDS VIEW -->
-        <div x-show="viewMode === 'cards'" class="p-3 sm:p-4 space-y-3">
+        <div x-show="viewMode === 'cards'" class="p-3 sm:p-4 grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
             @forelse($attendances as $att)
                 @php $badge = $att->status_badge; @endphp
                 <div class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 shadow-2xs hover:border-red-200 transition-all space-y-3">
@@ -209,7 +209,7 @@
                             @if($att->check_in)
                                 <span class="font-black text-slate-900 text-xs font-mono">{{ $att->formatted_check_in }}</span>
                                 @if($att->late_minutes > 0)
-                                    <span class="inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded-md text-[9px] font-extrabold bg-amber-50 text-amber-700 border border-amber-200 mt-0.5 block w-max">
+                                    <span class="inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded-md text-[9px] font-extrabold bg-amber-50 text-amber-700 border border-amber-200 mt-0.5 block w-max" @if($att->late_reason) title="Late Reason: {{ $att->late_reason }}" @endif>
                                         +{{ $att->late_minutes }}m late
                                     </span>
                                 @endif
@@ -259,20 +259,20 @@
                                 <form action="{{ route('admin.attendance.toggleDayShift', $att) }}" method="POST" class="inline" onsubmit="return confirm('{{ $att->is_day_shift ? 'Remove Day Shift for ' . addslashes($att->employee?->full_name ?? 'this employee') . '?' : 'Assign Day Shift to ' . addslashes($att->employee?->full_name ?? 'this employee') . '?' }}');">
                                     @csrf
                                     @if($att->is_day_shift && $att->check_out)
-                                        <button type="submit" class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-amber-500 text-white font-black text-[10px] shadow-xs cursor-pointer" title="Day Shift (Completed)">
+                                        <button type="submit" class="inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-amber-500 text-white font-black text-[11px] shadow-xs cursor-pointer active:scale-95 transition-all" title="Day Shift (Completed)">
                                             <span>✓</span>
                                         </button>
                                     @elseif($att->is_day_shift && $att->check_in)
-                                        <button type="submit" class="inline-flex items-center justify-center w-6 h-6 rounded-lg border-2 border-amber-500 bg-amber-50 text-amber-700 font-black text-[9px] shadow-2xs cursor-pointer" title="Day Shift (In Progress)">
+                                        <button type="submit" class="inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-xl border-2 border-amber-500 bg-amber-50 text-amber-700 font-black text-[10px] shadow-2xs cursor-pointer active:scale-95 transition-all" title="Day Shift (In Progress)">
                                             <span>●</span>
                                         </button>
                                     @elseif($att->is_day_shift)
-                                        <button type="submit" class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-amber-50 border border-amber-200 text-amber-700 font-black text-[10px] shadow-2xs cursor-pointer" title="Day Shift (Assigned)">
+                                        <button type="submit" class="inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 font-black text-xs shadow-2xs cursor-pointer active:scale-95 transition-all" title="Day Shift (Assigned)">
                                             <span>🌞</span>
                                         </button>
                                     @else
-                                        <button type="submit" class="inline-flex items-center justify-center w-6 h-6 rounded-lg border border-slate-200 bg-slate-50 text-slate-400 hover:text-amber-600 transition-all cursor-pointer" title="Assign Day Shift">
-                                            <span class="text-[10px] opacity-40">🌞</span>
+                                        <button type="submit" class="inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-xl border border-slate-200 bg-slate-50 text-slate-400 hover:text-amber-600 transition-all cursor-pointer active:scale-95" title="Assign Day Shift">
+                                            <span class="text-xs opacity-40">🌞</span>
                                         </button>
                                     @endif
                                 </form>
@@ -281,20 +281,20 @@
                                 <form action="{{ route('admin.attendance.toggleNightShift', $att) }}" method="POST" class="inline" onsubmit="return confirm('{{ $att->is_night_shift ? 'Remove Night Shift for ' . addslashes($att->employee?->full_name ?? 'this employee') . '?' : 'Assign Night Shift to ' . addslashes($att->employee?->full_name ?? 'this employee') . '?' }}');">
                                     @csrf
                                     @if($att->is_night_shift && $att->check_out)
-                                        <button type="submit" class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-indigo-600 text-white font-black text-[10px] shadow-xs cursor-pointer" title="Night Shift (Completed)">
+                                        <button type="submit" class="inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-indigo-600 text-white font-black text-[11px] shadow-xs cursor-pointer active:scale-95 transition-all" title="Night Shift (Completed)">
                                             <span>✓</span>
                                         </button>
                                     @elseif($att->is_night_shift && $att->check_in)
-                                        <button type="submit" class="inline-flex items-center justify-center w-6 h-6 rounded-lg border-2 border-indigo-500 bg-indigo-50 text-indigo-700 font-black text-[9px] shadow-2xs cursor-pointer" title="Night Shift (In Progress)">
+                                        <button type="submit" class="inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-xl border-2 border-indigo-500 bg-indigo-50 text-indigo-700 font-black text-[10px] shadow-2xs cursor-pointer active:scale-95 transition-all" title="Night Shift (In Progress)">
                                             <span>●</span>
                                         </button>
                                     @elseif($att->is_night_shift)
-                                        <button type="submit" class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-700 font-black text-[10px] shadow-2xs cursor-pointer" title="Night Shift (Assigned)">
+                                        <button type="submit" class="inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-700 font-black text-xs shadow-2xs cursor-pointer active:scale-95 transition-all" title="Night Shift (Assigned)">
                                             <span>🌙</span>
                                         </button>
                                     @else
-                                        <button type="submit" class="inline-flex items-center justify-center w-6 h-6 rounded-lg border border-slate-200 bg-slate-50 text-slate-400 hover:text-indigo-600 transition-all cursor-pointer" title="Assign Night Shift">
-                                            <span class="text-[10px] opacity-40">🌙</span>
+                                        <button type="submit" class="inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-xl border border-slate-200 bg-slate-50 text-slate-400 hover:text-indigo-600 transition-all cursor-pointer active:scale-95" title="Assign Night Shift">
+                                            <span class="text-xs opacity-40">🌙</span>
                                         </button>
                                     @endif
                                 </form>
@@ -368,7 +368,7 @@
 
                 </div>
             @empty
-                <div class="px-4 py-12 text-center text-slate-500 bg-white rounded-2xl border border-dashed border-slate-200">
+                <div class="col-span-full px-4 py-12 text-center text-slate-500 bg-white rounded-2xl border border-dashed border-slate-200">
                     <div class="max-w-xs mx-auto space-y-2">
                         <div class="w-12 h-12 rounded-2xl bg-slate-50 border border-slate-200 text-slate-400 flex items-center justify-center mx-auto text-xl">
                             📋
@@ -380,8 +380,17 @@
             @endforelse
         </div>
 
+        <!-- Table Scroll Hint for Mobile/Tablet Viewports -->
+        <div x-show="viewMode === 'table'" class="lg:hidden px-4 py-2 bg-slate-50 border-b border-slate-200/80 flex items-center justify-between text-[11px] text-slate-500">
+            <span class="inline-flex items-center gap-1.5 font-medium">
+                <x-icon name="arrow-left-right" class="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                <span>Swipe table horizontally to inspect all columns</span>
+            </span>
+            <span class="font-mono text-[10px] text-slate-400 uppercase tracking-wider font-bold">9 Columns</span>
+        </div>
+
         <!-- 2. FULL MASTER ATTENDANCE TABLE (Horizontally Scrollable Container) -->
-        <div x-show="viewMode === 'table'" class="overflow-x-auto w-full">
+        <div x-show="viewMode === 'table'" class="overflow-x-auto w-full overscroll-x-contain">
             <table class="w-full text-left text-xs min-w-[960px]">
                 <thead class="bg-slate-50/90 text-slate-600 font-extrabold uppercase tracking-wider border-b border-slate-200 select-none text-[11px]">
                     <tr>
@@ -428,7 +437,7 @@
                                 @if($att->check_in)
                                     <span class="font-black text-slate-900 text-xs">{{ $att->formatted_check_in }}</span>
                                     @if($att->late_minutes > 0)
-                                        <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-extrabold bg-amber-50 text-amber-700 border border-amber-200 mt-0.5 block w-max">
+                                        <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-extrabold bg-amber-50 text-amber-700 border border-amber-200 mt-0.5 block w-max" @if($att->late_reason) title="Late Reason: {{ $att->late_reason }}" @endif>
                                             ⚠️ +{{ $att->late_minutes }}m late
                                         </span>
                                     @endif
