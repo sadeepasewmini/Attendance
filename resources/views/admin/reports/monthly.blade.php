@@ -91,21 +91,21 @@
     </div>
 
     <!-- DATE RANGE SELECTION & FILTER BAR -->
-    <div class="no-print bg-white dark:bg-slate-800 rounded-2xl p-3.5 sm:p-5 shadow-sm border border-slate-200/80 dark:border-slate-700/80 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 w-full max-w-full">
-        <div class="flex flex-wrap items-center gap-2.5">
-            <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-400 border border-indigo-100 dark:border-indigo-800/50 text-xs font-bold max-w-full">
-                <svg class="w-4 h-4 text-indigo-600 dark:text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+    <div class="no-print bg-white dark:bg-slate-800 rounded-2xl p-3.5 sm:p-5 shadow-sm border border-slate-200/80 dark:border-slate-700/80 mb-6 flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4 w-full max-w-full">
+        <div class="flex flex-wrap items-center gap-2 sm:gap-2.5 min-w-0 flex-1">
+            <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-400 border border-indigo-100 dark:border-indigo-800/50 text-xs font-bold min-w-0 max-w-full">
+                <svg class="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
                 <span class="truncate">Active Period: <strong class="font-mono">{{ $dateRangeFormatted }}</strong></span>
             </span>
-            <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300">
+            <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 shrink-0">
                 {{ $rangeLabel }}
             </span>
-            <span class="text-xs text-slate-500 dark:text-slate-400 hidden md:inline">
+            <span class="text-xs text-slate-500 dark:text-slate-400 hidden xl:inline truncate">
                 &bull; Complete monthly work and attendance summary of all employees in one table
             </span>
         </div>
 
-        <div class="w-full sm:w-auto min-w-0">
+        <div class="w-full lg:w-auto min-w-0 shrink-0">
             <!-- 1. MODERN DATE RANGE DROPDOWN -->
                 <div x-data="{
                     open: false,

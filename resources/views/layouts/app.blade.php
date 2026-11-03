@@ -1234,7 +1234,7 @@
         </header>
 
         <!-- SCROLLABLE PAGE CONTENT AREA -->
-        <div class="flex-1 overflow-y-auto">
+        <div class="flex-1 min-w-0 overflow-y-auto overflow-x-hidden">
             <!-- FLASH NOTIFICATIONS -->
             @if(session('success') || session('error') || $errors->any())
                 <div class="px-4 sm:px-10 pt-4 sm:pt-6">
@@ -1283,8 +1283,8 @@
             @endif
 
             <!-- MAIN PAGE CONTENT -->
-            <main class="flex-1 px-3.5 sm:px-6 lg:px-8 xl:px-10 py-4 sm:py-6 lg:py-8">
-                <div class="w-full space-y-6">
+            <main class="flex-1 min-w-0 max-w-full px-3.5 sm:px-6 lg:px-8 xl:px-10 py-4 sm:py-6 lg:py-8">
+                <div class="w-full max-w-full min-w-0 space-y-6">
                     @if(isset($slot) && !empty((string)$slot))
                         {{ $slot }}
                     @else
