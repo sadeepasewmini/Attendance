@@ -152,50 +152,50 @@
     @if($selectedEmployee && $analytics)
 
         <!-- 3. SELECTED EMPLOYEE PROFILE BANNER -->
-        <div class="bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 text-white p-6 sm:p-7 rounded-3xl border border-slate-800 shadow-xl relative overflow-hidden">
+        <div class="bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 text-white p-4 sm:p-6 md:p-7 rounded-2xl sm:rounded-3xl border border-slate-800 shadow-xl relative overflow-hidden">
             <div class="absolute -right-8 -bottom-8 w-64 h-64 bg-[#E4262A]/15 rounded-full blur-3xl pointer-events-none"></div>
 
-            <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-5 sm:gap-6">
                 
                 <!-- Left Employee Info -->
-                <div class="flex items-center gap-4 sm:gap-5">
-                    <div class="relative">
-                        <img src="{{ $selectedEmployee->avatar_url }}" alt="{{ $selectedEmployee->full_name }}" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover ring-4 ring-white/10 shadow-lg">
-                        <span class="absolute -bottom-1 -right-1 px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider {{ $selectedEmployee->status === 'active' ? 'bg-emerald-500 text-white' : 'bg-slate-500 text-white' }}">
+                <div class="flex items-center gap-3.5 sm:gap-5 min-w-0">
+                    <div class="relative shrink-0">
+                        <img src="{{ $selectedEmployee->avatar_url }}" alt="{{ $selectedEmployee->full_name }}" class="w-14 h-14 sm:w-20 sm:h-20 rounded-2xl object-cover ring-2 sm:ring-4 ring-white/10 shadow-lg shrink-0">
+                        <span class="absolute -bottom-1 -right-1 px-1.5 sm:px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-black uppercase tracking-wider whitespace-nowrap {{ $selectedEmployee->status === 'active' ? 'bg-emerald-500 text-white' : 'bg-slate-500 text-white' }}">
                             {{ $selectedEmployee->status }}
                         </span>
                     </div>
 
-                    <div class="space-y-1">
-                        <div class="flex items-center gap-2">
-                            <span class="px-2.5 py-0.5 rounded-md bg-white/15 text-white text-[11px] font-bold tabular-nums">
+                    <div class="space-y-1 min-w-0 flex-1">
+                        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                            <span class="px-2.5 py-0.5 rounded-md bg-white/15 text-white text-[11px] font-bold tabular-nums truncate max-w-[150px] sm:max-w-none">
                                 {{ $selectedEmployee->employee_id }}
                             </span>
                             <span class="text-slate-400 text-xs font-semibold">&bull;</span>
-                            <span class="text-slate-300 text-xs font-medium">{{ $selectedEmployee->job_position }}</span>
+                            <span class="text-slate-300 text-xs font-medium truncate">{{ $selectedEmployee->job_position }}</span>
                         </div>
-                        <h2 class="text-xl sm:text-2xl font-black tracking-tight text-white font-display">
+                        <h2 class="text-lg sm:text-2xl font-black tracking-tight text-white font-display truncate" title="{{ $selectedEmployee->full_name }}">
                             {{ $selectedEmployee->full_name }}
                         </h2>
-                        <div class="flex flex-wrap items-center gap-3 text-xs text-slate-300 font-medium">
+                        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-300 font-medium">
                             <span class="flex items-center gap-1.5">
-                                <x-icon name="sun" class="w-3.5 h-3.5 text-amber-400" />
-                                <span>Shift: <strong class="text-white">{{ $selectedEmployee->shift?->name ?? 'Default Office' }}</strong> ({{ $selectedEmployee->shift?->formatted_start_time ?? '09:00 AM' }} - {{ $selectedEmployee->shift?->formatted_end_time ?? '05:00 PM' }})</span>
+                                <x-icon name="sun" class="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                                <span>Shift: <strong class="text-white">{{ $selectedEmployee->shift?->name ?? 'Default Office' }}</strong> <span class="text-slate-400">({{ $selectedEmployee->shift?->formatted_start_time ?? '09:00 AM' }} - {{ $selectedEmployee->shift?->formatted_end_time ?? '05:00 PM' }})</span></span>
                             </span>
-                            <span class="text-slate-500">&bull;</span>
+                            <span class="text-slate-500 hidden sm:inline">&bull;</span>
                             <span class="text-slate-400">Target Month: <strong class="text-white font-bold">{{ $analytics['month_name'] }}</strong></span>
                         </div>
                     </div>
                 </div>
 
                 <!-- Right Attendance Percentage Pulse (Section 11) -->
-                <div class="bg-white/10 backdrop-blur-md px-5 py-4 sm:px-6 sm:py-5 rounded-2xl border border-white/15 flex items-center gap-5 sm:gap-6 shrink-0">
-                    <div class="text-right">
+                <div class="bg-white/10 backdrop-blur-md px-4 py-3.5 sm:px-6 sm:py-5 rounded-2xl border border-white/15 flex items-center justify-between sm:justify-start gap-4 sm:gap-6 w-full md:w-auto shrink-0">
+                    <div class="text-left md:text-right">
                         <span class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-300">
                             Overall Attendance
                         </span>
-                        <div class="flex items-baseline justify-end gap-1 mt-0.5">
-                            <span class="text-3xl sm:text-4xl font-extrabold tracking-tight tabular-nums text-white">
+                        <div class="flex items-baseline md:justify-end gap-1 mt-0.5">
+                            <span class="text-2xl sm:text-4xl font-extrabold tracking-tight tabular-nums text-white">
                                 {{ number_format($analytics['attendance_percentage'], 2) }}%
                             </span>
                         </div>
@@ -205,7 +205,7 @@
                     </div>
 
                     <!-- Circular / Radial Progress Badge -->
-                    <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl flex items-center justify-center font-extrabold text-lg tabular-nums border-2 {{ $analytics['attendance_percentage'] >= 90 ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400' : ($analytics['attendance_percentage'] >= 75 ? 'bg-amber-500/20 text-amber-300 border-amber-400' : 'bg-rose-500/20 text-rose-300 border-rose-400') }}">
+                    <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl flex items-center justify-center font-extrabold text-lg tabular-nums border-2 shrink-0 {{ $analytics['attendance_percentage'] >= 90 ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400' : ($analytics['attendance_percentage'] >= 75 ? 'bg-amber-500/20 text-amber-300 border-amber-400' : 'bg-rose-500/20 text-rose-300 border-rose-400') }}">
                         {{ round($analytics['attendance_percentage']) }}%
                     </div>
                 </div>
@@ -609,17 +609,17 @@
                     </p>
                 </div>
 
-                <div class="flex items-center gap-2 text-xs">
-                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 font-bold border border-emerald-200">
+                <div class="flex items-center gap-1.5 sm:gap-2 text-xs overflow-x-auto no-scrollbar max-w-full py-0.5" style="scrollbar-width: none; -ms-overflow-style: none;">
+                    <span class="shrink-0 whitespace-nowrap inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 font-bold border border-emerald-200" style="white-space: nowrap !important;">
                         Present
                     </span>
-                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 font-bold border border-amber-200">
+                    <span class="shrink-0 whitespace-nowrap inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 font-bold border border-amber-200" style="white-space: nowrap !important;">
                         Late
                     </span>
-                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-800 font-bold border border-indigo-200">
-                        🌙 Night Work Day
+                    <span class="shrink-0 whitespace-nowrap inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-800 font-bold border border-indigo-200" style="white-space: nowrap !important;">
+                        🌙&nbsp;Night&nbsp;Work&nbsp;Day
                     </span>
-                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-50 text-blue-800 font-bold border border-blue-200">
+                    <span class="shrink-0 whitespace-nowrap inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-50 text-blue-800 font-bold border border-blue-200" style="white-space: nowrap !important;">
                         Leave
                     </span>
                 </div>
