@@ -10,8 +10,8 @@
         badge="Task Tracker & Projects • CAPACITY & WORKLOAD MANAGEMENT"
     >
         <x-slot:actions>
-            <form method="GET" action="{{ route('tasktracker.workload') }}" class="flex items-center gap-2">
-                <select name="project_id" onchange="this.form.submit()" class="px-3 py-2 rounded-xl border border-white/30 text-xs bg-white/20 text-white font-semibold backdrop-blur-md focus:bg-white focus:text-slate-900 outline-none cursor-pointer">
+            <form method="GET" action="{{ route('tasktracker.workload') }}" class="flex items-center gap-2 w-full sm:w-auto">
+                <select name="project_id" onchange="this.form.submit()" class="w-full sm:w-auto px-3 py-2 rounded-xl border border-white/30 text-xs bg-white/20 text-white font-semibold backdrop-blur-md focus:bg-white focus:text-slate-900 outline-none cursor-pointer">
                     <option value="" class="text-slate-900">All Authorized Projects</option>
                     @foreach($projects as $p)
                         <option value="{{ $p->id }}" class="text-slate-900" {{ $selectedProjectId == $p->id ? 'selected' : '' }}>
@@ -29,23 +29,23 @@
     </x-page-banner>
 
     <!-- Threshold Legend Banner -->
-    <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs flex flex-wrap items-center justify-between gap-3 text-xs">
-        <span class="font-bold text-slate-700 flex items-center gap-2">
-            <x-icon name="gauge" class="w-4 h-4 text-slate-400" />
-            <span>Capacity Threshold Standards:</span>
-        </span>
-        <div class="flex items-center gap-4">
-            <span class="flex items-center gap-1.5 font-medium">
-                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
-                <span>Optimal (&le; 25 hrs / &le; 5 tasks)</span>
+    <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-2.5 sm:gap-3 text-xs w-full max-w-full overflow-hidden">
+        <div class="font-bold text-slate-700 flex items-center gap-2 shrink-0">
+            <x-icon name="gauge" class="w-4 h-4 text-slate-400 shrink-0" />
+            <span class="whitespace-nowrap">Capacity Threshold Standards:</span>
+        </div>
+        <div class="flex items-center gap-2 sm:gap-3 overflow-x-auto no-scrollbar max-w-full py-0.5 text-xs" style="scrollbar-width: none; -ms-overflow-style: none;">
+            <span class="shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 font-medium text-slate-700 bg-slate-50 px-2.5 py-1 rounded-lg border border-slate-100" style="white-space: nowrap !important;">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span>
+                <span>Optimal (&le;&nbsp;25&nbsp;hrs&nbsp;/&nbsp;&le;&nbsp;5&nbsp;tasks)</span>
             </span>
-            <span class="flex items-center gap-1.5 font-medium">
-                <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
-                <span>High (&gt; 25 hrs / &gt; 5 tasks)</span>
+            <span class="shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 font-medium text-slate-700 bg-slate-50 px-2.5 py-1 rounded-lg border border-slate-100" style="white-space: nowrap !important;">
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0"></span>
+                <span>High (&gt;&nbsp;25&nbsp;hrs&nbsp;/&nbsp;&gt;&nbsp;5&nbsp;tasks)</span>
             </span>
-            <span class="flex items-center gap-1.5 font-medium">
-                <span class="w-2.5 h-2.5 rounded-full bg-red-500"></span>
-                <span>Overloaded (&gt; 40 hrs / &gt; 8 tasks / multiple overdue)</span>
+            <span class="shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 font-medium text-slate-700 bg-slate-50 px-2.5 py-1 rounded-lg border border-slate-100" style="white-space: nowrap !important;">
+                <span class="w-2.5 h-2.5 rounded-full bg-red-500 shrink-0"></span>
+                <span>Overloaded (&gt;&nbsp;40&nbsp;hrs&nbsp;/&nbsp;&gt;&nbsp;8&nbsp;tasks&nbsp;/&nbsp;multiple&nbsp;overdue)</span>
             </span>
         </div>
     </div>

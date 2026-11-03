@@ -21,13 +21,13 @@
                     @if(isset($badgeSlot))
                         {{ $badgeSlot }}
                     @else
-                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-black tracking-wider uppercase bg-white/20 text-white border border-white/30 backdrop-blur-md shadow-2xs whitespace-nowrap">
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-black tracking-wider uppercase bg-white/20 text-white border border-white/30 backdrop-blur-md shadow-2xs max-w-full">
                             @if($badgeIcon)
-                                <x-icon :name="$badgeIcon" class="w-3 h-3 text-white" />
+                                <x-icon :name="$badgeIcon" class="w-3 h-3 text-white shrink-0" />
                             @else
-                                <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>
+                                <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse shrink-0"></span>
                             @endif
-                            <span>{!! $badge !!}</span>
+                            <span class="truncate">{!! $badge !!}</span>
                         </span>
                     @endif
                 </div>
