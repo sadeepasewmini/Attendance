@@ -411,130 +411,136 @@
         </div>
 
         <!-- 7. SEARCH & FILTERS TOOLBAR -->
-        <div class="no-print p-4 sm:p-5 rounded-3xl bg-white border border-slate-200/90 shadow-2xs flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+        <div class="no-print p-3 sm:p-4 md:p-5 rounded-2xl sm:rounded-3xl bg-white border border-slate-200/90 shadow-2xs flex flex-col xl:flex-row xl:items-center justify-between gap-3 sm:gap-4">
             
             <!-- Left: View Mode Toggle & Status Filters -->
-            <div class="flex flex-wrap items-center gap-3">
+            <div class="flex flex-col md:flex-row md:items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
                 
-                <!-- View Mode Toggle -->
-                <div class="flex items-center bg-slate-100 p-1 rounded-xl">
+                <!-- View Mode Toggle (Full-width segmented control on mobile, compact on tablet/desktop) -->
+                <div class="flex items-center bg-slate-100 p-1 rounded-xl w-full sm:w-auto shrink-0 shadow-inner">
                     <button @click="viewMode = 'table'" 
                             :class="viewMode === 'table' ? 'bg-white text-slate-900 shadow-2xs font-black' : 'text-slate-500 hover:text-slate-800 font-semibold'"
                             type="button" 
-                            class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs transition-all">
+                            class="flex-1 sm:flex-initial justify-center flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs transition-all cursor-pointer">
                         <span>📋</span>
-                        <span>Roster Table</span>
+                        <span class="whitespace-nowrap">Roster Table</span>
                     </button>
                     <button @click="viewMode = 'grid'" 
                             :class="viewMode === 'grid' ? 'bg-white text-slate-900 shadow-2xs font-black' : 'text-slate-500 hover:text-slate-800 font-semibold'"
                             type="button" 
-                            class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs transition-all">
+                            class="flex-1 sm:flex-initial justify-center flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs transition-all cursor-pointer">
                         <span>🗂️</span>
-                        <span>Card Grid</span>
+                        <span class="whitespace-nowrap">Card Grid</span>
                     </button>
                 </div>
 
-                <div class="h-6 w-px bg-slate-200 hidden sm:block"></div>
+                <div class="h-6 w-px bg-slate-200 hidden md:block shrink-0"></div>
 
-                <!-- Status Filter Tabs: [ All ] [ Present ] [ Late ] [ Absent ] [ Leave ] [ Worked Off Days ] [ Did Not Work Off Days ] -->
-                <div class="flex flex-wrap items-center gap-1.5 text-xs">
-                    <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mr-1">Status:</span>
-                    
-                    <button @click="statusFilter = 'all'" 
-                            :class="statusFilter === 'all' ? 'bg-[#E4262A] text-white shadow-md shadow-[#E4262A]/20 font-black' : 'bg-slate-100 text-slate-600 hover:bg-slate-200 font-semibold'"
-                            type="button"
-                            class="px-3 py-1.5 rounded-xl transition-all">
-                        All ({{ $summary->count() }})
-                    </button>
+                <!-- Status Filter Tabs: Smooth Horizontal Scrollable Pill Row -->
+                <div class="w-full min-w-0 overflow-hidden">
+                    <div class="flex items-center gap-1.5 overflow-x-auto pb-1 pt-0.5 max-w-full text-xs"
+                         style="scrollbar-width: none; -ms-overflow-style: none;">
+                        <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider shrink-0 mr-1 select-none">Status:</span>
+                        
+                        <button @click="statusFilter = 'all'" 
+                                :class="statusFilter === 'all' ? 'bg-[#E4262A] text-white shadow-md shadow-[#E4262A]/20 font-black' : 'bg-slate-100 text-slate-600 hover:bg-slate-200 font-semibold'"
+                                type="button"
+                                class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl transition-all cursor-pointer">
+                            All ({{ $summary->count() }})
+                        </button>
 
-                    <button @click="statusFilter = 'present'" 
-                            :class="statusFilter === 'present' ? 'bg-emerald-600 text-white shadow-2xs font-black' : 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100 font-semibold'"
-                            type="button"
-                            class="px-3 py-1.5 rounded-xl transition-all">
-                        🟢 Present
-                    </button>
+                        <button @click="statusFilter = 'present'" 
+                                :class="statusFilter === 'present' ? 'bg-emerald-600 text-white shadow-2xs font-black' : 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100 font-semibold'"
+                                type="button"
+                                class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl transition-all cursor-pointer">
+                            🟢 Present
+                        </button>
 
-                    <button @click="statusFilter = 'late'" 
-                            :class="statusFilter === 'late' ? 'bg-amber-600 text-white shadow-2xs font-black' : 'bg-amber-50 text-amber-800 hover:bg-amber-100 font-semibold'"
-                            type="button"
-                            class="px-3 py-1.5 rounded-xl transition-all">
-                        🟠 Late
-                    </button>
+                        <button @click="statusFilter = 'late'" 
+                                :class="statusFilter === 'late' ? 'bg-amber-600 text-white shadow-2xs font-black' : 'bg-amber-50 text-amber-800 hover:bg-amber-100 font-semibold'"
+                                type="button"
+                                class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl transition-all cursor-pointer">
+                            🟠 Late
+                        </button>
 
-                    <button @click="statusFilter = 'absent'" 
-                            :class="statusFilter === 'absent' ? 'bg-rose-600 text-white shadow-2xs font-black' : 'bg-rose-50 text-rose-800 hover:bg-rose-100 font-semibold'"
-                            type="button"
-                            class="px-3 py-1.5 rounded-xl transition-all">
-                        🔴 Absent
-                    </button>
+                        <button @click="statusFilter = 'absent'" 
+                                :class="statusFilter === 'absent' ? 'bg-rose-600 text-white shadow-2xs font-black' : 'bg-rose-50 text-rose-800 hover:bg-rose-100 font-semibold'"
+                                type="button"
+                                class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl transition-all cursor-pointer">
+                            🔴 Absent
+                        </button>
 
-                    <button @click="statusFilter = 'leave'" 
-                            :class="statusFilter === 'leave' ? 'bg-blue-600 text-white shadow-2xs font-black' : 'bg-blue-50 text-blue-800 hover:bg-blue-100 font-semibold'"
-                            type="button"
-                            class="px-3 py-1.5 rounded-xl transition-all">
-                        🔵 Leave
-                    </button>
+                        <button @click="statusFilter = 'leave'" 
+                                :class="statusFilter === 'leave' ? 'bg-blue-600 text-white shadow-2xs font-black' : 'bg-blue-50 text-blue-800 hover:bg-blue-100 font-semibold'"
+                                type="button"
+                                class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl transition-all cursor-pointer">
+                            🔵 Leave
+                        </button>
 
-                    <button @click="statusFilter = 'off_day_work'" 
-                            :class="statusFilter === 'off_day_work' ? 'bg-amber-600 text-white shadow-2xs font-black' : 'bg-amber-50 text-amber-800 hover:bg-amber-100 font-semibold'"
-                            type="button"
-                            class="px-3 py-1.5 rounded-xl transition-all"
-                            title="Filter employees who worked on Off Days">
-                        🗓️ Worked Off Days ({{ $employeesWithOffDayWork ?? 0 }})
-                    </button>
+                        <button @click="statusFilter = 'off_day_work'" 
+                                :class="statusFilter === 'off_day_work' ? 'bg-amber-600 text-white shadow-2xs font-black' : 'bg-amber-50 text-amber-800 hover:bg-amber-100 font-semibold'"
+                                type="button"
+                                class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl transition-all cursor-pointer"
+                                title="Filter employees who worked on Off Days">
+                            🗓️ Worked Off Days ({{ $employeesWithOffDayWork ?? 0 }})
+                        </button>
 
-                    <button @click="statusFilter = 'no_off_day_work'" 
-                            :class="statusFilter === 'no_off_day_work' ? 'bg-slate-700 text-white shadow-2xs font-black' : 'bg-slate-100 text-slate-700 hover:bg-slate-200 font-semibold'"
-                            type="button"
-                            class="px-3 py-1.5 rounded-xl transition-all"
-                            title="Filter employees who did not work on Off Days">
-                        Did Not Work Off Days
-                    </button>
+                        <button @click="statusFilter = 'no_off_day_work'" 
+                                :class="statusFilter === 'no_off_day_work' ? 'bg-slate-700 text-white shadow-2xs font-black' : 'bg-slate-100 text-slate-700 hover:bg-slate-200 font-semibold'"
+                                type="button"
+                                class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl transition-all cursor-pointer"
+                                title="Filter employees who did not work on Off Days">
+                            Did Not Work Off Days
+                        </button>
 
-                    <!-- Open Full Late Reasons Modal Action -->
-                    <button @click="openLateReasonsModal('all')" 
-                            type="button"
-                            class="px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 font-extrabold transition-all flex items-center gap-1.5 shadow-2xs cursor-pointer"
-                            title="Open Late Arrival Reasons Panel">
-                        <span>📋</span>
-                        <span>Late Reasons</span>
-                        <span class="px-1.5 py-0.2 rounded-full bg-amber-600 text-white text-[10px] font-bold">{{ count($all_late_records ?? []) }}</span>
-                    </button>
+                        <!-- Open Full Late Reasons Modal Action -->
+                        <button @click="openLateReasonsModal('all')" 
+                                type="button"
+                                class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 font-extrabold transition-all flex items-center gap-1.5 shadow-2xs cursor-pointer"
+                                title="Open Late Arrival Reasons Panel">
+                            <span>📋</span>
+                            <span>Late Reasons</span>
+                            <span class="px-1.5 py-0.2 rounded-full bg-amber-600 text-white text-[10px] font-bold">{{ count($all_late_records ?? []) }}</span>
+                        </button>
+                    </div>
                 </div>
 
             </div>
 
             <!-- Right: Search Employee & Shift Filter -->
-            <div class="flex flex-wrap items-center gap-2.5">
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-2.5 w-full xl:w-auto shrink-0">
                 
                 <!-- Live Search Box -->
-                <div class="relative">
+                <div class="relative w-full sm:w-64">
                     <input type="text" 
                            x-model="searchQuery"
                            placeholder="Search Employee (Name, ID)..." 
-                           class="w-56 sm:w-64 px-3.5 py-2 pl-9 bg-slate-50 hover:bg-white focus:bg-white border border-slate-300 rounded-xl text-xs font-bold focus:ring-2 focus:ring-[#E4262A] shadow-2xs transition-all">
+                           class="w-full px-3.5 py-2 pl-9 pr-8 bg-slate-50 hover:bg-white focus:bg-white border border-slate-300 rounded-xl text-xs font-bold focus:ring-2 focus:ring-[#E4262A] shadow-2xs transition-all">
                     <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
                     <button x-show="searchQuery" @click="searchQuery = ''" type="button" class="absolute right-2.5 top-2.5 text-slate-400 hover:text-slate-600 text-xs">✕</button>
                 </div>
 
-                <!-- Shift Filter -->
-                <select x-model="shiftFilter" class="px-3 py-2 bg-slate-50 hover:bg-white border border-slate-300 rounded-xl text-xs font-bold text-slate-700 shadow-2xs focus:ring-2 focus:ring-[#E4262A]">
-                    <option value="all">All Shifts</option>
-                    <option value="day">🌞 Day Shift</option>
-                    <option value="night">🌙 Night Shift</option>
-                    <option value="custom">⚙️ Custom Shift</option>
-                    @foreach($shifts as $s)
-                        <option value="{{ $s->id }}">{{ $s->type === 'night' ? '🌙' : '🌞' }} {{ $s->name }}</option>
-                    @endforeach
-                </select>
+                <!-- Shift Filter & Reset Button Group -->
+                <div class="flex items-center gap-2 w-full sm:w-auto">
+                    <!-- Shift Filter -->
+                    <select x-model="shiftFilter" class="flex-1 sm:flex-initial w-full sm:w-auto px-3 py-2 bg-slate-50 hover:bg-white border border-slate-300 rounded-xl text-xs font-bold text-slate-700 shadow-2xs focus:ring-2 focus:ring-[#E4262A]">
+                        <option value="all">All Shifts</option>
+                        <option value="day">🌞 Day Shift</option>
+                        <option value="night">🌙 Night Shift</option>
+                        <option value="custom">⚙️ Custom Shift</option>
+                        @foreach($shifts as $s)
+                            <option value="{{ $s->id }}">{{ $s->type === 'night' ? '🌙' : '🌞' }} {{ $s->name }}</option>
+                        @endforeach
+                    </select>
 
-                <!-- Clear / Reset Filter Button -->
-                <button x-show="searchQuery || shiftFilter !== 'all' || statusFilter !== 'all'" 
-                        @click="searchQuery = ''; shiftFilter = 'all'; statusFilter = 'all'" 
-                        type="button"
-                        class="px-3 py-2 text-xs font-bold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-xl shadow-2xs transition-colors">
-                    ✕ Reset
-                </button>
+                    <!-- Clear / Reset Filter Button -->
+                    <button x-show="searchQuery || shiftFilter !== 'all' || statusFilter !== 'all'" 
+                            @click="searchQuery = ''; shiftFilter = 'all'; statusFilter = 'all'" 
+                            type="button"
+                            class="shrink-0 px-3 py-2 text-xs font-bold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-xl shadow-2xs transition-colors whitespace-nowrap">
+                        ✕ Reset
+                    </button>
+                </div>
             </div>
 
         </div>
