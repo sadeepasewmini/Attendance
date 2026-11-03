@@ -91,11 +91,11 @@
     </div>
 
     <!-- DATE RANGE SELECTION & FILTER BAR -->
-    <div class="no-print bg-white dark:bg-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 dark:border-slate-700/80 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div class="no-print bg-white dark:bg-slate-800 rounded-2xl p-3.5 sm:p-5 shadow-sm border border-slate-200/80 dark:border-slate-700/80 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 overflow-hidden">
         <div class="flex flex-wrap items-center gap-2.5">
-            <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-400 border border-indigo-100 dark:border-indigo-800/50 text-xs font-bold">
+            <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-400 border border-indigo-100 dark:border-indigo-800/50 text-xs font-bold max-w-full">
                 <svg class="w-4 h-4 text-indigo-600 dark:text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                <span>Active Period: <strong class="font-mono">{{ $dateRangeFormatted }}</strong></span>
+                <span class="truncate">Active Period: <strong class="font-mono">{{ $dateRangeFormatted }}</strong></span>
             </span>
             <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300">
                 {{ $rangeLabel }}
@@ -176,7 +176,7 @@
                             id="dateRangeDropdownButton"
                             aria-haspopup="true"
                             :aria-expanded="open"
-                            class="inline-flex items-center justify-between gap-3 px-4 py-2.5 bg-white hover:bg-slate-50 text-slate-900 rounded-2xl border border-slate-200/90 shadow-md shadow-black/5 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 cursor-pointer w-full sm:w-[320px] min-w-[310px] group">
+                            class="inline-flex items-center justify-between gap-3 px-4 py-2.5 bg-white hover:bg-slate-50 text-slate-900 rounded-2xl border border-slate-200/90 shadow-md shadow-black/5 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 cursor-pointer w-full sm:w-[320px] max-w-full group">
                         <div class="flex items-center gap-2.5 text-left">
                             <span class="p-1.5 rounded-xl bg-indigo-50 text-indigo-600 group-hover:bg-indigo-100 transition-colors shrink-0">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -205,7 +205,7 @@
                          x-transition:leave="transition ease-in duration-100"
                          x-transition:leave-start="opacity-100 translate-y-0 scale-100"
                          x-transition:leave-end="opacity-0 translate-y-1 scale-95"
-                         class="absolute right-0 mt-2 w-full sm:w-[320px] bg-white rounded-2xl shadow-2xl border border-slate-200/90 p-2 text-slate-800 z-50 overflow-hidden divide-y divide-slate-100"
+                         class="absolute right-0 mt-2 w-full sm:w-[320px] max-w-[calc(100vw-2rem)] bg-white rounded-2xl shadow-2xl border border-slate-200/90 p-2 text-slate-800 z-50 overflow-hidden divide-y divide-slate-100"
                          style="display: none;">
                         
                         <div class="px-3 py-2 flex items-center justify-between text-slate-400">
@@ -1521,17 +1521,21 @@
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
             
             <!-- CHART 1: Days Worked per Employee vs Target -->
-            <div class="bg-white p-6 rounded-3xl border border-slate-200/90 shadow-sm hover:shadow-md transition-shadow">
-                <div class="flex items-center justify-between mb-4">
-                    <div>
-                        <h3 class="text-sm font-extrabold text-slate-900 uppercase tracking-wider flex items-center gap-2">
-                            <span>Workforce Attendance Volume</span>
+            <div class="bg-white p-4 sm:p-6 rounded-2xl sm:rounded-3xl overflow-hidden border border-slate-200/90 shadow-sm hover:shadow-md transition-shadow">
+                <div class="flex flex-wrap sm:flex-nowrap items-start sm:items-center justify-between gap-2.5 sm:gap-4 mb-4">
+                    <div class="min-w-0">
+                        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                            <h3 class="text-sm font-extrabold text-slate-900 uppercase tracking-wider">
+                                Workforce Attendance Volume
+                            </h3>
                             <span class="text-xs font-normal text-slate-400">&bull; {{ $rangeLabel }}</span>
-                        </h3>
+                        </div>
                         <p class="text-xs text-slate-500 mt-0.5">Total days worked across active employees in the selected period</p>
                     </div>
-                    <div class="flex items-center gap-1.5 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-100">
-                        <span>Target: {{ $totalWorkingDaysInMonth ?? 22 }} Days</span>
+                    <div class="shrink-0 self-start sm:self-center">
+                        <span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-100 whitespace-nowrap" style="white-space: nowrap !important;">
+                            Target: {{ $totalWorkingDaysInMonth ?? 22 }} Days
+                        </span>
                     </div>
                 </div>
                 <div class="h-64 relative">
@@ -1540,17 +1544,21 @@
             </div>
 
             <!-- CHART 2: Hours Worked & Overtime Comparison -->
-            <div class="bg-white p-6 rounded-3xl border border-slate-200/90 shadow-sm hover:shadow-md transition-shadow">
-                <div class="flex items-center justify-between mb-4">
-                    <div>
-                        <h3 class="text-sm font-extrabold text-slate-900 uppercase tracking-wider flex items-center gap-2">
-                            <span>Logged Hours & Overtime</span>
+            <div class="bg-white p-4 sm:p-6 rounded-2xl sm:rounded-3xl overflow-hidden border border-slate-200/90 shadow-sm hover:shadow-md transition-shadow">
+                <div class="flex flex-wrap sm:flex-nowrap items-start sm:items-center justify-between gap-2.5 sm:gap-4 mb-4">
+                    <div class="min-w-0">
+                        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                            <h3 class="text-sm font-extrabold text-slate-900 uppercase tracking-wider">
+                                Logged Hours &amp; Overtime
+                            </h3>
                             <span class="text-xs font-normal text-slate-400">&bull; Hours</span>
-                        </h3>
+                        </div>
                         <p class="text-xs text-slate-500 mt-0.5">Regular shift hours vs approved remote work and overtime</p>
                     </div>
-                    <div class="flex items-center gap-1.5 text-[11px] font-bold text-brand-700 bg-brand-50 px-3 py-1 rounded-full border border-brand-100">
-                        <span>Regular &amp; OT</span>
+                    <div class="shrink-0 self-start sm:self-center">
+                        <span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-brand-700 bg-brand-50 px-2.5 py-1 rounded-full border border-brand-100 whitespace-nowrap" style="white-space: nowrap !important;">
+                            Regular &amp; OT
+                        </span>
                     </div>
                 </div>
                 <div class="h-64 relative">
@@ -1589,6 +1597,12 @@
                     options: {
                         responsive: true,
                         maintainAspectRatio: false,
+                        layout: {
+                            padding: {
+                                left: 6,
+                                right: 6
+                            }
+                        },
                         plugins: {
                             legend: { display: false },
                             tooltip: {
@@ -1650,6 +1664,12 @@
                     options: {
                         responsive: true,
                         maintainAspectRatio: false,
+                        layout: {
+                            padding: {
+                                left: 6,
+                                right: 6
+                            }
+                        },
                         plugins: {
                             legend: {
                                 position: 'top',

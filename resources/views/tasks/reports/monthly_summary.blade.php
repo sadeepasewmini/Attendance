@@ -103,19 +103,21 @@
 
     <!-- Spreadsheet-Style Main Ledger Table -->
     <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
-        <div class="p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-gradient-to-r from-slate-50 via-white to-slate-50">
-            <div>
-                <h3 class="text-base font-black text-slate-900 tracking-tight flex items-center gap-2">
-                    <span>Employee Project & Task Performance Matrix</span>
-                    <span class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-slate-100 text-slate-700 border border-slate-200">
+        <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-gradient-to-r from-slate-50 via-white to-slate-50">
+            <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                    <h3 class="text-base font-black text-slate-900 tracking-tight">
+                        Employee Project &amp; Task Performance Matrix
+                    </h3>
+                    <span class="shrink-0 whitespace-nowrap inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-slate-100 text-slate-700 border border-slate-200" style="white-space: nowrap !important;">
                         {{ \Carbon\Carbon::parse($summary['reporting_month'].'-01')->format('F Y') }}
                     </span>
-                </h3>
+                </div>
                 <p class="text-xs text-slate-500 mt-0.5">
                     Completed tasks reflect period milestones; active, pending, and overdue metrics reflect live operational status.
                 </p>
             </div>
-            <span class="text-xs text-slate-400 font-mono">{{ count($summary['rows']) }} employees displayed</span>
+            <span class="text-xs text-slate-400 font-mono shrink-0">{{ count($summary['rows']) }} employees displayed</span>
         </div>
 
         <div class="overflow-x-auto max-h-[700px]">
