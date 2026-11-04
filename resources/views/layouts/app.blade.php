@@ -141,9 +141,13 @@
         .print-only {
             display: none;
         }
+        html, body {
+            overflow-x: hidden;
+            max-width: 100vw;
+        }
     </style>
 </head>
-<body class="h-full antialiased text-slate-800 bg-[#F8FAFC] flex selection:bg-[#E4262A] selection:text-white" 
+<body class="h-full antialiased text-slate-800 bg-[#F8FAFC] flex selection:bg-[#E4262A] selection:text-white overflow-x-hidden max-w-full" 
       x-data="{ 
           sidebarOpen: false, 
           sidebarCollapsed: localStorage.getItem('sidebar_collapsed') === 'true',
@@ -172,9 +176,9 @@
     <aside :class="[
         sidebarOpen ? 'translate-x-0' : '-translate-x-full',
         sidebarCollapsed ? 'w-72 lg:w-20' : 'w-72'
-    ]" class="fixed inset-y-0 left-0 z-40 bg-white text-slate-700 transition-all duration-300 ease-in-out lg:translate-x-0 lg:relative flex flex-col shadow-sm border-r border-slate-200/90 shrink-0 lg:overflow-visible">
+    ]" class="fixed inset-y-0 left-0 z-40 bg-white text-slate-700 transition-all duration-300 ease-in-out lg:translate-x-0 lg:relative flex flex-col shadow-sm border-r border-slate-200/90 shrink-0 overflow-hidden lg:overflow-visible">
 
-        <!-- Protruding Toggle Button on Right Edge (Matching Screenshot) -->
+        <!-- Protruding Toggle Button on Right Edge (Desktop Only) -->
         <button @click.stop="toggleSidebar()" 
                 type="button"
                 class="hidden lg:flex absolute -right-3.5 top-[3.25rem] w-7 h-7 bg-white hover:bg-slate-50 border border-slate-200/90 rounded-full shadow-md shadow-slate-300/40 items-center justify-center text-slate-600 hover:text-slate-900 hover:scale-110 active:scale-95 transition-all z-50 cursor-pointer"
@@ -1067,7 +1071,7 @@
     <div class="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
         
         <!-- MODERN TOPBAR (Full Width with Red Brand Accent) -->
-        <header class="h-16 sm:h-20 lg:h-24 shrink-0 bg-white border-b border-slate-200 sticky top-0 z-30 px-3.5 sm:px-4 md:px-5 lg:px-8 xl:px-10 flex items-center transition-all duration-200">
+        <header class="h-16 sm:h-20 lg:h-24 shrink-0 bg-white border-b border-slate-200 sticky top-0 z-30 px-3.5 sm:px-4 md:px-5 lg:px-8 xl:px-10 flex items-center transition-all duration-200 w-full max-w-full overflow-hidden">
             <div class="w-full flex items-center justify-between gap-2 sm:gap-3 md:gap-4">
                 
                 <!-- Left Title & Mobile Menu -->

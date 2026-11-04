@@ -338,10 +338,10 @@
         closeDetails() {
             this.selectedEmployee = null;
         }
-    }" class="space-y-4">
+    }" class="space-y-4 w-full max-w-full min-w-0 overflow-hidden">
 
         <!-- 6. TOP SUMMARY CARDS (ORGANIZATION-LEVEL BASELINE METRICS) -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 w-full max-w-full min-w-0">
             
             <!-- Card 1: Total Employees -->
             <div class="bg-white px-3.5 py-3 pt-4 sm:px-4 sm:py-3.5 sm:pt-5 rounded-2xl border border-slate-200/90 shadow-2xs hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300 relative overflow-hidden group flex flex-col justify-between min-h-[105px]">
@@ -411,7 +411,7 @@
         </div>
 
         <!-- 7. SEARCH & FILTERS TOOLBAR -->
-        <div class="no-print p-3 sm:p-4 md:p-5 rounded-2xl sm:rounded-3xl bg-white border border-slate-200/90 shadow-2xs flex flex-col xl:flex-row xl:items-center justify-between gap-3 sm:gap-4">
+        <div class="no-print p-3 sm:p-4 md:p-5 rounded-2xl sm:rounded-3xl bg-white border border-slate-200/90 shadow-2xs flex flex-col xl:flex-row xl:items-center justify-between gap-3 sm:gap-4 w-full max-w-full min-w-0 overflow-hidden">
             
             <!-- Left: View Mode Toggle & Status Filters -->
             <div class="flex flex-col md:flex-row md:items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
@@ -546,7 +546,7 @@
         </div>
 
         <!-- 2. ONE MAIN SUMMARY SHEET: TABLE VIEW (MAIN FOCUS OF PAGE) -->
-        <div x-show="viewMode === 'table'" class="bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden">
+        <div x-show="viewMode === 'table'" class="bg-white rounded-2xl sm:rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden w-full max-w-full min-w-0">
             
             <!-- Table Usability Notification & Freeze Panes Bar -->
             <div class="px-6 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between text-xs text-slate-500 font-semibold gap-2">
@@ -560,7 +560,7 @@
             </div>
 
             <!-- Spreadsheet Scroll Container with Sticky Header & First Column -->
-            <div class="overflow-x-auto max-h-[750px] relative isolate">
+            <div class="w-full max-w-full overflow-x-auto max-h-[750px] relative isolate" style="scrollbar-width: thin;">
                 <table class="w-full text-left text-xs border-collapse">
                     
                     <!-- STICKY TABLE HEADER (SECTION 4 & SECTION 5) -->
@@ -1203,7 +1203,7 @@
                                         <span class="text-[11px] text-slate-400 font-semibold">Saturdays &amp; Sundays are Off Days</span>
                                     </div>
 
-                                    <div class="overflow-x-auto max-h-[440px] relative isolate">
+                                    <div class="w-full max-w-full overflow-x-auto max-h-[440px] relative isolate" style="scrollbar-width: thin;">
                                         <table class="w-full text-left text-xs border-collapse">
                                             <thead class="bg-slate-100 text-slate-600 font-extrabold uppercase tracking-wider sticky top-0 z-10 border-b border-slate-200">
                                                 <tr>
@@ -1448,7 +1448,7 @@
                          </template>
 
                          <template x-if="filteredLateRecords().length > 0">
-                             <div class="overflow-x-auto rounded-2xl border border-slate-200">
+                             <div class="w-full max-w-full overflow-x-auto rounded-2xl border border-slate-200" style="scrollbar-width: thin;">
                                  <table class="w-full text-left text-xs">
                                      <thead class="bg-slate-50 text-slate-600 font-bold uppercase text-[10px] tracking-wider border-b border-slate-200">
                                          <tr>

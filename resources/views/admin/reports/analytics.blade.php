@@ -129,15 +129,15 @@
 
             <!-- Quick Month Step Navigators -->
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 pt-3 border-t border-slate-100 text-xs min-w-0">
-                <div class="flex flex-wrap items-center gap-2 min-w-0">
-                    <span class="text-slate-400 font-semibold text-[11px] sm:text-xs shrink-0">Quick Month:</span>
-                    <div class="inline-flex items-center gap-1.5 min-w-0 flex-wrap">
+                <div class="flex flex-col xs:flex-row xs:items-center gap-2 min-w-0 w-full sm:w-auto">
+                    <span class="text-slate-400 font-bold text-[11px] sm:text-xs shrink-0">Quick Month:</span>
+                    <div class="grid grid-cols-2 xs:flex items-center gap-1.5 min-w-0 w-full xs:w-auto">
                         <a href="{{ route('admin.reports.analytics', ['employee_id' => $selectedEmployee?->id, 'month' => $analytics['prev_month'] ?? '']) }}" 
-                           class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[11px] sm:text-xs transition-colors shrink-0">
+                           class="inline-flex items-center justify-center gap-1 px-3 py-2 xs:py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[11px] sm:text-xs transition-colors whitespace-nowrap min-h-[36px] xs:min-h-0 text-center">
                             &larr; Prev Month
                         </a>
                         <a href="{{ route('admin.reports.analytics', ['employee_id' => $selectedEmployee?->id, 'month' => $analytics['next_month'] ?? '']) }}" 
-                           class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[11px] sm:text-xs transition-colors shrink-0">
+                           class="inline-flex items-center justify-center gap-1 px-3 py-2 xs:py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[11px] sm:text-xs transition-colors whitespace-nowrap min-h-[36px] xs:min-h-0 text-center">
                             Next Month &rarr;
                         </a>
                     </div>
@@ -388,7 +388,7 @@
                     </div>
 
                     <!-- Side Chart Summary Mini Pills -->
-                    <div class="space-y-2 sm:space-y-2.5 w-full max-w-xs xl:w-auto xl:min-w-[190px] text-xs font-semibold min-w-0">
+                    <div class="space-y-2 sm:space-y-2.5 w-full max-w-xs mx-auto xl:mx-0 xl:w-auto xl:min-w-[190px] text-xs font-semibold min-w-0">
                         <div class="flex items-center justify-between gap-3 sm:gap-4 p-2 sm:p-2.5 rounded-xl bg-slate-50 border border-slate-100">
                             <div class="flex items-center gap-2 min-w-0">
                                 <span class="w-3 h-3 rounded-md bg-slate-900 shrink-0"></span>
@@ -426,58 +426,61 @@
 
                 <!-- SECTION 8 BREAKDOWN TABLE (EXACT SECTION 8 TABLE LAYOUT) -->
                 <div class="w-full max-w-full overflow-x-auto rounded-xl sm:rounded-2xl border border-slate-200" style="scrollbar-width: thin;">
-                    <table class="w-full text-left text-xs border-collapse min-w-[340px] sm:min-w-full">
-                        <thead class="bg-slate-50 text-slate-700 font-black uppercase tracking-wider border-b border-slate-200 text-[11px] sm:text-xs">
+                    <table class="w-full text-left text-xs border-collapse">
+                        <thead class="bg-slate-50 text-slate-700 font-black uppercase tracking-wider border-b border-slate-200 text-[10px] sm:text-xs">
                             <tr>
-                                <th class="px-2.5 sm:px-4 py-2.5 sm:py-3 text-left">Category</th>
-                                <th class="px-2 sm:px-4 py-2.5 sm:py-3 text-center">Days</th>
-                                <th class="px-2 sm:px-4 py-2.5 sm:py-3 text-center">Hours</th>
-                                <th class="px-2 sm:px-4 py-2.5 sm:py-3 text-center">Percentage</th>
+                                <th class="px-2 sm:px-4 py-2 sm:py-3 text-left">Category</th>
+                                <th class="px-1.5 sm:px-4 py-2 sm:py-3 text-center">Days</th>
+                                <th class="px-1.5 sm:px-4 py-2 sm:py-3 text-center">Hours</th>
+                                <th class="px-1.5 sm:px-4 py-2 sm:py-3 text-center">
+                                    <span class="hidden xs:inline">Percentage</span>
+                                    <span class="xs:hidden">%</span>
+                                </th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y divide-slate-100 font-medium">
+                        <tbody class="divide-y divide-slate-100 font-medium text-[11px] sm:text-xs">
                             <tr class="hover:bg-slate-50/50 transition-colors">
-                                <td class="px-2.5 sm:px-4 py-2.5 sm:py-3 font-bold text-slate-900 flex items-center gap-1.5 sm:gap-2 min-w-0">
-                                    <span class="w-2.5 h-2.5 rounded-full bg-slate-900 shrink-0"></span>
-                                    <span class="truncate">Regular Office Work</span>
+                                <td class="px-2 sm:px-4 py-2 sm:py-3 font-bold text-slate-900 flex items-center gap-1.5 sm:gap-2 min-w-0">
+                                    <span class="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-slate-900 shrink-0"></span>
+                                    <span class="truncate">Regular Office</span>
                                 </td>
-                                <td class="px-2 sm:px-4 py-2.5 sm:py-3 text-center font-bold text-slate-700 tabular-nums">{{ $analytics['regular_office']['days'] }}</td>
-                                <td class="px-2 sm:px-4 py-2.5 sm:py-3 text-center font-bold text-slate-900 tabular-nums">{{ number_format($analytics['regular_office']['hours'], 1) }}h</td>
-                                <td class="px-2 sm:px-4 py-2.5 sm:py-3 text-center font-extrabold text-slate-900 tabular-nums">
-                                    <span class="px-1.5 sm:px-2 py-0.5 rounded-md bg-slate-100">{{ $analytics['regular_office']['percentage'] }}%</span>
+                                <td class="px-1.5 sm:px-4 py-2 sm:py-3 text-center font-bold text-slate-700 tabular-nums">{{ $analytics['regular_office']['days'] }}</td>
+                                <td class="px-1.5 sm:px-4 py-2 sm:py-3 text-center font-bold text-slate-900 tabular-nums">{{ number_format($analytics['regular_office']['hours'], 1) }}h</td>
+                                <td class="px-1.5 sm:px-4 py-2 sm:py-3 text-center font-extrabold text-slate-900 tabular-nums">
+                                    <span class="px-1.5 sm:px-2 py-0.5 rounded-md bg-slate-100 text-[10px] sm:text-xs">{{ $analytics['regular_office']['percentage'] }}%</span>
                                 </td>
                             </tr>
                             <tr class="hover:bg-purple-50/30 transition-colors">
-                                <td class="px-2.5 sm:px-4 py-2.5 sm:py-3 font-bold text-purple-950 flex items-center gap-1.5 sm:gap-2 min-w-0">
-                                    <span class="w-2.5 h-2.5 rounded-full bg-purple-600 shrink-0"></span>
+                                <td class="px-2 sm:px-4 py-2 sm:py-3 font-bold text-purple-950 flex items-center gap-1.5 sm:gap-2 min-w-0">
+                                    <span class="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-purple-600 shrink-0"></span>
                                     <span class="truncate">Overtime</span>
                                 </td>
-                                <td class="px-2 sm:px-4 py-2.5 sm:py-3 text-center font-bold text-purple-800 tabular-nums">{{ $analytics['overtime']['days'] }}</td>
-                                <td class="px-2 sm:px-4 py-2.5 sm:py-3 text-center font-bold text-purple-900 tabular-nums">{{ number_format($analytics['overtime']['hours'], 1) }}h</td>
-                                <td class="px-2 sm:px-4 py-2.5 sm:py-3 text-center font-extrabold text-purple-900 tabular-nums">
-                                    <span class="px-1.5 sm:px-2 py-0.5 rounded-md bg-purple-100 text-purple-900">{{ $analytics['overtime']['percentage'] }}%</span>
+                                <td class="px-1.5 sm:px-4 py-2 sm:py-3 text-center font-bold text-purple-800 tabular-nums">{{ $analytics['overtime']['days'] }}</td>
+                                <td class="px-1.5 sm:px-4 py-2 sm:py-3 text-center font-bold text-purple-900 tabular-nums">{{ number_format($analytics['overtime']['hours'], 1) }}h</td>
+                                <td class="px-1.5 sm:px-4 py-2 sm:py-3 text-center font-extrabold text-purple-900 tabular-nums">
+                                    <span class="px-1.5 sm:px-2 py-0.5 rounded-md bg-purple-100 text-purple-900 text-[10px] sm:text-xs">{{ $analytics['overtime']['percentage'] }}%</span>
                                 </td>
                             </tr>
                             <tr class="hover:bg-sky-50/30 transition-colors">
-                                <td class="px-2.5 sm:px-4 py-2.5 sm:py-3 font-bold text-sky-950 flex items-center gap-1.5 sm:gap-2 min-w-0">
-                                    <span class="w-2.5 h-2.5 rounded-full bg-sky-600 shrink-0"></span>
+                                <td class="px-2 sm:px-4 py-2 sm:py-3 font-bold text-sky-950 flex items-center gap-1.5 sm:gap-2 min-w-0">
+                                    <span class="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-sky-600 shrink-0"></span>
                                     <span class="truncate">Remote Work</span>
                                 </td>
-                                <td class="px-2 sm:px-4 py-2.5 sm:py-3 text-center font-bold text-sky-800 tabular-nums">{{ $analytics['remote_work']['days'] }}</td>
-                                <td class="px-2 sm:px-4 py-2.5 sm:py-3 text-center font-bold text-sky-900 tabular-nums">{{ number_format($analytics['remote_work']['hours'], 1) }}h</td>
-                                <td class="px-2 sm:px-4 py-2.5 sm:py-3 text-center font-extrabold text-sky-900 tabular-nums">
-                                    <span class="px-1.5 sm:px-2 py-0.5 rounded-md bg-sky-100 text-sky-900">{{ $analytics['remote_work']['percentage'] }}%</span>
+                                <td class="px-1.5 sm:px-4 py-2 sm:py-3 text-center font-bold text-sky-800 tabular-nums">{{ $analytics['remote_work']['days'] }}</td>
+                                <td class="px-1.5 sm:px-4 py-2 sm:py-3 text-center font-bold text-sky-900 tabular-nums">{{ number_format($analytics['remote_work']['hours'], 1) }}h</td>
+                                <td class="px-1.5 sm:px-4 py-2 sm:py-3 text-center font-extrabold text-sky-900 tabular-nums">
+                                    <span class="px-1.5 sm:px-2 py-0.5 rounded-md bg-sky-100 text-sky-900 text-[10px] sm:text-xs">{{ $analytics['remote_work']['percentage'] }}%</span>
                                 </td>
                             </tr>
                             <tr class="hover:bg-blue-50/30 transition-colors">
-                                <td class="px-2.5 sm:px-4 py-2.5 sm:py-3 font-bold text-blue-950 flex items-center gap-1.5 sm:gap-2 min-w-0">
-                                    <span class="w-2.5 h-2.5 rounded-full bg-blue-600 shrink-0"></span>
+                                <td class="px-2 sm:px-4 py-2 sm:py-3 font-bold text-blue-950 flex items-center gap-1.5 sm:gap-2 min-w-0">
+                                    <span class="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-blue-600 shrink-0"></span>
                                     <span class="truncate">Leave</span>
                                 </td>
-                                <td class="px-2 sm:px-4 py-2.5 sm:py-3 text-center font-bold text-blue-800 tabular-nums">{{ $analytics['leave']['days'] }}</td>
-                                <td class="px-2 sm:px-4 py-2.5 sm:py-3 text-center text-slate-400 tabular-nums">&mdash;</td>
-                                <td class="px-2 sm:px-4 py-2.5 sm:py-3 text-center font-extrabold text-blue-900 tabular-nums">
-                                    <span class="px-1.5 sm:px-2 py-0.5 rounded-md bg-blue-100 text-blue-900">{{ $analytics['leave']['percentage'] }}%</span>
+                                <td class="px-1.5 sm:px-4 py-2 sm:py-3 text-center font-bold text-blue-800 tabular-nums">{{ $analytics['leave']['days'] }}</td>
+                                <td class="px-1.5 sm:px-4 py-2 sm:py-3 text-center text-slate-400 tabular-nums">&mdash;</td>
+                                <td class="px-1.5 sm:px-4 py-2 sm:py-3 text-center font-extrabold text-blue-900 tabular-nums">
+                                    <span class="px-1.5 sm:px-2 py-0.5 rounded-md bg-blue-100 text-blue-900 text-[10px] sm:text-xs">{{ $analytics['leave']['percentage'] }}%</span>
                                 </td>
                             </tr>
                         </tbody>
