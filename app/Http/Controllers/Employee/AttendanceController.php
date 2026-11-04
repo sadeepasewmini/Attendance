@@ -28,8 +28,22 @@ class AttendanceController extends Controller
                 ->whereMonth('attendance_date', $date->month);
         }
 
+        if ($request->filled('date')) {
+            $query->whereDate('attendance_date', $request->date);
+        }
+
         if ($request->filled('status')) {
             $query->where('status', $request->status);
+        }
+
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function ($q) use ($search) {
+                $q->whereHas('shift', function ($sq) use ($search) {
+                    $sq->where('name', 'like', "%{$search}%");
+                })->orWhere('late_reason', 'like', "%{$search}%")
+                    ->orWhere('late_reason_notes', 'like', "%{$search}%");
+            });
         }
 
         $attendances = $query->paginate(15)->withQueryString();
