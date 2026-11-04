@@ -744,24 +744,24 @@
         </div>
 
         <!-- Workflow Visual Banner (Responsive step flow on all screen sizes) -->
-        <div class="p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl bg-slate-50 border border-slate-200/70 flex flex-col xl:flex-row xl:items-center justify-between gap-2 sm:gap-3 text-xs w-full max-w-full">
-            <div class="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2.5 min-w-0">
+        <div class="p-3 sm:p-4 rounded-xl sm:rounded-2xl bg-slate-50 border border-slate-200/70 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 sm:gap-3 text-xs w-full max-w-full">
+            <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 min-w-0">
                 <span class="font-bold text-slate-900 shrink-0 text-xs mr-0.5">Approval Lifecycle:</span>
-                <div class="flex items-center gap-1 sm:gap-1.5 min-w-0 flex-nowrap overflow-x-auto" style="scrollbar-width: none;">
-                    <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 font-bold text-[10px] sm:text-[11px] shrink-0 whitespace-nowrap">
-                        1. Pending
-                    </span>
-                    <span class="text-slate-400 text-xs shrink-0">&rarr;</span>
-                    <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-blue-100 text-blue-800 font-bold text-[10px] sm:text-[11px] shrink-0 whitespace-nowrap">
-                        <span class="xs:hidden">2. Review</span>
-                        <span class="hidden xs:inline">2. Admin Review</span>
-                    </span>
-                    <span class="text-slate-400 text-xs shrink-0">&rarr;</span>
-                    <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 font-bold text-[10px] sm:text-[11px] shrink-0 whitespace-nowrap">
-                        <span class="hidden md:inline">3. Approved Extra Work / OT</span>
-                        <span class="md:hidden">3. Approved</span>
-                    </span>
-                </div>
+                
+                <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 font-bold text-[10px] sm:text-[11px] shrink-0 whitespace-nowrap">
+                    1. Pending
+                </span>
+                <span class="text-slate-400 text-xs shrink-0">&rarr;</span>
+
+                <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-blue-100 text-blue-800 font-bold text-[10px] sm:text-[11px] shrink-0 whitespace-nowrap">
+                    2. Admin Review
+                </span>
+                <span class="text-slate-400 text-xs shrink-0">&rarr;</span>
+
+                <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 font-bold text-[10px] sm:text-[11px] shrink-0 whitespace-nowrap">
+                    <span class="sm:hidden">3. Approved</span>
+                    <span class="hidden sm:inline">3. Approved Extra Work / OT</span>
+                </span>
             </div>
             <div class="text-[10px] sm:text-[11px] text-slate-400 italic shrink-0">
                 Prevents automatic unauthorized hours accumulation

@@ -281,8 +281,8 @@
 
     </div>
 
-    <!-- PERSONAL MONTHLY METRIC CARDS (8 SEPARATE WORK PILLARS - 2 cols on mobile, 4 on tablet/laptop, 8 on ultra-wide) -->
-    <div class="grid grid-cols-2 sm:grid-cols-4 2xl:grid-cols-8 gap-2.5 sm:gap-3.5 w-full max-w-full">
+    <!-- PERSONAL MONTHLY METRIC CARDS (8 SEPARATE WORK PILLARS - 2 cols on mobile, 4 on tablet/laptop, 8 on desktop) -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-8 gap-2.5 sm:gap-3.5 w-full max-w-full">
         
         <!-- 1. DAYS WORKED -->
         <div class="bg-white p-3 sm:p-4 rounded-2xl sm:rounded-3xl border-2 border-emerald-300 shadow-sm flex flex-col justify-between hover:border-emerald-500 hover:shadow-md transition-all min-w-0">
