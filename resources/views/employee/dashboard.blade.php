@@ -154,21 +154,21 @@
                     <p class="text-xs text-slate-500 mt-1 leading-relaxed break-words">{{ $employee->shift->description }}</p>
 
                     <div class="mt-3.5 sm:mt-4 p-3 sm:p-4 rounded-xl sm:rounded-2xl bg-slate-50 border border-slate-100 space-y-2 sm:space-y-2.5 text-xs">
-                        <div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-1 sm:gap-2 min-w-0">
-                            <span class="text-slate-500 font-semibold truncate">Scheduled Hours:</span>
-                            <span class="font-bold text-slate-800 tabular-nums shrink-0 whitespace-nowrap">{{ $employee->shift->formatted_start_time }} &rarr; {{ $employee->shift->formatted_end_time }}</span>
+                        <div class="flex flex-col xs:flex-row xs:items-center justify-between gap-0.5 xs:gap-2 min-w-0">
+                            <span class="text-slate-500 font-medium whitespace-nowrap text-[11px] sm:text-xs">Scheduled Hours:</span>
+                            <span class="font-bold text-slate-800 tabular-nums text-xs whitespace-nowrap">{{ $employee->shift->formatted_start_time }} &rarr; {{ $employee->shift->formatted_end_time }}</span>
                         </div>
-                        <div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-1 sm:gap-2 min-w-0">
-                            <span class="text-slate-500 font-semibold truncate">Working Days:</span>
-                            <span class="font-semibold text-slate-700 shrink-0 whitespace-nowrap">Mon &ndash; Fri (Sat &amp; Sun Off)</span>
-                        </div>
-                        <div class="flex items-center justify-between gap-2 min-w-0">
-                            <span class="text-slate-500 font-semibold truncate">Grace Period:</span>
-                            <span class="font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded tabular-nums shrink-0">{{ $employee->shift->grace_period }} mins</span>
+                        <div class="flex flex-col xs:flex-row xs:items-center justify-between gap-0.5 xs:gap-2 min-w-0">
+                            <span class="text-slate-500 font-medium whitespace-nowrap text-[11px] sm:text-xs">Working Days:</span>
+                            <span class="font-semibold text-slate-700 text-xs whitespace-nowrap">Mon &ndash; Fri <span class="text-slate-400 font-normal">(Sat &amp; Sun Off)</span></span>
                         </div>
                         <div class="flex items-center justify-between gap-2 min-w-0">
-                            <span class="text-slate-500 font-semibold truncate">Break Allowance:</span>
-                            <span class="font-bold text-slate-700 tabular-nums shrink-0">{{ $employee->shift->break_duration }} mins</span>
+                            <span class="text-slate-500 font-medium whitespace-nowrap text-[11px] sm:text-xs">Grace Period:</span>
+                            <span class="font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded tabular-nums shrink-0 text-xs">{{ $employee->shift->grace_period }} mins</span>
+                        </div>
+                        <div class="flex items-center justify-between gap-2 min-w-0">
+                            <span class="text-slate-500 font-medium whitespace-nowrap text-[11px] sm:text-xs">Break Allowance:</span>
+                            <span class="font-bold text-slate-700 tabular-nums shrink-0 text-xs">{{ $employee->shift->break_duration }} mins</span>
                         </div>
                     </div>
                 @else
@@ -234,7 +234,7 @@
                 </div>
             </div>
 
-            <div class="flex flex-wrap items-center justify-between gap-2 pt-3.5 sm:pt-4 mt-3 border-t border-slate-100 text-xs min-w-0">
+            <div class="flex items-center justify-between gap-2 pt-3.5 sm:pt-4 mt-3 border-t border-slate-100 text-xs min-w-0">
                 <a href="{{ route('employee.leave.index') }}" class="font-bold text-emerald-600 hover:text-emerald-800 min-h-[36px] inline-flex items-center whitespace-nowrap">Leave History &rarr;</a>
                 <a href="{{ route('employee.overtime.index') }}" class="font-bold text-purple-600 hover:text-purple-800 min-h-[36px] inline-flex items-center whitespace-nowrap">Overtime History &rarr;</a>
             </div>
@@ -415,7 +415,7 @@
                 <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 mb-1.5 min-w-0">
                     <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-black uppercase tracking-wider bg-red-50 text-[#E4262A] border border-red-200 shrink-0">
                         <span class="w-1.5 h-1.5 rounded-full bg-[#E4262A] animate-pulse"></span>
-                        <span>Monthly Work Summary</span>
+                        <span>My Monthly Work Summary</span>
                     </span>
                     <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] sm:text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200 shrink-0">
                         <span>Active: <strong class="text-slate-900 font-bold">{{ $employeeMonthlySummary['label'] }}</strong></span>
@@ -428,7 +428,8 @@
                 </div>
 
                 <h3 class="text-base sm:text-lg lg:text-xl font-black text-slate-900 tracking-tight font-display min-w-0">
-                    <span class="break-words">Monthly Work &amp; Hours Summary &bull; {{ $employeeMonthlySummary['label'] }}</span>
+                    <span class="sm:hidden">Monthly Work &amp; Hours Summary</span>
+                    <span class="hidden sm:inline">Monthly Work &amp; Hours Summary &bull; {{ $employeeMonthlySummary['label'] }}</span>
                 </h3>
                 <p class="text-xs text-slate-500 mt-0.5 max-w-2xl break-words">
                     Your personal days worked, standard office hours, and separate remote &amp; extra work records for {{ $employeeMonthlySummary['label'] }}.
@@ -743,24 +744,24 @@
         </div>
 
         <!-- Workflow Visual Banner (Responsive step flow on all screen sizes) -->
-        <div class="p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl bg-slate-50 border border-slate-200/70 flex flex-col xl:flex-row xl:items-center justify-between gap-2 sm:gap-3 text-xs w-full max-w-full">
-            <div class="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2.5 text-slate-600 font-medium min-w-0">
-                <span class="font-bold text-slate-900 shrink-0 text-xs">Approval Lifecycle:</span>
-                <div class="inline-flex items-center gap-1 sm:gap-1.5 text-slate-600 font-medium min-w-0 py-0.5">
-                    <span class="inline-flex items-center px-1.5 sm:px-2.5 py-0.5 rounded-md bg-amber-100 text-amber-800 font-bold text-[10px] sm:text-[11px] shrink-0 whitespace-nowrap">
-                        1. Pending
-                    </span>
-                    <span class="text-slate-400 shrink-0 text-xs">&rarr;</span>
-                    <span class="inline-flex items-center px-1.5 sm:px-2.5 py-0.5 rounded-md bg-blue-100 text-blue-800 font-bold text-[10px] sm:text-[11px] shrink-0 whitespace-nowrap">
-                        <span class="sm:hidden">2. Review</span>
-                        <span class="hidden sm:inline">2. Admin Review</span>
-                    </span>
-                    <span class="text-slate-400 shrink-0 text-xs">&rarr;</span>
-                    <span class="inline-flex items-center px-1.5 sm:px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 font-bold text-[10px] sm:text-[11px] shrink-0 whitespace-nowrap">
-                        <span class="hidden sm:inline">3. Approved Extra Work / OT</span>
-                        <span class="sm:hidden">3. Approved</span>
-                    </span>
-                </div>
+        <div class="p-3 sm:p-4 rounded-xl sm:rounded-2xl bg-slate-50 border border-slate-200/70 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 sm:gap-3 text-xs w-full max-w-full">
+            <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 min-w-0">
+                <span class="font-bold text-slate-900 shrink-0 text-xs mr-0.5">Approval Lifecycle:</span>
+                
+                <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 font-bold text-[10px] sm:text-[11px] shrink-0 whitespace-nowrap">
+                    1. Pending
+                </span>
+                <span class="text-slate-400 text-xs shrink-0">&rarr;</span>
+
+                <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-blue-100 text-blue-800 font-bold text-[10px] sm:text-[11px] shrink-0 whitespace-nowrap">
+                    2. Admin Review
+                </span>
+                <span class="text-slate-400 text-xs shrink-0">&rarr;</span>
+
+                <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 font-bold text-[10px] sm:text-[11px] shrink-0 whitespace-nowrap">
+                    <span class="sm:hidden">3. Approved</span>
+                    <span class="hidden sm:inline">3. Approved Extra Work / OT</span>
+                </span>
             </div>
             <div class="text-[10px] sm:text-[11px] text-slate-400 italic shrink-0">
                 Prevents automatic unauthorized hours accumulation
