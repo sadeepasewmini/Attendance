@@ -141,9 +141,13 @@
         .print-only {
             display: none;
         }
+        html, body {
+            overflow-x: hidden;
+            max-width: 100vw;
+        }
     </style>
 </head>
-<body class="h-full antialiased text-slate-800 bg-[#F8FAFC] flex selection:bg-[#E4262A] selection:text-white" 
+<body class="h-full antialiased text-slate-800 bg-[#F8FAFC] flex selection:bg-[#E4262A] selection:text-white overflow-x-hidden max-w-full" 
       x-data="{ 
           sidebarOpen: false, 
           sidebarCollapsed: localStorage.getItem('sidebar_collapsed') === 'true',
@@ -172,9 +176,9 @@
     <aside :class="[
         sidebarOpen ? 'translate-x-0' : '-translate-x-full',
         sidebarCollapsed ? 'w-72 lg:w-20' : 'w-72'
-    ]" class="fixed inset-y-0 left-0 z-40 bg-white text-slate-700 transition-all duration-300 ease-in-out lg:translate-x-0 lg:relative flex flex-col shadow-sm border-r border-slate-200/90 shrink-0 lg:overflow-visible">
+    ]" class="fixed inset-y-0 left-0 z-40 bg-white text-slate-700 transition-all duration-300 ease-in-out lg:translate-x-0 lg:relative flex flex-col shadow-sm border-r border-slate-200/90 shrink-0 overflow-hidden lg:overflow-visible">
 
-        <!-- Protruding Toggle Button on Right Edge (Matching Screenshot) -->
+        <!-- Protruding Toggle Button on Right Edge (Desktop Only) -->
         <button @click.stop="toggleSidebar()" 
                 type="button"
                 class="hidden lg:flex absolute -right-3.5 top-[3.25rem] w-7 h-7 bg-white hover:bg-slate-50 border border-slate-200/90 rounded-full shadow-md shadow-slate-300/40 items-center justify-center text-slate-600 hover:text-slate-900 hover:scale-110 active:scale-95 transition-all z-50 cursor-pointer"
@@ -1067,22 +1071,22 @@
     <div class="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
         
         <!-- MODERN TOPBAR (Full Width with Red Brand Accent) -->
-        <header class="h-16 sm:h-20 lg:h-24 shrink-0 bg-white border-b border-slate-200 sticky top-0 z-30 px-3.5 sm:px-4 md:px-5 lg:px-8 xl:px-10 flex items-center transition-all duration-200">
+        <header class="h-16 sm:h-20 lg:h-24 shrink-0 bg-white border-b border-slate-200 sticky top-0 z-30 px-3.5 sm:px-4 md:px-5 lg:px-8 xl:px-10 flex items-center transition-all duration-200 w-full max-w-full overflow-hidden">
             <div class="w-full flex items-center justify-between gap-2 sm:gap-3 md:gap-4">
                 
                 <!-- Left Title & Mobile Menu -->
                 <div class="flex items-center gap-1.5 sm:gap-2.5 md:gap-3 min-w-0 flex-1">
-                    <button @click="sidebarOpen = true" class="lg:hidden p-1.5 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-xl transition-colors shrink-0" title="Open Navigation Menu" aria-label="Open Navigation Menu">
+                    <button @click="sidebarOpen = true" class="lg:hidden p-1.5 sm:p-2 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-xl transition-colors shrink-0" title="Open Navigation Menu" aria-label="Open Navigation Menu">
                         <x-icon name="menu" class="w-5 h-5 sm:w-6 sm:h-6" />
                     </button>
                     <a href="{{ auth()->check() ? route(auth()->user()->role . '.dashboard') : '#' }}" class="lg:hidden flex items-center shrink-0">
                         <img src="{{ asset('images/inscript-mark.png') }}" alt="INSCRIPT" class="h-6 sm:h-6.5 w-auto object-contain block sm:hidden">
                         <img src="{{ asset('images/inscript-logo-official.png') }}" alt="INSCRIPT" class="h-5.5 sm:h-6 md:h-6.5 lg:h-7 w-auto object-contain hidden sm:block">
                     </a>
-                    <div class="hidden sm:flex items-center gap-1.5 sm:gap-2.5 md:gap-3 min-w-0">
-                        <span class="w-1 h-5 md:h-6 lg:h-8 rounded-full bg-[#E4262A] shadow-xs shrink-0 inline-block"></span>
+                    <div class="flex items-center gap-1.5 sm:gap-2.5 md:gap-3 min-w-0">
+                        <span class="w-1 h-5 md:h-6 lg:h-8 rounded-full bg-[#E4262A] shadow-xs shrink-0 hidden sm:inline-block"></span>
                         <div class="min-w-0">
-                            <h1 class="text-[13px] md:text-[15px] lg:text-[20px] xl:text-2xl font-black text-slate-900 tracking-tight leading-tight flex items-center gap-1.5 sm:gap-2 font-display">
+                            <h1 class="text-[13px] sm:text-base md:text-[18px] lg:text-[20px] xl:text-2xl font-black text-slate-900 tracking-tight leading-tight flex items-center gap-1.5 sm:gap-2 font-display">
                                 <span class="truncate">{{ $header ?? 'Dashboard' }}</span>
                             </h1>
                             <p class="text-xs sm:text-sm text-slate-500 hidden xl:flex items-center gap-2 mt-0.5 min-w-0">
@@ -1095,7 +1099,7 @@
                 </div>
 
                 <!-- Topbar Right Actions -->
-                <div class="flex items-center gap-1 sm:gap-2.5 md:gap-3 lg:gap-4 shrink-0">
+                <div class="flex items-center gap-1.5 sm:gap-2.5 md:gap-3 lg:gap-4 shrink-0">
                     
                     <!-- Live Clock Pill -->
                     <div class="hidden xl:flex items-center gap-2 px-3.5 py-1.5 rounded-2xl bg-slate-50 hover:bg-white border border-slate-200 text-xs text-slate-700 font-mono shadow-2xs transition-colors">
