@@ -281,81 +281,81 @@
 
     </div>
 
-    <!-- PERSONAL MONTHLY METRIC CARDS (8 SEPARATE WORK PILLARS - 2 cols on mobile, 4 on tablet/laptop, 8 on desktop) -->
-    <div class="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-8 gap-2.5 sm:gap-3.5 w-full max-w-full">
+    <!-- PERSONAL MONTHLY METRIC CARDS (8 SEPARATE WORK PILLARS - 2 cols on mobile, 4 on tablet/laptop, 8 on ultra-wide) -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 2xl:grid-cols-8 gap-2.5 sm:gap-3 md:gap-3.5 w-full max-w-full">
         
         <!-- 1. DAYS WORKED -->
         <div class="bg-white p-3 sm:p-4 rounded-2xl sm:rounded-3xl border-2 border-emerald-300 shadow-sm flex flex-col justify-between hover:border-emerald-500 hover:shadow-md transition-all min-w-0">
             <div class="flex items-center justify-between text-emerald-600 gap-1 min-w-0">
-                <span class="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-emerald-800 truncate">Worked Days</span>
+                <span class="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wide leading-tight text-emerald-800 line-clamp-1">Worked Days</span>
                 <span class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center text-xs sm:text-sm font-bold shrink-0">📅</span>
             </div>
             <div class="mt-2.5 sm:mt-3 min-w-0">
-                <span class="text-xl sm:text-2xl font-black font-mono text-emerald-700 block truncate">{{ $daysWorked }}</span>
-                <span class="block text-[10px] sm:text-[11px] text-emerald-600/90 font-bold mt-0.5 truncate">Shifts Done</span>
+                <span class="text-xl sm:text-2xl font-black font-mono text-emerald-700 block whitespace-nowrap">{{ $daysWorked }}</span>
+                <span class="block text-[10px] sm:text-[11px] text-emerald-600/90 font-bold mt-0.5 whitespace-nowrap">Shifts Done</span>
             </div>
         </div>
 
         <!-- 2. REGULAR OFFICE HOURS -->
         <div class="bg-white p-3 sm:p-4 rounded-2xl sm:rounded-3xl border-2 border-slate-300 shadow-sm flex flex-col justify-between hover:border-slate-500 hover:shadow-md transition-all min-w-0">
             <div class="flex items-center justify-between text-slate-700 gap-1 min-w-0">
-                <span class="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-slate-800 truncate">Regular Office</span>
+                <span class="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wide leading-tight text-slate-800 line-clamp-1">Regular Office</span>
                 <span class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center text-xs sm:text-sm font-bold shrink-0">🏢</span>
             </div>
             <div class="mt-2.5 sm:mt-3 min-w-0">
-                <span class="text-xl sm:text-2xl font-black font-mono text-slate-900 block truncate">{{ number_format($regularOfficeHours, 1) }}h</span>
-                <span class="block text-[10px] sm:text-[11px] text-slate-500 font-semibold mt-0.5 truncate">9AM &ndash; 5PM</span>
+                <span class="text-xl sm:text-2xl font-black font-mono text-slate-900 block whitespace-nowrap">{{ number_format($regularOfficeHours, 1) }}h</span>
+                <span class="block text-[10px] sm:text-[11px] text-slate-500 font-semibold mt-0.5 whitespace-nowrap">9AM &ndash; 5PM</span>
             </div>
         </div>
 
         <!-- 3. OVERTIME (OT) -->
         <div class="bg-white p-3 sm:p-4 rounded-2xl sm:rounded-3xl border-2 border-purple-300 shadow-sm flex flex-col justify-between hover:border-purple-500 hover:shadow-md transition-all min-w-0">
             <div class="flex items-center justify-between text-purple-600 gap-1 min-w-0">
-                <span class="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-purple-800 truncate">Overtime</span>
+                <span class="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wide leading-tight text-purple-800 line-clamp-1">Overtime</span>
                 <span class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center text-xs sm:text-sm font-bold shrink-0">⚡</span>
             </div>
             <div class="mt-2.5 sm:mt-3 min-w-0">
-                <span class="text-xl sm:text-2xl font-black font-mono text-purple-700 block truncate">+{{ number_format($totalOvertime, 1) }}h</span>
-                <span class="block text-[10px] sm:text-[11px] text-purple-600/80 font-semibold mt-0.5 truncate">5PM &ndash; 7PM</span>
+                <span class="text-xl sm:text-2xl font-black font-mono text-purple-700 block whitespace-nowrap">+{{ number_format($totalOvertime, 1) }}h</span>
+                <span class="block text-[10px] sm:text-[11px] text-purple-600/80 font-semibold mt-0.5 whitespace-nowrap">5PM &ndash; 7PM</span>
             </div>
         </div>
 
         <!-- 4. NIGHT WORK -->
         <div class="bg-white p-3 sm:p-4 rounded-2xl sm:rounded-3xl border-2 border-indigo-300 shadow-sm flex flex-col justify-between hover:border-indigo-500 hover:shadow-md transition-all min-w-0">
             <div class="flex items-center justify-between text-indigo-600 gap-1 min-w-0">
-                <span class="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-indigo-800 truncate">Night Work</span>
+                <span class="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wide leading-tight text-indigo-800 line-clamp-1">Night Work</span>
                 <span class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xs sm:text-sm font-bold shrink-0">🌙</span>
             </div>
             <div class="mt-2.5 sm:mt-3 min-w-0">
-                <span class="text-xl sm:text-2xl font-black font-mono text-indigo-700 block truncate">{{ $totalNightDays ?? 0 }} <span class="text-[11px] font-bold text-indigo-500">{{ ($totalNightDays ?? 0) == 1 ? 'Day' : 'Days' }}</span></span>
-                <span class="block text-[10px] sm:text-[11px] text-indigo-600/80 font-semibold mt-0.5 truncate">7PM+ Office</span>
+                <span class="text-xl sm:text-2xl font-black font-mono text-indigo-700 block whitespace-nowrap">{{ $totalNightDays ?? 0 }} <span class="text-[11px] font-bold text-indigo-500">{{ ($totalNightDays ?? 0) == 1 ? 'Day' : 'Days' }}</span></span>
+                <span class="block text-[10px] sm:text-[11px] text-indigo-600/80 font-semibold mt-0.5 whitespace-nowrap">7PM+ Office</span>
             </div>
         </div>
 
         <!-- 5. REMOTE WORK -->
         <div class="bg-white p-3 sm:p-4 rounded-2xl sm:rounded-3xl border-2 border-sky-300 shadow-sm flex flex-col justify-between hover:border-sky-500 hover:shadow-md transition-all min-w-0">
             <div class="flex items-center justify-between text-sky-600 gap-1 min-w-0">
-                <span class="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-sky-800 truncate">Remote Work</span>
+                <span class="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wide leading-tight text-sky-800 line-clamp-1">Remote Work</span>
                 <span class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-sky-50 text-sky-700 flex items-center justify-center text-xs sm:text-sm font-bold shrink-0">🏠</span>
             </div>
             <div class="mt-2.5 sm:mt-3 min-w-0">
-                <span class="text-xl sm:text-2xl font-black font-mono text-sky-700 block truncate">+{{ number_format($approvedRemoteHours, 1) }}h</span>
-                <span class="block text-[10px] sm:text-[11px] text-sky-600/80 font-semibold mt-0.5 truncate">Home/Remote</span>
+                <span class="text-xl sm:text-2xl font-black font-mono text-sky-700 block whitespace-nowrap">+{{ number_format($approvedRemoteHours, 1) }}h</span>
+                <span class="block text-[10px] sm:text-[11px] text-sky-600/80 font-semibold mt-0.5 whitespace-nowrap">Home/Remote</span>
             </div>
         </div>
 
         <!-- 6. LATE DAYS -->
         <div class="bg-white p-3 sm:p-4 rounded-2xl sm:rounded-3xl border border-amber-200/90 shadow-sm flex flex-col justify-between hover:shadow-md transition-all min-w-0">
             <div class="flex items-center justify-between text-amber-600 gap-1 min-w-0">
-                <span class="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-amber-800 truncate">Late Days</span>
+                <span class="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wide leading-tight text-amber-800 line-clamp-1">Late Days</span>
                 <span class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center text-xs font-bold shrink-0">🟠</span>
             </div>
             <div class="mt-2.5 sm:mt-3 min-w-0">
-                <span class="text-xl sm:text-2xl font-black font-mono text-amber-700 block truncate">{{ $daysLate }}</span>
+                <span class="text-xl sm:text-2xl font-black font-mono text-amber-700 block whitespace-nowrap">{{ $daysLate }}</span>
                 @if($totalLateMinutes > 0)
-                    <span class="block text-[10px] text-amber-600 font-bold mt-0.5 truncate">+{{ $totalLateMinutes }}m late</span>
+                    <span class="block text-[10px] text-amber-600 font-bold mt-0.5 whitespace-nowrap">+{{ $totalLateMinutes }}m late</span>
                 @else
-                    <span class="block text-[10px] text-slate-400 mt-0.5 font-semibold truncate">0m late total</span>
+                    <span class="block text-[10px] text-slate-400 mt-0.5 font-semibold whitespace-nowrap">0m late total</span>
                 @endif
                 @if($daysLate > 0)
                     <button @click="activeTab = 'table'; tableFilter = 'late'" type="button" class="mt-2 text-[10px] font-extrabold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-200/90 px-2 py-0.5 rounded-lg transition-all flex items-center gap-1 w-fit cursor-pointer">
@@ -369,24 +369,24 @@
         <!-- 7. ABSENT & LEAVE -->
         <div class="bg-white p-3 sm:p-4 rounded-2xl sm:rounded-3xl border border-rose-200/90 shadow-sm flex flex-col justify-between hover:shadow-md transition-all min-w-0">
             <div class="flex items-center justify-between text-rose-600 gap-1 min-w-0">
-                <span class="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-rose-800 truncate">Absent/Leave</span>
+                <span class="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wide leading-tight text-rose-800 line-clamp-1">Absent/Leave</span>
                 <span class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center text-xs font-bold shrink-0">🏖️</span>
             </div>
             <div class="mt-2.5 sm:mt-3 min-w-0">
-                <span class="text-xl sm:text-2xl font-black font-mono text-rose-700 block truncate">{{ $daysAbsent }} <span class="text-xs font-bold text-slate-400">/</span> {{ $daysLeave }}</span>
-                <span class="block text-[10px] text-slate-500 font-semibold mt-0.5 truncate">{{ $daysAbsent }} Abs &bull; {{ $daysLeave }} Lve</span>
+                <span class="text-xl sm:text-2xl font-black font-mono text-rose-700 block whitespace-nowrap">{{ $daysAbsent }} <span class="text-xs font-bold text-slate-400">/</span> {{ $daysLeave }}</span>
+                <span class="block text-[10px] text-slate-500 font-semibold mt-0.5 whitespace-nowrap">{{ $daysAbsent }} Abs &bull; {{ $daysLeave }} Lve</span>
             </div>
         </div>
 
         <!-- 8. COMBINED PRODUCTIVE HOURS -->
         <div class="bg-white p-3 sm:p-4 rounded-2xl sm:rounded-3xl border-2 border-brand-300 shadow-sm flex flex-col justify-between hover:border-brand-500 hover:shadow-md transition-all min-w-0">
             <div class="flex items-center justify-between text-brand-600 gap-1 min-w-0">
-                <span class="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-brand-800 truncate">Total Hours</span>
+                <span class="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wide leading-tight text-brand-800 line-clamp-1">Total Hours</span>
                 <span class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-brand-50 text-brand-700 flex items-center justify-center text-xs sm:text-sm font-bold shrink-0">⏱️</span>
             </div>
             <div class="mt-2.5 sm:mt-3 min-w-0">
-                <span class="text-xl sm:text-2xl font-black font-mono text-brand-700 block truncate">{{ number_format($grandTotalHours, 1) }}h</span>
-                <span class="block text-[10px] sm:text-[11px] text-brand-600/90 font-bold mt-0.5 truncate">All Categories</span>
+                <span class="text-xl sm:text-2xl font-black font-mono text-brand-700 block whitespace-nowrap">{{ number_format($grandTotalHours, 1) }}h</span>
+                <span class="block text-[10px] sm:text-[11px] text-brand-600/90 font-bold mt-0.5 whitespace-nowrap">All Categories</span>
             </div>
         </div>
 
