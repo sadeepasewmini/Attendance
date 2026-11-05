@@ -28,30 +28,30 @@
         badge="Personal Workspace • MY TASKS ACROSS PROJECTS"
     >
         <x-slot:actions>
-            <div class="flex items-center gap-1 bg-white/15 backdrop-blur-md p-1 rounded-xl border border-white/25">
+            <div class="flex items-center gap-1 bg-white/15 backdrop-blur-md p-1 rounded-xl border border-white/25 overflow-x-auto scrollbar-none max-w-full">
                 <a href="{{ request()->fullUrlWithQuery(['view' => 'kanban']) }}" 
-                   class="px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1 transition-all {{ $viewMode === 'kanban' ? 'bg-white text-[#E4262A] shadow-xs font-black' : 'text-white/80 hover:text-white hover:bg-white/10' }}">
-                    <x-icon name="kanban" class="w-3 h-3" />
+                   class="px-2.5 py-1.5 sm:py-1 rounded-lg text-xs font-bold flex items-center gap-1 transition-all whitespace-nowrap {{ $viewMode === 'kanban' ? 'bg-white text-[#E4262A] shadow-xs font-black' : 'text-white/80 hover:text-white hover:bg-white/10' }}">
+                    <x-icon name="kanban" class="w-3 h-3 shrink-0" />
                     <span>Kanban</span>
                 </a>
                 <a href="{{ request()->fullUrlWithQuery(['view' => 'list']) }}" 
-                   class="px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1 transition-all {{ $viewMode === 'list' ? 'bg-white text-[#E4262A] shadow-xs font-black' : 'text-white/80 hover:text-white hover:bg-white/10' }}">
-                    <x-icon name="list" class="w-3 h-3" />
+                   class="px-2.5 py-1.5 sm:py-1 rounded-lg text-xs font-bold flex items-center gap-1 transition-all whitespace-nowrap {{ $viewMode === 'list' ? 'bg-white text-[#E4262A] shadow-xs font-black' : 'text-white/80 hover:text-white hover:bg-white/10' }}">
+                    <x-icon name="list" class="w-3 h-3 shrink-0" />
                     <span>List</span>
                 </a>
                 <a href="{{ request()->fullUrlWithQuery(['view' => 'calendar']) }}" 
-                   class="px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1 transition-all {{ $viewMode === 'calendar' ? 'bg-white text-[#E4262A] shadow-xs font-black' : 'text-white/80 hover:text-white hover:bg-white/10' }}">
-                    <x-icon name="calendar" class="w-3 h-3" />
+                   class="px-2.5 py-1.5 sm:py-1 rounded-lg text-xs font-bold flex items-center gap-1 transition-all whitespace-nowrap {{ $viewMode === 'calendar' ? 'bg-white text-[#E4262A] shadow-xs font-black' : 'text-white/80 hover:text-white hover:bg-white/10' }}">
+                    <x-icon name="calendar" class="w-3 h-3 shrink-0" />
                     <span>Calendar</span>
                 </a>
                 <a href="{{ request()->fullUrlWithQuery(['view' => 'table']) }}" 
-                   class="px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1 transition-all {{ $viewMode === 'table' ? 'bg-white text-[#E4262A] shadow-xs font-black' : 'text-white/80 hover:text-white hover:bg-white/10' }}">
-                    <x-icon name="table" class="w-3 h-3" />
+                   class="px-2.5 py-1.5 sm:py-1 rounded-lg text-xs font-bold flex items-center gap-1 transition-all whitespace-nowrap {{ $viewMode === 'table' ? 'bg-white text-[#E4262A] shadow-xs font-black' : 'text-white/80 hover:text-white hover:bg-white/10' }}">
+                    <x-icon name="table" class="w-3 h-3 shrink-0" />
                     <span>Table</span>
                 </a>
                 <a href="{{ request()->fullUrlWithQuery(['view' => 'project']) }}" 
-                   class="px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1 transition-all {{ $viewMode === 'project' ? 'bg-white text-[#E4262A] shadow-xs font-black' : 'text-white/80 hover:text-white hover:bg-white/10' }}">
-                    <x-icon name="folder-kanban" class="w-3 h-3" />
+                   class="px-2.5 py-1.5 sm:py-1 rounded-lg text-xs font-bold flex items-center gap-1 transition-all whitespace-nowrap {{ $viewMode === 'project' ? 'bg-white text-[#E4262A] shadow-xs font-black' : 'text-white/80 hover:text-white hover:bg-white/10' }}">
+                    <x-icon name="folder-kanban" class="w-3 h-3 shrink-0" />
                     <span>Project</span>
                 </a>
             </div>
@@ -639,11 +639,11 @@
                 </div>
 
                 <!-- Modal Actions -->
-                <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-100">
-                    <button type="button" @click="statusModalOpen = false" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-all cursor-pointer">
+                <div class="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5 pt-3 border-t border-slate-100">
+                    <button type="button" @click="statusModalOpen = false" class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-all cursor-pointer min-h-[42px] sm:min-h-0 text-center">
                         Cancel
                     </button>
-                    <button type="submit" class="px-4 py-2 rounded-xl bg-[#E4262A] hover:bg-[#c71d21] text-white text-xs font-bold transition-all shadow-md shadow-red-500/20 cursor-pointer">
+                    <button type="submit" class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-[#E4262A] hover:bg-[#c71d21] text-white text-xs font-bold transition-all shadow-md shadow-red-500/20 cursor-pointer min-h-[42px] sm:min-h-0 text-center">
                         Save Status & Progress
                     </button>
                 </div>

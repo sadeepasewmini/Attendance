@@ -511,4 +511,27 @@ class TaskTrackerTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('By Project');
     }
+
+    /**
+     * Test task tracker dashboard renders responsive elements and controls.
+     */
+    public function test_task_tracker_dashboard_renders_responsive_elements(): void
+    {
+        // Test employee dashboard responsive rendering
+        $empResponse = $this->actingAs($this->employeeUser)->get(route('tasktracker.dashboard'));
+        $empResponse->assertStatus(200);
+        $empResponse->assertSee('grid-cols-2 md:grid-cols-4 2xl:grid-cols-8', false);
+        $empResponse->assertSee('tasksStatusChart', false);
+        $empResponse->assertSee('tasksPriorityChart', false);
+        $empResponse->assertSee('min-h-[42px]', false);
+        $empResponse->assertSee('View All Tasks', false);
+        $empResponse->assertSee('My Kanban Board', false);
+
+        // Test admin dashboard responsive rendering
+        $adminResponse = $this->actingAs($this->adminUser)->get(route('tasktracker.dashboard'));
+        $adminResponse->assertStatus(200);
+        $adminResponse->assertSee('New Task', false);
+        $adminResponse->assertSee('New Project', false);
+        $adminResponse->assertSee('min-h-[42px]', false);
+    }
 }
