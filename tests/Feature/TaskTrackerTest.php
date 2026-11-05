@@ -572,4 +572,34 @@ class TaskTrackerTest extends TestCase
         $projResp->assertStatus(200);
         $projResp->assertSee('Swipe tasks table horizontally', false);
     }
+
+    /**
+     * Test My Projects renders responsive KPI cards, filters, and touch controls.
+     */
+    public function test_my_projects_renders_mobile_responsive_elements(): void
+    {
+        $response = $this->actingAs($this->employeeUser)->get(route('tasktracker.my-projects'));
+        $response->assertStatus(200);
+
+        // Banner & Actions
+        $response->assertSee('My Active Projects', false);
+        $response->assertSee('Go to My Tasks Board', false);
+
+        // 4 KPI Summary Cards
+        $response->assertSee('Active Projects', false);
+        $response->assertSee('Projects Led', false);
+        $response->assertSee('Team Member', false);
+        $response->assertSee('Assigned Tasks', false);
+
+        // Responsive Grid & View Toggle
+        $response->assertSee('grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3', false);
+        $response->assertSee("viewMode: 'grid'", false);
+        $response->assertSee('Cards', false);
+        $response->assertSee('List', false);
+
+        // Search & Touch Targets
+        $response->assertSee('min-h-[42px]', false);
+        $response->assertSee('Search project name or code', false);
+        $response->assertSee('Overall Delivery', false);
+    }
 }
