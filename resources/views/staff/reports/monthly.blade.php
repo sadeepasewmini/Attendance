@@ -299,11 +299,17 @@
 
     <!-- 2. ONE MAIN SUMMARY SHEET CONTAINER WITH CLIENT CONTROLS, SORTING, FILTERING & MODAL -->
     <div x-data="{
-        viewMode: 'table',
+        viewMode: (window.innerWidth < 768 ? 'grid' : 'table'),
         searchQuery: '{{ addslashes(request('search', '')) }}',
         shiftFilter: '{{ request('shift_id', 'all') }}',
         statusFilter: 'all',
         selectedEmployee: null,
+
+        init() {
+            if (window.innerWidth < 768) {
+                this.viewMode = 'grid';
+            }
+        },
 
         // Late Reasons Modal State & Methods
         lateReasonsModalOpen: false,
@@ -430,14 +436,14 @@
                     <button @click="viewMode = 'table'" 
                             :class="viewMode === 'table' ? 'bg-white text-slate-900 shadow-2xs font-black' : 'text-slate-500 hover:text-slate-800 font-semibold'"
                             type="button" 
-                            class="flex-1 sm:flex-initial justify-center flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs transition-all cursor-pointer">
+                            class="flex-1 sm:flex-initial justify-center flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs transition-all cursor-pointer min-h-[38px]">
                         <span>📋</span>
                         <span class="whitespace-nowrap">Roster Table</span>
                     </button>
                     <button @click="viewMode = 'grid'" 
                             :class="viewMode === 'grid' ? 'bg-white text-slate-900 shadow-2xs font-black' : 'text-slate-500 hover:text-slate-800 font-semibold'"
                             type="button" 
-                            class="flex-1 sm:flex-initial justify-center flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs transition-all cursor-pointer">
+                            class="flex-1 sm:flex-initial justify-center flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs transition-all cursor-pointer min-h-[38px]">
                         <span>🗂️</span>
                         <span class="whitespace-nowrap">Card Grid</span>
                     </button>
@@ -454,42 +460,42 @@
                         <button @click="statusFilter = 'all'" 
                                 :class="statusFilter === 'all' ? 'bg-[#E4262A] text-white shadow-md shadow-[#E4262A]/20 font-black' : 'bg-slate-100 text-slate-600 hover:bg-slate-200 font-semibold'"
                                 type="button"
-                                class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl transition-all cursor-pointer">
+                                class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl transition-all cursor-pointer min-h-[36px] flex items-center justify-center">
                             All ({{ $summary->count() }})
                         </button>
 
                         <button @click="statusFilter = 'present'" 
                                 :class="statusFilter === 'present' ? 'bg-emerald-600 text-white shadow-2xs font-black' : 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100 font-semibold'"
                                 type="button"
-                                class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl transition-all cursor-pointer">
+                                class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl transition-all cursor-pointer min-h-[36px] flex items-center justify-center">
                             🟢 Present
                         </button>
 
                         <button @click="statusFilter = 'late'" 
                                 :class="statusFilter === 'late' ? 'bg-amber-600 text-white shadow-2xs font-black' : 'bg-amber-50 text-amber-800 hover:bg-amber-100 font-semibold'"
                                 type="button"
-                                class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl transition-all cursor-pointer">
+                                class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl transition-all cursor-pointer min-h-[36px] flex items-center justify-center">
                             🟠 Late
                         </button>
 
                         <button @click="statusFilter = 'absent'" 
                                 :class="statusFilter === 'absent' ? 'bg-rose-600 text-white shadow-2xs font-black' : 'bg-rose-50 text-rose-800 hover:bg-rose-100 font-semibold'"
                                 type="button"
-                                class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl transition-all cursor-pointer">
+                                class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl transition-all cursor-pointer min-h-[36px] flex items-center justify-center">
                             🔴 Absent
                         </button>
 
                         <button @click="statusFilter = 'leave'" 
                                 :class="statusFilter === 'leave' ? 'bg-blue-600 text-white shadow-2xs font-black' : 'bg-blue-50 text-blue-800 hover:bg-blue-100 font-semibold'"
                                 type="button"
-                                class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl transition-all cursor-pointer">
+                                class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl transition-all cursor-pointer min-h-[36px] flex items-center justify-center">
                             🔵 Leave
                         </button>
 
                         <button @click="statusFilter = 'off_day_work'" 
                                 :class="statusFilter === 'off_day_work' ? 'bg-amber-600 text-white shadow-2xs font-black' : 'bg-amber-50 text-amber-800 hover:bg-amber-100 font-semibold'"
                                 type="button"
-                                class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl transition-all cursor-pointer"
+                                class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl transition-all cursor-pointer min-h-[36px] flex items-center justify-center"
                                 title="Filter employees who worked on Off Days">
                             🗓️ Worked Off Days ({{ $employeesWithOffDayWork ?? 0 }})
                         </button>
@@ -497,7 +503,7 @@
                         <button @click="statusFilter = 'no_off_day_work'" 
                                 :class="statusFilter === 'no_off_day_work' ? 'bg-slate-700 text-white shadow-2xs font-black' : 'bg-slate-100 text-slate-700 hover:bg-slate-200 font-semibold'"
                                 type="button"
-                                class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl transition-all cursor-pointer"
+                                class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl transition-all cursor-pointer min-h-[36px] flex items-center justify-center"
                                 title="Filter employees who did not work on Off Days">
                             Did Not Work Off Days
                         </button>
@@ -505,7 +511,7 @@
                         <!-- Open Full Late Reasons Modal Action -->
                         <button @click="openLateReasonsModal('all')" 
                                 type="button"
-                                class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 font-extrabold transition-all flex items-center gap-1.5 shadow-2xs cursor-pointer"
+                                class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 font-extrabold transition-all flex items-center gap-1.5 shadow-2xs cursor-pointer min-h-[36px]"
                                 title="Open Late Arrival Reasons Panel">
                             <span>📋</span>
                             <span>Late Reasons</span>
@@ -524,15 +530,15 @@
                     <input type="text" 
                            x-model="searchQuery"
                            placeholder="Search Employee (Name, ID)..." 
-                           class="w-full px-3.5 py-2 pl-9 pr-8 bg-slate-50 hover:bg-white focus:bg-white border border-slate-300 rounded-xl text-xs font-bold focus:ring-2 focus:ring-[#E4262A] shadow-2xs transition-all">
-                    <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-                    <button x-show="searchQuery" @click="searchQuery = ''" type="button" class="absolute right-2.5 top-2.5 text-slate-400 hover:text-slate-600 text-xs">✕</button>
+                           class="w-full px-3.5 py-2.5 pl-9 pr-8 bg-slate-50 hover:bg-white focus:bg-white border border-slate-300 rounded-xl text-xs font-bold focus:ring-2 focus:ring-[#E4262A] shadow-2xs transition-all min-h-[42px]">
+                    <svg class="w-4 h-4 text-slate-400 absolute left-3 top-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                    <button x-show="searchQuery" @click="searchQuery = ''" type="button" class="absolute right-2.5 top-3 text-slate-400 hover:text-slate-600 text-xs">✕</button>
                 </div>
 
                 <!-- Shift Filter & Reset Button Group -->
                 <div class="flex items-center gap-2 w-full sm:w-auto">
                     <!-- Shift Filter -->
-                    <select x-model="shiftFilter" class="flex-1 sm:flex-initial w-full sm:w-auto px-3 py-2 bg-slate-50 hover:bg-white border border-slate-300 rounded-xl text-xs font-bold text-slate-700 shadow-2xs focus:ring-2 focus:ring-[#E4262A]">
+                    <select x-model="shiftFilter" class="flex-1 sm:flex-initial w-full sm:w-auto px-3 py-2.5 bg-slate-50 hover:bg-white border border-slate-300 rounded-xl text-xs font-bold text-slate-700 shadow-2xs focus:ring-2 focus:ring-[#E4262A] min-h-[42px]">
                         <option value="all">All Shifts</option>
                         <option value="day">🌞 Day Shift</option>
                         <option value="night">🌙 Night Shift</option>
@@ -546,7 +552,7 @@
                     <button x-show="searchQuery || shiftFilter !== 'all' || statusFilter !== 'all'" 
                             @click="searchQuery = ''; shiftFilter = 'all'; statusFilter = 'all'" 
                             type="button"
-                            class="shrink-0 px-3 py-2 text-xs font-bold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-xl shadow-2xs transition-colors whitespace-nowrap">
+                            class="shrink-0 px-3.5 py-2.5 text-xs font-bold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-xl shadow-2xs transition-colors whitespace-nowrap min-h-[42px] flex items-center justify-center">
                         ✕ Reset
                     </button>
                 </div>
@@ -558,13 +564,14 @@
         <div x-show="viewMode === 'table'" class="bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden">
             
             <!-- Table Usability Notification & Freeze Panes Bar -->
-            <div class="px-6 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between text-xs text-slate-500 font-semibold gap-2">
+            <div class="px-4 sm:px-6 py-3 sm:py-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between text-xs text-slate-500 font-semibold gap-2">
                 <div class="flex items-center gap-2">
                     <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
                     <span>All Employees displayed together in <strong>One Single Sheet</strong> ({{ $summary->count() }} staff members)</span>
                 </div>
                 <div class="flex items-center gap-3 text-[11px] text-slate-400 font-medium">
                     <span>💡 Sticky Header &amp; Employee column enabled &bull; Horizontal scroll on desktop</span>
+                    <span class="md:hidden text-indigo-600 font-bold flex items-center gap-1">👉 Swipe left/right to view all columns</span>
                 </div>
             </div>
 
