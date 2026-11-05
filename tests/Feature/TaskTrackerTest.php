@@ -534,4 +534,42 @@ class TaskTrackerTest extends TestCase
         $adminResponse->assertSee('New Project', false);
         $adminResponse->assertSee('min-h-[42px]', false);
     }
+
+    /**
+     * Test My Tasks renders mobile responsive elements across view modes.
+     */
+    public function test_my_tasks_renders_mobile_responsive_elements(): void
+    {
+        // 1. Kanban View
+        $kanbanResp = $this->actingAs($this->employeeUser)->get(route('tasktracker.my-tasks', ['view' => 'kanban']));
+        $kanbanResp->assertStatus(200);
+        $kanbanResp->assertSee('kanbanScrollContainer', false);
+        $kanbanResp->assertSee('scrollKanbanTo', false);
+        $kanbanResp->assertSee('snap-x snap-mandatory', false);
+        $kanbanResp->assertSee('draggable="true"', false);
+        $kanbanResp->assertSee('min-h-[42px]', false);
+        $kanbanResp->assertSee('openStatusModal', false);
+
+        // 2. List View
+        $listResp = $this->actingAs($this->employeeUser)->get(route('tasktracker.my-tasks', ['view' => 'list']));
+        $listResp->assertStatus(200);
+        $listResp->assertSee('min-h-[38px]', false);
+
+        // 3. Calendar View
+        $calResp = $this->actingAs($this->employeeUser)->get(route('tasktracker.my-tasks', ['view' => 'calendar']));
+        $calResp->assertStatus(200);
+        $calResp->assertSee('grid grid-cols-7', false);
+        $calResp->assertSee('Today', false);
+
+        // 4. Table View
+        $tableResp = $this->actingAs($this->employeeUser)->get(route('tasktracker.my-tasks', ['view' => 'table']));
+        $tableResp->assertStatus(200);
+        $tableResp->assertSee('Swipe table horizontally', false);
+        $tableResp->assertSee('min-w-[760px]', false);
+
+        // 5. Project View
+        $projResp = $this->actingAs($this->employeeUser)->get(route('tasktracker.my-tasks', ['view' => 'project']));
+        $projResp->assertStatus(200);
+        $projResp->assertSee('Swipe tasks table horizontally', false);
+    }
 }
