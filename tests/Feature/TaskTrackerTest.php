@@ -446,6 +446,14 @@ class TaskTrackerTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('Capacity Threshold Standards');
         $response->assertSee('Optimal');
+        $response->assertSee('Team Size', false);
+        $response->assertSee('Optimal Load', false);
+        $response->assertSee('High Load', false);
+        $response->assertSee('Overloaded', false);
+        $response->assertSee('workloadCapacityChart', false);
+        $response->assertSee('workloadEffortChart', false);
+        $response->assertSee('Swipe table horizontally', false);
+        $response->assertSee('min-h-[42px]', false);
     }
 
     /**
@@ -601,5 +609,33 @@ class TaskTrackerTest extends TestCase
         $response->assertSee('min-h-[42px]', false);
         $response->assertSee('Search project name or code', false);
         $response->assertSee('Overall Delivery', false);
+    }
+
+    /**
+     * Test Project Tasks page renders mobile responsive elements.
+     */
+    public function test_project_tasks_index_renders_mobile_responsive_elements(): void
+    {
+        $response = $this->actingAs($this->employeeUser)->get(route('tasktracker.tasks.index'));
+        $response->assertStatus(200);
+
+        // Banner & Responsive Toolbar
+        $response->assertSee('Project Tasks Management', false);
+        $response->assertSee('My Kanban Board', false);
+        $response->assertSee('min-h-[42px]', false);
+
+        // View Mode Switcher
+        $response->assertSee("viewMode: 'table'", false);
+        $response->assertSee('Cards', false);
+        $response->assertSee('Table', false);
+
+        // Responsive Cards & Table Containers
+        $response->assertSee('grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3', false);
+        $response->assertSee('Swipe table horizontally', false);
+        $response->assertSee('min-w-[850px]', false);
+
+        // Touch Targets
+        $response->assertSee('min-h-[38px]', false);
+        $response->assertSee('min-h-[34px]', false);
     }
 }
