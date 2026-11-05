@@ -31,7 +31,7 @@
                 <p class="text-xl sm:text-2xl lg:text-3xl font-black font-mono text-slate-900 tabular-nums whitespace-nowrap">
                     {{ $employee->total_leave_quota }} <span class="text-xs sm:text-sm font-bold text-slate-500">Days</span>
                 </p>
-                <span class="block text-[10px] sm:text-[11px] text-slate-500 font-semibold mt-0.5 truncate">Annual + Sick + Casual</span>
+                <span class="block text-[10px] sm:text-[11px] text-slate-500 font-semibold mt-0.5 truncate" title="Annual + Sick + Casual">Annual + Sick + Casual</span>
             </div>
         </div>
 
@@ -45,7 +45,7 @@
                 <p class="text-xl sm:text-2xl lg:text-3xl font-black font-mono text-amber-700 tabular-nums whitespace-nowrap">
                     {{ $employee->used_leave_days }} <span class="text-xs sm:text-sm font-bold text-amber-600">Days</span>
                 </p>
-                <span class="block text-[10px] sm:text-[11px] text-amber-600/90 font-bold mt-0.5 truncate">Approved leaves this year</span>
+                <span class="block text-[10px] sm:text-[11px] text-amber-600/90 font-bold mt-0.5 truncate" title="Approved leaves this year">Approved this year</span>
             </div>
         </div>
 
@@ -59,7 +59,7 @@
                 <p class="text-xl sm:text-2xl lg:text-3xl font-black font-mono text-emerald-700 tabular-nums whitespace-nowrap">
                     {{ $employee->remaining_leave_days }} <span class="text-xs sm:text-sm font-bold text-emerald-600">Days</span>
                 </p>
-                <span class="block text-[10px] sm:text-[11px] text-emerald-600/90 font-bold mt-0.5 truncate">Remaining quota to use</span>
+                <span class="block text-[10px] sm:text-[11px] text-emerald-600/90 font-bold mt-0.5 truncate" title="Remaining quota to use">Remaining quota</span>
             </div>
         </div>
 
@@ -71,20 +71,20 @@
             </div>
             <div class="mt-2.5 sm:mt-3 min-w-0">
                 <div class="grid grid-cols-3 gap-1 sm:gap-1.5 text-center font-mono">
-                    <div class="p-1 sm:p-1.5 rounded-lg bg-sky-50/80 border border-sky-100 min-w-0">
-                        <span class="block text-[9px] uppercase font-bold text-sky-600 truncate">Ann</span>
-                        <span class="text-xs sm:text-sm font-black text-sky-900 block truncate">{{ $employee->annual_leave_quota }}d</span>
+                    <div class="py-1 sm:py-1.5 px-0.5 sm:px-1 rounded-lg bg-sky-50/80 border border-sky-100 min-w-0 flex flex-col items-center justify-center">
+                        <span class="block text-[9px] sm:text-[10px] uppercase font-black text-sky-700 tracking-tight leading-none">Ann</span>
+                        <span class="text-xs sm:text-[13px] xl:text-sm font-black text-sky-900 block whitespace-nowrap tabular-nums tracking-tight mt-0.5 leading-tight">{{ $employee->annual_leave_quota }}<span class="text-[9px] sm:text-[10px] font-bold text-sky-700/80">d</span></span>
                     </div>
-                    <div class="p-1 sm:p-1.5 rounded-lg bg-rose-50/80 border border-rose-100 min-w-0">
-                        <span class="block text-[9px] uppercase font-bold text-rose-600 truncate">Sick</span>
-                        <span class="text-xs sm:text-sm font-black text-rose-900 block truncate">{{ $employee->sick_leave_quota }}d</span>
+                    <div class="py-1 sm:py-1.5 px-0.5 sm:px-1 rounded-lg bg-rose-50/80 border border-rose-100 min-w-0 flex flex-col items-center justify-center">
+                        <span class="block text-[9px] sm:text-[10px] uppercase font-black text-rose-700 tracking-tight leading-none">Sick</span>
+                        <span class="text-xs sm:text-[13px] xl:text-sm font-black text-rose-900 block whitespace-nowrap tabular-nums tracking-tight mt-0.5 leading-tight">{{ $employee->sick_leave_quota }}<span class="text-[9px] sm:text-[10px] font-bold text-rose-700/80">d</span></span>
                     </div>
-                    <div class="p-1 sm:p-1.5 rounded-lg bg-emerald-50/80 border border-emerald-100 min-w-0">
-                        <span class="block text-[9px] uppercase font-bold text-emerald-600 truncate">Cas</span>
-                        <span class="text-xs sm:text-sm font-black text-emerald-900 block truncate">{{ $employee->casual_leave_quota }}d</span>
+                    <div class="py-1 sm:py-1.5 px-0.5 sm:px-1 rounded-lg bg-emerald-50/80 border border-emerald-100 min-w-0 flex flex-col items-center justify-center">
+                        <span class="block text-[9px] sm:text-[10px] uppercase font-black text-emerald-700 tracking-tight leading-none">Cas</span>
+                        <span class="text-xs sm:text-[13px] xl:text-sm font-black text-emerald-900 block whitespace-nowrap tabular-nums tracking-tight mt-0.5 leading-tight">{{ $employee->casual_leave_quota }}<span class="text-[9px] sm:text-[10px] font-bold text-emerald-700/80">d</span></span>
                     </div>
                 </div>
-                <span class="block text-[10px] text-slate-400 font-semibold mt-1 truncate">Annual &bull; Sick &bull; Casual</span>
+                <span class="block text-[10px] sm:text-[11px] text-slate-400 font-semibold mt-1 truncate">Annual &bull; Sick &bull; Casual</span>
             </div>
         </div>
 
