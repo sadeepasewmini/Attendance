@@ -638,4 +638,47 @@ class TaskTrackerTest extends TestCase
         $response->assertSee('min-h-[38px]', false);
         $response->assertSee('min-h-[34px]', false);
     }
+
+    /**
+     * Test Task Reports page renders mobile responsive elements.
+     */
+    public function test_task_reports_renders_mobile_responsive_elements(): void
+    {
+        $response = $this->actingAs($this->employeeUser)->get(route('tasktracker.reports'));
+        $response->assertStatus(200);
+
+        // Header Actions & Banner
+        $response->assertSee('Task & Project Analytics', false);
+        $response->assertSee('Export CSV Report', false);
+        $response->assertSee('Monthly Summary', false);
+        $response->assertSee('Print', false);
+
+        // 6 Responsive Metric Pillars
+        $response->assertSee('grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6', false);
+        $response->assertSee('Total Tasks', false);
+        $response->assertSee('Completed', false);
+        $response->assertSee('In Progress', false);
+        $response->assertSee('Overdue', false);
+        $response->assertSee('In Review', false);
+        $response->assertSee('Completion', false);
+
+        // Responsive Filters Bar
+        $response->assertSee('grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6', false);
+        $response->assertSee('min-h-[42px]', false);
+
+        // Responsive Charts Containers
+        $response->assertSee('reportStatusChart', false);
+        $response->assertSee('reportPriorityChart', false);
+        $response->assertSee('h-56 sm:h-64', false);
+
+        // View Mode Switcher
+        $response->assertSee("viewMode: 'table'", false);
+        $response->assertSee('Cards', false);
+        $response->assertSee('Table', false);
+
+        // Table Contained Scrolling & Mobile Cards
+        $response->assertSee('Swipe report table horizontally', false);
+        $response->assertSee('min-w-[820px]', false);
+        $response->assertSee('grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3', false);
+    }
 }
