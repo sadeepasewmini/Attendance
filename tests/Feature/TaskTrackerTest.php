@@ -446,6 +446,14 @@ class TaskTrackerTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('Capacity Threshold Standards');
         $response->assertSee('Optimal');
+        $response->assertSee('Team Size', false);
+        $response->assertSee('Optimal Load', false);
+        $response->assertSee('High Load', false);
+        $response->assertSee('Overloaded', false);
+        $response->assertSee('workloadCapacityChart', false);
+        $response->assertSee('workloadEffortChart', false);
+        $response->assertSee('Swipe table horizontally', false);
+        $response->assertSee('min-h-[42px]', false);
     }
 
     /**
