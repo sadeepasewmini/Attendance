@@ -3,8 +3,10 @@
 namespace Tests\Feature;
 
 use App\Models\Employee;
+use App\Models\PasswordChangeOtp;
 use App\Models\SystemNotification;
 use App\Models\User;
+use App\Notifications\PasswordChangeOtpNotification;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -249,9 +251,12 @@ class ProfileManagementTest extends TestCase
      */
     public function test_user_can_change_password_with_valid_credentials(): void
     {
+        Notification::fake();
+
         $user = $this->testStaff;
         $newPassword = 'BrandNewSecurePass2026!';
 
+        // Step 1: Submit credentials to generate and dispatch OTP
         $response = $this->actingAs($user)->put(route('profile.password.update'), [
             'current_password' => 'StaffPass123!',
             'new_password' => $newPassword,
@@ -260,6 +265,24 @@ class ProfileManagementTest extends TestCase
 
         $response->assertRedirect();
         $response->assertSessionHas('success');
+
+        // Extract sent OTP from Notification fake
+        $plainOtp = null;
+        Notification::assertSentTo($user, PasswordChangeOtpNotification::class, function ($notification) use (&$plainOtp) {
+            $plainOtp = $notification->otp;
+
+            return true;
+        });
+
+        $this->assertNotNull($plainOtp);
+
+        // Step 2: Verify OTP to finalize password update
+        $verifyResp = $this->actingAs($user)->put(route('profile.password.update'), [
+            'otp' => $plainOtp,
+        ]);
+
+        $verifyResp->assertRedirect();
+        $verifyResp->assertSessionHas('success');
 
         $user->refresh();
         $this->assertTrue(Hash::check($newPassword, $user->password));
@@ -368,11 +391,21 @@ class ProfileManagementTest extends TestCase
 
         $this->assertDatabaseHas('sessions', ['id' => $otherSessionId]);
 
-        // Change password
+        // Issue active OTP with new pending password
+        $otp = '654321';
+        PasswordChangeOtp::create([
+            'user_id' => $user->id,
+            'otp_hash' => Hash::make($otp),
+            'pending_password_hash' => Hash::make('NewAdminPass2026!Strong'),
+            'expires_at' => now()->addMinutes(5),
+            'attempts' => 0,
+            'max_attempts' => 5,
+            'last_sent_at' => now(),
+        ]);
+
+        // Change password using verified Email OTP
         $response = $this->actingAs($user)->put(route('profile.password.update'), [
-            'current_password' => 'AdminPass123!',
-            'new_password' => 'NewAdminPass2026!Strong',
-            'new_password_confirmation' => 'NewAdminPass2026!Strong',
+            'otp' => $otp,
         ]);
 
         $response->assertRedirect();

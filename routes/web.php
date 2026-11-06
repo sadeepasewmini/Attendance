@@ -23,6 +23,7 @@ use App\Http\Controllers\Employee\OvertimeController as EmployeeOvertimeControll
 use App\Http\Controllers\Employee\ProfileController as EmployeeProfileController;
 use App\Http\Controllers\Employee\ShiftController as EmployeeShiftController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\Profile\PasswordOtpController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Staff\AttendanceController as StaffAttendanceController;
 use App\Http\Controllers\Staff\DashboardController as StaffDashboardController;
@@ -80,6 +81,12 @@ Route::middleware('auth')->group(function () {
     Route::post('/profile/remove-photo', [ProfileController::class, 'removePhoto'])->name('profile.removePhoto');
     Route::put('/profile/email', [ProfileController::class, 'updateEmail'])->name('profile.email.update')->middleware('throttle:6,1');
     Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password.update')->middleware('throttle:6,1');
+
+    // Password Change Email OTP Verification Routes
+    Route::post('/profile/password/send-otp', [PasswordOtpController::class, 'sendOtp'])->name('profile.password.sendOtp')->middleware('throttle:5,1');
+    Route::post('/profile/password/verify-otp', [PasswordOtpController::class, 'verifyOtp'])->name('profile.password.verifyOtp')->middleware('throttle:10,1');
+    Route::post('/profile/password/resend-otp', [PasswordOtpController::class, 'resendOtp'])->name('profile.password.resendOtp')->middleware('throttle:5,1');
+    Route::post('/profile/password/cancel-otp', [PasswordOtpController::class, 'cancelOtp'])->name('profile.password.cancelOtp');
 
 });
 

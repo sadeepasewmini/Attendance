@@ -55,10 +55,19 @@ class ProfileController extends Controller
         }
 
         if (! empty($validated['new_password'])) {
-            if (! Hash::check($validated['current_password'], $user->password)) {
+            if (! Hash::check($validated['current_password'] ?? '', $user->password)) {
                 return back()->withErrors(['current_password' => 'Current password does not match our records.']);
             }
-            $user->update(['password' => Hash::make($validated['new_password'])]);
+
+            // Update contact details first
+            $user->update(['phone' => $validated['phone'] ?? null]);
+            $employee->update([
+                'phone' => $validated['phone'] ?? null,
+                'address' => $validated['address'] ?? null,
+            ]);
+
+            return redirect()->route('profile.edit')
+                ->with('info', 'For enhanced account security, password updates require Email OTP verification. Please submit your request below to receive your 6-digit verification code.');
         }
 
         $user->update(['phone' => $validated['phone'] ?? null]);
