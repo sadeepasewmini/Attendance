@@ -176,12 +176,12 @@
     <aside :class="[
         sidebarOpen ? 'translate-x-0' : '-translate-x-full',
         sidebarCollapsed ? 'w-72 lg:w-20' : 'w-72'
-    ]" class="fixed inset-y-0 left-0 z-40 bg-white text-slate-700 transition-all duration-300 ease-in-out lg:translate-x-0 lg:relative flex flex-col shadow-sm border-r border-slate-200/90 shrink-0 overflow-hidden lg:overflow-visible">
+    ]" class="fixed inset-y-0 left-0 z-40 lg:z-[45] bg-white text-slate-700 transition-all duration-300 ease-in-out lg:translate-x-0 lg:relative flex flex-col shadow-sm border-r border-slate-200/90 shrink-0 overflow-hidden lg:overflow-visible">
 
         <!-- Protruding Toggle Button on Right Edge (Desktop Only) -->
         <button @click.stop="toggleSidebar()" 
                 type="button"
-                class="hidden lg:flex absolute -right-3.5 top-[3.25rem] w-7 h-7 bg-white hover:bg-slate-50 border border-slate-200/90 rounded-full shadow-md shadow-slate-300/40 items-center justify-center text-slate-600 hover:text-slate-900 hover:scale-110 active:scale-95 transition-all z-50 cursor-pointer"
+                class="hidden lg:flex absolute -right-3.5 top-[3.25rem] w-7 h-7 bg-white hover:bg-slate-50 border border-slate-200/90 rounded-full shadow-md shadow-slate-300/40 items-center justify-center text-slate-600 hover:text-slate-900 hover:scale-110 active:scale-95 transition-all z-[60] cursor-pointer"
                 :title="sidebarCollapsed ? 'Expand Sidebar' : 'Collapse Sidebar'"
                 :aria-label="sidebarCollapsed ? 'Expand Sidebar' : 'Collapse Sidebar'">
             <svg class="w-3.5 h-3.5 transition-transform duration-300 shrink-0 pointer-events-none"
@@ -1071,7 +1071,7 @@
     <div class="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
         
         <!-- MODERN TOPBAR (Full Width with Red Brand Accent) -->
-        <header class="h-16 sm:h-20 lg:h-24 shrink-0 bg-white border-b border-slate-200 sticky top-0 z-30 px-3.5 sm:px-4 md:px-5 lg:px-8 xl:px-10 flex items-center transition-all duration-200 w-full max-w-full overflow-hidden">
+        <header class="h-16 sm:h-20 lg:h-24 shrink-0 bg-white border-b border-slate-200 sticky top-0 z-40 px-3.5 sm:px-4 md:px-5 lg:px-8 xl:px-10 flex items-center transition-all duration-200 w-full max-w-full">
             <div class="w-full flex items-center justify-between gap-2 sm:gap-3 md:gap-4">
                 
                 <!-- Left Title & Mobile Menu -->
@@ -1115,11 +1115,11 @@
                     @endphp
 
                     <!-- Notifications Dropdown -->
-                    <div class="relative" x-data="{ open: false }">
-                        <button @click="open = !open" class="relative p-2 sm:p-3 text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-2xl transition-all duration-150" title="Notifications" aria-label="Notifications">
-                            <x-icon name="bell" class="w-5 h-5" />
+                    <div class="relative" x-data="{ open: false }" @click.outside="open = false" @keydown.escape.window="open = false">
+                        <button @click.stop="open = !open" type="button" class="relative p-2 sm:p-3 text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-2xl transition-all duration-150 cursor-pointer select-none" title="Notifications" aria-label="Notifications" :aria-expanded="open.toString()">
+                            <x-icon name="bell" class="w-5 h-5 pointer-events-none" />
                             @if($unreadNotifs->count() > 0)
-                                <span class="absolute top-1.5 right-1.5 sm:top-2 sm:right-2 w-4 h-4 bg-[#E4262A] text-white text-[10px] font-black rounded-full flex items-center justify-center ring-2 ring-white animate-pulse">
+                                <span class="absolute top-1.5 right-1.5 sm:top-2 sm:right-2 w-4 h-4 bg-[#E4262A] text-white text-[10px] font-black rounded-full flex items-center justify-center ring-2 ring-white animate-pulse pointer-events-none">
                                     {{ $unreadNotifs->count() }}
                                 </span>
                             @endif
@@ -1127,14 +1127,13 @@
 
                         <div x-show="open" 
                              x-cloak
-                             @click.away="open = false" 
                              x-transition:enter="transition ease-out duration-150"
                              x-transition:enter-start="transform opacity-0 scale-95"
                              x-transition:enter-end="transform opacity-100 scale-100"
                              x-transition:leave="transition ease-in duration-100"
                              x-transition:leave-start="transform opacity-100 scale-100"
                              x-transition:leave-end="transform opacity-0 scale-95"
-                             class="absolute right-0 mt-3 w-[calc(100vw-2rem)] max-w-sm sm:w-96 bg-white rounded-3xl shadow-2xl border border-slate-200 z-50 overflow-hidden divide-y divide-slate-100 text-slate-800">
+                             class="absolute right-0 top-full mt-2 w-[calc(100vw-2rem)] max-w-sm sm:w-96 bg-white rounded-3xl shadow-2xl border border-slate-200 z-[100] overflow-hidden divide-y divide-slate-100 text-slate-800">
                             <div class="p-4 bg-slate-50 border-b border-slate-100 flex items-center justify-between">
                                 <div class="flex items-center gap-2">
                                     <h3 class="text-sm font-black text-slate-900 tracking-tight">Notifications</h3>
@@ -1185,26 +1184,29 @@
                     </div>
 
                     <!-- User Profile Dropdown Menu -->
-                    <div class="relative" x-data="{ open: false }">
-                        <button @click="open = !open" class="flex items-center gap-1 sm:gap-2.5 p-1 sm:p-1.5 rounded-2xl hover:bg-slate-100 transition-all duration-150 border border-transparent hover:border-slate-200" title="User Menu" aria-label="User Menu">
-                            <img src="{{ auth()->user()->avatar_url }}" alt="{{ auth()->user()->name }}" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl object-cover ring-2 ring-red-100 shadow-xs">
-                            <div class="hidden lg:block text-left">
+                    <div class="relative" x-data="{ open: false }" @click.outside="open = false" @keydown.escape.window="open = false">
+                        <button @click.stop="open = !open" type="button" class="flex items-center gap-1 sm:gap-2.5 p-1 sm:p-1.5 rounded-2xl hover:bg-slate-100 transition-all duration-150 border border-transparent hover:border-slate-200 cursor-pointer select-none" title="User Menu" aria-label="User Menu" :aria-expanded="open.toString()">
+                            <img src="{{ auth()->user()->avatar_url }}" alt="{{ auth()->user()->name }}" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl object-cover ring-2 ring-red-100 shadow-xs pointer-events-none">
+                            <div class="hidden lg:block text-left pointer-events-none">
                                 <span class="block text-xs font-extrabold text-slate-900 tracking-tight leading-tight">{{ auth()->user()->name }}</span>
                                 <span class="block text-[10px] text-slate-500 capitalize">{{ auth()->user()->role }}</span>
                             </div>
-                            <x-icon name="chevron-down" class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-400" />
+                            <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-400 transition-transform duration-200 shrink-0 pointer-events-none" 
+                                 :class="open ? 'rotate-180 text-slate-700' : ''" 
+                                 viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="m6 9 6 6 6-6"/>
+                            </svg>
                         </button>
 
                         <div x-show="open" 
                              x-cloak
-                             @click.away="open = false" 
                              x-transition:enter="transition ease-out duration-150"
                              x-transition:enter-start="transform opacity-0 scale-95"
                              x-transition:enter-end="transform opacity-100 scale-100"
                              x-transition:leave="transition ease-in duration-100"
                              x-transition:leave-start="transform opacity-100 scale-100"
                              x-transition:leave-end="transform opacity-0 scale-95"
-                             class="absolute right-0 mt-3 w-56 bg-white rounded-2xl shadow-xl border border-slate-200 py-2 z-50 divide-y divide-slate-100 text-slate-700">
+                             class="absolute right-0 top-full mt-2 w-56 max-w-[calc(100vw-1.5rem)] bg-white rounded-2xl shadow-2xl border border-slate-200 py-2 z-[100] divide-y divide-slate-100 text-slate-700">
                             <div class="px-4 py-2.5">
                                 <p class="text-xs font-black text-slate-900">{{ auth()->user()->name }}</p>
                                 <p class="text-[11px] text-slate-500 font-mono truncate">{{ auth()->user()->email }}</p>
@@ -1224,7 +1226,7 @@
                             <div class="pt-1">
                                 <form action="{{ route('logout') }}" method="POST">
                                     @csrf
-                                    <button type="submit" class="w-full text-left px-4 py-2 text-xs text-[#E4262A] hover:bg-red-50 font-bold flex items-center gap-2.5 transition-colors">
+                                    <button type="submit" class="w-full text-left px-4 py-2 text-xs text-[#E4262A] hover:bg-red-50 font-bold flex items-center gap-2.5 transition-colors cursor-pointer">
                                         <x-icon name="log-out" class="w-4 h-4 text-[#E4262A]" />
                                         <span>Sign Out</span>
                                     </button>

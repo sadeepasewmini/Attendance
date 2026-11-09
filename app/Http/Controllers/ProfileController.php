@@ -2,14 +2,18 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Controllers\Profile\PasswordOtpController;
 use App\Http\Requests\Profile\UpdateEmailRequest;
+use App\Http\Requests\Profile\UpdatePasswordRequest;
 use App\Http\Requests\Profile\UpdateProfileRequest;
 use App\Models\SystemNotification;
 use App\Notifications\EmailChangedNotification;
+use App\Notifications\PasswordChangedNotification;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
@@ -157,32 +161,52 @@ class ProfileController extends Controller
     }
 
     /**
-     * Update Section C: Password & Session Management (Requires Email OTP verification).
+     * Update Section C: Password & Session Management.
      */
-    public function updatePassword(Request $request): RedirectResponse
+    public function updatePassword(UpdatePasswordRequest $request): RedirectResponse
     {
-        /** @var PasswordOtpController $otpController */
-        $otpController = app(PasswordOtpController::class);
+        $user = $request->user();
+        $newPassword = $request->validated('password');
 
-        if ($request->filled('otp')) {
-            $result = $otpController->verifyOtp($request);
-            if ($result instanceof RedirectResponse) {
-                return $result;
+        $user->forceFill([
+            'password' => Hash::make($newPassword),
+            'remember_token' => Str::random(60),
+        ])->save();
+
+        // Invalidate all other active sessions for this user in the database
+        if ($request->hasSession()) {
+            $currentSessionId = $request->session()->getId();
+            try {
+                DB::table('sessions')
+                    ->where('user_id', $user->id)
+                    ->where('id', '!=', $currentSessionId)
+                    ->delete();
+            } catch (\Throwable $e) {
+                Log::warning('Session invalidation failed: '.$e->getMessage());
             }
-
-            return back()->with('success', 'Password updated successfully.');
         }
 
-        // If credentials are submitted without OTP, route through sendOtp step
-        if ($request->filled('current_password') || $request->filled('new_password') || $request->filled('password')) {
-            $result = $otpController->sendOtp($request);
-            if ($result instanceof RedirectResponse) {
-                return $result;
-            }
+        // Re-authenticate user in current session
+        Auth::login($user);
+
+        // In-App Security Notification
+        SystemNotification::create([
+            'user_id' => $user->id,
+            'type' => 'security_password_changed',
+            'title' => 'Password Changed Successfully',
+            'message' => 'Your account password was updated on '.now()->format('M d, Y \a\t h:i A').'. All other active sessions have been signed out.',
+            'icon' => 'key',
+            'is_read' => false,
+        ]);
+
+        // Email Security Notification
+        try {
+            $user->notify(new PasswordChangedNotification);
+        } catch (\Throwable $e) {
+            Log::warning('Password security notification failed: '.$e->getMessage());
         }
 
-        return back()->withErrors([
-            'otp' => 'Password changes require email OTP verification. Please request a verification code.',
-        ])->with('error', 'Password changes require email OTP verification. Please request a verification code.');
+        return back()->with('status', 'password-updated')
+            ->with('success', 'Your password has been changed successfully. All other active sessions have been signed out for security.');
     }
 }

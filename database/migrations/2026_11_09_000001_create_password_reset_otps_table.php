@@ -11,21 +11,20 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('password_change_otps', function (Blueprint $table) {
+        Schema::create('password_reset_otps', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('user_id')->constrained()->cascadeOnDelete();
+            $table->string('email')->index();
             $table->string('otp_hash');
-            $table->string('pending_password_hash');
-            $table->timestamp('expires_at')->index();
+            $table->string('reset_token', 128)->nullable()->unique();
             $table->unsignedTinyInteger('attempts')->default(0);
-            $table->unsignedTinyInteger('max_attempts')->default(5);
+            $table->timestamp('expires_at')->index();
             $table->timestamp('last_sent_at')->nullable();
             $table->timestamp('verified_at')->nullable();
             $table->string('ip_address', 45)->nullable();
             $table->text('user_agent')->nullable();
             $table->timestamps();
 
-            $table->index(['user_id', 'expires_at']);
+            $table->index(['email', 'expires_at']);
         });
     }
 
@@ -34,6 +33,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('password_change_otps');
+        Schema::dropIfExists('password_reset_otps');
     }
 };

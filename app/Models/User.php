@@ -84,16 +84,6 @@ class User extends Authenticatable
         return $this->hasMany(SystemNotification::class);
     }
 
-    public function passwordChangeOtps(): HasMany
-    {
-        return $this->hasMany(PasswordChangeOtp::class);
-    }
-
-    public function latestPasswordChangeOtp(): HasOne
-    {
-        return $this->hasOne(PasswordChangeOtp::class)->latestOfMany();
-    }
-
     public function getAvatarUrlAttribute(): string
     {
         if ($this->avatar && file_exists(public_path('uploads/'.$this->avatar))) {

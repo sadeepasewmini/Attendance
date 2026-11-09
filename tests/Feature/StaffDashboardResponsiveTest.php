@@ -73,7 +73,7 @@ class StaffDashboardResponsiveTest extends TestCase
 
         $this->employee = Employee::create([
             'user_id' => $this->employeeUser->id,
-            'employee_id' => 'EMP-'.rand(1000, 9999),
+            'employee_id' => 'EMP-'.strtoupper(substr(uniqid(), -6)),
             'full_name' => 'Sample Employee',
             'email' => $this->employeeUser->email,
             'phone' => '0711234567',

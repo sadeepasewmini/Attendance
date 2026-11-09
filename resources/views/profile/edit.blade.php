@@ -7,42 +7,7 @@
     showNewPass: false,
     showConfirmPass: false,
     newPasswordInput: '',
-    confirmPasswordInput: '',
-    otpStep: {{ (session('otp_step') || session('password_otp_pending')) && !session('status') ? 'true' : 'false' }},
-    expiresIn: {{ max(0, (session('password_otp_expires_at', 0) - time())) }},
-    resendCooldown: 60,
-    timer: null,
-    resendTimer: null,
-    otpValue: '',
-    init() {
-        if (this.otpStep && this.expiresIn > 0) {
-            this.startTimers();
-        }
-    },
-    startTimers() {
-        if (this.timer) clearInterval(this.timer);
-        this.timer = setInterval(() => {
-            if (this.expiresIn > 0) {
-                this.expiresIn--;
-            } else {
-                clearInterval(this.timer);
-            }
-        }, 1000);
-
-        if (this.resendTimer) clearInterval(this.resendTimer);
-        this.resendTimer = setInterval(() => {
-            if (this.resendCooldown > 0) {
-                this.resendCooldown--;
-            } else {
-                clearInterval(this.resendTimer);
-            }
-        }, 1000);
-    },
-    formatTime(seconds) {
-        const m = Math.floor(seconds / 60);
-        const s = seconds % 60;
-        return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
-    }
+    confirmPasswordInput: ''
 }">
     <x-page-banner
         title="My Profile & Account Settings"
@@ -359,197 +324,96 @@
             </div>
         </div>
 
-        <!-- Step 1: Change Password Form (Visible when OTP not yet issued or cancelled) -->
-        <div x-show="!otpStep" class="space-y-4">
-            <form action="{{ route('profile.password.sendOtp') }}" method="POST" class="space-y-4">
-                @csrf
+        <form action="{{ route('profile.password.update') }}" method="POST" class="space-y-4">
+            @csrf
+            @method('PUT')
 
-                <div class="space-y-4">
-                    <!-- Current Password -->
+            <div class="space-y-4">
+                <!-- Current Password -->
+                <div>
+                    <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-1.5">
+                        Current Password <span class="text-red-500">*</span>
+                    </label>
+                    <div class="relative">
+                        <input :type="showCurrentPass ? 'text' : 'password'" name="current_password" required placeholder="••••••••••••"
+                               class="w-full px-3.5 py-3 sm:py-2.5 rounded-xl border {{ $errors->updatePassword->has('current_password') || $errors->has('current_password') ? 'border-red-300 ring-2 ring-red-100' : 'border-slate-200' }} text-sm sm:text-xs font-mono text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#E4262A]/20 focus:border-[#E4262A] pr-10 min-h-[44px] sm:min-h-0 transition-all">
+                        <button type="button" @click="showCurrentPass = !showCurrentPass" 
+                                class="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center text-slate-400 hover:text-slate-600 cursor-pointer">
+                            <span x-show="!showCurrentPass"><x-icon name="eye" class="w-4 h-4" /></span>
+                            <span x-show="showCurrentPass" x-cloak><x-icon name="eye-off" class="w-4 h-4" /></span>
+                        </button>
+                    </div>
+                    @error('current_password')
+                        <p class="text-[11px] text-red-600 font-medium mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
+                    <!-- New Password -->
                     <div>
                         <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-1.5">
-                            Current Password <span class="text-red-500">*</span>
+                            New Password <span class="text-red-500">*</span>
                         </label>
                         <div class="relative">
-                            <input :type="showCurrentPass ? 'text' : 'password'" name="current_password" required placeholder="••••••••••••"
-                                   class="w-full px-3.5 py-3 sm:py-2.5 rounded-xl border {{ $errors->updatePassword->has('current_password') || $errors->has('current_password') ? 'border-red-300 ring-2 ring-red-100' : 'border-slate-200' }} text-sm sm:text-xs font-mono text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#E4262A]/20 focus:border-[#E4262A] pr-10 min-h-[44px] sm:min-h-0 transition-all">
-                            <button type="button" @click="showCurrentPass = !showCurrentPass" 
+                            <input :type="showNewPass ? 'text' : 'password'" name="new_password" x-model="newPasswordInput" required placeholder="Minimum 12 characters"
+                                   class="w-full px-3.5 py-3 sm:py-2.5 rounded-xl border {{ $errors->updatePassword->has('password') || $errors->has('password') ? 'border-red-300 ring-2 ring-red-100' : 'border-slate-200' }} text-sm sm:text-xs font-mono text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#E4262A]/20 focus:border-[#E4262A] pr-10 min-h-[44px] sm:min-h-0 transition-all">
+                            <button type="button" @click="showNewPass = !showNewPass" 
                                     class="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center text-slate-400 hover:text-slate-600 cursor-pointer">
-                                <span x-show="!showCurrentPass"><x-icon name="eye" class="w-4 h-4" /></span>
-                                <span x-show="showCurrentPass" x-cloak><x-icon name="eye-off" class="w-4 h-4" /></span>
+                                <span x-show="!showNewPass"><x-icon name="eye" class="w-4 h-4" /></span>
+                                <span x-show="showNewPass" x-cloak><x-icon name="eye-off" class="w-4 h-4" /></span>
                             </button>
                         </div>
-                        @error('current_password')
+                        @error('password')
                             <p class="text-[11px] text-red-600 font-medium mt-1">{{ $message }}</p>
                         @enderror
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
-                        <!-- New Password -->
-                        <div>
-                            <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-1.5">
-                                New Password <span class="text-red-500">*</span>
-                            </label>
-                            <div class="relative">
-                                <input :type="showNewPass ? 'text' : 'password'" name="password" x-model="newPasswordInput" required placeholder="Minimum 12 characters"
-                                       class="w-full px-3.5 py-3 sm:py-2.5 rounded-xl border {{ $errors->updatePassword->has('password') || $errors->has('password') ? 'border-red-300 ring-2 ring-red-100' : 'border-slate-200' }} text-sm sm:text-xs font-mono text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#E4262A]/20 focus:border-[#E4262A] pr-10 min-h-[44px] sm:min-h-0 transition-all">
-                                <button type="button" @click="showNewPass = !showNewPass" 
-                                        class="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center text-slate-400 hover:text-slate-600 cursor-pointer">
-                                    <span x-show="!showNewPass"><x-icon name="eye" class="w-4 h-4" /></span>
-                                    <span x-show="showNewPass" x-cloak><x-icon name="eye-off" class="w-4 h-4" /></span>
-                                </button>
-                            </div>
-                            @error('password')
-                                <p class="text-[11px] text-red-600 font-medium mt-1">{{ $message }}</p>
-                            @enderror
-                        </div>
-
-                        <!-- Confirm New Password -->
-                        <div>
-                            <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-1.5">
-                                Confirm New Password <span class="text-red-500">*</span>
-                            </label>
-                            <div class="relative">
-                                <input :type="showConfirmPass ? 'text' : 'password'" name="password_confirmation" x-model="confirmPasswordInput" required placeholder="Re-enter new password"
-                                       class="w-full px-3.5 py-3 sm:py-2.5 rounded-xl border border-slate-200 text-sm sm:text-xs font-mono text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#E4262A]/20 focus:border-[#E4262A] pr-10 min-h-[44px] sm:min-h-0 transition-all">
-                                <button type="button" @click="showConfirmPass = !showConfirmPass" 
-                                        class="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center text-slate-400 hover:text-slate-600 cursor-pointer">
-                                    <span x-show="!showConfirmPass"><x-icon name="eye" class="w-4 h-4" /></span>
-                                    <span x-show="showConfirmPass" x-cloak><x-icon name="eye-off" class="w-4 h-4" /></span>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Password Requirements Checklist -->
-                    <div class="p-3 sm:p-3.5 rounded-xl bg-slate-50 border border-slate-100 text-[11px] space-y-1.5">
-                        <span class="font-bold text-slate-700 block">Password Security Standards:</span>
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                            <div class="flex items-center gap-1.5" :class="newPasswordInput.length >= 12 ? 'text-emerald-600 font-bold' : 'text-slate-500'">
-                                <x-icon name="check" class="w-3.5 h-3.5 shrink-0" />
-                                <span>At least 12 characters</span>
-                            </div>
-                            <div class="flex items-center gap-1.5" :class="/[a-zA-Z]/.test(newPasswordInput) && /[0-9]/.test(newPasswordInput) ? 'text-emerald-600 font-bold' : 'text-slate-500'">
-                                <x-icon name="check" class="w-3.5 h-3.5 shrink-0" />
-                                <span>Letters and numbers</span>
-                            </div>
-                            <div class="flex items-center gap-1.5" :class="newPasswordInput.length > 0 && newPasswordInput === confirmPasswordInput ? 'text-emerald-600 font-bold' : 'text-slate-500'">
-                                <x-icon name="check" class="w-3.5 h-3.5 shrink-0" />
-                                <span>Passwords match</span>
-                            </div>
+                    <!-- Confirm New Password -->
+                    <div>
+                        <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-1.5">
+                            Confirm New Password <span class="text-red-500">*</span>
+                        </label>
+                        <div class="relative">
+                            <input :type="showConfirmPass ? 'text' : 'password'" name="new_password_confirmation" x-model="confirmPasswordInput" required placeholder="Re-enter new password"
+                                   class="w-full px-3.5 py-3 sm:py-2.5 rounded-xl border border-slate-200 text-sm sm:text-xs font-mono text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#E4262A]/20 focus:border-[#E4262A] pr-10 min-h-[44px] sm:min-h-0 transition-all">
+                            <button type="button" @click="showConfirmPass = !showConfirmPass" 
+                                    class="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center text-slate-400 hover:text-slate-600 cursor-pointer">
+                                <span x-show="!showConfirmPass"><x-icon name="eye" class="w-4 h-4" /></span>
+                                <span x-show="showConfirmPass" x-cloak><x-icon name="eye-off" class="w-4 h-4" /></span>
+                            </button>
                         </div>
                     </div>
                 </div>
 
-                <div class="pt-3 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-                    <div class="text-[11px] text-slate-500 flex items-center gap-1.5">
-                        <x-icon name="mail" class="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                        <span>A 6-digit OTP will be sent to your registered email for verification.</span>
-                    </div>
-                    <button type="submit" 
-                            class="w-full sm:w-auto px-6 py-3 sm:py-2.5 rounded-xl bg-[#E4262A] hover:bg-[#c71d21] text-white text-xs font-black shadow-md shadow-red-500/20 transition-all cursor-pointer min-h-[44px] sm:min-h-0 text-center flex items-center justify-center gap-2">
-                        <x-icon name="mail" class="w-4 h-4 text-white" />
-                        <span>Send OTP to Email &bull; Change Password & Sign Out Other Sessions</span>
-                    </button>
-                </div>
-            </form>
-        </div>
-
-        <!-- Step 2 & 3: Dedicated OTP Verification Section (Visible when OTP pending) -->
-        <div x-show="otpStep" x-cloak class="space-y-4">
-            <div class="p-4 sm:p-5 rounded-2xl bg-amber-50/70 border border-amber-200/90 space-y-3">
-                <div class="flex items-start gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 mt-0.5">
-                        <x-icon name="mail" class="w-5 h-5 text-amber-700" />
-                    </div>
-                    <div class="flex-1 min-w-0">
-                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5">
-                            <h3 class="text-xs sm:text-sm font-black text-slate-900 tracking-tight flex items-center gap-1.5">
-                                <span>Two-Factor Email OTP Verification</span>
-                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-200/70 text-amber-900">Pending</span>
-                            </h3>
-                            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-amber-200 text-slate-700 text-[11px] font-bold shadow-2xs self-start sm:self-auto">
-                                <x-icon name="clock" class="w-3.5 h-3.5 text-amber-600" />
-                                <span>Expires in:</span>
-                                <span class="font-mono font-black text-red-600" x-text="formatTime(expiresIn)">05:00</span>
-                            </div>
+                <!-- Password Requirements Checklist -->
+                <div class="p-3 sm:p-3.5 rounded-xl bg-slate-50 border border-slate-100 text-[11px] space-y-1.5">
+                    <span class="font-bold text-slate-700 block">Password Security Standards:</span>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <div class="flex items-center gap-1.5" :class="newPasswordInput.length >= 12 ? 'text-emerald-600 font-bold' : 'text-slate-500'">
+                            <x-icon name="check" class="w-3.5 h-3.5 shrink-0" />
+                            <span>At least 12 characters</span>
                         </div>
-                        <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
-                            A verification code has been sent to your registered email address 
-                            <strong class="text-slate-900 font-mono">{{ session('masked_email', session('password_otp_masked_email', auth()->user()->email)) }}</strong>.
-                            Please enter the 6-digit code below to finalize your password update.
-                        </p>
+                        <div class="flex items-center gap-1.5" :class="/[a-zA-Z]/.test(newPasswordInput) && /[0-9]/.test(newPasswordInput) ? 'text-emerald-600 font-bold' : 'text-slate-500'">
+                            <x-icon name="check" class="w-3.5 h-3.5 shrink-0" />
+                            <span>Letters and numbers</span>
+                        </div>
+                        <div class="flex items-center gap-1.5" :class="newPasswordInput.length > 0 && newPasswordInput === confirmPasswordInput ? 'text-emerald-600 font-bold' : 'text-slate-500'">
+                            <x-icon name="check" class="w-3.5 h-3.5 shrink-0" />
+                            <span>Passwords match</span>
+                        </div>
                     </div>
                 </div>
             </div>
 
-            @if(session('error'))
-                <div class="p-3.5 sm:p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold flex items-center gap-2">
-                    <x-icon name="alert-triangle" class="w-4 h-4 text-red-500 shrink-0" />
-                    <span>{{ session('error') }}</span>
-                </div>
-            @endif
-
-            @if(app()->isLocal() && session('dev_otp_code'))
-                <div class="p-3 sm:p-3.5 rounded-xl bg-blue-50 border border-blue-200 text-blue-900 text-xs flex flex-col xs:flex-row xs:items-center justify-between gap-2.5 shadow-xs">
-                    <div class="flex items-center gap-2 min-w-0">
-                        <x-icon name="code" class="w-4 h-4 text-blue-600 shrink-0" />
-                        <span class="break-words"><strong>Local Testing Code:</strong> Your 6-digit OTP is <strong class="font-mono text-sm text-[#E4262A] tracking-wider">{{ session('dev_otp_code') }}</strong></span>
-                    </div>
-                    <button type="button" @click="otpValue = '{{ session('dev_otp_code') }}'" class="self-start xs:self-auto px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs transition-colors shrink-0 cursor-pointer">
-                        Click to Auto-fill
-                    </button>
-                </div>
-            @endif
-
-            <form action="{{ route('profile.password.verifyOtp') }}" method="POST" class="space-y-4">
-                @csrf
-                <div class="py-2">
-                    <label for="profile-otp-input" class="block text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-2 text-center">
-                        6-Digit Verification Code <span class="text-red-500">*</span>
-                    </label>
-                    <div class="max-w-xs mx-auto">
-                        <input id="profile-otp-input" type="text" name="otp" x-model="otpValue" maxlength="6" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" autofocus placeholder="••••••"
-                               class="w-full text-center px-4 py-3 sm:py-2.5 rounded-xl border {{ $errors->has('otp') ? 'border-red-300 ring-2 ring-red-100' : 'border-slate-300' }} text-2xl font-mono font-black tracking-[0.5em] text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#E4262A]/20 focus:border-[#E4262A] min-h-[50px] transition-all">
-                    </div>
-                    @error('otp')
-                        <p class="text-[11px] text-red-600 font-bold text-center mt-2">{{ $message }}</p>
-                    @enderror
-                    <p class="text-[11px] text-slate-400 text-center mt-2">
-                        Code expires in 5 minutes &bull; Maximum 5 incorrect attempts allowed.
-                    </p>
-                </div>
-
-                <div class="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
-                    <button type="submit" :disabled="otpValue.length < 6 || expiresIn <= 0"
-                            class="w-full sm:w-auto px-8 py-3.5 sm:py-3 rounded-xl bg-[#E4262A] hover:bg-[#c71d21] disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-black shadow-md shadow-red-500/20 transition-all cursor-pointer min-h-[46px] sm:min-h-0 text-center flex items-center justify-center gap-2">
-                        <x-icon name="shield-check" class="w-4 h-4 text-white" />
-                        <span>Verify OTP & Update Password</span>
-                    </button>
-                </div>
-            </form>
-
-            <!-- OTP Resend & Cancel Controls -->
-            <div class="pt-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
-                <form action="{{ route('profile.password.resendOtp') }}" method="POST">
-                    @csrf
-                    <button type="submit" :disabled="resendCooldown > 0"
-                            class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 hover:text-[#E4262A] disabled:text-slate-400 disabled:cursor-not-allowed transition-colors">
-                        <x-icon name="rotate-ccw" class="w-3.5 h-3.5" />
-                        <span>Resend Verification Code</span>
-                        <span x-show="resendCooldown > 0" x-text="'(' + resendCooldown + 's cooldown)'" class="font-mono text-slate-400"></span>
-                    </button>
-                </form>
-
-                <form action="{{ route('profile.password.cancelOtp') }}" method="POST">
-                    @csrf
-                    <button type="submit" class="inline-flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-red-600 transition-colors">
-                        <x-icon name="x" class="w-3.5 h-3.5" />
-                        <span>Cancel & Re-enter Password</span>
-                    </button>
-                </form>
+            <div class="pt-3 flex justify-end">
+                <button type="submit" 
+                        onclick="return confirm('Update your password now? All other device sessions will be signed out.');"
+                        class="w-full sm:w-auto px-6 py-3 sm:py-2.5 rounded-xl bg-[#E4262A] hover:bg-[#c71d21] text-white text-xs font-black shadow-md shadow-red-500/20 transition-all cursor-pointer min-h-[44px] sm:min-h-0 text-center flex items-center justify-center gap-1.5">
+                    <x-icon name="shield-check" class="w-4 h-4 text-white" />
+                    <span>Change Password & Sign Out Other Sessions</span>
+                </button>
             </div>
-        </div>
+        </form>
     </div>
 
 </div>

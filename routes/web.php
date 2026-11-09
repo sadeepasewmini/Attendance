@@ -23,7 +23,6 @@ use App\Http\Controllers\Employee\OvertimeController as EmployeeOvertimeControll
 use App\Http\Controllers\Employee\ProfileController as EmployeeProfileController;
 use App\Http\Controllers\Employee\ShiftController as EmployeeShiftController;
 use App\Http\Controllers\NotificationController;
-use App\Http\Controllers\Profile\PasswordOtpController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Staff\AttendanceController as StaffAttendanceController;
 use App\Http\Controllers\Staff\DashboardController as StaffDashboardController;
@@ -57,12 +56,16 @@ Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login']);
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-// Password Reset Routes (Laravel Broker)
+// Password Reset & Email OTP Routes
 Route::middleware('guest')->group(function () {
     Route::get('/forgot-password', [PasswordResetController::class, 'showForgotPassword'])->name('password.request');
-    Route::post('/forgot-password', [PasswordResetController::class, 'sendResetLink'])->name('password.email')->middleware('throttle:6,1');
+    Route::post('/forgot-password', [PasswordResetController::class, 'sendOtp'])->name('password.email')->middleware('throttle:6,1');
+    Route::get('/verify-otp', [PasswordResetController::class, 'showVerifyOtp'])->name('password.otp.show');
+    Route::post('/verify-otp', [PasswordResetController::class, 'verifyOtp'])->name('password.otp.verify')->middleware('throttle:10,1');
+    Route::post('/resend-otp', [PasswordResetController::class, 'resendOtp'])->name('password.otp.resend')->middleware('throttle:6,1');
     Route::get('/reset-password/{token}', [PasswordResetController::class, 'showResetPassword'])->name('password.reset');
     Route::post('/reset-password', [PasswordResetController::class, 'resetPassword'])->name('password.update')->middleware('throttle:6,1');
+    Route::get('/reset-password-success', [PasswordResetController::class, 'showResetSuccess'])->name('password.success');
 
     // Secure Single-Use Invitation Acceptance
     Route::get('/invitations/{token}', [InvitationAcceptanceController::class, 'show'])->name('invitations.show');
@@ -81,12 +84,6 @@ Route::middleware('auth')->group(function () {
     Route::post('/profile/remove-photo', [ProfileController::class, 'removePhoto'])->name('profile.removePhoto');
     Route::put('/profile/email', [ProfileController::class, 'updateEmail'])->name('profile.email.update')->middleware('throttle:6,1');
     Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password.update')->middleware('throttle:6,1');
-
-    // Password Change Email OTP Verification Routes
-    Route::post('/profile/password/send-otp', [PasswordOtpController::class, 'sendOtp'])->name('profile.password.sendOtp')->middleware('throttle:5,1');
-    Route::post('/profile/password/verify-otp', [PasswordOtpController::class, 'verifyOtp'])->name('profile.password.verifyOtp')->middleware('throttle:10,1');
-    Route::post('/profile/password/resend-otp', [PasswordOtpController::class, 'resendOtp'])->name('profile.password.resendOtp')->middleware('throttle:5,1');
-    Route::post('/profile/password/cancel-otp', [PasswordOtpController::class, 'cancelOtp'])->name('profile.password.cancelOtp');
 
 });
 
