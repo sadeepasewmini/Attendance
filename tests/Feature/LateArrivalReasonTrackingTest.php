@@ -379,4 +379,25 @@ class LateArrivalReasonTrackingTest extends TestCase
         $response->assertSee('Late Arrival Reason');
         $response->assertDontSee('Array to string conversion');
     }
+
+    /**
+     * Test 12: Employee attendance history index page renders cleanly and supports filtering.
+     */
+    public function test_employee_can_access_attendance_history_index_page_and_apply_filters(): void
+    {
+        $employeeUser = User::where('role', 'employee')->whereHas('employee')->firstOrFail();
+
+        $response = $this->actingAs($employeeUser)->get(route('employee.attendance.index'));
+        $response->assertStatus(200);
+        $response->assertSee('Personal Attendance Log');
+        $response->assertSee('Attendance Shift Ledger');
+        $response->assertSee('Days Present');
+        $response->assertSee('Days Late');
+
+        // Test with status filter
+        $filterResponse = $this->actingAs($employeeUser)->get(route('employee.attendance.index', [
+            'status' => 'present',
+        ]));
+        $filterResponse->assertStatus(200);
+    }
 }

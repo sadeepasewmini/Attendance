@@ -34,6 +34,7 @@ class ProfileManagementTest extends TestCase
             'name' => 'Profile Test Admin',
             'email' => 'padmin_'.$uniq.'@test.com',
             'role' => 'admin',
+            'status' => 'active',
             'password' => Hash::make('AdminPass123!'),
         ]);
 
@@ -41,6 +42,7 @@ class ProfileManagementTest extends TestCase
             'name' => 'Profile Test Staff',
             'email' => 'pstaff_'.$uniq.'@test.com',
             'role' => 'staff',
+            'status' => 'active',
             'password' => Hash::make('StaffPass123!'),
         ]);
 
@@ -48,6 +50,7 @@ class ProfileManagementTest extends TestCase
             'name' => 'Profile Test Employee',
             'email' => 'pemp_'.$uniq.'@test.com',
             'role' => 'employee',
+            'status' => 'active',
             'password' => Hash::make('EmployeePass123!'),
         ]);
 
@@ -66,6 +69,7 @@ class ProfileManagementTest extends TestCase
             'name' => 'Victim User',
             'email' => 'victim_'.$uniq.'@test.com',
             'role' => 'admin',
+            'status' => 'active',
             'password' => Hash::make('VictimPass123!'),
         ]);
     }
@@ -403,5 +407,69 @@ class ProfileManagementTest extends TestCase
 
         $user->refresh();
         $this->assertNull($user->avatar);
+    }
+
+    /**
+     * Test Employee My Profile page renders mobile responsive elements.
+     */
+    public function test_employee_my_profile_renders_mobile_responsive_elements(): void
+    {
+        $response = $this->actingAs($this->testEmployeeUser)->get(route('employee.profile.index'));
+        $response->assertStatus(200);
+
+        // Header Banner & Actions
+        $response->assertSee('My Profile & Security Settings', false);
+        $response->assertSee('Account Center', false);
+        $response->assertSee('Dashboard', false);
+        $response->assertSee('min-h-[42px]', false);
+
+        // Profile Overview & Summary Cards (Stacked on Mobile)
+        $response->assertSee('grid grid-cols-1 sm:grid-cols-2', false);
+        $response->assertSee('Email (Account Username)', false);
+        $response->assertSee('Assigned Working Shift', false);
+
+        // Responsive Photo Upload Control
+        $response->assertSee('Change Photo', false);
+        $response->assertSee('Upload a JPG, PNG, or WEBP image up to 2MB', false);
+
+        // Form Fields, Touch Targets & Password Toggles
+        $response->assertSee('min-h-[44px]', false);
+        $response->assertSee('showCurrentPass', false);
+        $response->assertSee('showNewPass', false);
+        $response->assertSee('showConfirmPass', false);
+        $response->assertSee('Save Changes', false);
+    }
+
+    /**
+     * Test Account Profile page renders mobile responsive elements.
+     */
+    public function test_account_profile_renders_mobile_responsive_elements(): void
+    {
+        $response = $this->actingAs($this->testEmployeeUser)->get(route('profile.edit'));
+        $response->assertStatus(200);
+
+        // Header Banner & Quick Jump Nav
+        $response->assertSee('My Profile & Account Settings', false);
+        $response->assertSee('Personal Info', false);
+        $response->assertSee('Change Email', false);
+        $response->assertSee('Change Password', false);
+        $response->assertSee('min-h-[42px]', false);
+
+        // Section A: Personal Information & Responsive Photo Upload
+        $response->assertSee('Section A: Personal Information', false);
+        $response->assertSee('grid grid-cols-1 sm:grid-cols-2', false);
+        $response->assertSee('Select Image File', false);
+        $response->assertSee('min-h-[44px]', false);
+
+        // Section B: Change Email Address
+        $response->assertSee('Section B: Change Email Address', false);
+        $response->assertSee('Important Account Notice', false);
+        $response->assertSee('Update Email Address', false);
+
+        // Section C: Change Password & Session Security
+        $response->assertSee('Section C: Change Password & Session Security', false);
+        $response->assertSee('Session Revocation Protocol', false);
+        $response->assertSee('Password Security Standards', false);
+        $response->assertSee('Change Password & Sign Out Other Sessions', false);
     }
 }

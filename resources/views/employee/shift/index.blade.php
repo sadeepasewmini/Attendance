@@ -15,7 +15,7 @@
             </x-slot:actions>
         </x-page-banner>
 <!-- Current Shift Card -->
-        <div class="bg-white rounded-3xl border {{ $employee->shift?->crossesMidnight() ? 'border-indigo-200 shadow-indigo-100/50' : 'border-amber-200 shadow-amber-100/50' }} p-8 shadow-lg">
+        <div class="bg-white rounded-2xl sm:rounded-3xl border {{ $employee->shift?->crossesMidnight() ? 'border-indigo-200 shadow-indigo-100/50' : 'border-amber-200 shadow-amber-100/50' }} p-4 sm:p-6 lg:p-8 shadow-lg">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
                 <div>
                     <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Current Assigned Shift</span>
@@ -32,7 +32,7 @@
             </div>
 
             @if($employee->shift)
-                <div class="grid grid-cols-1 sm:grid-cols-4 gap-4 p-6 rounded-2xl bg-slate-50 border border-slate-100 text-xs">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4 p-4 sm:p-6 rounded-2xl bg-slate-50 border border-slate-100 text-xs">
                     <div>
                         <span class="text-slate-400 block font-semibold mb-1">Scheduled Start</span>
                         <span class="font-mono font-bold text-slate-900 text-base">{{ $employee->shift->formatted_start_time }}</span>
@@ -77,12 +77,12 @@
         </div>
 
         <!-- Shift History / Rotation Timeline -->
-        <div class="bg-white rounded-3xl border border-slate-200 p-8 shadow-sm">
+        <div class="bg-white rounded-2xl sm:rounded-3xl border border-slate-200 p-4 sm:p-6 lg:p-8 shadow-sm">
             <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wider mb-6">My Shift Assignment & Rotation History</h3>
             
             <div class="space-y-4">
                 @forelse($shiftHistory as $sh)
-                    <div class="p-5 rounded-2xl bg-slate-50 border border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="p-3.5 sm:p-5 rounded-2xl bg-slate-50 border border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
                         <div class="flex items-center gap-4">
                             <span class="text-2xl">{{ $sh->shift->type === 'night' ? '🌙' : '🌞' }}</span>
                             <div>

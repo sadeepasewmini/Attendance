@@ -242,9 +242,9 @@
                                 <td class="px-6 py-4 font-mono text-center text-slate-900 align-middle">{{ $r->formatted_duration }}</td>
                                 <td class="px-6 py-4 font-mono font-black text-purple-700 text-center align-middle">{{ $r->overtime_hours > 0 ? '+' . $r->overtime_hours . 'h' : '—' }}</td>
                                 <td class="px-6 py-4 text-center align-middle">
-                                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black border shadow-2xs {{ $badge['color'] }}">
-                                        <span>{{ $badge['icon'] }}</span>
-                                        <span>{{ $badge['label'] }}</span>
+                                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black border shadow-2xs whitespace-nowrap shrink-0 {{ $badge['color'] }}" style="white-space: nowrap !important;">
+                                        <span class="shrink-0">{{ $badge['icon'] }}</span>
+                                        <span class="whitespace-nowrap" style="white-space: nowrap !important;">{!! str_replace(' ', '&nbsp;', $badge['label']) !!}</span>
                                     </span>
                                 </td>
                             </tr>

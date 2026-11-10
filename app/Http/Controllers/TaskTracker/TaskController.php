@@ -197,7 +197,6 @@ class TaskController extends Controller
             if ($task->assigned_to) {
                 $this->assignmentService->assign($task, $task->assigned_to, $request->user());
             }
-            
 
             // Activity Log
             TaskActivityLog::create([

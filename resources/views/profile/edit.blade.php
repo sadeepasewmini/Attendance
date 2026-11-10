@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="max-w-4xl mx-auto space-y-6" x-data="{
+<div class="max-w-4xl mx-auto space-y-4 sm:space-y-6 w-full max-w-full overflow-hidden min-w-0" x-data="{
     showCurrentEmailPass: false,
     showCurrentPass: false,
     showNewPass: false,
@@ -16,34 +16,39 @@
         badge="Account Center • {{ strtoupper(auth()->user()->role) }} PROFILE"
     >
         <x-slot:actions>
-            <a href="#personal-info" class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold backdrop-blur-md border border-white/25 transition-all flex-1 sm:flex-initial text-center">
-                <span>Personal Info</span>
-            </a>
-            <a href="#change-email" class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold backdrop-blur-md border border-white/25 transition-all flex-1 sm:flex-initial text-center">
-                <span>Change Email</span>
-            </a>
-            <a href="#change-password" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white hover:bg-slate-50 text-[#E4262A] text-xs font-black shadow-md shadow-black/10 transition-all border border-white/80 cursor-pointer flex-1 sm:flex-initial text-center">
-                <span>Change Password</span>
-            </a>
+            <div class="flex flex-col xs:flex-row items-stretch xs:items-center gap-2 w-full sm:w-auto">
+                <a href="#personal-info" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold backdrop-blur-md border border-white/25 transition-all text-center min-h-[42px] sm:min-h-0 shrink-0">
+                    <x-icon name="user" class="w-3.5 h-3.5 text-white shrink-0" />
+                    <span>Personal Info</span>
+                </a>
+                <a href="#change-email" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold backdrop-blur-md border border-white/25 transition-all text-center min-h-[42px] sm:min-h-0 shrink-0">
+                    <x-icon name="mail" class="w-3.5 h-3.5 text-white shrink-0" />
+                    <span>Change Email</span>
+                </a>
+                <a href="#change-password" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 rounded-xl bg-white hover:bg-slate-50 text-[#E4262A] text-xs font-black shadow-md shadow-black/10 transition-all border border-white/80 cursor-pointer text-center min-h-[42px] sm:min-h-0 shrink-0">
+                    <x-icon name="key-round" class="w-3.5 h-3.5 text-[#E4262A] shrink-0" />
+                    <span>Change Password</span>
+                </a>
+            </div>
         </x-slot:actions>
     </x-page-banner>
 
     <!-- Flash Status Messages -->
     @if(session('success'))
-        <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center gap-3 text-emerald-800 text-xs font-bold shadow-xs">
+        <div class="p-3.5 sm:p-4 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center gap-3 text-emerald-800 text-xs font-bold shadow-xs">
             <div class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0">
                 <x-icon name="check-circle-2" class="w-4 h-4" />
             </div>
-            <div class="flex-1">
-                <p>{{ session('success') }}</p>
+            <div class="flex-1 min-w-0">
+                <p class="break-words">{{ session('success') }}</p>
             </div>
         </div>
     @endif
 
     @if($errors->any())
-        <div class="p-4 rounded-2xl bg-red-50 border border-red-200 text-red-800 text-xs shadow-xs space-y-1">
+        <div class="p-3.5 sm:p-4 rounded-2xl bg-red-50 border border-red-200 text-red-800 text-xs shadow-xs space-y-1">
             <div class="flex items-center gap-2 font-bold text-red-900">
-                <x-icon name="alert-triangle" class="w-4 h-4 text-red-600" />
+                <x-icon name="alert-triangle" class="w-4 h-4 text-red-600 shrink-0" />
                 <span>Please correct the errors below before continuing:</span>
             </div>
             <ul class="list-disc list-inside pl-6 space-y-0.5 text-red-700">
@@ -55,18 +60,18 @@
     @endif
 
     <!-- SECTION A: Personal Information & Profile Details -->
-    <div id="personal-info" class="bg-white rounded-2xl sm:rounded-3xl border border-slate-200/80 p-5 sm:p-8 shadow-xs space-y-6">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-100 pb-5">
-            <div>
-                <h2 class="text-base font-extrabold text-slate-900 tracking-tight flex items-center gap-2">
-                    <x-icon name="user" class="w-4 h-4 text-[#E4262A]" />
+    <div id="personal-info" class="bg-white rounded-2xl sm:rounded-3xl border border-slate-200/80 p-4 sm:p-6 lg:p-8 shadow-xs space-y-5 sm:space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-100 pb-5 min-w-0">
+            <div class="min-w-0">
+                <h2 class="text-sm sm:text-base font-extrabold text-slate-900 tracking-tight flex items-center gap-2">
+                    <x-icon name="user" class="w-4 h-4 text-[#E4262A] shrink-0" />
                     <span>Section A: Personal Information</span>
                 </h2>
                 <p class="text-xs text-slate-500 mt-0.5">Your personal identity and contact details across the organization.</p>
             </div>
 
             <!-- Read-Only Badges: Role and Account Status -->
-            <div class="flex flex-wrap items-center gap-2">
+            <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
                 <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold border {{ $user->isAdmin() ? 'bg-red-50 text-[#E4262A] border-red-200' : ($user->isStaff() ? 'bg-slate-100 text-slate-700 border-slate-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200') }}">
                     <span class="w-2 h-2 rounded-full {{ $user->isAdmin() ? 'bg-[#E4262A]' : ($user->isStaff() ? 'bg-slate-700' : 'bg-emerald-500') }} animate-pulse"></span>
                     <span>Role: {{ strtoupper($user->role) }}</span>
@@ -87,16 +92,16 @@
         </div>
 
         <!-- Avatar & Identity Overview -->
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-5 p-4 rounded-xl bg-slate-50/70 border border-slate-100">
-            <div class="flex items-center gap-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-3.5 sm:p-4 rounded-xl sm:rounded-2xl bg-slate-50/70 border border-slate-100 min-w-0">
+            <div class="flex flex-col xs:flex-row items-center xs:items-start text-center xs:text-left gap-3.5 sm:gap-4 min-w-0">
                 <div class="relative shrink-0">
                     <img src="{{ $user->avatar_url }}" alt="{{ $user->name }}" class="w-16 h-16 rounded-2xl object-cover ring-2 ring-slate-200 shadow-sm">
                 </div>
-                <div>
-                    <h3 class="text-base font-black text-slate-900">{{ $user->name }}</h3>
-                    <p class="text-xs text-slate-500 font-mono mt-0.5">{{ $user->email }}</p>
+                <div class="min-w-0">
+                    <h3 class="text-base font-black text-slate-900 break-words">{{ $user->name }}</h3>
+                    <p class="text-xs text-slate-500 font-mono mt-0.5 break-all">{{ $user->email }}</p>
                     @if($employee)
-                        <div class="flex items-center gap-2 mt-1 text-[11px] text-slate-600">
+                        <div class="flex flex-wrap items-center justify-center xs:justify-start gap-2 mt-1 text-[11px] text-slate-600">
                             <span class="font-bold text-[#E4262A]">{{ $employee->job_position }}</span>
                             <span>&bull;</span>
                             <span class="font-mono text-slate-400">ID: {{ $employee->employee_id }}</span>
@@ -106,10 +111,10 @@
             </div>
 
             @if($user->avatar && file_exists(public_path('uploads/' . $user->avatar)))
-                <form action="{{ route('profile.removePhoto') }}" method="POST" onsubmit="return confirm('Remove custom photo and restore initials avatar?');">
+                <form action="{{ route('profile.removePhoto') }}" method="POST" onsubmit="return confirm('Remove custom photo and restore initials avatar?');" class="w-full sm:w-auto self-center sm:self-auto">
                     @csrf
-                    <button type="submit" class="px-3 py-2 rounded-xl border border-red-200 hover:bg-red-50 text-red-600 text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer">
-                        <x-icon name="trash-2" class="w-3.5 h-3.5" />
+                    <button type="submit" class="w-full sm:w-auto px-3.5 py-2.5 sm:py-2 rounded-xl border border-red-200 hover:bg-red-50 text-red-600 text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer min-h-[42px] sm:min-h-0">
+                        <x-icon name="trash-2" class="w-3.5 h-3.5 text-red-500 shrink-0" />
                         <span>Remove Photo</span>
                     </button>
                 </form>
@@ -121,14 +126,14 @@
             @csrf
             @method('PATCH')
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
                 <!-- Full Name -->
                 <div>
                     <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-1.5">
                         Full Name <span class="text-red-500">*</span>
                     </label>
                     <input type="text" name="name" value="{{ old('name', $user->name) }}" required
-                           class="w-full px-3.5 py-2.5 rounded-xl border {{ $errors->has('name') ? 'border-red-300 ring-2 ring-red-100' : 'border-slate-200' }} text-xs font-semibold text-slate-900 focus:ring-2 focus:ring-[#E4262A] outline-none transition-all">
+                           class="w-full px-3.5 py-3 sm:py-2.5 rounded-xl border {{ $errors->has('name') ? 'border-red-300 ring-2 ring-red-100' : 'border-slate-200' }} text-sm sm:text-xs font-semibold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#E4262A]/20 focus:border-[#E4262A] min-h-[44px] sm:min-h-0 transition-all">
                     @error('name')
                         <p class="text-[11px] text-red-600 font-medium mt-1">{{ $message }}</p>
                     @enderror
@@ -140,7 +145,7 @@
                         Phone Number
                     </label>
                     <input type="text" name="phone" value="{{ old('phone', $user->phone ?? $employee?->phone) }}" placeholder="+94 77 000 0000"
-                           class="w-full px-3.5 py-2.5 rounded-xl border {{ $errors->has('phone') ? 'border-red-300 ring-2 ring-red-100' : 'border-slate-200' }} text-xs font-semibold text-slate-900 focus:ring-2 focus:ring-[#E4262A] outline-none transition-all">
+                           class="w-full px-3.5 py-3 sm:py-2.5 rounded-xl border {{ $errors->has('phone') ? 'border-red-300 ring-2 ring-red-100' : 'border-slate-200' }} text-sm sm:text-xs font-semibold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#E4262A]/20 focus:border-[#E4262A] min-h-[44px] sm:min-h-0 transition-all">
                     @error('phone')
                         <p class="text-[11px] text-red-600 font-medium mt-1">{{ $message }}</p>
                     @enderror
@@ -153,7 +158,7 @@
                         <a href="#change-email" class="text-[#E4262A] font-bold lowercase text-[11px] hover:underline">change below &darr;</a>
                     </label>
                     <input type="text" value="{{ $user->email }}" readonly disabled
-                           class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-xs font-mono text-slate-600 cursor-not-allowed">
+                           class="w-full px-3.5 py-3 sm:py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-sm sm:text-xs font-mono text-slate-600 cursor-not-allowed min-h-[44px] sm:min-h-0">
                     <p class="text-[11px] text-slate-400 mt-1">To update your login email, verify your current password in Section B.</p>
                 </div>
 
@@ -163,7 +168,7 @@
                         Role & Access Permissions
                     </label>
                     <input type="text" value="{{ ucfirst($user->role) }} Tier (System Enforced)" readonly disabled
-                           class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-xs font-bold text-slate-600 cursor-not-allowed">
+                           class="w-full px-3.5 py-3 sm:py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-sm sm:text-xs font-bold text-slate-600 cursor-not-allowed min-h-[44px] sm:min-h-0">
                     <p class="text-[11px] text-slate-400 mt-1">Account role and permissions can only be modified by system administrators.</p>
                 </div>
 
@@ -174,18 +179,30 @@
                             Residential Address
                         </label>
                         <input type="text" name="address" value="{{ old('address', $employee->address) }}" placeholder="Street, City, Postal Code"
-                               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-900 focus:ring-2 focus:ring-[#E4262A] outline-none transition-all">
+                               class="w-full px-3.5 py-3 sm:py-2.5 rounded-xl border border-slate-200 text-sm sm:text-xs font-semibold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#E4262A]/20 focus:border-[#E4262A] min-h-[44px] sm:min-h-0 transition-all">
                     </div>
                 @endif
 
                 <!-- Upload New Profile Photo -->
-                <div class="sm:col-span-2 pt-2 border-t border-slate-100">
+                <div class="sm:col-span-2 pt-3 border-t border-slate-100">
                     <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-1.5">
                         Update Profile Photo
                     </label>
-                    <input type="file" name="avatar" accept="image/jpeg,image/png,image/jpg,image/webp"
-                           class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200 cursor-pointer">
-                    <p class="text-[11px] text-slate-400 mt-1">Supported formats: JPEG, PNG, JPG, WEBP. Max size: 2MB.</p>
+                    <div class="relative rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 sm:p-4 hover:border-slate-300 transition-colors">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <div class="w-10 h-10 rounded-xl bg-white border border-slate-200 text-slate-600 flex items-center justify-center shrink-0 shadow-xs">
+                                    <x-icon name="camera" class="w-5 h-5 text-slate-500" />
+                                </div>
+                                <div class="min-w-0">
+                                    <span class="block text-xs font-bold text-slate-800">Select Image File</span>
+                                    <p class="text-[11px] text-slate-400">JPEG, PNG, JPG, or WEBP up to 2MB</p>
+                                </div>
+                            </div>
+                            <input type="file" name="avatar" accept="image/jpeg,image/png,image/jpg,image/webp"
+                                   class="w-full sm:w-auto text-xs text-slate-500 file:mr-3 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-white file:text-slate-700 file:shadow-xs hover:file:bg-slate-100 cursor-pointer min-h-[42px] sm:min-h-0">
+                        </div>
+                    </div>
                     @error('avatar')
                         <p class="text-[11px] text-red-600 font-medium mt-1">{{ $message }}</p>
                     @enderror
@@ -193,18 +210,19 @@
             </div>
 
             <div class="pt-3 flex justify-end">
-                <button type="submit" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#E4262A] hover:bg-[#c71d21] text-white text-xs font-bold shadow-md shadow-red-500/20 transition-all cursor-pointer text-center">
-                    Save Personal Information
+                <button type="submit" class="w-full sm:w-auto px-6 py-3 sm:py-2.5 rounded-xl bg-[#E4262A] hover:bg-[#c71d21] text-white text-xs font-black shadow-md shadow-red-500/20 transition-all cursor-pointer min-h-[44px] sm:min-h-0 text-center flex items-center justify-center gap-1.5">
+                    <x-icon name="save" class="w-4 h-4 text-white" />
+                    <span>Save Personal Information</span>
                 </button>
             </div>
         </form>
     </div>
 
     <!-- SECTION B: Change Email Address -->
-    <div id="change-email" class="bg-white rounded-2xl sm:rounded-3xl border border-slate-200/80 p-5 sm:p-8 shadow-xs space-y-6">
-        <div class="border-b border-slate-100 pb-5">
-            <h2 class="text-base font-extrabold text-slate-900 tracking-tight flex items-center gap-2">
-                <x-icon name="mail" class="w-4 h-4 text-[#E4262A]" />
+    <div id="change-email" class="bg-white rounded-2xl sm:rounded-3xl border border-slate-200/80 p-4 sm:p-6 lg:p-8 shadow-xs space-y-5 sm:space-y-6">
+        <div class="border-b border-slate-100 pb-5 min-w-0">
+            <h2 class="text-sm sm:text-base font-extrabold text-slate-900 tracking-tight flex items-center gap-2">
+                <x-icon name="mail" class="w-4 h-4 text-[#E4262A] shrink-0" />
                 <span>Section B: Change Email Address</span>
             </h2>
             <p class="text-xs text-slate-500 mt-0.5">
@@ -213,11 +231,11 @@
         </div>
 
         <!-- Security Warning Box -->
-        <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-200 text-amber-900 text-xs flex items-start gap-3">
+        <div class="p-3.5 sm:p-4 rounded-xl sm:rounded-2xl bg-amber-50/70 border border-amber-200 text-amber-900 text-xs flex items-start gap-3">
             <x-icon name="shield-alert" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-            <div class="space-y-1">
+            <div class="space-y-1 min-w-0 flex-1">
                 <p class="font-bold">Important Account Notice</p>
-                <p class="text-amber-800 leading-relaxed text-[11px]">
+                <p class="text-amber-800 leading-relaxed text-[11px] break-words">
                     Changing your email address will update your login credentials. A security confirmation will be sent to your registered email address (<span class="font-mono font-bold">{{ $user->email }}</span>).
                 </p>
             </div>
@@ -227,7 +245,7 @@
             @csrf
             @method('PUT')
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
                 <!-- Current Password Confirmation -->
                 <div class="sm:col-span-2">
                     <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-1.5">
@@ -236,9 +254,9 @@
                     <div class="relative">
                         <input :type="showCurrentEmailPass ? 'text' : 'password'" name="current_password" required
                                placeholder="Enter your current password to authorize this change"
-                               class="w-full px-3.5 py-2.5 rounded-xl border {{ $errors->updateEmail->has('current_password') || $errors->has('current_password') ? 'border-red-300 ring-2 ring-red-100' : 'border-slate-200' }} text-xs font-mono text-slate-900 focus:ring-2 focus:ring-[#E4262A] outline-none pr-10 transition-all">
+                               class="w-full px-3.5 py-3 sm:py-2.5 rounded-xl border {{ $errors->updateEmail->has('current_password') || $errors->has('current_password') ? 'border-red-300 ring-2 ring-red-100' : 'border-slate-200' }} text-sm sm:text-xs font-mono text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#E4262A]/20 focus:border-[#E4262A] pr-10 min-h-[44px] sm:min-h-0 transition-all">
                         <button type="button" @click="showCurrentEmailPass = !showCurrentEmailPass" 
-                                class="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600 cursor-pointer">
+                                class="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center text-slate-400 hover:text-slate-600 cursor-pointer">
                             <span x-show="!showCurrentEmailPass"><x-icon name="eye" class="w-4 h-4" /></span>
                             <span x-show="showCurrentEmailPass" x-cloak><x-icon name="eye-off" class="w-4 h-4" /></span>
                         </button>
@@ -254,7 +272,7 @@
                         New Email Address <span class="text-red-500">*</span>
                     </label>
                     <input type="email" name="new_email" value="{{ old('new_email', old('email')) }}" required placeholder="new.email@attendance.com"
-                           class="w-full px-3.5 py-2.5 rounded-xl border {{ $errors->has('email') ? 'border-red-300 ring-2 ring-red-100' : 'border-slate-200' }} text-xs font-mono text-slate-900 focus:ring-2 focus:ring-[#E4262A] outline-none transition-all">
+                           class="w-full px-3.5 py-3 sm:py-2.5 rounded-xl border {{ $errors->has('email') ? 'border-red-300 ring-2 ring-red-100' : 'border-slate-200' }} text-sm sm:text-xs font-mono text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#E4262A]/20 focus:border-[#E4262A] min-h-[44px] sm:min-h-0 transition-all">
                     @error('email')
                         <p class="text-[11px] text-red-600 font-medium mt-1">{{ $message }}</p>
                     @enderror
@@ -266,25 +284,26 @@
                         Confirm New Email Address <span class="text-red-500">*</span>
                     </label>
                     <input type="email" name="new_email_confirmation" value="{{ old('new_email_confirmation', old('email_confirmation')) }}" required placeholder="Re-enter new email address"
-                           class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-mono text-slate-900 focus:ring-2 focus:ring-[#E4262A] outline-none transition-all">
+                           class="w-full px-3.5 py-3 sm:py-2.5 rounded-xl border border-slate-200 text-sm sm:text-xs font-mono text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#E4262A]/20 focus:border-[#E4262A] min-h-[44px] sm:min-h-0 transition-all">
                 </div>
             </div>
 
             <div class="pt-3 flex justify-end">
                 <button type="submit" 
                         onclick="return confirm('Are you sure you want to change your account email address? You will need to use the new email address for future logins.');"
-                        class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-black text-white text-xs font-bold shadow-xs transition-all cursor-pointer text-center">
-                    Update Email Address
+                        class="w-full sm:w-auto px-6 py-3 sm:py-2.5 rounded-xl bg-slate-900 hover:bg-black text-white text-xs font-bold shadow-xs transition-all cursor-pointer text-center min-h-[44px] sm:min-h-0 flex items-center justify-center gap-1.5">
+                    <x-icon name="mail-check" class="w-4 h-4 text-white" />
+                    <span>Update Email Address</span>
                 </button>
             </div>
         </form>
     </div>
 
     <!-- SECTION C: Change Password & Session Security -->
-    <div id="change-password" class="bg-white rounded-2xl sm:rounded-3xl border border-slate-200/80 p-5 sm:p-8 shadow-xs space-y-6">
-        <div class="border-b border-slate-100 pb-5">
-            <h2 class="text-base font-extrabold text-slate-900 tracking-tight flex items-center gap-2">
-                <x-icon name="key-round" class="w-4 h-4 text-[#E4262A]" />
+    <div id="change-password" class="bg-white rounded-2xl sm:rounded-3xl border border-slate-200/80 p-4 sm:p-6 lg:p-8 shadow-xs space-y-5 sm:space-y-6">
+        <div class="border-b border-slate-100 pb-5 min-w-0">
+            <h2 class="text-sm sm:text-base font-extrabold text-slate-900 tracking-tight flex items-center gap-2">
+                <x-icon name="key-round" class="w-4 h-4 text-[#E4262A] shrink-0" />
                 <span>Section C: Change Password & Session Security</span>
             </h2>
             <p class="text-xs text-slate-500 mt-0.5">
@@ -293,13 +312,13 @@
         </div>
 
         <!-- Security Session Feature Banner -->
-        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 flex items-start gap-3">
+        <div class="p-3.5 sm:p-4 rounded-xl sm:rounded-2xl bg-slate-50 border border-slate-200/80 flex items-start gap-3">
             <div class="w-8 h-8 rounded-xl bg-slate-200 text-slate-700 flex items-center justify-center shrink-0">
                 <x-icon name="shield-check" class="w-4 h-4" />
             </div>
-            <div class="text-xs space-y-1">
+            <div class="text-xs space-y-1 min-w-0 flex-1">
                 <p class="font-bold text-slate-900">Session Revocation Protocol</p>
-                <p class="text-slate-600 leading-relaxed text-[11px]">
+                <p class="text-slate-600 leading-relaxed text-[11px] break-words">
                     When you update your password, all other existing login sessions on any devices or browsers will be immediately invalidated and signed out. Your current session will remain active.
                 </p>
             </div>
@@ -317,9 +336,9 @@
                     </label>
                     <div class="relative">
                         <input :type="showCurrentPass ? 'text' : 'password'" name="current_password" required placeholder="••••••••••••"
-                               class="w-full px-3.5 py-2.5 rounded-xl border {{ $errors->updatePassword->has('current_password') || $errors->has('current_password') ? 'border-red-300 ring-2 ring-red-100' : 'border-slate-200' }} text-xs font-mono text-slate-900 focus:ring-2 focus:ring-[#E4262A] outline-none pr-10 transition-all">
+                               class="w-full px-3.5 py-3 sm:py-2.5 rounded-xl border {{ $errors->updatePassword->has('current_password') || $errors->has('current_password') ? 'border-red-300 ring-2 ring-red-100' : 'border-slate-200' }} text-sm sm:text-xs font-mono text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#E4262A]/20 focus:border-[#E4262A] pr-10 min-h-[44px] sm:min-h-0 transition-all">
                         <button type="button" @click="showCurrentPass = !showCurrentPass" 
-                                class="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600 cursor-pointer">
+                                class="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center text-slate-400 hover:text-slate-600 cursor-pointer">
                             <span x-show="!showCurrentPass"><x-icon name="eye" class="w-4 h-4" /></span>
                             <span x-show="showCurrentPass" x-cloak><x-icon name="eye-off" class="w-4 h-4" /></span>
                         </button>
@@ -329,7 +348,7 @@
                     @enderror
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
                     <!-- New Password -->
                     <div>
                         <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-1.5">
@@ -337,9 +356,9 @@
                         </label>
                         <div class="relative">
                             <input :type="showNewPass ? 'text' : 'password'" name="new_password" x-model="newPasswordInput" required placeholder="Minimum 12 characters"
-                                   class="w-full px-3.5 py-2.5 rounded-xl border {{ $errors->updatePassword->has('password') || $errors->has('password') ? 'border-red-300 ring-2 ring-red-100' : 'border-slate-200' }} text-xs font-mono text-slate-900 focus:ring-2 focus:ring-[#E4262A] outline-none pr-10 transition-all">
+                                   class="w-full px-3.5 py-3 sm:py-2.5 rounded-xl border {{ $errors->updatePassword->has('password') || $errors->has('password') ? 'border-red-300 ring-2 ring-red-100' : 'border-slate-200' }} text-sm sm:text-xs font-mono text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#E4262A]/20 focus:border-[#E4262A] pr-10 min-h-[44px] sm:min-h-0 transition-all">
                             <button type="button" @click="showNewPass = !showNewPass" 
-                                    class="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600 cursor-pointer">
+                                    class="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center text-slate-400 hover:text-slate-600 cursor-pointer">
                                 <span x-show="!showNewPass"><x-icon name="eye" class="w-4 h-4" /></span>
                                 <span x-show="showNewPass" x-cloak><x-icon name="eye-off" class="w-4 h-4" /></span>
                             </button>
@@ -356,9 +375,9 @@
                         </label>
                         <div class="relative">
                             <input :type="showConfirmPass ? 'text' : 'password'" name="new_password_confirmation" x-model="confirmPasswordInput" required placeholder="Re-enter new password"
-                                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-mono text-slate-900 focus:ring-2 focus:ring-[#E4262A] outline-none pr-10 transition-all">
+                                   class="w-full px-3.5 py-3 sm:py-2.5 rounded-xl border border-slate-200 text-sm sm:text-xs font-mono text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#E4262A]/20 focus:border-[#E4262A] pr-10 min-h-[44px] sm:min-h-0 transition-all">
                             <button type="button" @click="showConfirmPass = !showConfirmPass" 
-                                    class="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600 cursor-pointer">
+                                    class="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center text-slate-400 hover:text-slate-600 cursor-pointer">
                                 <span x-show="!showConfirmPass"><x-icon name="eye" class="w-4 h-4" /></span>
                                 <span x-show="showConfirmPass" x-cloak><x-icon name="eye-off" class="w-4 h-4" /></span>
                             </button>
@@ -367,19 +386,19 @@
                 </div>
 
                 <!-- Password Requirements Checklist -->
-                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100 text-[11px] space-y-1.5">
+                <div class="p-3 sm:p-3.5 rounded-xl bg-slate-50 border border-slate-100 text-[11px] space-y-1.5">
                     <span class="font-bold text-slate-700 block">Password Security Standards:</span>
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
                         <div class="flex items-center gap-1.5" :class="newPasswordInput.length >= 12 ? 'text-emerald-600 font-bold' : 'text-slate-500'">
-                            <x-icon name="check" class="w-3.5 h-3.5" />
+                            <x-icon name="check" class="w-3.5 h-3.5 shrink-0" />
                             <span>At least 12 characters</span>
                         </div>
                         <div class="flex items-center gap-1.5" :class="/[a-zA-Z]/.test(newPasswordInput) && /[0-9]/.test(newPasswordInput) ? 'text-emerald-600 font-bold' : 'text-slate-500'">
-                            <x-icon name="check" class="w-3.5 h-3.5" />
+                            <x-icon name="check" class="w-3.5 h-3.5 shrink-0" />
                             <span>Letters and numbers</span>
                         </div>
                         <div class="flex items-center gap-1.5" :class="newPasswordInput.length > 0 && newPasswordInput === confirmPasswordInput ? 'text-emerald-600 font-bold' : 'text-slate-500'">
-                            <x-icon name="check" class="w-3.5 h-3.5" />
+                            <x-icon name="check" class="w-3.5 h-3.5 shrink-0" />
                             <span>Passwords match</span>
                         </div>
                     </div>
@@ -389,8 +408,9 @@
             <div class="pt-3 flex justify-end">
                 <button type="submit" 
                         onclick="return confirm('Update your password now? All other device sessions will be signed out.');"
-                        class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#E4262A] hover:bg-[#c71d21] text-white text-xs font-bold shadow-md shadow-red-500/20 transition-all cursor-pointer text-center">
-                    Change Password & Sign Out Other Sessions
+                        class="w-full sm:w-auto px-6 py-3 sm:py-2.5 rounded-xl bg-[#E4262A] hover:bg-[#c71d21] text-white text-xs font-black shadow-md shadow-red-500/20 transition-all cursor-pointer min-h-[44px] sm:min-h-0 text-center flex items-center justify-center gap-1.5">
+                    <x-icon name="shield-check" class="w-4 h-4 text-white" />
+                    <span>Change Password & Sign Out Other Sessions</span>
                 </button>
             </div>
         </form>

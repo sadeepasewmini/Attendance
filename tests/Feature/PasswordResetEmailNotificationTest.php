@@ -2,15 +2,15 @@
 
 namespace Tests\Feature;
 
+use App\Mail\PasswordResetOtpMail;
+use App\Models\PasswordResetOtp;
 use App\Models\User;
-use App\Notifications\ResetPasswordNotification;
 use Illuminate\Mail\Events\MessageSending;
-use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Notification;
-use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 use Symfony\Component\Mailer\Exception\TransportException;
 use Tests\TestCase;
 
@@ -19,7 +19,7 @@ class PasswordResetEmailNotificationTest extends TestCase
     protected function tearDown(): void
     {
         // Clean up test records
-        DB::table('password_reset_tokens')->where('email', 'like', 'smtp_test_%')->delete();
+        DB::table('password_reset_otps')->where('email', 'like', 'smtp_test_%')->delete();
         User::where('email', 'like', 'smtp_test_%')->delete();
 
         parent::tearDown();
@@ -37,7 +37,7 @@ class PasswordResetEmailNotificationTest extends TestCase
 
     public function test_valid_employee_email_dispatches_password_reset_notification_with_branding(): void
     {
-        Notification::fake();
+        Mail::fake();
 
         $user = User::create([
             'name' => 'Alice Employee',
@@ -51,35 +51,19 @@ class PasswordResetEmailNotificationTest extends TestCase
             'email' => $user->email,
         ]);
 
-        $response->assertRedirect(route('password.request'));
-        $response->assertSessionHas('status', 'If an account exists for this email address, a password reset link has been dispatched to your inbox.');
+        $response->assertRedirect(route('password.otp.show'));
+        $response->assertSessionHas('status');
 
-        Notification::assertSentTo(
-            $user,
-            ResetPasswordNotification::class,
-            function (ResetPasswordNotification $notification) use ($user) {
-                /** @var MailMessage $mail */
-                $mail = $notification->toMail($user);
+        Mail::assertSent(
+            PasswordResetOtpMail::class,
+            function (PasswordResetOtpMail $mail) use ($user) {
+                // Check exact recipient and subject
+                $this->assertSame($user->email, $mail->user->email);
+                $this->assertSame('Your Password Reset Verification Code', $mail->envelope()->subject);
 
-                // Check exact subject
-                $this->assertSame('Password Reset Request — Employee Attendance Dashboard', $mail->subject);
-
-                // Check greeting with employee name
-                $this->assertSame('Hello Alice Employee,', $mail->greeting);
-
-                // Check prominent action and URL
-                $this->assertSame('Reset Password', $mail->actionText);
-                $this->assertStringContainsString('reset-password/'.$notification->token, $mail->actionUrl);
-                $this->assertStringContainsString(urlencode($user->email), $mail->actionUrl);
-
-                // Check expiry period line
-                $expireMinutes = config('auth.passwords.users.expire', 60);
-                $lines = implode(' ', $mail->introLines).' '.implode(' ', $mail->outroLines);
-                $this->assertStringContainsString("This password reset link will expire in {$expireMinutes} minutes.", $lines);
-
-                // Check ignore notice and security reminder
-                $this->assertStringContainsString('If you did not request a password reset, no further action is required and you may safely ignore this email.', $lines);
-                $this->assertStringContainsString('Security Reminder: For your security, never share or forward this password reset link to anyone.', $lines);
+                // Check 6-digit OTP code and expiry
+                $this->assertSame(6, strlen($mail->otp));
+                $this->assertSame(5, $mail->expireMinutes);
 
                 return true;
             }
@@ -88,17 +72,17 @@ class PasswordResetEmailNotificationTest extends TestCase
 
     public function test_unknown_or_invalid_email_receives_identical_neutral_confirmation(): void
     {
-        Notification::fake();
+        Mail::fake();
 
         $response = $this->from(route('password.request'))->post(route('password.email'), [
             'email' => 'smtp_test_unknown@example.com',
         ]);
 
-        $response->assertRedirect(route('password.request'));
-        $response->assertSessionHas('status', 'If an account exists for this email address, a password reset link has been dispatched to your inbox.');
+        $response->assertRedirect(route('password.otp.show'));
+        $response->assertSessionHas('status');
 
         // Verify no notification was sent to anyone
-        Notification::assertNothingSent();
+        Mail::assertNothingSent();
     }
 
     public function test_reset_link_with_token_renders_form_with_prefilled_email(): void
@@ -111,16 +95,24 @@ class PasswordResetEmailNotificationTest extends TestCase
             'status' => 'active',
         ]);
 
-        $token = Password::broker()->createToken($user);
+        $rawToken = Str::random(64);
+
+        PasswordResetOtp::create([
+            'email' => $user->email,
+            'otp_hash' => Hash::make('123456'),
+            'reset_token' => hash('sha256', $rawToken),
+            'verified_at' => now(),
+            'expires_at' => now()->addMinutes(15),
+            'last_sent_at' => now(),
+        ]);
 
         $response = $this->get(route('password.reset', [
-            'token' => $token,
-            'email' => $user->email,
+            'token' => $rawToken,
         ]));
 
         $response->assertOk();
         $response->assertSee('Create New Password');
-        $response->assertSee($token);
+        $response->assertSee($rawToken);
         $response->assertSee($user->email);
     }
 
@@ -134,20 +126,18 @@ class PasswordResetEmailNotificationTest extends TestCase
             'status' => 'active',
         ]);
 
-        $response = $this->from(route('password.reset', ['token' => 'invalid-token', 'email' => $user->email]))
-            ->post(route('password.update'), [
-                'token' => 'invalid-token',
-                'email' => $user->email,
-                'password' => 'BrandNewPassword123',
-                'password_confirmation' => 'BrandNewPassword123',
-            ]);
+        $response = $this->post(route('password.update'), [
+            'token' => 'invalid-token',
+            'password' => 'BrandNewPassword123!',
+            'password_confirmation' => 'BrandNewPassword123!',
+        ]);
 
-        $response->assertRedirect(route('password.reset', ['token' => 'invalid-token', 'email' => $user->email]));
+        $response->assertRedirect(route('password.request'));
         $response->assertSessionHasErrors('email');
 
         // Verify password remained unchanged
         $this->assertTrue(Hash::check('CurrentPassword123', $user->fresh()->password));
-        $this->assertFalse(Hash::check('BrandNewPassword123', $user->fresh()->password));
+        $this->assertFalse(Hash::check('BrandNewPassword123!', $user->fresh()->password));
     }
 
     public function test_successful_password_reset_updates_hash_invalidates_token_and_allows_login(): void
@@ -160,28 +150,33 @@ class PasswordResetEmailNotificationTest extends TestCase
             'status' => 'active',
         ]);
 
-        $token = Password::broker()->createToken($user);
+        $rawToken = Str::random(64);
 
-        $response = $this->post(route('password.update'), [
-            'token' => $token,
+        PasswordResetOtp::create([
             'email' => $user->email,
-            'password' => 'NewSecurePassword456',
-            'password_confirmation' => 'NewSecurePassword456',
+            'otp_hash' => Hash::make('123456'),
+            'reset_token' => hash('sha256', $rawToken),
+            'verified_at' => now(),
+            'expires_at' => now()->addMinutes(15),
+            'last_sent_at' => now(),
         ]);
 
-        // Should redirect to dashboard and have success flash message
-        $response->assertRedirect('/employee/dashboard');
-        $response->assertSessionHas('success');
+        $response = $this->post(route('password.update'), [
+            'token' => $rawToken,
+            'password' => 'NewSecurePassword456!',
+            'password_confirmation' => 'NewSecurePassword456!',
+        ]);
+
+        // Must redirect to login page with exact success flash message
+        $response->assertRedirect(route('login'));
+        $response->assertSessionHas('success', 'Your password has been reset successfully. Please log in using your new password.');
 
         // Verify database state: new password works, old password does not
         $freshUser = $user->fresh();
-        $this->assertTrue(Hash::check('NewSecurePassword456', $freshUser->password));
+        $this->assertTrue(Hash::check('NewSecurePassword456!', $freshUser->password));
         $this->assertFalse(Hash::check('OldPassword1234', $freshUser->password));
 
-        // Invalidate current session and test fresh login
-        $this->app['auth']->logout();
-
-        // 1. Old password fails
+        // 1. Old password fails login
         $oldLoginResponse = $this->post(route('login'), [
             'email' => $user->email,
             'password' => 'OldPassword1234',
@@ -189,10 +184,10 @@ class PasswordResetEmailNotificationTest extends TestCase
         $oldLoginResponse->assertSessionHasErrors();
         $this->assertGuest();
 
-        // 2. New password succeeds
+        // 2. New password succeeds login
         $newLoginResponse = $this->post(route('login'), [
             'email' => $user->email,
-            'password' => 'NewSecurePassword456',
+            'password' => 'NewSecurePassword456!',
         ]);
         $newLoginResponse->assertRedirect();
         $this->assertAuthenticatedAs($user);
@@ -200,10 +195,9 @@ class PasswordResetEmailNotificationTest extends TestCase
         // 3. Re-using the same token fails because it was invalidated
         $this->app['auth']->logout();
         $reuseResponse = $this->post(route('password.update'), [
-            'token' => $token,
-            'email' => $user->email,
-            'password' => 'YetAnotherPassword789',
-            'password_confirmation' => 'YetAnotherPassword789',
+            'token' => $rawToken,
+            'password' => 'YetAnotherPassword789!',
+            'password_confirmation' => 'YetAnotherPassword789!',
         ]);
         $reuseResponse->assertSessionHasErrors('email');
     }
@@ -230,7 +224,7 @@ class PasswordResetEmailNotificationTest extends TestCase
         $response->assertSessionHasErrors('email');
 
         $errorMessage = session('errors')->first('email');
-        $this->assertStringContainsString('Unable to send password reset email', $errorMessage);
+        $this->assertStringContainsString('Unable to dispatch verification code email', $errorMessage);
         // Ensure no internal credentials, ports or host details are leaked to the user
         $this->assertStringNotContainsString('gmail.com', $errorMessage);
         $this->assertStringNotContainsString('587', $errorMessage);

@@ -91,21 +91,21 @@
     </div>
 
     <!-- DATE RANGE SELECTION & FILTER BAR -->
-    <div class="no-print bg-white dark:bg-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 dark:border-slate-700/80 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div class="flex flex-wrap items-center gap-2.5">
-            <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-400 border border-indigo-100 dark:border-indigo-800/50 text-xs font-bold">
-                <svg class="w-4 h-4 text-indigo-600 dark:text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                <span>Active Period: <strong class="font-mono">{{ $dateRangeFormatted }}</strong></span>
+    <div class="no-print bg-white dark:bg-slate-800 rounded-2xl p-3.5 sm:p-5 shadow-sm border border-slate-200/80 dark:border-slate-700/80 mb-6 flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4 w-full max-w-full">
+        <div class="flex flex-wrap items-center gap-2 sm:gap-2.5 min-w-0 flex-1">
+            <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-400 border border-indigo-100 dark:border-indigo-800/50 text-xs font-bold min-w-0 max-w-full">
+                <svg class="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                <span class="truncate">Active Period: <strong class="font-mono">{{ $dateRangeFormatted }}</strong></span>
             </span>
-            <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300">
+            <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 shrink-0">
                 {{ $rangeLabel }}
             </span>
-            <span class="text-xs text-slate-500 dark:text-slate-400 hidden md:inline">
+            <span class="text-xs text-slate-500 dark:text-slate-400 hidden xl:inline truncate">
                 &bull; Complete monthly work and attendance summary of all employees in one table
             </span>
         </div>
 
-        <div>
+        <div class="w-full lg:w-auto min-w-0 shrink-0">
             <!-- 1. MODERN DATE RANGE DROPDOWN -->
                 <div x-data="{
                     open: false,
@@ -168,7 +168,7 @@
                         url.searchParams.delete('month');
                         window.location.href = url.toString();
                     }
-                }" class="relative inline-block text-left" :class="open ? 'z-50' : 'z-30'">
+                }" class="relative block sm:inline-block w-full sm:w-auto text-left" :class="open ? 'z-50' : 'z-30'">
                     
                     <!-- Dropdown Button Trigger (White background, rounded corners, subtle border and shadow, clear dark text, blue/purple focus outline, downward chevron) -->
                     <button @click="open = !open" 
@@ -176,19 +176,19 @@
                             id="dateRangeDropdownButton"
                             aria-haspopup="true"
                             :aria-expanded="open"
-                            class="inline-flex items-center justify-between gap-3 px-4 py-2.5 bg-white hover:bg-slate-50 text-slate-900 rounded-2xl border border-slate-200/90 shadow-md shadow-black/5 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 cursor-pointer w-full sm:w-[320px] min-w-[310px] group">
-                        <div class="flex items-center gap-2.5 text-left">
+                            class="flex items-center justify-between gap-2 sm:gap-3 px-3 sm:px-4 py-2.5 bg-white hover:bg-slate-50 text-slate-900 rounded-2xl border border-slate-200/90 shadow-md shadow-black/5 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 cursor-pointer w-full sm:w-[320px] max-w-full group">
+                        <div class="flex items-center gap-2 sm:gap-2.5 text-left min-w-0 flex-1">
                             <span class="p-1.5 rounded-xl bg-indigo-50 text-indigo-600 group-hover:bg-indigo-100 transition-colors shrink-0">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
                                 </svg>
                             </span>
-                            <div class="overflow-hidden">
-                                <span class="block text-xs font-black text-slate-900 tracking-tight" x-text="options.find(o => o.key === selectedRange)?.label || '{{ $rangeLabel }}'"></span>
-                                <span class="block text-[11px] text-slate-500 font-medium whitespace-nowrap" title="{{ $dateRangeFormatted }}">{{ $dateRangeFormatted }}</span>
+                            <div class="overflow-hidden min-w-0 flex-1">
+                                <span class="block text-xs font-black text-slate-900 tracking-tight truncate" x-text="options.find(o => o.key === selectedRange)?.label || '{{ $rangeLabel }}'"></span>
+                                <span class="block text-[11px] text-slate-500 font-medium truncate" title="{{ $dateRangeFormatted }}">{{ $dateRangeFormatted }}</span>
                             </div>
                         </div>
-                        <svg class="w-4 h-4 text-slate-400 group-hover:text-slate-600 transition-transform duration-200 shrink-0" 
+                        <svg class="w-4 h-4 text-slate-400 group-hover:text-slate-600 transition-transform duration-200 shrink-0 ml-1.5" 
                              :class="open ? 'rotate-180' : ''" 
                              fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
@@ -205,7 +205,7 @@
                          x-transition:leave="transition ease-in duration-100"
                          x-transition:leave-start="opacity-100 translate-y-0 scale-100"
                          x-transition:leave-end="opacity-0 translate-y-1 scale-95"
-                         class="absolute right-0 mt-2 w-full sm:w-[320px] bg-white rounded-2xl shadow-2xl border border-slate-200/90 p-2 text-slate-800 z-50 overflow-hidden divide-y divide-slate-100"
+                         class="absolute left-0 sm:left-auto right-0 mt-2 w-full sm:w-[320px] max-w-full bg-white rounded-2xl shadow-2xl border border-slate-200/90 p-2 text-slate-800 z-50 overflow-hidden divide-y divide-slate-100"
                          style="display: none;">
                         
                         <div class="px-3 py-2 flex items-center justify-between text-slate-400">
@@ -338,10 +338,10 @@
         closeDetails() {
             this.selectedEmployee = null;
         }
-    }" class="space-y-4">
+    }" class="space-y-4 w-full max-w-full min-w-0 overflow-hidden">
 
         <!-- 6. TOP SUMMARY CARDS (ORGANIZATION-LEVEL BASELINE METRICS) -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 w-full max-w-full min-w-0">
             
             <!-- Card 1: Total Employees -->
             <div class="bg-white px-3.5 py-3 pt-4 sm:px-4 sm:py-3.5 sm:pt-5 rounded-2xl border border-slate-200/90 shadow-2xs hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300 relative overflow-hidden group flex flex-col justify-between min-h-[105px]">
@@ -411,136 +411,142 @@
         </div>
 
         <!-- 7. SEARCH & FILTERS TOOLBAR -->
-        <div class="no-print p-4 sm:p-5 rounded-3xl bg-white border border-slate-200/90 shadow-2xs flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+        <div class="no-print p-3 sm:p-4 md:p-5 rounded-2xl sm:rounded-3xl bg-white border border-slate-200/90 shadow-2xs flex flex-col xl:flex-row xl:items-center justify-between gap-3 sm:gap-4 w-full max-w-full min-w-0 overflow-hidden">
             
             <!-- Left: View Mode Toggle & Status Filters -->
-            <div class="flex flex-wrap items-center gap-3">
+            <div class="flex flex-col md:flex-row md:items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
                 
-                <!-- View Mode Toggle -->
-                <div class="flex items-center bg-slate-100 p-1 rounded-xl">
+                <!-- View Mode Toggle (Full-width segmented control on mobile, compact on tablet/desktop) -->
+                <div class="flex items-center bg-slate-100 p-1 rounded-xl w-full sm:w-auto shrink-0 shadow-inner">
                     <button @click="viewMode = 'table'" 
                             :class="viewMode === 'table' ? 'bg-white text-slate-900 shadow-2xs font-black' : 'text-slate-500 hover:text-slate-800 font-semibold'"
                             type="button" 
-                            class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs transition-all">
+                            class="flex-1 sm:flex-initial justify-center flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs transition-all cursor-pointer">
                         <span>📋</span>
-                        <span>Roster Table</span>
+                        <span class="whitespace-nowrap">Roster Table</span>
                     </button>
                     <button @click="viewMode = 'grid'" 
                             :class="viewMode === 'grid' ? 'bg-white text-slate-900 shadow-2xs font-black' : 'text-slate-500 hover:text-slate-800 font-semibold'"
                             type="button" 
-                            class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs transition-all">
+                            class="flex-1 sm:flex-initial justify-center flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs transition-all cursor-pointer">
                         <span>🗂️</span>
-                        <span>Card Grid</span>
+                        <span class="whitespace-nowrap">Card Grid</span>
                     </button>
                 </div>
 
-                <div class="h-6 w-px bg-slate-200 hidden sm:block"></div>
+                <div class="h-6 w-px bg-slate-200 hidden md:block shrink-0"></div>
 
-                <!-- Status Filter Tabs: [ All ] [ Present ] [ Late ] [ Absent ] [ Leave ] [ Worked Off Days ] [ Did Not Work Off Days ] -->
-                <div class="flex flex-wrap items-center gap-1.5 text-xs">
-                    <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mr-1">Status:</span>
-                    
-                    <button @click="statusFilter = 'all'" 
-                            :class="statusFilter === 'all' ? 'bg-[#E4262A] text-white shadow-md shadow-[#E4262A]/20 font-black' : 'bg-slate-100 text-slate-600 hover:bg-slate-200 font-semibold'"
-                            type="button"
-                            class="px-3 py-1.5 rounded-xl transition-all">
-                        All ({{ $summary->count() }})
-                    </button>
+                <!-- Status Filter Tabs: Smooth Horizontal Scrollable Pill Row -->
+                <div class="w-full min-w-0 overflow-hidden">
+                    <div class="flex items-center gap-1.5 overflow-x-auto pb-1 pt-0.5 max-w-full text-xs"
+                         style="scrollbar-width: none; -ms-overflow-style: none;">
+                        <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider shrink-0 mr-1 select-none">Status:</span>
+                        
+                        <button @click="statusFilter = 'all'" 
+                                :class="statusFilter === 'all' ? 'bg-[#E4262A] text-white shadow-md shadow-[#E4262A]/20 font-black' : 'bg-slate-100 text-slate-600 hover:bg-slate-200 font-semibold'"
+                                type="button"
+                                class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl transition-all cursor-pointer">
+                            All ({{ $summary->count() }})
+                        </button>
 
-                    <button @click="statusFilter = 'present'" 
-                            :class="statusFilter === 'present' ? 'bg-emerald-600 text-white shadow-2xs font-black' : 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100 font-semibold'"
-                            type="button"
-                            class="px-3 py-1.5 rounded-xl transition-all">
-                        🟢 Present
-                    </button>
+                        <button @click="statusFilter = 'present'" 
+                                :class="statusFilter === 'present' ? 'bg-emerald-600 text-white shadow-2xs font-black' : 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100 font-semibold'"
+                                type="button"
+                                class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl transition-all cursor-pointer">
+                            🟢 Present
+                        </button>
 
-                    <button @click="statusFilter = 'late'" 
-                            :class="statusFilter === 'late' ? 'bg-amber-600 text-white shadow-2xs font-black' : 'bg-amber-50 text-amber-800 hover:bg-amber-100 font-semibold'"
-                            type="button"
-                            class="px-3 py-1.5 rounded-xl transition-all">
-                        🟠 Late
-                    </button>
+                        <button @click="statusFilter = 'late'" 
+                                :class="statusFilter === 'late' ? 'bg-amber-600 text-white shadow-2xs font-black' : 'bg-amber-50 text-amber-800 hover:bg-amber-100 font-semibold'"
+                                type="button"
+                                class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl transition-all cursor-pointer">
+                            🟠 Late
+                        </button>
 
-                    <button @click="statusFilter = 'absent'" 
-                            :class="statusFilter === 'absent' ? 'bg-rose-600 text-white shadow-2xs font-black' : 'bg-rose-50 text-rose-800 hover:bg-rose-100 font-semibold'"
-                            type="button"
-                            class="px-3 py-1.5 rounded-xl transition-all">
-                        🔴 Absent
-                    </button>
+                        <button @click="statusFilter = 'absent'" 
+                                :class="statusFilter === 'absent' ? 'bg-rose-600 text-white shadow-2xs font-black' : 'bg-rose-50 text-rose-800 hover:bg-rose-100 font-semibold'"
+                                type="button"
+                                class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl transition-all cursor-pointer">
+                            🔴 Absent
+                        </button>
 
-                    <button @click="statusFilter = 'leave'" 
-                            :class="statusFilter === 'leave' ? 'bg-blue-600 text-white shadow-2xs font-black' : 'bg-blue-50 text-blue-800 hover:bg-blue-100 font-semibold'"
-                            type="button"
-                            class="px-3 py-1.5 rounded-xl transition-all">
-                        🔵 Leave
-                    </button>
+                        <button @click="statusFilter = 'leave'" 
+                                :class="statusFilter === 'leave' ? 'bg-blue-600 text-white shadow-2xs font-black' : 'bg-blue-50 text-blue-800 hover:bg-blue-100 font-semibold'"
+                                type="button"
+                                class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl transition-all cursor-pointer">
+                            🔵 Leave
+                        </button>
 
-                    <button @click="statusFilter = 'off_day_work'" 
-                            :class="statusFilter === 'off_day_work' ? 'bg-amber-600 text-white shadow-2xs font-black' : 'bg-amber-50 text-amber-800 hover:bg-amber-100 font-semibold'"
-                            type="button"
-                            class="px-3 py-1.5 rounded-xl transition-all"
-                            title="Filter employees who worked on Off Days">
-                        🗓️ Worked Off Days ({{ $employeesWithOffDayWork ?? 0 }})
-                    </button>
+                        <button @click="statusFilter = 'off_day_work'" 
+                                :class="statusFilter === 'off_day_work' ? 'bg-amber-600 text-white shadow-2xs font-black' : 'bg-amber-50 text-amber-800 hover:bg-amber-100 font-semibold'"
+                                type="button"
+                                class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl transition-all cursor-pointer"
+                                title="Filter employees who worked on Off Days">
+                            🗓️ Worked Off Days ({{ $employeesWithOffDayWork ?? 0 }})
+                        </button>
 
-                    <button @click="statusFilter = 'no_off_day_work'" 
-                            :class="statusFilter === 'no_off_day_work' ? 'bg-slate-700 text-white shadow-2xs font-black' : 'bg-slate-100 text-slate-700 hover:bg-slate-200 font-semibold'"
-                            type="button"
-                            class="px-3 py-1.5 rounded-xl transition-all"
-                            title="Filter employees who did not work on Off Days">
-                        Did Not Work Off Days
-                    </button>
+                        <button @click="statusFilter = 'no_off_day_work'" 
+                                :class="statusFilter === 'no_off_day_work' ? 'bg-slate-700 text-white shadow-2xs font-black' : 'bg-slate-100 text-slate-700 hover:bg-slate-200 font-semibold'"
+                                type="button"
+                                class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl transition-all cursor-pointer"
+                                title="Filter employees who did not work on Off Days">
+                            Did Not Work Off Days
+                        </button>
 
-                    <!-- Open Full Late Reasons Modal Action -->
-                    <button @click="openLateReasonsModal('all')" 
-                            type="button"
-                            class="px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 font-extrabold transition-all flex items-center gap-1.5 shadow-2xs cursor-pointer"
-                            title="Open Late Arrival Reasons Panel">
-                        <span>📋</span>
-                        <span>Late Reasons</span>
-                        <span class="px-1.5 py-0.2 rounded-full bg-amber-600 text-white text-[10px] font-bold">{{ count($all_late_records ?? []) }}</span>
-                    </button>
+                        <!-- Open Full Late Reasons Modal Action -->
+                        <button @click="openLateReasonsModal('all')" 
+                                type="button"
+                                class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 font-extrabold transition-all flex items-center gap-1.5 shadow-2xs cursor-pointer"
+                                title="Open Late Arrival Reasons Panel">
+                            <span>📋</span>
+                            <span>Late Reasons</span>
+                            <span class="px-1.5 py-0.2 rounded-full bg-amber-600 text-white text-[10px] font-bold">{{ count($all_late_records ?? []) }}</span>
+                        </button>
+                    </div>
                 </div>
 
             </div>
 
             <!-- Right: Search Employee & Shift Filter -->
-            <div class="flex flex-wrap items-center gap-2.5">
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-2.5 w-full xl:w-auto shrink-0">
                 
                 <!-- Live Search Box -->
-                <div class="relative">
+                <div class="relative w-full sm:w-64">
                     <input type="text" 
                            x-model="searchQuery"
                            placeholder="Search Employee (Name, ID)..." 
-                           class="w-56 sm:w-64 px-3.5 py-2 pl-9 bg-slate-50 hover:bg-white focus:bg-white border border-slate-300 rounded-xl text-xs font-bold focus:ring-2 focus:ring-[#E4262A] shadow-2xs transition-all">
+                           class="w-full px-3.5 py-2 pl-9 pr-8 bg-slate-50 hover:bg-white focus:bg-white border border-slate-300 rounded-xl text-xs font-bold focus:ring-2 focus:ring-[#E4262A] shadow-2xs transition-all">
                     <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
                     <button x-show="searchQuery" @click="searchQuery = ''" type="button" class="absolute right-2.5 top-2.5 text-slate-400 hover:text-slate-600 text-xs">✕</button>
                 </div>
 
-                <!-- Shift Filter -->
-                <select x-model="shiftFilter" class="px-3 py-2 bg-slate-50 hover:bg-white border border-slate-300 rounded-xl text-xs font-bold text-slate-700 shadow-2xs focus:ring-2 focus:ring-[#E4262A]">
-                    <option value="all">All Shifts</option>
-                    <option value="day">🌞 Day Shift</option>
-                    <option value="night">🌙 Night Shift</option>
-                    <option value="custom">⚙️ Custom Shift</option>
-                    @foreach($shifts as $s)
-                        <option value="{{ $s->id }}">{{ $s->type === 'night' ? '🌙' : '🌞' }} {{ $s->name }}</option>
-                    @endforeach
-                </select>
+                <!-- Shift Filter & Reset Button Group -->
+                <div class="flex items-center gap-2 w-full sm:w-auto">
+                    <!-- Shift Filter -->
+                    <select x-model="shiftFilter" class="flex-1 sm:flex-initial w-full sm:w-auto px-3 py-2 bg-slate-50 hover:bg-white border border-slate-300 rounded-xl text-xs font-bold text-slate-700 shadow-2xs focus:ring-2 focus:ring-[#E4262A]">
+                        <option value="all">All Shifts</option>
+                        <option value="day">🌞 Day Shift</option>
+                        <option value="night">🌙 Night Shift</option>
+                        <option value="custom">⚙️ Custom Shift</option>
+                        @foreach($shifts as $s)
+                            <option value="{{ $s->id }}">{{ $s->type === 'night' ? '🌙' : '🌞' }} {{ $s->name }}</option>
+                        @endforeach
+                    </select>
 
-                <!-- Clear / Reset Filter Button -->
-                <button x-show="searchQuery || shiftFilter !== 'all' || statusFilter !== 'all'" 
-                        @click="searchQuery = ''; shiftFilter = 'all'; statusFilter = 'all'" 
-                        type="button"
-                        class="px-3 py-2 text-xs font-bold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-xl shadow-2xs transition-colors">
-                    ✕ Reset
-                </button>
+                    <!-- Clear / Reset Filter Button -->
+                    <button x-show="searchQuery || shiftFilter !== 'all' || statusFilter !== 'all'" 
+                            @click="searchQuery = ''; shiftFilter = 'all'; statusFilter = 'all'" 
+                            type="button"
+                            class="shrink-0 px-3 py-2 text-xs font-bold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-xl shadow-2xs transition-colors whitespace-nowrap">
+                        ✕ Reset
+                    </button>
+                </div>
             </div>
 
         </div>
 
         <!-- 2. ONE MAIN SUMMARY SHEET: TABLE VIEW (MAIN FOCUS OF PAGE) -->
-        <div x-show="viewMode === 'table'" class="bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden">
+        <div x-show="viewMode === 'table'" class="bg-white rounded-2xl sm:rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden w-full max-w-full min-w-0">
             
             <!-- Table Usability Notification & Freeze Panes Bar -->
             <div class="px-6 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between text-xs text-slate-500 font-semibold gap-2">
@@ -554,7 +560,7 @@
             </div>
 
             <!-- Spreadsheet Scroll Container with Sticky Header & First Column -->
-            <div class="overflow-x-auto max-h-[750px] relative isolate">
+            <div class="w-full max-w-full overflow-x-auto max-h-[750px] relative isolate" style="scrollbar-width: thin;">
                 <table class="w-full text-left text-xs border-collapse">
                     
                     <!-- STICKY TABLE HEADER (SECTION 4 & SECTION 5) -->
@@ -1197,7 +1203,7 @@
                                         <span class="text-[11px] text-slate-400 font-semibold">Saturdays &amp; Sundays are Off Days</span>
                                     </div>
 
-                                    <div class="overflow-x-auto max-h-[440px] relative isolate">
+                                    <div class="w-full max-w-full overflow-x-auto max-h-[440px] relative isolate" style="scrollbar-width: thin;">
                                         <table class="w-full text-left text-xs border-collapse">
                                             <thead class="bg-slate-100 text-slate-600 font-extrabold uppercase tracking-wider sticky top-0 z-10 border-b border-slate-200">
                                                 <tr>
@@ -1442,7 +1448,7 @@
                          </template>
 
                          <template x-if="filteredLateRecords().length > 0">
-                             <div class="overflow-x-auto rounded-2xl border border-slate-200">
+                             <div class="w-full max-w-full overflow-x-auto rounded-2xl border border-slate-200" style="scrollbar-width: thin;">
                                  <table class="w-full text-left text-xs">
                                      <thead class="bg-slate-50 text-slate-600 font-bold uppercase text-[10px] tracking-wider border-b border-slate-200">
                                          <tr>
@@ -1515,17 +1521,21 @@
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
             
             <!-- CHART 1: Days Worked per Employee vs Target -->
-            <div class="bg-white p-6 rounded-3xl border border-slate-200/90 shadow-sm hover:shadow-md transition-shadow">
-                <div class="flex items-center justify-between mb-4">
-                    <div>
-                        <h3 class="text-sm font-extrabold text-slate-900 uppercase tracking-wider flex items-center gap-2">
-                            <span>Workforce Attendance Volume</span>
+            <div class="bg-white p-4 sm:p-6 rounded-2xl sm:rounded-3xl overflow-hidden border border-slate-200/90 shadow-sm hover:shadow-md transition-shadow">
+                <div class="flex flex-wrap sm:flex-nowrap items-start sm:items-center justify-between gap-2.5 sm:gap-4 mb-4">
+                    <div class="min-w-0">
+                        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                            <h3 class="text-sm font-extrabold text-slate-900 uppercase tracking-wider">
+                                Workforce Attendance Volume
+                            </h3>
                             <span class="text-xs font-normal text-slate-400">&bull; {{ $rangeLabel }}</span>
-                        </h3>
+                        </div>
                         <p class="text-xs text-slate-500 mt-0.5">Total days worked across active employees in the selected period</p>
                     </div>
-                    <div class="flex items-center gap-1.5 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-100">
-                        <span>Target: {{ $totalWorkingDaysInMonth ?? 22 }} Days</span>
+                    <div class="shrink-0 self-start sm:self-center">
+                        <span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-100 whitespace-nowrap" style="white-space: nowrap !important;">
+                            Target: {{ $totalWorkingDaysInMonth ?? 22 }} Days
+                        </span>
                     </div>
                 </div>
                 <div class="h-64 relative">
@@ -1534,17 +1544,21 @@
             </div>
 
             <!-- CHART 2: Hours Worked & Overtime Comparison -->
-            <div class="bg-white p-6 rounded-3xl border border-slate-200/90 shadow-sm hover:shadow-md transition-shadow">
-                <div class="flex items-center justify-between mb-4">
-                    <div>
-                        <h3 class="text-sm font-extrabold text-slate-900 uppercase tracking-wider flex items-center gap-2">
-                            <span>Logged Hours & Overtime</span>
+            <div class="bg-white p-4 sm:p-6 rounded-2xl sm:rounded-3xl overflow-hidden border border-slate-200/90 shadow-sm hover:shadow-md transition-shadow">
+                <div class="flex flex-wrap sm:flex-nowrap items-start sm:items-center justify-between gap-2.5 sm:gap-4 mb-4">
+                    <div class="min-w-0">
+                        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                            <h3 class="text-sm font-extrabold text-slate-900 uppercase tracking-wider">
+                                Logged Hours &amp; Overtime
+                            </h3>
                             <span class="text-xs font-normal text-slate-400">&bull; Hours</span>
-                        </h3>
+                        </div>
                         <p class="text-xs text-slate-500 mt-0.5">Regular shift hours vs approved remote work and overtime</p>
                     </div>
-                    <div class="flex items-center gap-1.5 text-[11px] font-bold text-brand-700 bg-brand-50 px-3 py-1 rounded-full border border-brand-100">
-                        <span>Regular &amp; OT</span>
+                    <div class="shrink-0 self-start sm:self-center">
+                        <span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-brand-700 bg-brand-50 px-2.5 py-1 rounded-full border border-brand-100 whitespace-nowrap" style="white-space: nowrap !important;">
+                            Regular &amp; OT
+                        </span>
                     </div>
                 </div>
                 <div class="h-64 relative">
@@ -1583,6 +1597,12 @@
                     options: {
                         responsive: true,
                         maintainAspectRatio: false,
+                        layout: {
+                            padding: {
+                                left: 6,
+                                right: 6
+                            }
+                        },
                         plugins: {
                             legend: { display: false },
                             tooltip: {
@@ -1644,6 +1664,12 @@
                     options: {
                         responsive: true,
                         maintainAspectRatio: false,
+                        layout: {
+                            padding: {
+                                left: 6,
+                                right: 6
+                            }
+                        },
                         plugins: {
                             legend: {
                                 position: 'top',
