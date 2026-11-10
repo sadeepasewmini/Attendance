@@ -75,7 +75,7 @@ class UserController extends Controller
         $stats = [
             'total_users' => User::count(),
             'active_users' => User::where('status', 'active')->count(),
-            'admins' => User::where('role', 'admin')->count(),
+            'admins' => User::whereIn('role', ['super_admin', 'admin'])->count(),
             'pending_invitations' => UserInvitation::where('status', 'pending')->where('expires_at', '>', now())->count(),
         ];
 
@@ -157,12 +157,12 @@ class UserController extends Controller
         $validated = $request->validated();
 
         // Safeguard: Last active administrator lockout prevention
-        if ($user->role === 'admin' && $user->status === 'active') {
-            $isDemoting = $validated['role'] !== 'admin';
+        if ($user->isAdmin() && $user->status === 'active') {
+            $isDemoting = ! in_array($validated['role'], ['super_admin', 'admin']);
             $isDeactivating = $validated['status'] !== 'active';
 
             if ($isDemoting || $isDeactivating) {
-                $activeAdminCount = User::where('role', 'admin')->where('status', 'active')->count();
+                $activeAdminCount = User::whereIn('role', ['super_admin', 'admin'])->where('status', 'active')->count();
                 if ($activeAdminCount <= 1) {
                     return back()->withInput()->withErrors([
                         'role' => 'Operation denied: You cannot demote or deactivate the last active administrator in the system.',
@@ -255,8 +255,8 @@ class UserController extends Controller
         }
 
         // Prevent deactivating the last active administrator
-        if ($user->role === 'admin' && $user->status === 'active' && $newStatus !== 'active') {
-            $activeAdminCount = User::where('role', 'admin')->where('status', 'active')->count();
+        if ($user->isAdmin() && $user->status === 'active' && $newStatus !== 'active') {
+            $activeAdminCount = User::whereIn('role', ['super_admin', 'admin'])->where('status', 'active')->count();
             if ($activeAdminCount <= 1) {
                 return back()->withErrors([
                     'error' => 'Operation denied: System requires at least one active administrator.',

@@ -24,3 +24,54 @@
     --color-inscript-navy: #032E42;
     --color-inscript-dark: #181818;
 }
+
+/* Touchpad & Touchscreen Instant Sensitivity & Tactile Spring Feedback */
+button,
+[role="button"],
+input[type="button"],
+input[type="submit"],
+input[type="reset"],
+a,
+select,
+summary,
+.cursor-pointer {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: rgba(228, 38, 42, 0.15);
+    cursor: pointer;
+}
+
+button,
+[role="button"],
+input[type="button"],
+input[type="submit"],
+input[type="reset"],
+.cursor-pointer {
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    transition: transform 0.08s cubic-bezier(0.4, 0, 0.2, 1),
+                background-color 0.12s ease-out,
+                border-color 0.12s ease-out,
+                box-shadow 0.12s ease-out,
+                opacity 0.12s ease-out;
+    will-change: transform;
+}
+
+button:active:not(:disabled),
+[role="button"]:active:not([aria-disabled="true"]),
+input[type="button"]:active:not(:disabled),
+input[type="submit"]:active:not(:disabled),
+input[type="reset"]:active:not(:disabled),
+a.cursor-pointer:active,
+.cursor-pointer:active {
+    transform: scale(0.96) !important;
+    filter: brightness(0.97);
+}
+
+button svg,
+button i,
+[role="button"] svg,
+[role="button"] i,
+a.cursor-pointer svg {
+    pointer-events: none;
+}

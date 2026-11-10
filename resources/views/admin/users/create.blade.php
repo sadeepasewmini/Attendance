@@ -82,7 +82,8 @@
                                 <select name="role" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#E4262A] shadow-2xs">
                                     <option value="employee" {{ old('role', 'employee') === 'employee' ? 'selected' : '' }}>Employee (Standard Staff & Team Members)</option>
                                     <option value="staff" {{ old('role') === 'staff' ? 'selected' : '' }}>Staff Supervisor (Read-only Attendance Audits)</option>
-                                    <option value="admin" {{ old('role') === 'admin' ? 'selected' : '' }}>Administrator (Full System & User Control)</option>
+                                    <option value="admin" {{ old('role') === 'admin' ? 'selected' : '' }}>Administrator (System & User Control)</option>
+                                    <option value="super_admin" {{ old('role') === 'super_admin' ? 'selected' : '' }}>Super Administrator (Full System Authority & Finance Access)</option>
                                 </select>
                             </div>
 

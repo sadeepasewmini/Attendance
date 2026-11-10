@@ -19,6 +19,7 @@ class User extends Authenticatable
         'email',
         'password',
         'role',
+        'finance_role',
         'phone',
         'avatar',
         'status',
@@ -45,9 +46,14 @@ class User extends Authenticatable
         return $this->hasMany(UserInvitation::class, 'invited_by');
     }
 
+    public function isSuperAdmin(): bool
+    {
+        return $this->role === 'super_admin';
+    }
+
     public function isAdmin(): bool
     {
-        return $this->role === 'admin';
+        return in_array($this->role, ['super_admin', 'admin']);
     }
 
     public function isStaff(): bool
@@ -67,6 +73,47 @@ class User extends Authenticatable
         }
 
         return $this->employee ? $this->employee->ledProjects()->exists() : false;
+    }
+
+    public function isAccountant(): bool
+    {
+        return $this->isSuperAdmin();
+    }
+
+    public function isFinanceManager(): bool
+    {
+        return $this->isSuperAdmin();
+    }
+
+    public function hasFinanceAccess(): bool
+    {
+        return $this->isSuperAdmin();
+    }
+
+    public function canApproveFinance(): bool
+    {
+        return $this->isSuperAdmin();
+    }
+
+    public function dashboardRoute(): string
+    {
+        if ($this->isSuperAdmin()) {
+            return route('super_admin.dashboard');
+        }
+
+        if ($this->isAdmin()) {
+            return route('admin.dashboard');
+        }
+
+        if ($this->isStaff()) {
+            return route('staff.dashboard');
+        }
+
+        if ($this->isProjectLeader()) {
+            return route('tasktracker.dashboard');
+        }
+
+        return route('employee.dashboard');
     }
 
     public function employee(): HasOne

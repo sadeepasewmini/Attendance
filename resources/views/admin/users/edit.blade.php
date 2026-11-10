@@ -118,7 +118,8 @@
                                 <select name="role" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#E4262A] shadow-2xs">
                                     <option value="employee" {{ old('role', $user->role) === 'employee' ? 'selected' : '' }}>Employee (Standard Staff & Team Members)</option>
                                     <option value="staff" {{ old('role', $user->role) === 'staff' ? 'selected' : '' }}>Staff Supervisor (Read-only Attendance Audits)</option>
-                                    <option value="admin" {{ old('role', $user->role) === 'admin' ? 'selected' : '' }}>Administrator (Full System & User Control)</option>
+                                    <option value="admin" {{ old('role', $user->role) === 'admin' ? 'selected' : '' }}>Administrator (System & User Control)</option>
+                                    <option value="super_admin" {{ old('role', $user->role) === 'super_admin' ? 'selected' : '' }}>Super Administrator (Full System Authority & Finance Access)</option>
                                 </select>
                             </div>
 
@@ -132,7 +133,7 @@
                             </div>
                         </div>
 
-                        @if($user->role === 'admin')
+                        @if($user->isAdmin())
                             <div class="mt-3 p-3 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-800 flex items-center gap-2">
                                 <x-icon name="shield-alert" class="w-4 h-4 text-amber-600 shrink-0" />
                                 <span><strong>Admin Lockout Safeguard:</strong> The system automatically enforces that at least one active administrator must remain active at all times.</span>

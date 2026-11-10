@@ -81,7 +81,17 @@ class DatabaseSeeder extends Seeder
             'description' => 'Standard Overnight Shift (08:00 PM to 05:00 AM Next Day)',
         ]);
 
-        // 5. Admin User
+        // 5a. Super Admin User
+        $superAdminUser = User::create([
+            'name' => 'Super Admin',
+            'email' => 'superadmin@attendance.com',
+            'password' => Hash::make('password'),
+            'role' => 'super_admin',
+            'phone' => '+94 77 100 0000',
+            'status' => 'active',
+        ]);
+
+        // 5b. System Admin User
         $adminUser = User::create([
             'name' => 'System Admin',
             'email' => 'admin@attendance.com',

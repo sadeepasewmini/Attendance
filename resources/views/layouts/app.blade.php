@@ -88,6 +88,57 @@
             letter-spacing: -0.015em;
         }
 
+        /* Touchpad & Touchscreen Instant Sensitivity & Tactile Spring Feedback */
+        button,
+        [role="button"],
+        input[type="button"],
+        input[type="submit"],
+        input[type="reset"],
+        a,
+        select,
+        summary,
+        .cursor-pointer {
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: rgba(228, 38, 42, 0.15);
+            cursor: pointer;
+        }
+
+        button,
+        [role="button"],
+        input[type="button"],
+        input[type="submit"],
+        input[type="reset"],
+        .cursor-pointer {
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+            transition: transform 0.08s cubic-bezier(0.4, 0, 0.2, 1),
+                        background-color 0.12s ease-out,
+                        border-color 0.12s ease-out,
+                        box-shadow 0.12s ease-out,
+                        opacity 0.12s ease-out;
+            will-change: transform;
+        }
+
+        button:active:not(:disabled),
+        [role="button"]:active:not([aria-disabled="true"]),
+        input[type="button"]:active:not(:disabled),
+        input[type="submit"]:active:not(:disabled),
+        input[type="reset"]:active:not(:disabled),
+        a.cursor-pointer:active,
+        .cursor-pointer:active {
+            transform: scale(0.96) !important;
+            filter: brightness(0.97);
+        }
+
+        button svg,
+        button i,
+        [role="button"] svg,
+        [role="button"] i,
+        a.cursor-pointer svg {
+            pointer-events: none;
+        }
+
         /* Custom Scrollbar for sleek Inscript clean Red & White theme */
         ::-webkit-scrollbar {
             width: 6px;
@@ -195,13 +246,13 @@
         <div class="pt-4 pb-2 flex items-center shrink-0 transition-all"
              :class="sidebarCollapsed ? 'px-2 justify-center' : 'px-5 justify-between'">
             <!-- Expanded Logo -->
-            <a href="{{ auth()->check() ? route(auth()->user()->role . '.dashboard') : '#' }}" class="flex items-center group" x-show="!sidebarCollapsed">
+            <a href="{{ auth()->check() ? auth()->user()->dashboardRoute() : '#' }}" class="flex items-center group" x-show="!sidebarCollapsed">
                 <img src="{{ asset('images/inscript-logo-official.png') }}" alt="INSCRIPT" class="h-6 sm:h-7 w-auto object-contain group-hover:scale-102 transition-transform">
             </a>
 
             <!-- Collapsed Logo Mark -->
             <div class="relative group" x-show="sidebarCollapsed" x-cloak>
-                <a href="{{ auth()->check() ? route(auth()->user()->role . '.dashboard') : '#' }}" 
+                <a href="{{ auth()->check() ? auth()->user()->dashboardRoute() : '#' }}" 
                    class="flex items-center justify-center p-1 rounded-xl hover:bg-slate-100/80 transition-all">
                     <img src="{{ asset('images/inscript-mark.png') }}" alt="INSCRIPT" class="h-7 w-auto max-w-[42px] rounded-sm object-contain group-hover:scale-110 transition-transform">
                 </a>
@@ -248,7 +299,7 @@
         <div class="flex-1 px-3 py-3 space-y-4" :class="sidebarCollapsed ? 'overflow-visible' : 'overflow-y-auto'">
             @php $role = auth()->user()->role; @endphp
 
-            @if($role === 'admin')
+            @if(auth()->user()->isAdmin())
                 <!-- ADMIN: MAIN SECTION -->
                 <div class="space-y-1">
                     <p x-show="!sidebarCollapsed" class="px-3 text-[10px] font-black uppercase tracking-wider text-slate-400 mb-1.5">
@@ -256,18 +307,36 @@
                     </p>
                     <p x-show="sidebarCollapsed" class="text-[8px] font-black uppercase tracking-widest text-slate-500 text-center my-2 select-none" x-cloak>MAIN</p>
 
-                    <!-- Dashboard -->
+                    <!-- Super Admin Executive Command -->
+                    @if(auth()->user()->isSuperAdmin())
+                        <div class="relative group">
+                            <a href="{{ route('super_admin.dashboard') }}" 
+                               class="flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition-all duration-150 {{ request()->routeIs('super_admin.dashboard') || request()->routeIs('super-admin.dashboard') ? 'bg-red-50 text-[#E4262A] font-bold shadow-2xs border border-red-200/60' : 'text-slate-700 hover:text-[#E4262A] hover:bg-red-50/70 transition-all duration-150' }}"
+                               :class="sidebarCollapsed ? 'justify-center px-0 h-10 w-10 mx-auto' : ''">
+                                <x-icon name="shield-check" class="w-4 h-4 shrink-0 text-[#E4262A]" />
+                                <span x-show="!sidebarCollapsed" class="truncate font-extrabold">Executive Command</span>
+                            </a>
+                            <div x-show="sidebarCollapsed" class="absolute left-full top-1/2 -translate-y-1/2 pl-2.5 hidden group-hover:flex items-center z-50 pointer-events-none" x-cloak>
+                                <div class="relative bg-slate-900 text-white text-xs font-semibold px-3 py-1.5 rounded-xl shadow-xl whitespace-nowrap flex items-center gap-1.5">
+                                    <div class="absolute -left-1 top-1/2 -translate-y-1/2 w-2 h-2 bg-slate-900 rotate-45"></div>
+                                    <span>Executive Command</span>
+                                </div>
+                            </div>
+                        </div>
+                    @endif
+
+                    <!-- Dashboard / Operations Floor -->
                     <div class="relative group">
                         <a href="{{ route('admin.dashboard') }}" 
                            class="flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition-all duration-150 {{ request()->routeIs('admin.dashboard') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50/80 transition-all duration-150' }}"
                            :class="sidebarCollapsed ? 'justify-center px-0 h-10 w-10 mx-auto' : ''">
                             <x-icon name="layout-dashboard" class="w-4 h-4 shrink-0 {{ request()->routeIs('admin.dashboard') ? 'text-slate-900' : 'text-slate-400 group-hover:text-slate-800' }}" />
-                            <span x-show="!sidebarCollapsed" class="truncate">Dashboard</span>
+                            <span x-show="!sidebarCollapsed" class="truncate">{{ auth()->user()->isSuperAdmin() ? 'Operations Floor' : 'Dashboard' }}</span>
                         </a>
                         <div x-show="sidebarCollapsed" class="absolute left-full top-1/2 -translate-y-1/2 pl-2.5 hidden group-hover:flex items-center z-50 pointer-events-none" x-cloak>
                             <div class="relative bg-slate-900 text-white text-xs font-semibold px-3 py-1.5 rounded-xl shadow-xl whitespace-nowrap flex items-center gap-1.5">
                                 <div class="absolute -left-1 top-1/2 -translate-y-1/2 w-2 h-2 bg-slate-900 rotate-45"></div>
-                                <span>Executive Dashboard</span>
+                                <span>{{ auth()->user()->isSuperAdmin() ? 'Operations Floor' : 'Dashboard' }}</span>
                             </div>
                         </div>
                     </div>
@@ -554,6 +623,32 @@
                         </div>
                     </div>
                 </div>
+
+                <!-- ADMIN: FINANCE PORTAL LINK (Super Admin Only) -->
+                <!-- SUPER ADMIN: FINANCE PORTAL -->
+                @if(auth()->user()->isSuperAdmin())
+                    <div class="space-y-1">
+                        <p x-show="!sidebarCollapsed" class="px-3 text-[10px] font-black uppercase tracking-wider text-slate-400 mt-4 mb-1.5">
+                            FINANCE & PAYROLL
+                        </p>
+                        <p x-show="sidebarCollapsed" class="text-[8px] font-black uppercase tracking-widest text-slate-500 text-center my-2 select-none" x-cloak>FIN</p>
+
+                        <div class="relative group">
+                            <a href="{{ route('finance.dashboard') }}" 
+                               class="flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition-all duration-150 {{ request()->routeIs('finance.*') ? 'bg-red-50 text-[#E4262A] font-bold shadow-2xs' : 'text-slate-700 hover:text-[#E4262A] hover:bg-red-50/70' }}"
+                               :class="sidebarCollapsed ? 'justify-center px-0 h-10 w-10 mx-auto' : ''">
+                                <x-icon name="circle-dollar-sign" class="w-4 h-4 shrink-0 text-[#E4262A]" />
+                                <span x-show="!sidebarCollapsed" class="truncate font-bold">Finance Portal</span>
+                            </a>
+                            <div x-show="sidebarCollapsed" class="absolute left-full top-1/2 -translate-y-1/2 pl-2.5 hidden group-hover:flex items-center z-50 pointer-events-none" x-cloak>
+                                <div class="relative bg-slate-900 text-white text-xs font-semibold px-3 py-1.5 rounded-xl shadow-xl whitespace-nowrap flex items-center gap-1.5">
+                                    <div class="absolute -left-1 top-1/2 -translate-y-1/2 w-2 h-2 bg-slate-900 rotate-45"></div>
+                                    <span>Finance Portal</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                @endif
 
                 <!-- ADMIN: SETTINGS SECTION -->
                 <div class="space-y-1">
@@ -993,6 +1088,29 @@
                     </div>
                 </div>
 
+                <!-- EMPLOYEE: COMPENSATION / PAYSLIPS -->
+                <div class="space-y-1">
+                    <p x-show="!sidebarCollapsed" class="px-3 text-[10px] font-black uppercase tracking-wider text-slate-400 mt-4 mb-1.5">
+                        COMPENSATION
+                    </p>
+                    <p x-show="sidebarCollapsed" class="text-[8px] font-black uppercase tracking-widest text-slate-500 text-center my-2 select-none" x-cloak>PAY</p>
+
+                    <div class="relative group">
+                        <a href="{{ route('employee.payslips.index') }}" 
+                           class="flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition-all duration-150 {{ request()->routeIs('employee.payslips.*') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50/80 transition-all duration-150' }}"
+                           :class="sidebarCollapsed ? 'justify-center px-0 h-10 w-10 mx-auto' : ''">
+                            <x-icon name="receipt" class="w-4 h-4 shrink-0 {{ request()->routeIs('employee.payslips.*') ? 'text-slate-900' : 'text-slate-400 group-hover:text-slate-800' }}" />
+                            <span x-show="!sidebarCollapsed" class="truncate">My Payslips</span>
+                        </a>
+                        <div x-show="sidebarCollapsed" class="absolute left-full top-1/2 -translate-y-1/2 pl-2.5 hidden group-hover:flex items-center z-50 pointer-events-none" x-cloak>
+                            <div class="relative bg-slate-900 text-white text-xs font-semibold px-3 py-1.5 rounded-xl shadow-xl whitespace-nowrap flex items-center gap-1.5">
+                                <div class="absolute -left-1 top-1/2 -translate-y-1/2 w-2 h-2 bg-slate-900 rotate-45"></div>
+                                <span>My Payslips</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- EMPLOYEE: SETTINGS SECTION -->
                 <div class="space-y-1">
                     <p x-show="!sidebarCollapsed" class="px-3 text-[10px] font-black uppercase tracking-wider text-slate-400 mt-4 mb-1.5">
@@ -1079,7 +1197,7 @@
                     <button @click="sidebarOpen = true" class="lg:hidden p-1.5 sm:p-2 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-xl transition-colors shrink-0" title="Open Navigation Menu" aria-label="Open Navigation Menu">
                         <x-icon name="menu" class="w-5 h-5 sm:w-6 sm:h-6" />
                     </button>
-                    <a href="{{ auth()->check() ? route(auth()->user()->role . '.dashboard') : '#' }}" class="lg:hidden flex items-center shrink-0">
+                    <a href="{{ auth()->check() ? auth()->user()->dashboardRoute() : '#' }}" class="lg:hidden flex items-center shrink-0">
                         <img src="{{ asset('images/inscript-mark.png') }}" alt="INSCRIPT" class="h-6 sm:h-6.5 w-auto object-contain block sm:hidden">
                         <img src="{{ asset('images/inscript-logo-official.png') }}" alt="INSCRIPT" class="h-5.5 sm:h-6 md:h-6.5 lg:h-7 w-auto object-contain hidden sm:block">
                     </a>
@@ -1220,6 +1338,18 @@
                                     <a href="{{ route('admin.settings.index') }}" class="flex items-center gap-2.5 px-4 py-2 text-xs text-slate-700 hover:bg-red-50 hover:text-[#E4262A] font-semibold transition-colors">
                                         <x-icon name="settings" class="w-4 h-4 text-slate-400" />
                                         <span>System Settings</span>
+                                    </a>
+                                @endif
+                                @if(auth()->user()->isSuperAdmin())
+                                    <a href="{{ route('finance.dashboard') }}" class="flex items-center gap-2.5 px-4 py-2 text-xs text-[#E4262A] hover:bg-red-50 font-bold transition-colors">
+                                        <x-icon name="circle-dollar-sign" class="w-4 h-4 text-[#E4262A]" />
+                                        <span>Finance Portal &rarr;</span>
+                                    </a>
+                                @endif
+                                @if(auth()->user()->isEmployee())
+                                    <a href="{{ route('employee.payslips.index') }}" class="flex items-center gap-2.5 px-4 py-2 text-xs text-slate-700 hover:bg-red-50 hover:text-[#E4262A] font-semibold transition-colors">
+                                        <x-icon name="receipt" class="w-4 h-4 text-slate-400" />
+                                        <span>My Payslips</span>
                                     </a>
                                 @endif
                             </div>

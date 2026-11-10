@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -28,12 +29,13 @@ class AuthController extends Controller
      */
     public function login(Request $request): RedirectResponse
     {
-        $credentials = $request->validate([
-            'email' => ['required', 'email'],
+        $input = $request->validate([
+            'email' => ['required', 'string'],
             'password' => ['required', 'string'],
         ]);
 
-        $throttleKey = 'login:'.Str::transliterate(Str::lower($request->input('email')).'|'.$request->ip());
+        $loginInput = trim($input['email']);
+        $throttleKey = 'login:'.Str::transliterate(Str::lower($loginInput).'|'.$request->ip());
 
         if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
             $seconds = RateLimiter::availableIn($throttleKey);
@@ -44,6 +46,24 @@ class AuthController extends Controller
         }
 
         $remember = $request->boolean('remember');
+
+        // Resolve identifier as direct email or recognized username (e.g., 'superadmin' -> 'superadmin@attendance.com')
+        $resolvedEmail = $loginInput;
+        if (! filter_var($loginInput, FILTER_VALIDATE_EMAIL)) {
+            $matchedUser = User::where('email', $loginInput.'@attendance.com')
+                ->orWhere('email', $loginInput)
+                ->orWhere('name', $loginInput)
+                ->first();
+
+            if ($matchedUser) {
+                $resolvedEmail = $matchedUser->email;
+            }
+        }
+
+        $credentials = [
+            'email' => $resolvedEmail,
+            'password' => $input['password'],
+        ];
 
         if (Auth::attempt($credentials, $remember)) {
             RateLimiter::clear($throttleKey);
@@ -90,6 +110,10 @@ class AuthController extends Controller
      */
     public function redirectBasedOnRole($user): RedirectResponse
     {
+        if ($user->isSuperAdmin()) {
+            return redirect()->intended(route('super_admin.dashboard'));
+        }
+
         if ($user->isAdmin()) {
             return redirect()->intended(route('admin.dashboard'));
         }

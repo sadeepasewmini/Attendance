@@ -126,6 +126,7 @@
                         <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1 tracking-wider">Role</label>
                         <select name="role" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 shadow-2xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#E4262A]">
                             <option value="">All Roles</option>
+                            <option value="super_admin" {{ request('role') === 'super_admin' ? 'selected' : '' }}>Super Admin</option>
                             <option value="admin" {{ request('role') === 'admin' ? 'selected' : '' }}>Admin</option>
                             <option value="staff" {{ request('role') === 'staff' ? 'selected' : '' }}>Staff</option>
                             <option value="employee" {{ request('role') === 'employee' ? 'selected' : '' }}>Employee</option>
@@ -194,7 +195,12 @@
 
                                     <!-- Role -->
                                     <td class="py-3.5 px-4 whitespace-nowrap">
-                                        @if($user->role === 'admin')
+                                        @if($user->isSuperAdmin())
+                                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-purple-50 text-purple-700 border border-purple-200">
+                                                <span class="w-1.5 h-1.5 rounded-full bg-purple-600"></span>
+                                                Super Admin
+                                            </span>
+                                        @elseif($user->role === 'admin')
                                             <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-red-50 text-[#E4262A] border border-red-200">
                                                 <span class="w-1.5 h-1.5 rounded-full bg-[#E4262A]"></span>
                                                 Admin
@@ -452,8 +458,8 @@
                                     </td>
 
                                     <td class="py-3.5 px-4 whitespace-nowrap">
-                                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-slate-100 text-slate-700 border border-slate-200">
-                                            {{ ucfirst($invitation->role) }}
+                                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider {{ $invitation->role === 'super_admin' ? 'bg-purple-50 text-purple-700 border border-purple-200' : ($invitation->role === 'admin' ? 'bg-red-50 text-[#E4262A] border border-red-200' : 'bg-slate-100 text-slate-700 border border-slate-200') }}">
+                                            {{ $invitation->role === 'super_admin' ? 'Super Admin' : ucfirst($invitation->role) }}
                                         </span>
                                     </td>
 
@@ -619,6 +625,7 @@
                                         <option value="employee" selected>Employee</option>
                                         <option value="staff">Staff Supervisor</option>
                                         <option value="admin">Administrator</option>
+                                        <option value="super_admin">Super Administrator</option>
                                     </select>
                                 </div>
 

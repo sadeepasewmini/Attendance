@@ -57,10 +57,10 @@
         <div class="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-2.5 sm:gap-3.5 lg:gap-3 xl:gap-4 w-full max-w-full">
             
             <!-- CARD 1: Total Staff -->
-            <div class="bg-white rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 border border-slate-200/90 shadow-xs hover:shadow-md hover:border-red-200 hover:-translate-y-0.5 transition-all duration-300 relative overflow-hidden group min-w-0">
+            <div class="bg-white rounded-2xl sm:rounded-3xl p-3.5 sm:p-4 2xl:p-5 border border-slate-200/90 shadow-xs hover:shadow-md hover:border-red-200 hover:-translate-y-0.5 transition-all duration-300 relative overflow-hidden group min-w-0">
                 <div class="absolute top-0 inset-x-0 h-1.5 bg-[#E4262A]"></div>
                 <div class="flex items-center justify-between gap-1.5">
-                    <span class="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-slate-500 truncate">Total Staff</span>
+                    <span class="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-slate-500 whitespace-nowrap">Total Staff</span>
                     <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-red-50 border border-red-100 flex items-center justify-center text-[#E4262A] group-hover:scale-110 transition-transform shrink-0">
                         <x-icon name="users" class="w-4 h-4 sm:w-5 sm:h-5" />
                     </div>
@@ -68,17 +68,17 @@
                 <div class="mt-2.5 sm:mt-4 min-w-0">
                     <div class="text-xl sm:text-2xl lg:text-3xl font-extrabold text-slate-900 tracking-tight tabular-nums whitespace-nowrap">{{ $totalEmployees }}</div>
                     <div class="mt-1 flex items-center justify-between gap-1 text-[10px] sm:text-[11px]">
-                        <span class="text-slate-500 truncate">Headcount</span>
+                        <span class="text-slate-500 whitespace-nowrap shrink-0">Headcount</span>
                         <span class="font-bold text-slate-700 bg-slate-100 px-1.5 sm:px-2 py-0.5 rounded-full border border-slate-200 text-[9px] sm:text-[10px] whitespace-nowrap shrink-0">100% Active</span>
                     </div>
                 </div>
             </div>
 
             <!-- CARD 2: Present Today -->
-            <div class="bg-white rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 border border-slate-200/90 shadow-xs hover:shadow-md hover:border-emerald-200 hover:-translate-y-0.5 transition-all duration-300 relative overflow-hidden group min-w-0">
+            <div class="bg-white rounded-2xl sm:rounded-3xl p-3.5 sm:p-4 2xl:p-5 border border-slate-200/90 shadow-xs hover:shadow-md hover:border-emerald-200 hover:-translate-y-0.5 transition-all duration-300 relative overflow-hidden group min-w-0">
                 <div class="absolute top-0 inset-x-0 h-1.5 bg-emerald-500"></div>
                 <div class="flex items-center justify-between gap-1.5">
-                    <span class="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 truncate">Present</span>
+                    <span class="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 whitespace-nowrap">Present</span>
                     <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-emerald-50 border border-emerald-100 text-emerald-600 flex items-center justify-center group-hover:scale-110 transition-transform shrink-0">
                         <x-icon name="calendar-check" class="w-4 h-4 sm:w-5 sm:h-5" />
                     </div>
@@ -86,17 +86,17 @@
                 <div class="mt-2.5 sm:mt-4 min-w-0">
                     <div class="text-xl sm:text-2xl lg:text-3xl font-extrabold text-emerald-700 tracking-tight tabular-nums whitespace-nowrap">{{ $presentCount }}</div>
                     <div class="mt-1 flex items-center justify-between gap-1 text-[10px] sm:text-[11px]">
-                        <span class="text-emerald-600 font-medium truncate">On-Time</span>
+                        <span class="text-emerald-600 font-medium whitespace-nowrap shrink-0">On-Time</span>
                         <span class="font-bold text-emerald-800 bg-emerald-50 px-1.5 sm:px-2 py-0.5 rounded-full border border-emerald-200 text-[9px] sm:text-[10px] whitespace-nowrap shrink-0">Verified</span>
                     </div>
                 </div>
             </div>
 
             <!-- CARD 3: Late Arrivals -->
-            <div class="bg-white rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 border border-slate-200/90 shadow-xs hover:shadow-md hover:border-amber-200 hover:-translate-y-0.5 transition-all duration-300 relative overflow-hidden group min-w-0">
+            <div class="bg-white rounded-2xl sm:rounded-3xl p-3.5 sm:p-4 2xl:p-5 border border-slate-200/90 shadow-xs hover:shadow-md hover:border-amber-200 hover:-translate-y-0.5 transition-all duration-300 relative overflow-hidden group min-w-0">
                 <div class="absolute top-0 inset-x-0 h-1.5 bg-amber-500"></div>
                 <div class="flex items-center justify-between gap-1.5">
-                    <span class="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-amber-700 truncate">Late</span>
+                    <span class="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-amber-700 whitespace-nowrap">Late</span>
                     <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-amber-50 border border-amber-200 text-amber-600 flex items-center justify-center group-hover:scale-110 transition-transform shrink-0">
                         <x-icon name="clock-alert" class="w-4 h-4 sm:w-5 sm:h-5" />
                     </div>
@@ -104,17 +104,17 @@
                 <div class="mt-2.5 sm:mt-4 min-w-0">
                     <div class="text-xl sm:text-2xl lg:text-3xl font-extrabold text-amber-700 tracking-tight tabular-nums whitespace-nowrap">{{ $lateCount }}</div>
                     <div class="mt-1 flex items-center justify-between gap-1 text-[10px] sm:text-[11px]">
-                        <span class="text-amber-600 font-medium truncate">Past Grace</span>
+                        <span class="text-amber-600 font-medium whitespace-nowrap shrink-0">Past Grace</span>
                         <span class="font-bold text-amber-800 bg-amber-50 px-1.5 sm:px-2 py-0.5 rounded-full border border-amber-200 text-[9px] sm:text-[10px] whitespace-nowrap shrink-0">Late</span>
                     </div>
                 </div>
             </div>
 
             <!-- CARD 4: Absent Workers -->
-            <div class="bg-white rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 border border-slate-200/90 shadow-xs hover:shadow-md hover:border-rose-200 hover:-translate-y-0.5 transition-all duration-300 relative overflow-hidden group min-w-0">
+            <div class="bg-white rounded-2xl sm:rounded-3xl p-3.5 sm:p-4 2xl:p-5 border border-slate-200/90 shadow-xs hover:shadow-md hover:border-rose-200 hover:-translate-y-0.5 transition-all duration-300 relative overflow-hidden group min-w-0">
                 <div class="absolute top-0 inset-x-0 h-1.5 bg-[#E4262A]"></div>
                 <div class="flex items-center justify-between gap-1.5">
-                    <span class="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-rose-700 truncate">Absent</span>
+                    <span class="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-rose-700 whitespace-nowrap">Absent</span>
                     <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-rose-50 border border-rose-200 text-rose-600 flex items-center justify-center group-hover:scale-110 transition-transform shrink-0">
                         <x-icon name="calendar-x" class="w-4 h-4 sm:w-5 sm:h-5" />
                     </div>
@@ -122,17 +122,17 @@
                 <div class="mt-2.5 sm:mt-4 min-w-0">
                     <div class="text-xl sm:text-2xl lg:text-3xl font-extrabold text-rose-700 tracking-tight tabular-nums whitespace-nowrap">{{ $absentCount }}</div>
                     <div class="mt-1 flex items-center justify-between gap-1 text-[10px] sm:text-[11px]">
-                        <span class="text-rose-600 font-medium truncate">Unexcused</span>
+                        <span class="text-rose-600 font-medium whitespace-nowrap shrink-0">Unexcused</span>
                         <span class="font-bold text-rose-800 bg-rose-50 px-1.5 sm:px-2 py-0.5 rounded-full border border-rose-200 text-[9px] sm:text-[10px] whitespace-nowrap shrink-0">0.0 hrs</span>
                     </div>
                 </div>
             </div>
 
             <!-- CARD 5: Day Shift -->
-            <div class="bg-white rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 border border-slate-200/90 shadow-xs hover:shadow-md hover:border-amber-200 hover:-translate-y-0.5 transition-all duration-300 relative overflow-hidden group min-w-0">
+            <div class="bg-white rounded-2xl sm:rounded-3xl p-3.5 sm:p-4 2xl:p-5 border border-slate-200/90 shadow-xs hover:shadow-md hover:border-amber-200 hover:-translate-y-0.5 transition-all duration-300 relative overflow-hidden group min-w-0">
                 <div class="absolute top-0 inset-x-0 h-1.5 bg-amber-500"></div>
                 <div class="flex items-center justify-between gap-1.5">
-                    <span class="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-amber-700 truncate">Day Shift</span>
+                    <span class="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-amber-700 whitespace-nowrap">Day Shift</span>
                     <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-amber-50 border border-amber-200 text-amber-600 flex items-center justify-center group-hover:scale-110 transition-transform shrink-0">
                         <x-icon name="sun" class="w-4 h-4 sm:w-5 sm:h-5" />
                     </div>
@@ -140,17 +140,17 @@
                 <div class="mt-2.5 sm:mt-4 min-w-0">
                     <div class="text-xl sm:text-2xl lg:text-3xl font-extrabold text-amber-800 tracking-tight tabular-nums whitespace-nowrap">{{ $dayShiftCount }}</div>
                     <div class="mt-1 flex items-center justify-between gap-1 text-[10px] sm:text-[11px]">
-                        <span class="text-amber-600 font-medium truncate">Scheduled</span>
+                        <span class="text-amber-600 font-medium whitespace-nowrap shrink-0">Scheduled</span>
                         <span class="font-bold text-amber-800 bg-amber-50 px-1.5 sm:px-2 py-0.5 rounded-full border border-amber-200 text-[9px] sm:text-[10px] whitespace-nowrap shrink-0 font-mono">09–17h</span>
                     </div>
                 </div>
             </div>
 
             <!-- CARD 6: Night Shift -->
-            <div class="bg-white rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 border border-slate-200/90 shadow-xs hover:shadow-md hover:border-indigo-200 hover:-translate-y-0.5 transition-all duration-300 relative overflow-hidden group min-w-0">
+            <div class="bg-white rounded-2xl sm:rounded-3xl p-3.5 sm:p-4 2xl:p-5 border border-slate-200/90 shadow-xs hover:shadow-md hover:border-indigo-200 hover:-translate-y-0.5 transition-all duration-300 relative overflow-hidden group min-w-0">
                 <div class="absolute top-0 inset-x-0 h-1.5 bg-indigo-500"></div>
                 <div class="flex items-center justify-between gap-1.5">
-                    <span class="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-indigo-700 truncate">Night Shift</span>
+                    <span class="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-indigo-700 whitespace-nowrap">Night Shift</span>
                     <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-indigo-50 border border-indigo-200 text-indigo-600 flex items-center justify-center group-hover:scale-110 transition-transform shrink-0">
                         <x-icon name="moon" class="w-4 h-4 sm:w-5 sm:h-5" />
                     </div>
@@ -158,7 +158,7 @@
                 <div class="mt-2.5 sm:mt-4 min-w-0">
                     <div class="text-xl sm:text-2xl lg:text-3xl font-extrabold text-indigo-800 tracking-tight tabular-nums whitespace-nowrap">{{ $nightShiftCount }}</div>
                     <div class="mt-1 flex items-center justify-between gap-1 text-[10px] sm:text-[11px]">
-                        <span class="text-indigo-600 font-medium truncate">Overnight</span>
+                        <span class="text-indigo-600 font-medium whitespace-nowrap shrink-0">Overnight</span>
                         <span class="font-bold text-indigo-800 bg-indigo-50 px-1.5 sm:px-2 py-0.5 rounded-full border border-indigo-200 text-[9px] sm:text-[10px] whitespace-nowrap shrink-0 font-mono">20–05h</span>
                     </div>
                 </div>

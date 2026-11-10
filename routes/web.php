@@ -22,6 +22,16 @@ use App\Http\Controllers\Employee\LeaveController as EmployeeLeaveController;
 use App\Http\Controllers\Employee\OvertimeController as EmployeeOvertimeController;
 use App\Http\Controllers\Employee\ProfileController as EmployeeProfileController;
 use App\Http\Controllers\Employee\ShiftController as EmployeeShiftController;
+use App\Http\Controllers\Finance\AccountingController;
+use App\Http\Controllers\Finance\EmployeePayslipController;
+use App\Http\Controllers\Finance\EmployeeSalaryController;
+use App\Http\Controllers\Finance\FinanceAdministrationController;
+use App\Http\Controllers\Finance\FinanceDashboardController;
+use App\Http\Controllers\Finance\FinanceReportController;
+use App\Http\Controllers\Finance\PayrollController;
+use App\Http\Controllers\Finance\ProfitLossController;
+use App\Http\Controllers\Finance\SalaryAdjustmentController;
+use App\Http\Controllers\Finance\TaxManagementController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Staff\AttendanceController as StaffAttendanceController;
@@ -31,6 +41,7 @@ use App\Http\Controllers\Staff\ExtraWorkController as StaffExtraWorkController;
 use App\Http\Controllers\Staff\LeaveController as StaffLeaveController;
 use App\Http\Controllers\Staff\OvertimeController as StaffOvertimeController;
 use App\Http\Controllers\Staff\ReportController as StaffReportController;
+use App\Http\Controllers\SuperAdmin\SuperAdminDashboardController;
 use App\Http\Controllers\TaskTracker\MyTasksController;
 use App\Http\Controllers\TaskTracker\ProjectController;
 use App\Http\Controllers\TaskTracker\TaskController;
@@ -84,7 +95,12 @@ Route::middleware('auth')->group(function () {
     Route::post('/profile/remove-photo', [ProfileController::class, 'removePhoto'])->name('profile.removePhoto');
     Route::put('/profile/email', [ProfileController::class, 'updateEmail'])->name('profile.email.update')->middleware('throttle:6,1');
     Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password.update')->middleware('throttle:6,1');
+});
 
+// SUPER ADMIN EXCLUSIVE ROUTES (Executive Command Center)
+Route::middleware(['auth', 'role:super_admin'])->prefix('super-admin')->group(function () {
+    Route::get('/dashboard', [SuperAdminDashboardController::class, 'index'])->name('super_admin.dashboard');
+    Route::get('/', [SuperAdminDashboardController::class, 'index'])->name('super-admin.dashboard');
 });
 
 // ADMIN ROUTES (Full CRUD)
@@ -230,4 +246,79 @@ Route::middleware('auth')->prefix('tasks')->name('tasktracker.')->group(function
     Route::post('/items/{task}/comments', [TaskController::class, 'addComment'])->name('tasks.addComment');
     Route::post('/items/{task}/attachments', [TaskController::class, 'uploadAttachment'])->name('tasks.uploadAttachment');
     Route::get('/attachments/{attachment}/download', [TaskController::class, 'downloadAttachment'])->name('tasks.downloadAttachment');
+});
+
+// EMPLOYEE PAYSLIP SELF-SERVICE (Accessible by Authenticated Employees)
+Route::middleware('auth')->group(function () {
+    Route::get('/my-payslips', [EmployeePayslipController::class, 'index'])->name('employee.payslips.index');
+    Route::get('/my-payslips/{id}', [EmployeePayslipController::class, 'show'])->name('employee.payslips.show');
+    Route::get('/my-payslips/{id}/print', [EmployeePayslipController::class, 'printView'])->name('employee.payslips.print');
+});
+
+// FINANCE & ACCOUNTING PORTAL (Guarded by FinanceAccessMiddleware)
+Route::middleware(['auth', 'finance'])->prefix('finance')->name('finance.')->group(function () {
+    Route::get('/', fn () => redirect()->route('finance.dashboard'));
+    Route::get('/dashboard', [FinanceDashboardController::class, 'index'])->name('dashboard');
+
+    // Employee Salaries
+    Route::get('/salaries', [EmployeeSalaryController::class, 'index'])->name('salaries.index');
+    Route::get('/salaries/{id}', [EmployeeSalaryController::class, 'show'])->name('salaries.show');
+    Route::post('/salaries/{id}/revision', [EmployeeSalaryController::class, 'requestRevision'])->name('salaries.requestRevision');
+    Route::post('/revisions/{id}/approve', [EmployeeSalaryController::class, 'approveRevision'])->name('revisions.approve');
+    Route::post('/revisions/{id}/reject', [EmployeeSalaryController::class, 'rejectRevision'])->name('revisions.reject');
+
+    // Salary Adjustments
+    Route::get('/adjustments', [SalaryAdjustmentController::class, 'index'])->name('adjustments.index');
+    Route::post('/adjustments', [SalaryAdjustmentController::class, 'store'])->name('adjustments.store');
+    Route::delete('/adjustments/{id}', [SalaryAdjustmentController::class, 'destroy'])->name('adjustments.destroy');
+
+    // Monthly Payroll
+    Route::get('/payroll', [PayrollController::class, 'index'])->name('payroll.index');
+    Route::post('/payroll/calculate', [PayrollController::class, 'calculate'])->name('payroll.calculate');
+    Route::get('/payroll/{id}', [PayrollController::class, 'show'])->name('payroll.show');
+    Route::post('/payroll/{id}/submit', [PayrollController::class, 'submit'])->name('payroll.submit');
+    Route::post('/payroll/{id}/approve', [PayrollController::class, 'approve'])->name('payroll.approve');
+    Route::post('/payroll/{id}/pay', [PayrollController::class, 'markAsPaid'])->name('payroll.pay');
+    Route::get('/payroll/{id}/export', [PayrollController::class, 'exportCsv'])->name('payroll.export');
+
+    // Profit & Loss
+    Route::get('/profit-loss', [ProfitLossController::class, 'index'])->name('profit-loss.index');
+    Route::get('/profit-loss/create', [ProfitLossController::class, 'create'])->name('profit-loss.create');
+    Route::post('/profit-loss', [ProfitLossController::class, 'store'])->name('profit-loss.store');
+    Route::get('/profit-loss/{id}', [ProfitLossController::class, 'show'])->name('profit-loss.show');
+    Route::get('/profit-loss/{id}/edit', [ProfitLossController::class, 'edit'])->name('profit-loss.edit');
+    Route::put('/profit-loss/{id}', [ProfitLossController::class, 'update'])->name('profit-loss.update');
+    Route::post('/profit-loss/{id}/submit', [ProfitLossController::class, 'submit'])->name('profit-loss.submit');
+    Route::post('/profit-loss/{id}/approve', [ProfitLossController::class, 'approve'])->name('profit-loss.approve');
+    Route::get('/profit-loss/{id}/print', [ProfitLossController::class, 'printView'])->name('profit-loss.print');
+    Route::get('/profit-loss/{id}/export', [ProfitLossController::class, 'exportCsv'])->name('profit-loss.export');
+
+    // Tax Management
+    Route::get('/tax', [TaxManagementController::class, 'index'])->name('tax.index');
+    Route::post('/tax/calculate', [TaxManagementController::class, 'calculate'])->name('tax.calculate');
+    Route::post('/tax/payment', [TaxManagementController::class, 'recordPayment'])->name('tax.payment');
+    Route::get('/tax/settings', [TaxManagementController::class, 'settings'])->name('tax.settings');
+    Route::post('/tax/rules/{id}', [TaxManagementController::class, 'updateRule'])->name('tax.rules.update');
+
+    // Accounting
+    Route::get('/accounting/accounts', [AccountingController::class, 'accounts'])->name('accounting.accounts');
+    Route::post('/accounting/accounts', [AccountingController::class, 'storeAccount'])->name('accounting.accounts.store');
+    Route::get('/accounting/transactions', [AccountingController::class, 'transactions'])->name('accounting.transactions');
+    Route::post('/accounting/transactions', [AccountingController::class, 'storeTransaction'])->name('accounting.transactions.store');
+    Route::get('/accounting/ledger', [AccountingController::class, 'ledger'])->name('accounting.ledger');
+    Route::get('/accounting/journal-entries', [AccountingController::class, 'journalEntries'])->name('accounting.journal-entries');
+    Route::post('/accounting/journal-entries', [AccountingController::class, 'storeJournalEntry'])->name('accounting.journal-entries.store');
+
+    // Reports
+    Route::get('/reports', [FinanceReportController::class, 'index'])->name('reports.index');
+    Route::get('/reports/attendance-cost', [FinanceReportController::class, 'attendanceCostReport'])->name('reports.attendance-cost');
+    Route::get('/reports/cashflow', [FinanceReportController::class, 'cashFlowReport'])->name('reports.cashflow');
+
+    // Administration
+    Route::get('/admin/users', [FinanceAdministrationController::class, 'users'])->name('admin.users');
+    Route::post('/admin/users/{id}/role', [FinanceAdministrationController::class, 'updateRole'])->name('admin.users.update-role');
+    Route::get('/admin/approvals', [FinanceAdministrationController::class, 'approvals'])->name('admin.approvals');
+    Route::get('/admin/audit-logs', [FinanceAdministrationController::class, 'auditLogs'])->name('admin.audit-logs');
+    Route::get('/admin/settings', [FinanceAdministrationController::class, 'settings'])->name('admin.settings');
+    Route::post('/admin/settings', [FinanceAdministrationController::class, 'updateSettings'])->name('admin.settings.update');
 });

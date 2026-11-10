@@ -116,12 +116,12 @@
 
                 <div>
                     <label for="email" class="block text-xs font-black uppercase tracking-wider text-black mb-1.5">
-                        Email Address
+                        Email or Username
                     </label>
                     <div class="relative">
-                        <input type="email" id="email" name="email" value="{{ old('email') }}" required 
+                        <input type="text" inputmode="email" id="email" name="email" value="{{ old('email') }}" required 
                                class="w-full px-4 py-3 bg-slate-50 hover:bg-white focus:bg-white border-2 border-slate-200 focus:border-[#E4262A] focus:ring-4 focus:ring-red-500/10 rounded-xl text-slate-900 placeholder-slate-400 font-semibold text-xs transition-all outline-none"
-                               placeholder="you@company.com">
+                               placeholder="superadmin or you@company.com">
                     </div>
                 </div>
 

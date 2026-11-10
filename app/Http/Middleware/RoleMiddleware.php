@@ -22,7 +22,11 @@ class RoleMiddleware
             return redirect()->route('login');
         }
 
-        if (! in_array($user->role, $roles)) {
+        $hasAccess = $user->isSuperAdmin()
+            || in_array($user->role, $roles)
+            || ($user->isAdmin() && in_array('admin', $roles));
+
+        if (! $hasAccess) {
             abort(403, 'Unauthorized. Your role ['.$user->role.'] does not have access to this resource.');
         }
 

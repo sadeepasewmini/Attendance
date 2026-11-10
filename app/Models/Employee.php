@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Employee extends Model
 {
@@ -87,6 +88,36 @@ class Employee extends Model
     public function tasks(): HasMany
     {
         return $this->hasMany(Task::class, 'assigned_to');
+    }
+
+    public function salaryStructure(): HasOne
+    {
+        return $this->hasOne(EmployeeSalaryStructure::class);
+    }
+
+    public function salaryRevisions(): HasMany
+    {
+        return $this->hasMany(SalaryRevision::class)->latest();
+    }
+
+    public function salaryAdjustments(): HasMany
+    {
+        return $this->hasMany(SalaryAdjustment::class);
+    }
+
+    public function payrollRecords(): HasMany
+    {
+        return $this->hasMany(PayrollRecord::class);
+    }
+
+    public function payslips(): HasMany
+    {
+        return $this->hasMany(Payslip::class);
+    }
+
+    public function getBasicSalaryAttribute(): float
+    {
+        return (float) ($this->salaryStructure?->basic_salary ?? 0.0);
     }
 
     public function getUsedLeaveDaysAttribute(): float
