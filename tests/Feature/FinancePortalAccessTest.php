@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Employee;
 use App\Models\Finance\EmployeeSalary;
+use App\Models\Finance\FinanceAuditLog;
 use App\Models\Finance\FinanceCategory;
 use App\Models\Finance\FinanceSetting;
 use App\Models\Finance\Payroll;
@@ -490,5 +491,27 @@ class FinancePortalAccessTest extends TestCase
         $tableResp->assertStatus(200);
         $tableResp->assertSee('145,000.00');
         $tableResp->assertSee('1,100.00');
+    }
+
+    public function test_audit_logs_displays_human_readable_diffs_and_inspect_modal(): void
+    {
+        $log = FinanceAuditLog::create([
+            'user_id' => $this->superAdmin->id,
+            'action_type' => 'finance_settings_updated',
+            'module' => 'settings',
+            'old_value' => ['default_ot_hourly_rate' => 650.00, 'currency' => 'LKR'],
+            'new_value' => ['default_ot_hourly_rate' => 950.00, 'currency' => 'LKR'],
+            'reason' => 'Rate increase approved for Q4',
+            'ip_address' => '127.0.0.1',
+        ]);
+
+        $response = $this->actingAs($this->superAdmin)->get(route('admin.finance.audit-logs.index'));
+        $response->assertStatus(200);
+        $response->assertSee('Default OT Rate (Hr)');
+        $response->assertSee('Rs. 650.00');
+        $response->assertSee('Rs. 950.00');
+        $response->assertSee('Inspect');
+
+        $log->delete();
     }
 }

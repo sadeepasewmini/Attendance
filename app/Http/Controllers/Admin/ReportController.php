@@ -353,7 +353,6 @@ class ReportController extends Controller
                 'Combined Productive Hours',
                 'Leave Days',
                 'Late Days',
-                'Absent Days',
                 'Attendance %',
             ]);
 
@@ -379,7 +378,6 @@ class ReportController extends Controller
                     number_format($row['combined_total_hours'], 2),
                     $row['days_leave'],
                     $row['days_late'],
-                    $row['days_absent'],
                     number_format($row['attendance_percentage'] ?? 0, 1).'%',
                 ]);
             }
