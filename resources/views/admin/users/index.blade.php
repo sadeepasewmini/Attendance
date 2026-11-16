@@ -126,6 +126,7 @@
                         <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1 tracking-wider">Role</label>
                         <select name="role" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 shadow-2xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#E4262A]">
                             <option value="">All Roles</option>
+                            <option value="super_admin" {{ request('role') === 'super_admin' ? 'selected' : '' }}>Super Admin</option>
                             <option value="admin" {{ request('role') === 'admin' ? 'selected' : '' }}>Admin</option>
                             <option value="staff" {{ request('role') === 'staff' ? 'selected' : '' }}>Staff</option>
                             <option value="employee" {{ request('role') === 'employee' ? 'selected' : '' }}>Employee</option>
@@ -194,7 +195,12 @@
 
                                     <!-- Role -->
                                     <td class="py-3.5 px-4 whitespace-nowrap">
-                                        @if($user->role === 'admin')
+                                        @if($user->isSuperAdmin())
+                                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-rose-50 text-rose-700 border border-rose-200 shadow-2xs">
+                                                <span class="w-1.5 h-1.5 rounded-full bg-rose-600 animate-pulse"></span>
+                                                Super Admin
+                                            </span>
+                                        @elseif($user->role === 'admin')
                                             <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-red-50 text-[#E4262A] border border-red-200">
                                                 <span class="w-1.5 h-1.5 rounded-full bg-[#E4262A]"></span>
                                                 Admin
@@ -285,7 +291,13 @@
 
                                     <!-- Actions -->
                                     <td class="py-3.5 px-4 text-right whitespace-nowrap">
-                                        <div class="inline-flex items-center gap-1.5" x-data="{ openMenu: false }">
+                                        @if($user->isSuperAdmin() && !auth()->user()?->isSuperAdmin())
+                                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-[10px] font-bold bg-slate-100 text-slate-500 border border-slate-200" title="Super Admin accounts can only be managed by Super Admins">
+                                                <x-icon name="shield" class="w-3 h-3 text-slate-400" />
+                                                Protected
+                                            </span>
+                                        @else
+                                            <div class="inline-flex items-center gap-1.5" x-data="{ openMenu: false }">
                                             <a href="{{ route('admin.users.edit', $user) }}" class="p-1.5 text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors" title="Edit User">
                                                 <x-icon name="pencil" class="w-4 h-4" />
                                             </a>
@@ -367,6 +379,7 @@
                                                 </div>
                                             </div>
                                         </div>
+                                        @endif
                                     </td>
                                 </tr>
                             @empty
@@ -619,6 +632,9 @@
                                         <option value="employee" selected>Employee</option>
                                         <option value="staff">Staff Supervisor</option>
                                         <option value="admin">Administrator</option>
+                                        @if(auth()->user()?->isSuperAdmin())
+                                            <option value="super_admin">Super Admin</option>
+                                        @endif
                                     </select>
                                 </div>
 

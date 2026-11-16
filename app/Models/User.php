@@ -19,6 +19,7 @@ class User extends Authenticatable
         'email',
         'password',
         'role',
+        'is_super_admin',
         'phone',
         'avatar',
         'status',
@@ -36,8 +37,22 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'last_login_at' => 'datetime',
+            'is_super_admin' => 'boolean',
             'password' => 'hashed',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        static::saving(function (User $user) {
+            if ($user->role === 'super_admin') {
+                $user->is_super_admin = true;
+            } elseif ($user->isDirty('role') && $user->role !== 'super_admin') {
+                $user->is_super_admin = false;
+            } elseif ((bool) $user->is_super_admin && $user->role === 'admin') {
+                $user->role = 'super_admin';
+            }
+        });
     }
 
     public function sentInvitations(): HasMany
@@ -47,7 +62,12 @@ class User extends Authenticatable
 
     public function isAdmin(): bool
     {
-        return $this->role === 'admin';
+        return in_array($this->role, ['super_admin', 'admin'], true);
+    }
+
+    public function isSuperAdmin(): bool
+    {
+        return $this->role === 'super_admin' || ($this->isAdmin() && (bool) $this->is_super_admin);
     }
 
     public function isStaff(): bool
@@ -58,6 +78,29 @@ class User extends Authenticatable
     public function isEmployee(): bool
     {
         return $this->role === 'employee';
+    }
+
+    public function dashboardRoute(): string
+    {
+        if ($this->isAdmin()) {
+            return route('admin.dashboard');
+        }
+        if ($this->isStaff()) {
+            return route('staff.dashboard');
+        }
+
+        return route('employee.dashboard');
+    }
+
+    public function getRoleLabelAttribute(): string
+    {
+        return match ($this->role) {
+            'super_admin' => 'Super Admin',
+            'admin' => 'Admin',
+            'staff' => 'Staff',
+            'employee' => 'Employee',
+            default => ucfirst(str_replace('_', ' ', (string) $this->role)),
+        };
     }
 
     public function isProjectLeader(): bool

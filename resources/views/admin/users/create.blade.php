@@ -83,6 +83,9 @@
                                     <option value="employee" {{ old('role', 'employee') === 'employee' ? 'selected' : '' }}>Employee (Standard Staff & Team Members)</option>
                                     <option value="staff" {{ old('role') === 'staff' ? 'selected' : '' }}>Staff Supervisor (Read-only Attendance Audits)</option>
                                     <option value="admin" {{ old('role') === 'admin' ? 'selected' : '' }}>Administrator (Full System & User Control)</option>
+                                    @if(auth()->user()?->isSuperAdmin())
+                                        <option value="super_admin" {{ old('role') === 'super_admin' ? 'selected' : '' }}>Super Admin (Executive System & Finance Access)</option>
+                                    @endif
                                 </select>
                             </div>
 

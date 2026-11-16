@@ -1,0 +1,825 @@
+<?php
+
+namespace App\Http\Controllers\Admin\Finance;
+
+use App\Http\Controllers\Controller;
+use App\Models\Attendance;
+use App\Models\Employee;
+use App\Models\ExtraWork;
+use App\Models\Finance\EmployeeSalary;
+use App\Models\Finance\FinanceAuditLog;
+use App\Models\Finance\FinanceSetting;
+use App\Models\Finance\Payroll;
+use App\Models\Finance\PayrollItem;
+use App\Models\Finance\SalaryAdjustment;
+use App\Models\Finance\SalaryRevision;
+use App\Models\Holiday;
+use App\Services\Finance\PayrollCalculationService;
+use Carbon\Carbon;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
+use Illuminate\View\View;
+
+class EmployeeSalaryController extends Controller
+{
+    protected function resolveDateRange(Request $request): array
+    {
+        $tz = config('app.timezone', 'Asia/Colombo');
+        $now = Carbon::now($tz);
+
+        $range = $request->get('range');
+
+        // Backward compatibility: if month is provided and range is not, use month
+        if (! $range && $request->filled('month')) {
+            $month = $request->get('month');
+            $parsedMonth = Carbon::parse($month.'-01', $tz);
+            $startDate = $parsedMonth->copy()->startOfMonth()->startOfDay();
+            $endDate = $parsedMonth->copy()->endOfMonth()->endOfDay();
+
+            return [
+                'range' => 'month',
+                'rangeLabel' => $parsedMonth->format('F Y'),
+                'startDate' => $startDate,
+                'endDate' => $endDate,
+                'dateRangeFormatted' => $startDate->format('F j, Y').' – '.$endDate->format('F j, Y'),
+                'month' => $parsedMonth->format('Y-m'),
+                'parsedDate' => $parsedMonth,
+                'isCustomRange' => false,
+            ];
+        }
+
+        if (! $range && $request->filled('start_date') && $request->filled('end_date')) {
+            $range = 'custom';
+        }
+
+        if (! $range) {
+            $range = 'this_month';
+        }
+
+        switch ($range) {
+            case 'today':
+                $rangeLabel = 'Today';
+                $startDate = $now->copy()->startOfDay();
+                $endDate = $now->copy()->endOfDay();
+                break;
+
+            case 'yesterday':
+                $rangeLabel = 'Yesterday';
+                $startDate = $now->copy()->subDay()->startOfDay();
+                $endDate = $now->copy()->subDay()->endOfDay();
+                break;
+
+            case 'last_7_days':
+                $rangeLabel = 'Last 7 Days';
+                $startDate = $now->copy()->subDays(6)->startOfDay();
+                $endDate = $now->copy()->endOfDay();
+                break;
+
+            case 'last_30_days':
+                $rangeLabel = 'Last 30 Days';
+                $startDate = $now->copy()->subDays(29)->startOfDay();
+                $endDate = $now->copy()->endOfDay();
+                break;
+
+            case 'this_month':
+                $rangeLabel = 'This Month';
+                $startDate = $now->copy()->startOfMonth()->startOfDay();
+                $endDate = $now->copy()->endOfMonth()->endOfDay();
+                break;
+
+            case 'last_month':
+                $rangeLabel = 'Last Month';
+                $startDate = $now->copy()->subMonthNoOverflow()->startOfMonth()->startOfDay();
+                $endDate = $now->copy()->subMonthNoOverflow()->endOfMonth()->endOfDay();
+                break;
+
+            case 'last_year':
+                $rangeLabel = 'Last Year';
+                $startDate = $now->copy()->subYear()->startOfYear()->startOfDay();
+                $endDate = $now->copy()->subYear()->endOfYear()->endOfDay();
+                break;
+
+            case 'custom':
+                $rangeLabel = 'Custom Range';
+                if ($request->filled('start_date') && $request->filled('end_date')) {
+                    $customStart = Carbon::parse($request->get('start_date'), $tz)->startOfDay();
+                    $customEnd = Carbon::parse($request->get('end_date'), $tz)->endOfDay();
+                    if ($customStart->lte($customEnd)) {
+                        $startDate = $customStart;
+                        $endDate = $customEnd;
+                    } else {
+                        $startDate = $customEnd;
+                        $endDate = $customStart;
+                    }
+                } else {
+                    $startDate = $now->copy()->startOfMonth()->startOfDay();
+                    $endDate = $now->copy()->endOfMonth()->endOfDay();
+                }
+                break;
+
+            default:
+                $range = 'this_month';
+                $rangeLabel = 'This Month';
+                $startDate = $now->copy()->startOfMonth()->startOfDay();
+                $endDate = $now->copy()->endOfMonth()->endOfDay();
+                break;
+        }
+
+        $dateRangeFormatted = $startDate->isSameDay($endDate)
+            ? $startDate->format('F j, Y')
+            : $startDate->format('F j, Y').' – '.$endDate->format('F j, Y');
+
+        return [
+            'range' => $range,
+            'rangeLabel' => $rangeLabel,
+            'startDate' => $startDate,
+            'endDate' => $endDate,
+            'dateRangeFormatted' => $dateRangeFormatted,
+            'month' => $endDate->format('Y-m'),
+            'parsedDate' => $endDate->copy()->startOfMonth(),
+            'isCustomRange' => ($range === 'custom'),
+        ];
+    }
+
+    public function index(Request $request): View
+    {
+        abort_unless($request->user()?->isSuperAdmin(), 403);
+
+        $rangeInfo = $this->resolveDateRange($request);
+        $range = $rangeInfo['range'];
+        $rangeLabel = $rangeInfo['rangeLabel'];
+        $startDate = $rangeInfo['startDate'];
+        $endDate = $rangeInfo['endDate'];
+        $dateRangeFormatted = $rangeInfo['dateRangeFormatted'];
+        $selectedMonth = $rangeInfo['month'];
+        $isCustomRange = $rangeInfo['isCustomRange'];
+
+        $startDateStr = $startDate->toDateString();
+        $endDateStr = $endDate->toDateString();
+        $daysInPeriod = (int) round($startDate->diffInDays($endDate) + 1);
+        $isFullMonth = (! $isCustomRange) && $startDate->isSameDay($startDate->copy()->startOfMonth()) && $endDate->isSameDay($startDate->copy()->endOfMonth());
+
+        $payroll = $isFullMonth
+            ? Payroll::whereDate('payroll_month', $startDate->copy()->startOfMonth()->toDateString())->first()
+            : null;
+
+        $payrollItems = $payroll
+            ? $payroll->items()->with('payroll')->get()->keyBy('employee_id')
+            : collect();
+
+        $query = Employee::with(['salary', 'shift', 'user']);
+
+        if ($request->filled('search')) {
+            $search = $request->input('search');
+            $query->where(function ($q) use ($search) {
+                $q->where('full_name', 'like', "%{$search}%")
+                    ->orWhere('employee_id', 'like', "%{$search}%")
+                    ->orWhere('job_position', 'like', "%{$search}%");
+            });
+        }
+
+        if ($request->filled('status')) {
+            $query->where('status', $request->input('status'));
+        }
+
+        $employees = $query->orderBy('employee_id')->paginate(15)->withQueryString();
+        $employeeIds = $employees->pluck('id');
+
+        // Attendance aggregates for the selected date period
+        $liveAttendance = Attendance::whereBetween('attendance_date', [$startDateStr, $endDateStr])
+            ->whereIn('employee_id', $employeeIds)
+            ->groupBy('employee_id')
+            ->selectRaw("
+                employee_id,
+                SUM(overtime_hours) as ot_hours,
+                SUM(CASE WHEN (worked_night_shift = 1 OR night_hours > 0) THEN 1 ELSE 0 END) as night_days,
+                SUM(CASE WHEN work_location = 'remote' THEN 1 ELSE 0 END) as wfh_days,
+                SUM(CASE WHEN DAYOFWEEK(attendance_date) IN (1, 7) THEN 1 ELSE 0 END) as weekend_days
+            ")
+            ->get()
+            ->keyBy('employee_id');
+
+        // Approved extra work aggregates for the selected date period
+        $liveExtraWork = ExtraWork::whereBetween('work_date', [$startDateStr, $endDateStr])
+            ->whereIn('employee_id', $employeeIds)
+            ->where('status', 'approved')
+            ->groupBy('employee_id', 'work_type')
+            ->selectRaw('employee_id, work_type, COUNT(*) as days_count')
+            ->get()
+            ->groupBy('employee_id');
+
+        $holidays = Holiday::whereBetween('date', [$startDateStr, $endDateStr])
+            ->pluck('date')
+            ->map(fn ($d) => Carbon::parse($d)->format('Y-m-d'))
+            ->toArray();
+
+        $workingDaysInPeriod = 0;
+        $cur = $startDate->copy();
+        while ($cur->lessThanOrEqualTo($endDate)) {
+            $dStr = $cur->format('Y-m-d');
+            if (! $cur->isWeekend() && ! in_array($dStr, $holidays, true)) {
+                $workingDaysInPeriod++;
+            }
+            $cur->addDay();
+        }
+
+        $payrollCalcService = app(PayrollCalculationService::class);
+
+        $defaultOtRate = (float) FinanceSetting::get('default_ot_hourly_rate', 650.00);
+        $defaultWeekendRate = (float) FinanceSetting::get('default_weekend_daily_rate', 5000.00);
+        $defaultWfhRate = (float) FinanceSetting::get('default_wfh_daily_allowance', 2000.00);
+        $defaultNightRate = (float) FinanceSetting::get('default_overnight_hourly_rate', 750.00);
+        $penaltyPercent = (float) FinanceSetting::get('office_reduction_penalty_percent', 50.00);
+        $epfRate = (float) FinanceSetting::get('employee_epf_rate', 8.00);
+
+        // Auto-recalculate payroll if any employee's salary profile, finance settings, or adjustments were updated
+        if ($isFullMonth && $payroll) {
+            $latestSettingUpdate = FinanceSetting::max('updated_at');
+            $settingChanged = $latestSettingUpdate && Carbon::parse($latestSettingUpdate)->greaterThan($payroll->updated_at);
+            $latestAdjUpdate = SalaryAdjustment::whereDate('payroll_month', $startDate->copy()->startOfMonth()->toDateString())->max('updated_at');
+            $adjChanged = $latestAdjUpdate && Carbon::parse($latestAdjUpdate)->greaterThan($payroll->updated_at);
+
+            $needsSync = $settingChanged || $adjChanged;
+            if (! $needsSync) {
+                foreach ($employees as $emp) {
+                    $sal = $emp->salary;
+                    $pi = $payrollItems->get($emp->id);
+                    if ($sal && $pi && $sal->updated_at && $pi->updated_at && $sal->updated_at->greaterThan($pi->updated_at)) {
+                        $needsSync = true;
+                        break;
+                    }
+                }
+            }
+            if ($needsSync) {
+                $payrollCalcService->calculateForMonth($startDate->format('Y-m'));
+                $payrollItems = $payroll->items()->with('payroll')->get()->keyBy('employee_id');
+            }
+        }
+
+        $actualOfficeHoursQuery = Attendance::whereBetween('attendance_date', [$startDateStr, $endDateStr])
+            ->whereIn('employee_id', $employeeIds)
+            ->where(function ($q) {
+                $q->whereNull('work_location')->orWhere('work_location', '!=', 'remote');
+            });
+
+        if (DB::connection()->getDriverName() === 'sqlite') {
+            $actualOfficeHoursQuery->whereRaw("strftime('%w', attendance_date) NOT IN ('0', '6')");
+        } else {
+            $actualOfficeHoursQuery->whereNotIn(DB::raw('DAYOFWEEK(attendance_date)'), [1, 7]);
+        }
+
+        $actualOfficeHoursMap = $actualOfficeHoursQuery
+            ->groupBy('employee_id')
+            ->selectRaw('employee_id, SUM(regular_hours) as actual_office_hours')
+            ->pluck('actual_office_hours', 'employee_id');
+
+        $monthlyCounts = [];
+        foreach ($employees as $emp) {
+            $salary = $emp->salary;
+            $basic = (float) ($salary->basic_salary ?? 0);
+
+            if ($isFullMonth && $payrollItems->has($emp->id)) {
+                $pItem = $payrollItems->get($emp->id);
+                $monthlyCounts[$emp->id] = [
+                    'required_office_hours' => (float) $pItem->required_office_hours,
+                    'actual_office_hours' => (float) $pItem->actual_office_hours,
+                    'shortfall_hours' => (float) $pItem->shortfall_hours,
+                    'is_office_time_reduced' => (bool) $pItem->is_office_time_reduced,
+                    'ot_hours' => (float) $pItem->ot_hours,
+                    'weekend_days' => (float) $pItem->weekend_days,
+                    'wfh_days' => (float) $pItem->wfh_days,
+                    'night_days' => (float) $pItem->overnight_hours,
+                    'net_salary' => (float) $pItem->net_salary,
+                    'gross_salary' => (float) $pItem->gross_salary,
+                    'epf_amount' => (float) $pItem->employee_epf_amount,
+                ];
+            } else {
+                $reqHours = $payrollCalcService->calculateRequiredOfficeHoursForRange($emp, $startDate, $endDate, $holidays);
+                $actHours = (float) ($actualOfficeHoursMap->get($emp->id) ?? 0.0);
+                $shortfall = max(0.0, round($reqHours - $actHours, 2));
+
+                $att = $liveAttendance->get($emp->id);
+                $extra = $liveExtraWork->get($emp->id);
+                $extraWeekend = (int) ($extra?->firstWhere('work_type', 'weekend')?->days_count ?? 0);
+                $extraWfh = (int) ($extra?->firstWhere('work_type', 'remote')?->days_count ?? 0);
+
+                $otCount = (float) ($att->ot_hours ?? 0);
+                $weekendCount = (float) max((int) ($att->weekend_days ?? 0), $extraWeekend);
+                $wfhCount = (float) max((int) ($att->wfh_days ?? 0), $extraWfh);
+                $nightCount = (float) ($att->night_days ?? 0);
+
+                $calcOt = $otCount * (float) ($salary->ot_hourly_rate ?? $defaultOtRate);
+                $calcWeekend = $weekendCount * (float) ($salary->weekend_daily_rate ?? $defaultWeekendRate);
+                $calcWfh = $wfhCount * (float) ($salary->wfh_daily_allowance ?? $defaultWfhRate);
+                $calcNight = $nightCount * (float) ($salary->overnight_hourly_rate ?? $defaultNightRate);
+                $addEarnings = $calcOt + $calcWeekend + $calcWfh + $calcNight;
+                $officeDeduction = ($shortfall > 0.05) ? round($addEarnings * ($penaltyPercent / 100.0), 2) : 0.0;
+                $grossSalary = round($basic + ($addEarnings - $officeDeduction), 2);
+                $epfAmount = round($grossSalary * ($epfRate / 100.0), 2);
+                $finalTotalSalary = round($grossSalary - $epfAmount, 2);
+
+                $monthlyCounts[$emp->id] = [
+                    'required_office_hours' => (float) $reqHours,
+                    'actual_office_hours' => (float) $actHours,
+                    'shortfall_hours' => (float) $shortfall,
+                    'is_office_time_reduced' => $shortfall > 0.05,
+                    'ot_hours' => $otCount,
+                    'weekend_days' => $weekendCount,
+                    'wfh_days' => $wfhCount,
+                    'night_days' => $nightCount,
+                    'net_salary' => $finalTotalSalary,
+                    'gross_salary' => $grossSalary,
+                    'epf_amount' => $epfAmount,
+                ];
+            }
+        }
+
+        return view('admin.finance.salaries.index', compact(
+            'employees',
+            'selectedMonth',
+            'payroll',
+            'payrollItems',
+            'monthlyCounts',
+            'range',
+            'rangeLabel',
+            'startDate',
+            'endDate',
+            'startDateStr',
+            'endDateStr',
+            'dateRangeFormatted',
+            'daysInPeriod',
+            'workingDaysInPeriod',
+            'isCustomRange',
+            'isFullMonth',
+            'defaultOtRate',
+            'defaultWeekendRate',
+            'defaultWfhRate',
+            'defaultNightRate',
+            'penaltyPercent',
+            'epfRate'
+        ));
+    }
+
+    public function export(Request $request): Response
+    {
+        abort_unless($request->user()?->isSuperAdmin(), 403);
+
+        $rangeInfo = $this->resolveDateRange($request);
+        $range = $rangeInfo['range'];
+        $rangeLabel = $rangeInfo['rangeLabel'];
+        $startDate = $rangeInfo['startDate'];
+        $endDate = $rangeInfo['endDate'];
+        $datePeriodFormatted = $rangeInfo['dateRangeFormatted'];
+        $selectedMonth = $rangeInfo['month'];
+        $isCustomRange = $rangeInfo['isCustomRange'];
+
+        $startDateStr = $startDate->toDateString();
+        $endDateStr = $endDate->toDateString();
+        $isFullMonth = (! $isCustomRange) && $startDate->isSameDay($startDate->copy()->startOfMonth()) && $endDate->isSameDay($startDate->copy()->endOfMonth());
+
+        $payroll = $isFullMonth
+            ? Payroll::whereDate('payroll_month', $startDate->copy()->startOfMonth()->toDateString())->first()
+            : null;
+
+        $payrollItems = $payroll
+            ? $payroll->items()->with('payroll')->get()->keyBy('employee_id')
+            : collect();
+
+        $query = Employee::with(['salary', 'shift']);
+        if ($request->filled('search')) {
+            $search = $request->input('search');
+            $query->where(function ($q) use ($search) {
+                $q->where('full_name', 'like', "%{$search}%")
+                    ->orWhere('employee_id', 'like', "%{$search}%")
+                    ->orWhere('job_position', 'like', "%{$search}%");
+            });
+        }
+        if ($request->filled('status')) {
+            $query->where('status', $request->input('status'));
+        }
+
+        $employees = $query->orderBy('employee_id')->get();
+        $employeeIds = $employees->pluck('id');
+
+        $liveAttendance = Attendance::whereBetween('attendance_date', [$startDateStr, $endDateStr])
+            ->whereIn('employee_id', $employeeIds)
+            ->groupBy('employee_id')
+            ->selectRaw("
+                employee_id,
+                SUM(overtime_hours) as ot_hours,
+                SUM(CASE WHEN (worked_night_shift = 1 OR night_hours > 0) THEN 1 ELSE 0 END) as night_days,
+                SUM(CASE WHEN work_location = 'remote' THEN 1 ELSE 0 END) as wfh_days,
+                SUM(CASE WHEN DAYOFWEEK(attendance_date) IN (1, 7) THEN 1 ELSE 0 END) as weekend_days
+            ")
+            ->get()
+            ->keyBy('employee_id');
+
+        $liveExtraWork = ExtraWork::whereBetween('work_date', [$startDateStr, $endDateStr])
+            ->whereIn('employee_id', $employeeIds)
+            ->where('status', 'approved')
+            ->groupBy('employee_id', 'work_type')
+            ->selectRaw('employee_id, work_type, COUNT(*) as days_count')
+            ->get()
+            ->groupBy('employee_id');
+
+        $holidays = Holiday::whereBetween('date', [$startDateStr, $endDateStr])
+            ->pluck('date')
+            ->map(fn ($d) => Carbon::parse($d)->format('Y-m-d'))
+            ->toArray();
+
+        $payrollCalcService = app(PayrollCalculationService::class);
+
+        $defaultOtRate = (float) FinanceSetting::get('default_ot_hourly_rate', 650.00);
+        $defaultWeekendRate = (float) FinanceSetting::get('default_weekend_daily_rate', 5000.00);
+        $defaultWfhRate = (float) FinanceSetting::get('default_wfh_daily_allowance', 2000.00);
+        $defaultNightRate = (float) FinanceSetting::get('default_overnight_hourly_rate', 750.00);
+        $penaltyPercent = (float) FinanceSetting::get('office_reduction_penalty_percent', 50.00);
+        $epfRate = (float) FinanceSetting::get('employee_epf_rate', 8.00);
+
+        // Auto-recalculate payroll if any employee's salary profile, finance settings, or adjustments were updated
+        if ($isFullMonth && $payroll) {
+            $latestSettingUpdate = FinanceSetting::max('updated_at');
+            $settingChanged = $latestSettingUpdate && Carbon::parse($latestSettingUpdate)->greaterThan($payroll->updated_at);
+            $latestAdjUpdate = SalaryAdjustment::whereDate('payroll_month', $startDate->copy()->startOfMonth()->toDateString())->max('updated_at');
+            $adjChanged = $latestAdjUpdate && Carbon::parse($latestAdjUpdate)->greaterThan($payroll->updated_at);
+
+            $needsSync = $settingChanged || $adjChanged;
+            if (! $needsSync) {
+                foreach ($employees as $emp) {
+                    $sal = $emp->salary;
+                    $pi = $payrollItems->get($emp->id);
+                    if ($sal && $pi && $sal->updated_at && $pi->updated_at && $sal->updated_at->greaterThan($pi->updated_at)) {
+                        $needsSync = true;
+                        break;
+                    }
+                }
+            }
+            if ($needsSync) {
+                $payrollCalcService->calculateForMonth($startDate->format('Y-m'));
+                $payrollItems = $payroll->items()->with('payroll')->get()->keyBy('employee_id');
+            }
+        }
+
+        $actualOfficeHoursQuery = Attendance::whereBetween('attendance_date', [$startDateStr, $endDateStr])
+            ->whereIn('employee_id', $employeeIds)
+            ->where(function ($q) {
+                $q->whereNull('work_location')->orWhere('work_location', '!=', 'remote');
+            });
+
+        if (DB::connection()->getDriverName() === 'sqlite') {
+            $actualOfficeHoursQuery->whereRaw("strftime('%w', attendance_date) NOT IN ('0', '6')");
+        } else {
+            $actualOfficeHoursQuery->whereNotIn(DB::raw('DAYOFWEEK(attendance_date)'), [1, 7]);
+        }
+
+        $actualOfficeHoursMap = $actualOfficeHoursQuery
+            ->groupBy('employee_id')
+            ->selectRaw('employee_id, SUM(regular_hours) as actual_office_hours')
+            ->pluck('actual_office_hours', 'employee_id');
+
+        $filename = "employee-salaries-{$startDateStr}-to-{$endDateStr}.csv";
+        $headers = [
+            'Content-Type' => 'text/csv',
+            'Content-Disposition' => "attachment; filename=\"{$filename}\"",
+        ];
+
+        $handle = fopen('php://temp', 'r+');
+        fputcsv($handle, [
+            'Employee ID',
+            'Employee Name',
+            'Job Position',
+            'Date Period',
+            'Basic Salary (LKR)',
+            'Required Office Hours',
+            'Actual Office Hours',
+            'Shortfall Office Hours',
+            'OT Rate/Hr (LKR)',
+            'OT Hours Count',
+            'Weekend Rate/Day (LKR)',
+            'Weekend Days Count',
+            'WFH Rate/Day (LKR)',
+            'WFH Days Count',
+            'Night Rate/Day (LKR)',
+            'Night Days Count',
+            'Final Total Salary / Net (LKR)',
+            'Gross Salary (LKR)',
+            'Employee EPF 8% (LKR)',
+            'Salary Basis / Month',
+            'Bank Name',
+            'Account Number',
+            'Status',
+        ]);
+
+        foreach ($employees as $emp) {
+            $salary = $emp->salary;
+            $basic = (float) ($salary->basic_salary ?? 0);
+            $item = $payrollItems->get($emp->id);
+
+            if ($isFullMonth && $payrollItems->has($emp->id)) {
+                $pItem = $payrollItems->get($emp->id);
+                $reqHours = (float) $pItem->required_office_hours;
+                $actHours = (float) $pItem->actual_office_hours;
+                $shortfall = (float) $pItem->shortfall_hours;
+                $otCount = (float) $pItem->ot_hours;
+                $weekendCount = (float) $pItem->weekend_days;
+                $wfhCount = (float) $pItem->wfh_days;
+                $nightCount = (float) $pItem->overnight_hours;
+            } else {
+                $reqHours = $payrollCalcService->calculateRequiredOfficeHoursForRange($emp, $startDate, $endDate, $holidays);
+                $actHours = (float) ($actualOfficeHoursMap->get($emp->id) ?? 0.0);
+                $shortfall = max(0.0, round($reqHours - $actHours, 2));
+
+                $att = $liveAttendance->get($emp->id);
+                $extra = $liveExtraWork->get($emp->id);
+                $extraWeekend = (int) ($extra?->firstWhere('work_type', 'weekend')?->days_count ?? 0);
+                $extraWfh = (int) ($extra?->firstWhere('work_type', 'remote')?->days_count ?? 0);
+
+                $otCount = (float) ($att->ot_hours ?? 0);
+                $weekendCount = (float) max((int) ($att->weekend_days ?? 0), $extraWeekend);
+                $wfhCount = (float) max((int) ($att->wfh_days ?? 0), $extraWfh);
+                $nightCount = (float) ($att->night_days ?? 0);
+            }
+
+            if ($isFullMonth && $payrollItems->has($emp->id)) {
+                $pItem = $payrollItems->get($emp->id);
+                $finalTotalSalary = (float) $pItem->net_salary;
+                $grossSalary = (float) $pItem->gross_salary;
+                $epfAmount = (float) $pItem->employee_epf_amount;
+                $basis = $pItem->payroll ? 'Payroll '.Carbon::parse($pItem->payroll->payroll_month)->format('M Y') : 'Payroll Item';
+            } else {
+                $calcOt = $otCount * (float) ($salary->ot_hourly_rate ?? $defaultOtRate);
+                $calcWeekend = $weekendCount * (float) ($salary->weekend_daily_rate ?? $defaultWeekendRate);
+                $calcWfh = $wfhCount * (float) ($salary->wfh_daily_allowance ?? $defaultWfhRate);
+                $calcNight = $nightCount * (float) ($salary->overnight_hourly_rate ?? $defaultNightRate);
+                $addEarnings = $calcOt + $calcWeekend + $calcWfh + $calcNight;
+                $officeDeduction = ($shortfall > 0.05) ? round($addEarnings * ($penaltyPercent / 100.0), 2) : 0.0;
+                $grossSalary = round($basic + ($addEarnings - $officeDeduction), 2);
+                $epfAmount = round($grossSalary * ($epfRate / 100.0), 2);
+                $finalTotalSalary = round($grossSalary - $epfAmount, 2);
+                $basis = $isFullMonth ? 'Estimated Month Net' : 'Estimated Period Net';
+            }
+
+            fputcsv($handle, [
+                $emp->employee_id,
+                $emp->full_name,
+                $emp->job_position,
+                $datePeriodFormatted,
+                number_format($basic, 2, '.', ''),
+                number_format($reqHours, 2, '.', ''),
+                number_format($actHours, 2, '.', ''),
+                number_format($shortfall, 2, '.', ''),
+                number_format((float) ($salary->ot_hourly_rate ?? $defaultOtRate), 2, '.', ''),
+                number_format($otCount, 2, '.', ''),
+                number_format((float) ($salary->weekend_daily_rate ?? $defaultWeekendRate), 2, '.', ''),
+                number_format($weekendCount, 2, '.', ''),
+                number_format((float) ($salary->wfh_daily_allowance ?? $defaultWfhRate), 2, '.', ''),
+                number_format($wfhCount, 2, '.', ''),
+                number_format((float) ($salary->overnight_hourly_rate ?? $defaultNightRate), 2, '.', ''),
+                number_format($nightCount, 2, '.', ''),
+                number_format($finalTotalSalary, 2, '.', ''),
+                number_format($grossSalary, 2, '.', ''),
+                number_format($epfAmount, 2, '.', ''),
+                $basis,
+                $salary->bank_name ?? '',
+                $salary->account_number ?? '',
+                ($salary && $salary->is_active) ? 'Active' : 'Inactive',
+            ]);
+        }
+
+        rewind($handle);
+        $content = stream_get_contents($handle);
+        fclose($handle);
+
+        return response($content, 200, $headers);
+    }
+
+    public function edit(Request $request, Employee $employee): View
+    {
+        abort_unless($request->user()?->isSuperAdmin(), 403);
+
+        $salary = $employee->salary ?: new EmployeeSalary(['employee_id' => $employee->id]);
+        $revisions = SalaryRevision::where('employee_id', $employee->id)
+            ->with('approver')
+            ->latest('effective_date')
+            ->get();
+
+        $defaultOtRate = (float) FinanceSetting::get('default_ot_hourly_rate', 650.00);
+        $defaultWeekendRate = (float) FinanceSetting::get('default_weekend_daily_rate', 5000.00);
+        $defaultWfhRate = (float) FinanceSetting::get('default_wfh_daily_allowance', 2000.00);
+        $defaultNightRate = (float) FinanceSetting::get('default_overnight_hourly_rate', 750.00);
+
+        return view('admin.finance.salaries.edit', compact(
+            'employee',
+            'salary',
+            'revisions',
+            'defaultOtRate',
+            'defaultWeekendRate',
+            'defaultWfhRate',
+            'defaultNightRate'
+        ));
+    }
+
+    public function update(Request $request, Employee $employee): RedirectResponse
+    {
+        abort_unless($request->user()?->isSuperAdmin(), 403);
+
+        $validated = $request->validate([
+            'basic_salary' => ['required', 'numeric', 'min:0'],
+            'ot_hourly_rate' => ['nullable', 'numeric', 'min:0'],
+            'weekend_daily_rate' => ['nullable', 'numeric', 'min:0'],
+            'wfh_daily_allowance' => ['nullable', 'numeric', 'min:0'],
+            'overnight_hourly_rate' => ['nullable', 'numeric', 'min:0'],
+            'bank_name' => ['nullable', 'string', 'max:120'],
+            'account_number' => ['nullable', 'string', 'max:60'],
+            'account_name' => ['nullable', 'string', 'max:150'],
+            'branch_name' => ['nullable', 'string', 'max:120'],
+            'payment_method' => ['required', 'string', 'in:bank_transfer,cash,cheque'],
+            'is_active' => ['boolean'],
+            'revision_reason' => ['nullable', 'string', 'max:500'],
+            'effective_date' => ['nullable', 'date'],
+        ]);
+
+        DB::transaction(function () use ($validated, $employee, $request) {
+            $salary = $employee->salary;
+            $oldBasic = $salary ? (float) $salary->basic_salary : 0.00;
+            $newBasic = (float) $validated['basic_salary'];
+
+            $isNew = ! $salary;
+
+            $salary = EmployeeSalary::updateOrCreate(
+                ['employee_id' => $employee->id],
+                [
+                    'basic_salary' => $newBasic,
+                    'ot_hourly_rate' => $validated['ot_hourly_rate'] ?? null,
+                    'weekend_daily_rate' => $validated['weekend_daily_rate'] ?? null,
+                    'wfh_daily_allowance' => $validated['wfh_daily_allowance'] ?? null,
+                    'overnight_hourly_rate' => $validated['overnight_hourly_rate'] ?? null,
+                    'bank_name' => $validated['bank_name'] ?? null,
+                    'account_number' => $validated['account_number'] ?? null,
+                    'account_name' => $validated['account_name'] ?? null,
+                    'branch_name' => $validated['branch_name'] ?? null,
+                    'payment_method' => $validated['payment_method'],
+                    'is_active' => $request->boolean('is_active', true),
+                ]
+            );
+
+            // Record revision if basic salary changed
+            if (! $isNew && abs($oldBasic - $newBasic) > 0.01) {
+                SalaryRevision::create([
+                    'employee_id' => $employee->id,
+                    'previous_basic_salary' => $oldBasic,
+                    'revised_basic_salary' => $newBasic,
+                    'effective_date' => $validated['effective_date'] ?: now()->toDateString(),
+                    'reason' => $validated['revision_reason'] ?: 'Salary profile updated by Super Admin',
+                    'approved_by' => $request->user()->id,
+                ]);
+
+                FinanceAuditLog::log(
+                    actionType: 'salary_revised',
+                    module: 'salaries',
+                    recordId: $salary->id,
+                    recordType: EmployeeSalary::class,
+                    oldValue: ['basic_salary' => $oldBasic],
+                    newValue: ['basic_salary' => $newBasic],
+                    reason: $validated['revision_reason'] ?: 'Salary revised by Super Admin'
+                );
+            } else {
+                FinanceAuditLog::log(
+                    actionType: $isNew ? 'salary_profile_created' : 'salary_profile_updated',
+                    module: 'salaries',
+                    recordId: $salary->id,
+                    recordType: EmployeeSalary::class,
+                    newValue: $validated,
+                    reason: 'Salary profile configured'
+                );
+            }
+        });
+
+        // Automatically recalculate current payroll month to keep employee salary profiles and payrolls in sync
+        try {
+            $currentMonth = Carbon::now()->format('Y-m');
+            app(PayrollCalculationService::class)->calculateForMonth($currentMonth);
+        } catch (\Throwable $e) {
+            report($e);
+        }
+
+        return redirect()->route('admin.finance.salaries.index')
+            ->with('success', "Salary profile for {$employee->full_name} updated successfully.");
+    }
+
+    public function modify(Request $request, Employee $employee): RedirectResponse
+    {
+        abort_unless($request->user()?->isSuperAdmin(), 403);
+
+        $validated = $request->validate([
+            'basic_salary' => ['required', 'numeric', 'min:0'],
+            'ot_hourly_rate' => ['nullable', 'numeric', 'min:0'],
+            'weekend_daily_rate' => ['nullable', 'numeric', 'min:0'],
+            'wfh_daily_allowance' => ['nullable', 'numeric', 'min:0'],
+            'overnight_hourly_rate' => ['nullable', 'numeric', 'min:0'],
+            'revision_reason' => ['nullable', 'string', 'max:500'],
+            'month' => ['nullable', 'string', 'max:7'],
+            'adjustment_type' => ['nullable', 'string', 'in:none,bonus,allowance,deduction,ot,weekend,wfh,overnight'],
+            'adjustment_amount' => ['nullable', 'numeric'],
+            'adjustment_reason' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        $monthStr = $validated['month'] ?? Carbon::now()->format('Y-m');
+        $monthDate = Carbon::parse($monthStr.'-01')->toDateString();
+
+        DB::transaction(function () use ($validated, $employee, $request, $monthDate) {
+            $salary = $employee->salary;
+            $oldBasic = $salary ? (float) $salary->basic_salary : 0.00;
+            $newBasic = (float) $validated['basic_salary'];
+            $isNew = ! $salary;
+
+            $salary = EmployeeSalary::updateOrCreate(
+                ['employee_id' => $employee->id],
+                [
+                    'basic_salary' => $newBasic,
+                    'ot_hourly_rate' => $validated['ot_hourly_rate'] ?? null,
+                    'weekend_daily_rate' => $validated['weekend_daily_rate'] ?? null,
+                    'wfh_daily_allowance' => $validated['wfh_daily_allowance'] ?? null,
+                    'overnight_hourly_rate' => $validated['overnight_hourly_rate'] ?? null,
+                    'is_active' => true,
+                ]
+            );
+
+            // Record revision if basic salary changed
+            if (! $isNew && abs($oldBasic - $newBasic) > 0.01) {
+                SalaryRevision::create([
+                    'employee_id' => $employee->id,
+                    'previous_basic_salary' => $oldBasic,
+                    'revised_basic_salary' => $newBasic,
+                    'effective_date' => now()->toDateString(),
+                    'reason' => $validated['revision_reason'] ?: 'Salary revised from Employee Salaries table',
+                    'approved_by' => $request->user()->id,
+                ]);
+
+                FinanceAuditLog::log(
+                    actionType: 'salary_revised',
+                    module: 'salaries',
+                    recordId: $salary->id,
+                    recordType: EmployeeSalary::class,
+                    oldValue: ['basic_salary' => $oldBasic],
+                    newValue: ['basic_salary' => $newBasic],
+                    reason: $validated['revision_reason'] ?: 'Modified from Employee Salaries table'
+                );
+            }
+
+            // If a one-off monthly adjustment was provided
+            if (! empty($validated['adjustment_type']) && $validated['adjustment_type'] !== 'none' && ! empty($validated['adjustment_amount']) && (float) $validated['adjustment_amount'] != 0.0) {
+                $payroll = Payroll::firstOrCreate(
+                    ['payroll_month' => $monthDate],
+                    ['title' => 'Payroll for '.Carbon::parse($monthDate)->format('F Y'), 'status' => 'draft']
+                );
+
+                $item = PayrollItem::firstOrCreate(
+                    ['payroll_id' => $payroll->id, 'employee_id' => $employee->id],
+                    ['payslip_number' => 'PAY-'.Carbon::parse($monthDate)->format('Ym').'-EMP'.$employee->id]
+                );
+
+                $adjAmt = (float) $validated['adjustment_amount'];
+                $comp = $validated['adjustment_type'];
+                $diff = ($comp === 'deduction') ? -abs($adjAmt) : abs($adjAmt);
+
+                SalaryAdjustment::create([
+                    'payroll_item_id' => $item->id,
+                    'employee_id' => $employee->id,
+                    'payroll_month' => $monthDate,
+                    'component' => $comp,
+                    'original_amount' => 0.00,
+                    'adjusted_amount' => $diff,
+                    'difference' => $diff,
+                    'reason' => $validated['adjustment_reason'] ?: 'Manual adjustment from Salaries table',
+                    'adjusted_by' => $request->user()->id,
+                ]);
+
+                FinanceAuditLog::log(
+                    actionType: 'salary_adjustment_created',
+                    module: 'adjustments',
+                    recordId: $item->id,
+                    recordType: SalaryAdjustment::class,
+                    newValue: [
+                        'employee_id' => $employee->id,
+                        'component' => $comp,
+                        'difference' => $diff,
+                        'month' => $monthDate,
+                    ],
+                    reason: $validated['adjustment_reason'] ?: 'Manual adjustment from Salaries table'
+                );
+            }
+        });
+
+        // Auto-recalculate payroll for this month so table updates immediately
+        try {
+            app(PayrollCalculationService::class)->calculateForMonth($monthStr);
+        } catch (\Throwable $e) {
+            report($e);
+        }
+
+        return redirect()->back()->with('success', "Salary for {$employee->full_name} updated and recalculated successfully.");
+    }
+}

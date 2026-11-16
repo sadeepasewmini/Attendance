@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ $title ?? 'Attendance Management' }} | INSCRIPT (PVT) LTD</title>
+    <title>@hasSection('title')@yield('title')@elseif(isset($title)){{ $title }} | INSCRIPT (PVT) LTD@elseif(isset($header)){{ strip_tags($header) }} | INSCRIPT (PVT) LTD@else Attendance Management | INSCRIPT (PVT) LTD @endif</title>
     <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
     <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('images/inscript-favicon.png') }}">
     <link rel="apple-touch-icon" href="{{ asset('images/inscript-favicon.png') }}">
@@ -195,13 +195,13 @@
         <div class="pt-4 pb-2 flex items-center shrink-0 transition-all"
              :class="sidebarCollapsed ? 'px-2 justify-center' : 'px-5 justify-between'">
             <!-- Expanded Logo -->
-            <a href="{{ auth()->check() ? route(auth()->user()->role . '.dashboard') : '#' }}" class="flex items-center group" x-show="!sidebarCollapsed">
+            <a href="{{ auth()->check() ? auth()->user()->dashboardRoute() : '#' }}" class="flex items-center group" x-show="!sidebarCollapsed">
                 <img src="{{ asset('images/inscript-logo-official.png') }}" alt="INSCRIPT" class="h-6 sm:h-7 w-auto object-contain group-hover:scale-102 transition-transform">
             </a>
 
             <!-- Collapsed Logo Mark -->
             <div class="relative group" x-show="sidebarCollapsed" x-cloak>
-                <a href="{{ auth()->check() ? route(auth()->user()->role . '.dashboard') : '#' }}" 
+                <a href="{{ auth()->check() ? auth()->user()->dashboardRoute() : '#' }}" 
                    class="flex items-center justify-center p-1 rounded-xl hover:bg-slate-100/80 transition-all">
                     <img src="{{ asset('images/inscript-mark.png') }}" alt="INSCRIPT" class="h-7 w-auto max-w-[42px] rounded-sm object-contain group-hover:scale-110 transition-transform">
                 </a>
@@ -248,7 +248,7 @@
         <div class="flex-1 px-3 py-3 space-y-4" :class="sidebarCollapsed ? 'overflow-visible' : 'overflow-y-auto'">
             @php $role = auth()->user()->role; @endphp
 
-            @if($role === 'admin')
+            @if(in_array($role, ['super_admin', 'admin'], true))
                 <!-- ADMIN: MAIN SECTION -->
                 <div class="space-y-1">
                     <p x-show="!sidebarCollapsed" class="px-3 text-[10px] font-black uppercase tracking-wider text-slate-400 mb-1.5">
@@ -576,6 +576,111 @@
                             </div>
                         </div>
                     </div>
+                </div>
+
+                {{-- FINANCE PORTAL: EXCLUSIVELY FOR SUPER ADMIN --}}
+                @if(auth()->user()->isSuperAdmin())
+                <div class="space-y-1">
+                    <p x-show="!sidebarCollapsed" class="px-3 text-[10px] font-black uppercase tracking-wider text-rose-500 mt-4 mb-1.5 flex items-center justify-between">
+                        <span>FINANCE & ACCOUNTS</span>
+                        <span class="px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wider bg-rose-50 text-rose-600 rounded border border-rose-200">SUPER ADMIN</span>
+                    </p>
+                    <p x-show="sidebarCollapsed" class="text-[8px] font-black uppercase tracking-widest text-rose-500 text-center my-2 select-none" x-cloak>FIN</p>
+
+                    @php $finActive = request()->routeIs('admin.finance.*'); @endphp
+                    <div x-data="{ open: {{ $finActive ? 'true' : 'false' }} }" class="relative group">
+                        <button @click="open = !open" 
+                                x-show="!sidebarCollapsed"
+                                type="button"
+                                class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all duration-150 cursor-pointer {{ $finActive ? 'text-slate-900 font-bold bg-slate-100/70' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50/80 transition-all duration-150' }}">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <x-icon name="wallet" class="w-4 h-4 shrink-0 {{ $finActive ? 'text-[#E4262A]' : 'text-slate-400' }}" />
+                                <span class="truncate">Finance Portal</span>
+                            </div>
+                            <svg class="w-3.5 h-3.5 transition-transform duration-200 shrink-0 pointer-events-none" 
+                                 :class="open ? 'rotate-180 text-slate-700' : 'text-slate-400'" 
+                                 viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="m6 9 6 6 6-6"/>
+                            </svg>
+                        </button>
+                        <div x-show="open && !sidebarCollapsed" x-collapse class="relative ml-5 pl-3.5 my-1 space-y-1 border-l-2 border-rose-200">
+                            <!-- 1. Dashboard -->
+                            <a href="{{ route('admin.finance.dashboard') }}" class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('admin.finance.dashboard') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">
+                                Finance Dashboard
+                            </a>
+                            <!-- 2. Salaries -->
+                            <a href="{{ route('admin.finance.salaries.index') }}" class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('admin.finance.salaries.*') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">
+                                Employee Salaries
+                            </a>
+                            <!-- 3. Adjustments -->
+                            <a href="{{ route('admin.finance.adjustments.index') }}" class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('admin.finance.adjustments.*') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">
+                                Salary Adjustments
+                            </a>
+                            <!-- 4. Payroll -->
+                            <a href="{{ route('admin.finance.payroll.index') }}" class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('admin.finance.payroll.*') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">
+                                Monthly Payroll
+                            </a>
+                            <!-- 5. EPF Management (Employee EPF Only) -->
+                            <a href="{{ route('admin.finance.epf.index') }}" class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('admin.finance.epf.*') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">
+                                EPF Management
+                            </a>
+                            <!-- 6. Profit & Loss -->
+                            <a href="{{ route('admin.finance.pnl.index') }}" class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('admin.finance.pnl.*') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">
+                                Profit & Loss (P&L)
+                            </a>
+                            <!-- 7. Income -->
+                            <a href="{{ route('admin.finance.income.index') }}" class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('admin.finance.income.*') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">
+                                Income Management
+                            </a>
+                            <!-- 8. Expenses -->
+                            <a href="{{ route('admin.finance.expenses.index') }}" class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('admin.finance.expenses.*') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">
+                                Expense Management
+                            </a>
+                            <!-- 9. Categories -->
+                            <a href="{{ route('admin.finance.categories.index') }}" class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('admin.finance.categories.*') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">
+                                Finance Categories
+                            </a>
+                            <!-- 9. Tax -->
+                            <a href="{{ route('admin.finance.tax.index') }}" class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('admin.finance.tax.*') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">
+                                Tax Management
+                            </a>
+                            <!-- 10. Reports -->
+                            <a href="{{ route('admin.finance.reports.index') }}" class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('admin.finance.reports.*') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">
+                                Financial Reports
+                            </a>
+                            <!-- 11. Settings -->
+                            <a href="{{ route('admin.finance.settings.index') }}" class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('admin.finance.settings.*') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">
+                                Finance Settings
+                            </a>
+                            <!-- 12. Audit Logs -->
+                            <a href="{{ route('admin.finance.audit-logs.index') }}" class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('admin.finance.audit-logs.*') ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50' }}">
+                                Finance Audit Logs
+                            </a>
+                        </div>
+                        <a href="{{ route('admin.finance.dashboard') }}" x-show="sidebarCollapsed" title="Finance Portal" class="w-10 h-10 mx-auto rounded-xl flex items-center justify-center transition-all duration-150 cursor-pointer {{ $finActive ? 'bg-slate-100 text-slate-900 font-bold shadow-2xs' : 'text-slate-500 hover:bg-slate-100/80 hover:text-slate-900' }}" x-cloak>
+                            <x-icon name="wallet" class="w-4 h-4 shrink-0 {{ $finActive ? 'text-[#E4262A]' : 'text-slate-400' }}" />
+                        </a>
+                        <div x-show="sidebarCollapsed" class="absolute left-full top-0 pl-2.5 hidden group-hover:block z-50 min-w-[200px] pointer-events-auto" x-cloak>
+                            <div class="relative bg-white text-slate-800 text-xs rounded-2xl shadow-2xl p-2 space-y-1 border border-slate-200/90 max-h-[85vh] overflow-y-auto">
+                                <div class="absolute -left-1 top-4 w-2 h-2 bg-white rotate-45 border-l border-b border-slate-200/90"></div>
+                                <p class="px-2.5 py-1 text-[10px] font-black uppercase text-rose-500 tracking-wider border-b border-slate-100">Finance Portal (Super Admin)</p>
+                                <a href="{{ route('admin.finance.dashboard') }}" class="block px-2.5 py-1.5 rounded-lg text-xs {{ request()->routeIs('admin.finance.dashboard') ? 'bg-slate-100 text-slate-900 font-bold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50' }}">Finance Dashboard</a>
+                                <a href="{{ route('admin.finance.salaries.index') }}" class="block px-2.5 py-1.5 rounded-lg text-xs {{ request()->routeIs('admin.finance.salaries.*') ? 'bg-slate-100 text-slate-900 font-bold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50' }}">Employee Salaries</a>
+                                <a href="{{ route('admin.finance.adjustments.index') }}" class="block px-2.5 py-1.5 rounded-lg text-xs {{ request()->routeIs('admin.finance.adjustments.*') ? 'bg-slate-100 text-slate-900 font-bold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50' }}">Salary Adjustments</a>
+                                <a href="{{ route('admin.finance.payroll.index') }}" class="block px-2.5 py-1.5 rounded-lg text-xs {{ request()->routeIs('admin.finance.payroll.*') ? 'bg-slate-100 text-slate-900 font-bold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50' }}">Monthly Payroll</a>
+                                <a href="{{ route('admin.finance.epf.index') }}" class="block px-2.5 py-1.5 rounded-lg text-xs {{ request()->routeIs('admin.finance.epf.*') ? 'bg-slate-100 text-slate-900 font-bold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50' }}">EPF Management</a>
+                                <a href="{{ route('admin.finance.pnl.index') }}" class="block px-2.5 py-1.5 rounded-lg text-xs {{ request()->routeIs('admin.finance.pnl.*') ? 'bg-slate-100 text-slate-900 font-bold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50' }}">Profit & Loss (P&L)</a>
+                                <a href="{{ route('admin.finance.income.index') }}" class="block px-2.5 py-1.5 rounded-lg text-xs {{ request()->routeIs('admin.finance.income.*') ? 'bg-slate-100 text-slate-900 font-bold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50' }}">Income Management</a>
+                                <a href="{{ route('admin.finance.expenses.index') }}" class="block px-2.5 py-1.5 rounded-lg text-xs {{ request()->routeIs('admin.finance.expenses.*') ? 'bg-slate-100 text-slate-900 font-bold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50' }}">Expense Management</a>
+                                <a href="{{ route('admin.finance.tax.index') }}" class="block px-2.5 py-1.5 rounded-lg text-xs {{ request()->routeIs('admin.finance.tax.*') ? 'bg-slate-100 text-slate-900 font-bold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50' }}">Tax Management</a>
+                                <a href="{{ route('admin.finance.reports.index') }}" class="block px-2.5 py-1.5 rounded-lg text-xs {{ request()->routeIs('admin.finance.reports.*') ? 'bg-slate-100 text-slate-900 font-bold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50' }}">Financial Reports</a>
+                                <a href="{{ route('admin.finance.settings.index') }}" class="block px-2.5 py-1.5 rounded-lg text-xs {{ request()->routeIs('admin.finance.settings.*') ? 'bg-slate-100 text-slate-900 font-bold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50' }}">Finance Settings</a>
+                                <a href="{{ route('admin.finance.audit-logs.index') }}" class="block px-2.5 py-1.5 rounded-lg text-xs {{ request()->routeIs('admin.finance.audit-logs.*') ? 'bg-slate-100 text-slate-900 font-bold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50' }}">Finance Audit Logs</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                @endif
                 </div>
 
             @elseif($role === 'staff')
@@ -1079,7 +1184,7 @@
                     <button @click="sidebarOpen = true" class="lg:hidden p-1.5 sm:p-2 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-xl transition-colors shrink-0" title="Open Navigation Menu" aria-label="Open Navigation Menu">
                         <x-icon name="menu" class="w-5 h-5 sm:w-6 sm:h-6" />
                     </button>
-                    <a href="{{ auth()->check() ? route(auth()->user()->role . '.dashboard') : '#' }}" class="lg:hidden flex items-center shrink-0">
+                    <a href="{{ auth()->check() ? auth()->user()->dashboardRoute() : '#' }}" class="lg:hidden flex items-center shrink-0">
                         <img src="{{ asset('images/inscript-mark.png') }}" alt="INSCRIPT" class="h-6 sm:h-6.5 w-auto object-contain block sm:hidden">
                         <img src="{{ asset('images/inscript-logo-official.png') }}" alt="INSCRIPT" class="h-5.5 sm:h-6 md:h-6.5 lg:h-7 w-auto object-contain hidden sm:block">
                     </a>
@@ -1087,7 +1192,7 @@
                         <span class="w-1 h-5 md:h-6 lg:h-8 rounded-full bg-[#E4262A] shadow-xs shrink-0 hidden sm:inline-block"></span>
                         <div class="min-w-0">
                             <h1 class="text-[13px] sm:text-base md:text-[18px] lg:text-[20px] xl:text-2xl font-black text-slate-900 tracking-tight leading-tight flex items-center gap-1.5 sm:gap-2 font-display">
-                                <span class="truncate">{{ $header ?? 'Dashboard' }}</span>
+                                <span class="truncate">@if(isset($header) && filled((string)$header)){!! $header !!}@elseif(isset($title) && filled((string)$title)){{ $title }}@elseif(View::hasSection('header'))@yield('header')@elseif(View::hasSection('title'))@yield('title')@else Dashboard @endif</span>
                             </h1>
                             <p class="text-xs sm:text-sm text-slate-500 hidden xl:flex items-center gap-2 mt-0.5 min-w-0">
                                 <span class="font-medium text-slate-600 truncate">INSCRIPT (PVT) LTD &bull; Attendance Command</span>
@@ -1189,7 +1294,7 @@
                             <img src="{{ auth()->user()->avatar_url }}" alt="{{ auth()->user()->name }}" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl object-cover ring-2 ring-red-100 shadow-xs pointer-events-none">
                             <div class="hidden lg:block text-left pointer-events-none">
                                 <span class="block text-xs font-extrabold text-slate-900 tracking-tight leading-tight">{{ auth()->user()->name }}</span>
-                                <span class="block text-[10px] text-slate-500 capitalize">{{ auth()->user()->role }}</span>
+                                <span class="block text-[10px] text-slate-500 font-semibold">{{ auth()->user()->role_label }}</span>
                             </div>
                             <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-400 transition-transform duration-200 shrink-0 pointer-events-none" 
                                  :class="open ? 'rotate-180 text-slate-700' : ''" 
