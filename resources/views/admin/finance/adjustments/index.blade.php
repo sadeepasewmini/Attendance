@@ -42,9 +42,9 @@
                         <th class="py-3 px-4">Employee</th>
                         <th class="py-3 px-4">Month</th>
                         <th class="py-3 px-4">Component</th>
-                        <th class="py-3 px-4 text-right" title="Component baseline amount prior to adjustment">Original (LKR)</th>
-                        <th class="py-3 px-4 text-right" title="New revised component amount">Adjusted (LKR)</th>
-                        <th class="py-3 px-4 text-right" title="Net payroll change (Adjusted - Original)">Difference (LKR)</th>
+                        <th class="py-3 px-4 text-right">Original (LKR)</th>
+                        <th class="py-3 px-4 text-right">Adjusted (LKR)</th>
+                        <th class="py-3 px-4 text-right">Difference (LKR)</th>
                         <th class="py-3 px-4">Reason / Authorized By</th>
                         <th class="py-3 px-4 text-center">Actions</th>
                     </tr>
@@ -62,16 +62,7 @@
                                     {{ $adj->component }}
                                 </span>
                             </td>
-                            <td class="py-3 px-4 text-right font-medium text-slate-600">
-                                @if((float) $adj->original_amount == 0.0)
-                                    <div class="inline-flex items-center justify-end gap-1.5">
-                                        <span class="text-slate-500">Rs. 0.00</span>
-                                        <span class="text-[9px] font-bold text-slate-400 bg-slate-100 px-1.5 py-0.5 rounded tracking-tight" title="Brand new addition with no prior baseline">New</span>
-                                    </div>
-                                @else
-                                    <span class="font-bold text-slate-700">Rs. {{ number_format((float) $adj->original_amount, 2) }}</span>
-                                @endif
-                            </td>
+                            <td class="py-3 px-4 text-right font-medium text-slate-600">Rs. {{ number_format((float) $adj->original_amount, 2) }}</td>
                             <td class="py-3 px-4 text-right font-black text-slate-900">Rs. {{ number_format((float) $adj->adjusted_amount, 2) }}</td>
                             <td class="py-3 px-4 text-right font-black {{ $adj->difference >= 0 ? 'text-emerald-700' : 'text-rose-700' }}">
                                 {{ $adj->difference >= 0 ? '+' : '' }}Rs. {{ number_format((float) $adj->difference, 2) }}
@@ -134,16 +125,14 @@
                         <option value="deduction">Advance / Other Deduction</option>
                     </select>
                 </div>
-                <div class="grid grid-cols-2 gap-3">
+                <div class="grid grid-cols-2 gap-2">
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">Original Amount *</label>
                         <input type="number" step="0.01" name="original_amount" value="0.00" required class="w-full text-xs font-semibold rounded-xl border-slate-200 bg-slate-50 p-2.5">
-                        <span class="text-[10px] text-slate-400 block mt-1">Keep 0.00 for new bonuses/grants, or enter prior baseline for corrections.</span>
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">Adjusted Amount *</label>
                         <input type="number" step="0.01" name="adjusted_amount" required placeholder="0.00" class="w-full text-xs font-semibold rounded-xl border-slate-200 bg-slate-50 p-2.5">
-                        <span class="text-[10px] text-slate-400 block mt-1">Final amount to be credited or deducted.</span>
                     </div>
                 </div>
                 <div>

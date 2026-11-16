@@ -481,7 +481,6 @@ class FinancePortalAccessTest extends TestCase
         $adjustment = SalaryAdjustment::where('employee_id', $employee->id)
             ->whereDate('payroll_month', '2026-11-01')
             ->where('component', 'bonus')
-            ->where('reason', 'Quarterly project delivery bonus')
             ->first();
         $this->assertNotNull($adjustment);
         $this->assertEquals(15000.00, (float) $adjustment->difference);

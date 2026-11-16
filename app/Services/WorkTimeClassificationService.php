@@ -147,19 +147,17 @@ class WorkTimeClassificationService
         // OFFICE WORK CLASSIFICATION
         // Standard company rules:
         // 1. Regular Office Work: 9:00 AM -> 5:00 PM (Office only)
-        // 2. Office Overtime (OT): 5:00 PM -> 7:00 PM (Office only, hours and days)
-        // 3. Office Night Work: After 7:00 PM (Office only, days only, never hours, never in OT)
+        // 2. Office Overtime (OT): Work performed after regular shift window (5:00 PM onwards) until checkout
+        // 3. Office Night Work: Work performed after 7:00 PM (Calculated in Days only: 1 Night Day, night_hours = 0.00)
         if ($isNightShift) {
             $regWindowStart = $windowStart;
             $regWindowEnd = $regularWindowEnd;
             $otWindowStart = $regularWindowEnd;
-            $otWindowEnd = $regularWindowEnd->copy()->addHours(2);
             $nightWindowStart = $windowStart;
         } else {
             $regWindowStart = $dateObj->copy()->setTime(9, 0, 0);
             $regWindowEnd = $dateObj->copy()->setTime(17, 0, 0);
             $otWindowStart = $dateObj->copy()->setTime(17, 0, 0);
-            $otWindowEnd = $dateObj->copy()->setTime(19, 0, 0);
             $nightWindowStart = $dateObj->copy()->setTime(19, 0, 0);
         }
 
@@ -171,15 +169,19 @@ class WorkTimeClassificationService
             : 0;
         $regularHours = round($regMins / 60, 2);
 
-        // Period 2: Office Overtime Window (5:00 PM -> 7:00 PM)
-        // OT applies ONLY to eligible office work performed after 5:00 PM and before 7:00 PM.
-        // Any time classified as Night Work (after 7:00 PM) must NEVER be included in OT hours or OT days.
-        $otStart = $checkIn->greaterThan($otWindowStart) ? $checkIn : $otWindowStart;
-        $otEnd = $checkOut->lessThan($otWindowEnd) ? $checkOut : $otWindowEnd;
-        $otMins = ($checkOut->greaterThan($otWindowStart) && $otEnd->greaterThan($otStart))
-            ? $otStart->diffInMinutes($otEnd)
-            : 0;
-        $overtimeHours = round($otMins / 60, 2);
+        // Period 2: Office Overtime Window
+        // Overtime applies to all eligible office work performed after regular shift hours until checkout.
+        // If an employee checks in purely after the night window start (7:00 PM), it is treated as a Night Work call (Night Days only).
+        if (! $isNightShift && $checkIn->greaterThanOrEqualTo($nightWindowStart)) {
+            $overtimeHours = 0.00;
+        } else {
+            $otStart = $checkIn->greaterThan($otWindowStart) ? $checkIn : $otWindowStart;
+            $otEnd = $checkOut;
+            $otMins = ($checkOut->greaterThan($otWindowStart) && $otEnd->greaterThan($otStart))
+                ? $otStart->diffInMinutes($otEnd)
+                : 0;
+            $overtimeHours = round($otMins / 60, 2);
+        }
 
         // Period 3: Office Night Work (7:00 PM onwards)
         // Night Work applies when an employee works at the office after 7:00 PM (or worked night shift).
