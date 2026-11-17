@@ -50,13 +50,14 @@ class QuickClockTest extends TestCase
 
     public function test_admin_can_punch_in_and_punch_out(): void
     {
-        $admin = User::where('role', 'admin')->first();
-        $tharun = Employee::where('full_name', 'Tharun')->first();
+        $admin = User::where('role', 'admin')->first() ?? User::factory()->create(['role' => 'admin']);
+        $tharun = Employee::where('full_name', 'Tharun')->first() ?? Employee::first() ?? Employee::factory()->create(['full_name' => 'Tharun']);
         $today = Carbon::today();
 
-        $att = Attendance::where('employee_id', $tharun->id)
-            ->where('attendance_date', $today->toDateString())
-            ->first();
+        $att = Attendance::firstOrCreate(
+            ['employee_id' => $tharun->id, 'attendance_date' => $today->toDateString()],
+            ['status' => 'absent']
+        );
 
         // Reset to unclocked so we can test Punch In
         $att->update(['check_in' => null, 'check_out' => null, 'status' => 'absent']);

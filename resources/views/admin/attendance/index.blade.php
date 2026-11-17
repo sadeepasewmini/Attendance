@@ -278,26 +278,30 @@
                                 </form>
 
                                 <!-- Night Shift Form -->
-                                <form action="{{ route('admin.attendance.toggleNightShift', $att) }}" method="POST" class="inline" onsubmit="return confirm('{{ $att->is_night_shift ? 'Remove Night Shift for ' . addslashes($att->employee?->full_name ?? 'this employee') . '?' : 'Assign Night Shift to ' . addslashes($att->employee?->full_name ?? 'this employee') . '?' }}');">
-                                    @csrf
-                                    @if($att->is_night_shift && $att->check_out)
-                                        <button type="submit" class="inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-indigo-600 text-white font-black text-[11px] shadow-xs cursor-pointer active:scale-95 transition-all" title="Night Shift (Completed)">
-                                            <span>✓</span>
-                                        </button>
-                                    @elseif($att->is_night_shift && $att->check_in)
-                                        <button type="submit" class="inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-xl border-2 border-indigo-500 bg-indigo-50 text-indigo-700 font-black text-[10px] shadow-2xs cursor-pointer active:scale-95 transition-all" title="Night Shift (In Progress)">
-                                            <span>●</span>
-                                        </button>
-                                    @elseif($att->is_night_shift)
-                                        <button type="submit" class="inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-700 font-black text-xs shadow-2xs cursor-pointer active:scale-95 transition-all" title="Night Shift (Assigned)">
+                                @if(auth()->user()?->isAdmin())
+                                    <form action="{{ route('admin.attendance.toggleNightShift', $att) }}" method="POST" class="inline" onsubmit="return confirm('{{ $att->is_night_shift ? 'Deactivate Night Shift for ' . addslashes($att->employee?->full_name ?? 'this employee') . '?' : 'Manually activate Night Shift for ' . addslashes($att->employee?->full_name ?? 'this employee') . '?' }}');">
+                                        @csrf
+                                        @if($att->is_night_shift)
+                                            <button type="submit" class="inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xs shadow-xs ring-2 ring-indigo-300 cursor-pointer active:scale-95 transition-all" title="Night Shift: Active (Click to deactivate)">
+                                                <span>🌙</span>
+                                            </button>
+                                        @else
+                                            <button type="submit" class="inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-xl border border-slate-200 bg-slate-50 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 hover:border-indigo-200 transition-all cursor-pointer active:scale-95" title="Night Shift: Not Marked (Click to manually activate)">
+                                                <span class="text-xs opacity-40">🌙</span>
+                                            </button>
+                                        @endif
+                                    </form>
+                                @else
+                                    @if($att->is_night_shift)
+                                        <span class="inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-indigo-600 text-white font-black text-xs shadow-xs" title="Night Shift: Active">
                                             <span>🌙</span>
-                                        </button>
+                                        </span>
                                     @else
-                                        <button type="submit" class="inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-xl border border-slate-200 bg-slate-50 text-slate-400 hover:text-indigo-600 transition-all cursor-pointer active:scale-95" title="Assign Night Shift">
-                                            <span class="text-xs opacity-40">🌙</span>
-                                        </button>
+                                        <span class="inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-xl border border-slate-200 bg-slate-50 text-slate-300" title="Night Shift: Not Marked">
+                                            <span class="text-xs opacity-30">🌙</span>
+                                        </span>
                                     @endif
-                                </form>
+                                @endif
                             </div>
                         </div>
 
@@ -501,34 +505,34 @@
 
                             <!-- Night Shift Column -->
                             <td class="w-16 px-3 py-3.5 text-center align-middle whitespace-nowrap">
-                                <form action="{{ route('admin.attendance.toggleNightShift', $att) }}" method="POST" class="inline-flex items-center justify-center" onsubmit="return confirm('{{ $att->is_night_shift ? 'Remove Night Shift for ' . addslashes($att->employee?->full_name ?? 'this employee') . '?' : 'Assign Night Shift to ' . addslashes($att->employee?->full_name ?? 'this employee') . '?' }}');">
-                                    @csrf
-                                    @if($att->is_night_shift && $att->check_out)
-                                        <button type="submit" 
-                                                class="group relative inline-flex items-center justify-center w-7 h-7 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xs shadow-sm transition-all duration-200 hover:scale-110 cursor-pointer" 
-                                                title="Night Shift (Completed) - Click to toggle">
-                                            <span>✓</span>
-                                        </button>
-                                    @elseif($att->is_night_shift && $att->check_in)
-                                        <button type="submit" 
-                                                class="group relative inline-flex items-center justify-center w-7 h-7 rounded-xl border-2 border-indigo-500 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-black text-[11px] shadow-2xs hover:shadow-xs transition-all duration-200 hover:scale-110 cursor-pointer" 
-                                                title="Night Shift (In Progress) - Click to toggle">
-                                            <span>●</span>
-                                        </button>
-                                    @elseif($att->is_night_shift)
-                                        <button type="submit" 
-                                                class="group relative inline-flex items-center justify-center w-7 h-7 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 font-black text-xs shadow-2xs hover:shadow-xs transition-all duration-200 hover:scale-110 cursor-pointer" 
-                                                title="Night Shift (Assigned) - Click to toggle">
+                                @if(auth()->user()?->isAdmin())
+                                    <form action="{{ route('admin.attendance.toggleNightShift', $att) }}" method="POST" class="inline-flex items-center justify-center" onsubmit="return confirm('{{ $att->is_night_shift ? 'Deactivate Night Shift for ' . addslashes($att->employee?->full_name ?? 'this employee') . '?' : 'Manually activate Night Shift for ' . addslashes($att->employee?->full_name ?? 'this employee') . '?' }}');">
+                                        @csrf
+                                        @if($att->is_night_shift)
+                                            <button type="submit" 
+                                                    class="group relative inline-flex items-center justify-center w-7 h-7 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xs shadow-sm ring-2 ring-indigo-300 hover:ring-indigo-400 transition-all duration-200 hover:scale-110 cursor-pointer" 
+                                                    title="Night Shift is ACTIVE. Click to deactivate.">
+                                                <span>🌙</span>
+                                            </button>
+                                        @else
+                                            <button type="submit" 
+                                                    class="group relative inline-flex items-center justify-center w-7 h-7 rounded-xl border border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-300 text-slate-400 hover:text-indigo-600 transition-all duration-200 shadow-2xs hover:scale-110 cursor-pointer" 
+                                                    title="Night Shift is NOT MARKED. Click to manually activate.">
+                                                <span class="text-xs opacity-35 group-hover:opacity-100 transition-all duration-200">🌙</span>
+                                            </button>
+                                        @endif
+                                    </form>
+                                @else
+                                    @if($att->is_night_shift)
+                                        <span class="inline-flex items-center justify-center w-7 h-7 rounded-xl bg-indigo-600 text-white font-black text-xs shadow-sm" title="Night Shift is ACTIVE">
                                             <span>🌙</span>
-                                        </button>
+                                        </span>
                                     @else
-                                        <button type="submit" 
-                                                class="group relative inline-flex items-center justify-center w-7 h-7 rounded-xl border border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-300 text-slate-400 hover:text-indigo-600 transition-all duration-200 shadow-2xs hover:scale-110 cursor-pointer" 
-                                                title="Click to assign {{ $att->employee?->full_name ?? 'Employee' }} to Night Shift">
-                                            <span class="text-xs opacity-35 group-hover:opacity-100 transition-all duration-200">🌙</span>
-                                        </button>
+                                        <span class="inline-flex items-center justify-center w-7 h-7 rounded-xl border border-slate-200 bg-slate-50 text-slate-300" title="Night Shift is NOT MARKED">
+                                            <span class="text-xs opacity-25">🌙</span>
+                                        </span>
                                     @endif
-                                </form>
+                                @endif
                             </td>
 
                             <!-- Duration Column -->

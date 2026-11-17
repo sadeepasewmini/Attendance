@@ -149,13 +149,13 @@ class PayrollCalculationService
                 $wfhRate = $salary->wfh_daily_allowance ?: $defaultWfhRate;
                 $calcWfhAllowance = round($wfhDays * $wfhRate, 2);
 
-                // 6. Calculate Night Work Days (calculated in terms of DAYS, not hours)
+                // 6. Calculate Night Work Days (strictly manually marked Night Shift records)
                 $nightDays = (float) Attendance::where('employee_id', $employee->id)
                     ->whereYear('attendance_date', $date->year)
                     ->whereMonth('attendance_date', $date->month)
                     ->where(function ($q) {
-                        $q->where('worked_night_shift', 1)
-                            ->orWhere('night_hours', '>', 0);
+                        $q->where('is_night_shift', 1)
+                            ->orWhere('worked_night_shift', 1);
                     })
                     ->count();
 

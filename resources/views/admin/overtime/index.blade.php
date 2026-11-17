@@ -5,7 +5,6 @@
     <x-page-banner
         title="Overtime Hours & Approvals"
         subtitle="Track and approve overtime hours worked beyond scheduled shift limits"
-        icon="clock"
         badge="Overtime Ledger"
     >
         <x-slot:actions>
@@ -106,16 +105,16 @@
                             <td class="px-6 py-4 font-mono font-bold text-slate-900 align-middle">{{ $ot->date->format('M d, Y') }}</td>
                             <td class="px-6 py-4 align-middle">
                                 <div class="flex items-center gap-3">
-                                    <img src="{{ $ot->employee->avatar_url }}" alt="" class="w-8 h-8 rounded-full object-cover ring-1 ring-slate-200">
+                                    <img src="{{ $ot->employee?->avatar_url ?? \App\Services\AvatarService::createSvgDataUri($ot->employee?->full_name ?? 'Employee') }}" alt="" class="w-8 h-8 rounded-full object-cover ring-1 ring-slate-200">
                                     <div>
-                                        <p class="font-bold text-slate-900">{{ $ot->employee->full_name }}</p>
-                                        <p class="text-[11px] text-slate-400 font-mono">{{ $ot->employee->employee_id }}</p>
+                                        <p class="font-bold text-slate-900">{{ $ot->employee?->full_name ?? 'Employee' }}</p>
+                                        <p class="text-[11px] text-slate-400 font-mono">{{ $ot->employee?->employee_id ?? 'N/A' }}</p>
                                     </div>
                                 </div>
                             </td>
                             <td class="px-6 py-4 font-medium text-slate-700 align-middle">
-                                <span>{{ $ot->shift->type === 'night' ? '🌙' : '🌞' }}</span>
-                                {{ $ot->shift->name }}
+                                <span>{{ ($ot->shift?->type ?? 'day') === 'night' ? '🌙' : '🌞' }}</span>
+                                {{ $ot->shift?->name ?? 'Standard Shift' }}
                             </td>
                             <td class="px-6 py-4 font-mono text-slate-600 text-center align-middle">{{ $ot->regular_hours }} hrs</td>
                             <td class="px-6 py-4 font-mono font-bold text-purple-700 text-center align-middle">+{{ $ot->overtime_hours }} hrs</td>
