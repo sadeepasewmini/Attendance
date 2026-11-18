@@ -250,7 +250,7 @@ class NightShiftToggleTest extends TestCase
         $responseToday->assertStatus(200);
         $responseToday->assertSee('Tharun');
         $this->assertGreaterThan(0, $responseToday->viewData('nightAttendanceCount'), 'Night shift attendance count on 2026-10-05 should be greater than 0');
-        if (Attendance::where('attendance_date', '2026-10-05')->whereNull('check_out')->exists()) {
+        if (Attendance::where('attendance_date', '2026-10-05')->whereNotNull('check_in')->whereNull('check_out')->exists()) {
             $responseToday->assertSee('In progress');
         }
     }

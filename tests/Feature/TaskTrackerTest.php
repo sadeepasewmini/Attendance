@@ -10,12 +10,15 @@ use App\Models\TaskAttachment;
 use App\Models\User;
 use App\Services\ProjectProgressService;
 use Carbon\Carbon;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class TaskTrackerTest extends TestCase
 {
+    use DatabaseTransactions;
+
     protected User $adminUser;
 
     protected User $leaderUser;
@@ -246,6 +249,7 @@ class TaskTrackerTest extends TestCase
     {
         $task = Task::where('assigned_to', $this->regularEmployee->id)->first();
         $this->assertNotNull($task, 'Seeded task for regular employee should exist');
+        $task->update(['status' => 'todo', 'progress_percent' => 0]);
 
         $response = $this->actingAs($this->employeeUser)->patch(
             route('tasktracker.tasks.updateStatus', $task),

@@ -11,10 +11,13 @@ use App\Models\Shift;
 use App\Models\User;
 use App\Services\AttendanceAnalyticsService;
 use Carbon\Carbon;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Tests\TestCase;
 
 class EmployeeAttendanceAnalyticsTest extends TestCase
 {
+    use DatabaseTransactions;
+
     protected AttendanceAnalyticsService $service;
 
     protected User $adminUser;
@@ -170,6 +173,7 @@ class EmployeeAttendanceAnalyticsTest extends TestCase
                 ->update([
                     'check_out' => Carbon::parse($nd.' 21:00:00'),
                     'night_hours' => 2.0,
+                    'is_night_shift' => true,
                 ]);
         }
 
@@ -226,6 +230,7 @@ class EmployeeAttendanceAnalyticsTest extends TestCase
             'regular_hours' => 8.0,
             'overtime_hours' => 2.0,
             'night_hours' => 1.0,
+            'is_night_shift' => true,
             'status' => 'present',
         ]);
 
@@ -240,6 +245,7 @@ class EmployeeAttendanceAnalyticsTest extends TestCase
             'regular_hours' => 8.0,
             'overtime_hours' => 2.0,
             'night_hours' => 4.0,
+            'is_night_shift' => true,
             'status' => 'present',
         ]);
 
