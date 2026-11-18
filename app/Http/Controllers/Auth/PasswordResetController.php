@@ -414,7 +414,7 @@ class PasswordResetController extends Controller
             Auth::login($user);
 
             return match ($user->role) {
-                'admin' => redirect()->route('admin.dashboard')->with('success', 'Your password has been reset successfully. Welcome back!'),
+                'super_admin', 'admin' => redirect()->route('admin.dashboard')->with('success', 'Your password has been reset successfully. Welcome back!'),
                 'staff' => redirect()->route('staff.dashboard')->with('success', 'Your password has been reset successfully. Welcome back!'),
                 'employee' => redirect()->route('employee.dashboard')->with('success', 'Your password has been reset successfully. Welcome back!'),
                 default => redirect()->route('login')->with('success', 'Your password has been reset successfully. Please log in using your new password.'),

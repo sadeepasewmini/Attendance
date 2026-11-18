@@ -450,7 +450,7 @@ class OffDayWorkMonthlySummaryTest extends TestCase
         $this->assertStringContainsString('Off Days Worked', $content);
         $this->assertStringContainsString('Off-Day Work Hours', $content);
         $this->assertStringContainsString('Off-Day Work %', $content);
-        $this->assertStringContainsString('Absent Days', $content);
+        $this->assertStringNotContainsString('Absent Days', $content);
     }
 
     /**

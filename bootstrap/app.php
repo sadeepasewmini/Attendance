@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\EnsureAccountIsActive;
+use App\Http\Middleware\EnsureSuperAdmin;
 use App\Http\Middleware\ReadOnlyStaffMiddleware;
 use App\Http\Middleware\RoleMiddleware;
 use Illuminate\Foundation\Application;
@@ -21,6 +22,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->alias([
             'role' => RoleMiddleware::class,
+            'super_admin' => EnsureSuperAdmin::class,
             'staff.readonly' => ReadOnlyStaffMiddleware::class,
         ]);
     })

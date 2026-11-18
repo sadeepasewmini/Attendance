@@ -119,6 +119,9 @@
                                     <option value="employee" {{ old('role', $user->role) === 'employee' ? 'selected' : '' }}>Employee (Standard Staff & Team Members)</option>
                                     <option value="staff" {{ old('role', $user->role) === 'staff' ? 'selected' : '' }}>Staff Supervisor (Read-only Attendance Audits)</option>
                                     <option value="admin" {{ old('role', $user->role) === 'admin' ? 'selected' : '' }}>Administrator (Full System & User Control)</option>
+                                    @if(auth()->user()?->isSuperAdmin())
+                                        <option value="super_admin" {{ old('role', $user->role) === 'super_admin' ? 'selected' : '' }}>Super Admin (Executive System & Finance Access)</option>
+                                    @endif
                                 </select>
                             </div>
 
@@ -132,7 +135,12 @@
                             </div>
                         </div>
 
-                        @if($user->role === 'admin')
+                        @if($user->isSuperAdmin())
+                            <div class="mt-3 p-3 rounded-xl bg-rose-50 border border-rose-200 text-[11px] text-rose-800 flex items-center gap-2">
+                                <x-icon name="shield-alert" class="w-4 h-4 text-rose-600 shrink-0" />
+                                <span><strong>Super Admin Protection:</strong> The system enforces that the last active Super Admin cannot be demoted or deactivated.</span>
+                            </div>
+                        @elseif($user->role === 'admin')
                             <div class="mt-3 p-3 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-800 flex items-center gap-2">
                                 <x-icon name="shield-alert" class="w-4 h-4 text-amber-600 shrink-0" />
                                 <span><strong>Admin Lockout Safeguard:</strong> The system automatically enforces that at least one active administrator must remain active at all times.</span>

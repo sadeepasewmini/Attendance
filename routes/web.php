@@ -4,6 +4,19 @@ use App\Http\Controllers\Admin\AttendanceController as AdminAttendanceController
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\EmployeeController as AdminEmployeeController;
 use App\Http\Controllers\Admin\ExtraWorkController as AdminExtraWorkController;
+use App\Http\Controllers\Admin\Finance\EmployeeEpfController;
+use App\Http\Controllers\Admin\Finance\EmployeeSalaryController;
+use App\Http\Controllers\Admin\Finance\ExpenseController;
+use App\Http\Controllers\Admin\Finance\FinanceAuditLogController;
+use App\Http\Controllers\Admin\Finance\FinanceCategoryController;
+use App\Http\Controllers\Admin\Finance\FinanceDashboardController;
+use App\Http\Controllers\Admin\Finance\FinanceReportController;
+use App\Http\Controllers\Admin\Finance\FinanceSettingController;
+use App\Http\Controllers\Admin\Finance\IncomeController;
+use App\Http\Controllers\Admin\Finance\PayrollController;
+use App\Http\Controllers\Admin\Finance\ProfitLossController;
+use App\Http\Controllers\Admin\Finance\SalaryAdjustmentController;
+use App\Http\Controllers\Admin\Finance\TaxManagementController;
 use App\Http\Controllers\Admin\InvitationController as AdminInvitationController;
 use App\Http\Controllers\Admin\LeaveController as AdminLeaveController;
 use App\Http\Controllers\Admin\OvertimeController as AdminOvertimeController;
@@ -146,6 +159,81 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     // Settings
     Route::get('settings', [AdminSettingController::class, 'index'])->name('settings.index');
     Route::post('settings', [AdminSettingController::class, 'update'])->name('settings.update');
+
+    // EXCLUSIVE FINANCE PORTAL (Super Admin Only)
+    Route::middleware(['super_admin'])->prefix('finance')->name('finance.')->group(function () {
+        Route::get('/', function () {
+            return redirect()->route('admin.finance.dashboard');
+        });
+        Route::get('/dashboard', [FinanceDashboardController::class, 'index'])->name('dashboard');
+
+        // 2. Employee Salaries
+        Route::get('/salaries', [EmployeeSalaryController::class, 'index'])->name('salaries.index');
+        Route::get('/salaries/export', [EmployeeSalaryController::class, 'export'])->name('salaries.export');
+        Route::get('/salaries/{employee}/edit', [EmployeeSalaryController::class, 'edit'])->name('salaries.edit');
+        Route::put('/salaries/{employee}', [EmployeeSalaryController::class, 'update'])->name('salaries.update');
+        Route::post('/salaries/{employee}/modify', [EmployeeSalaryController::class, 'modify'])->name('salaries.modify');
+
+        // 3. Salary Adjustments
+        Route::get('/adjustments', [SalaryAdjustmentController::class, 'index'])->name('adjustments.index');
+        Route::post('/adjustments', [SalaryAdjustmentController::class, 'store'])->name('adjustments.store');
+        Route::delete('/adjustments/{adjustment}', [SalaryAdjustmentController::class, 'destroy'])->name('adjustments.destroy');
+
+        // 4. Monthly Payroll
+        Route::get('/payroll', [PayrollController::class, 'index'])->name('payroll.index');
+        Route::post('/payroll/generate', [PayrollController::class, 'generate'])->name('payroll.generate');
+        Route::get('/payroll/{payroll}', [PayrollController::class, 'show'])->name('payroll.show');
+        Route::get('/payroll/{payroll}/payslip/{item}', [PayrollController::class, 'payslip'])->name('payroll.payslip');
+        Route::post('/payroll/{payroll}/approve', [PayrollController::class, 'approve'])->name('payroll.approve');
+        Route::post('/payroll/{payroll}/mark-paid', [PayrollController::class, 'markPaid'])->name('payroll.markPaid');
+        Route::get('/payroll/{payroll}/export', [PayrollController::class, 'export'])->name('payroll.export');
+
+        // 5. EPF Management (Employee EPF Only - 8%)
+        Route::get('/epf', [EmployeeEpfController::class, 'index'])->name('epf.index');
+        Route::post('/epf/remittance', [EmployeeEpfController::class, 'storeRemittance'])->name('epf.storeRemittance');
+        Route::get('/epf/export', [EmployeeEpfController::class, 'exportSchedule'])->name('epf.export');
+
+        // 6. Profit & Loss Statement (P&L)
+        Route::get('/pnl', [ProfitLossController::class, 'index'])->name('pnl.index');
+        Route::post('/pnl/{statement}/lines', [ProfitLossController::class, 'storeLine'])->name('pnl.storeLine');
+        Route::put('/pnl/{statement}/lines/{line}', [ProfitLossController::class, 'updateLine'])->name('pnl.updateLine');
+        Route::delete('/pnl/{statement}/lines/{line}', [ProfitLossController::class, 'destroyLine'])->name('pnl.destroyLine');
+        Route::post('/pnl/{statement}/lock', [ProfitLossController::class, 'lock'])->name('pnl.lock');
+        Route::post('/pnl/{statement}/reopen', [ProfitLossController::class, 'reopen'])->name('pnl.reopen');
+        Route::get('/pnl/{statement}/export', [ProfitLossController::class, 'export'])->name('pnl.export');
+
+        // 7. Income Management
+        Route::get('/income', [IncomeController::class, 'index'])->name('income.index');
+        Route::post('/income', [IncomeController::class, 'store'])->name('income.store');
+        Route::delete('/income/{transaction}', [IncomeController::class, 'destroy'])->name('income.destroy');
+
+        // 8. Expense Management
+        Route::get('/expenses', [ExpenseController::class, 'index'])->name('expenses.index');
+        Route::post('/expenses', [ExpenseController::class, 'store'])->name('expenses.store');
+        Route::delete('/expenses/{transaction}', [ExpenseController::class, 'destroy'])->name('expenses.destroy');
+
+        // 9. Finance Categories (Super Admin Exclusive)
+        Route::get('/categories', [FinanceCategoryController::class, 'index'])->name('categories.index');
+        Route::post('/categories', [FinanceCategoryController::class, 'store'])->name('categories.store');
+        Route::put('/categories/{category}', [FinanceCategoryController::class, 'update'])->name('categories.update');
+        Route::delete('/categories/{category}', [FinanceCategoryController::class, 'destroy'])->name('categories.destroy');
+
+        // 10. Tax Management
+        Route::get('/tax', [TaxManagementController::class, 'index'])->name('tax.index');
+        Route::post('/tax/config', [TaxManagementController::class, 'updateConfig'])->name('tax.updateConfig');
+        Route::post('/tax/{assessment}/payment', [TaxManagementController::class, 'recordPayment'])->name('tax.recordPayment');
+
+        // 10. Financial Reports
+        Route::get('/reports', [FinanceReportController::class, 'index'])->name('reports.index');
+        Route::get('/reports/export/{type}', [FinanceReportController::class, 'export'])->name('reports.export');
+
+        // 11. Finance Settings
+        Route::get('/settings', [FinanceSettingController::class, 'index'])->name('settings.index');
+        Route::post('/settings', [FinanceSettingController::class, 'update'])->name('settings.update');
+
+        // 12. Audit Logs
+        Route::get('/audit-logs', [FinanceAuditLogController::class, 'index'])->name('audit-logs.index');
+    });
 });
 
 // STAFF ROUTES (Strictly Read-Only Monitoring)

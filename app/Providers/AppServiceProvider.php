@@ -35,6 +35,10 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('manage-overtime', fn (User $user) => $user->isAdmin());
         Gate::define('manage-settings', fn (User $user) => $user->isAdmin());
 
+        // Finance Portal Gate - Exclusively for Super Admin
+        Gate::define('viewFinance', fn (User $user) => $user->isSuperAdmin());
+        Gate::define('manageFinance', fn (User $user) => $user->isSuperAdmin());
+
         Gate::define('view-monitoring', fn (User $user) => $user->isAdmin() || $user->isStaff());
         Gate::define('view-reports', fn (User $user) => $user->isAdmin() || $user->isStaff());
 

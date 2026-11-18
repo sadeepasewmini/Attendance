@@ -75,13 +75,16 @@ class UserController extends Controller
         $stats = [
             'total_users' => User::count(),
             'active_users' => User::where('status', 'active')->count(),
-            'admins' => User::where('role', 'admin')->count(),
+            'admins' => User::whereIn('role', ['super_admin', 'admin'])->count(),
             'pending_invitations' => UserInvitation::where('status', 'pending')->where('expires_at', '>', now())->count(),
         ];
 
         $employees = Employee::orderBy('full_name')->get(['id', 'employee_id', 'full_name', 'email', 'user_id']);
+        $availableRoles = auth()->user()?->isSuperAdmin()
+            ? ['super_admin' => 'Super Admin', 'admin' => 'Admin', 'staff' => 'Staff', 'employee' => 'Employee']
+            : ['admin' => 'Admin', 'staff' => 'Staff', 'employee' => 'Employee'];
 
-        return view('admin.users.index', compact('users', 'invitations', 'stats', 'employees'));
+        return view('admin.users.index', compact('users', 'invitations', 'stats', 'employees', 'availableRoles'));
     }
 
     /**
@@ -90,8 +93,11 @@ class UserController extends Controller
     public function create(): View
     {
         $employees = Employee::orderBy('full_name')->get(['id', 'employee_id', 'full_name', 'email', 'user_id']);
+        $availableRoles = auth()->user()?->isSuperAdmin()
+            ? ['super_admin' => 'Super Admin', 'admin' => 'Admin', 'staff' => 'Staff', 'employee' => 'Employee']
+            : ['admin' => 'Admin', 'staff' => 'Staff', 'employee' => 'Employee'];
 
-        return view('admin.users.create', compact('employees'));
+        return view('admin.users.create', compact('employees', 'availableRoles'));
     }
 
     /**
@@ -106,6 +112,7 @@ class UserController extends Controller
                 'name' => $validated['name'],
                 'email' => $validated['email'],
                 'role' => $validated['role'],
+                'is_super_admin' => $validated['role'] === 'super_admin',
                 'phone' => $validated['phone'] ?? null,
                 'status' => $validated['status'],
                 'password' => Hash::make($validated['password']),
@@ -135,7 +142,7 @@ class UserController extends Controller
         });
 
         return redirect()->route('admin.users.index')
-            ->with('success', "User account for {$user->name} ({$user->email}) created successfully.");
+            ->with('success', "User account for {$user->name} ({$user->email}) created successfully as {$user->role_label}.");
     }
 
     /**
@@ -143,10 +150,17 @@ class UserController extends Controller
      */
     public function edit(User $user): View
     {
+        if ($user->isSuperAdmin() && ! auth()->user()?->isSuperAdmin()) {
+            abort(403, 'Unauthorized. Only Super Admins can manage Super Admin accounts.');
+        }
+
         $user->load(['employee', 'staff']);
         $employees = Employee::orderBy('full_name')->get(['id', 'employee_id', 'full_name', 'email', 'user_id']);
+        $availableRoles = auth()->user()?->isSuperAdmin()
+            ? ['super_admin' => 'Super Admin', 'admin' => 'Admin', 'staff' => 'Staff', 'employee' => 'Employee']
+            : ['admin' => 'Admin', 'staff' => 'Staff', 'employee' => 'Employee'];
 
-        return view('admin.users.edit', compact('user', 'employees'));
+        return view('admin.users.edit', compact('user', 'employees', 'availableRoles'));
     }
 
     /**
@@ -154,15 +168,38 @@ class UserController extends Controller
      */
     public function update(UpdateUserRequest $request, User $user): RedirectResponse
     {
+        if ($user->isSuperAdmin() && ! $request->user()?->isSuperAdmin()) {
+            abort(403, 'Unauthorized. Only Super Admins can update Super Admin accounts.');
+        }
+
         $validated = $request->validated();
 
-        // Safeguard: Last active administrator lockout prevention
-        if ($user->role === 'admin' && $user->status === 'active') {
-            $isDemoting = $validated['role'] !== 'admin';
+        // Safeguard: Last active Super Admin lockout prevention
+        if ($user->isSuperAdmin() && $user->status === 'active') {
+            $isDemoting = $validated['role'] !== 'super_admin';
             $isDeactivating = $validated['status'] !== 'active';
 
             if ($isDemoting || $isDeactivating) {
-                $activeAdminCount = User::where('role', 'admin')->where('status', 'active')->count();
+                $activeSuperAdminCount = User::where('role', 'super_admin')
+                    ->orWhere(fn ($q) => $q->where('role', 'admin')->where('is_super_admin', true))
+                    ->where('status', 'active')
+                    ->count();
+
+                if ($activeSuperAdminCount <= 1) {
+                    return back()->withInput()->withErrors([
+                        'role' => 'Operation denied: You cannot demote or deactivate the last active Super Admin in the system.',
+                    ]);
+                }
+            }
+        }
+
+        // Safeguard: Last active administrator lockout prevention
+        if ($user->isAdmin() && ! $user->isSuperAdmin() && $user->status === 'active') {
+            $isDemoting = ! in_array($validated['role'], ['admin', 'super_admin'], true);
+            $isDeactivating = $validated['status'] !== 'active';
+
+            if ($isDemoting || $isDeactivating) {
+                $activeAdminCount = User::whereIn('role', ['admin', 'super_admin'])->where('status', 'active')->count();
                 if ($activeAdminCount <= 1) {
                     return back()->withInput()->withErrors([
                         'role' => 'Operation denied: You cannot demote or deactivate the last active administrator in the system.',
@@ -241,6 +278,10 @@ class UserController extends Controller
      */
     public function toggleStatus(Request $request, User $user): RedirectResponse
     {
+        if ($user->isSuperAdmin() && ! auth()->user()?->isSuperAdmin()) {
+            abort(403, 'Unauthorized. Only Super Admins can modify Super Admin accounts.');
+        }
+
         $request->validate([
             'status' => ['required', 'in:active,inactive,suspended'],
         ]);
@@ -254,9 +295,22 @@ class UserController extends Controller
             ]);
         }
 
+        // Prevent deactivating the last active Super Admin
+        if ($user->isSuperAdmin() && $user->status === 'active' && $newStatus !== 'active') {
+            $activeSuperAdminCount = User::where('role', 'super_admin')
+                ->orWhere(fn ($q) => $q->where('role', 'admin')->where('is_super_admin', true))
+                ->where('status', 'active')
+                ->count();
+            if ($activeSuperAdminCount <= 1) {
+                return back()->withErrors([
+                    'error' => 'Operation denied: System requires at least one active Super Admin.',
+                ]);
+            }
+        }
+
         // Prevent deactivating the last active administrator
-        if ($user->role === 'admin' && $user->status === 'active' && $newStatus !== 'active') {
-            $activeAdminCount = User::where('role', 'admin')->where('status', 'active')->count();
+        if ($user->isAdmin() && ! $user->isSuperAdmin() && $user->status === 'active' && $newStatus !== 'active') {
+            $activeAdminCount = User::whereIn('role', ['admin', 'super_admin'])->where('status', 'active')->count();
             if ($activeAdminCount <= 1) {
                 return back()->withErrors([
                     'error' => 'Operation denied: System requires at least one active administrator.',
@@ -290,6 +344,10 @@ class UserController extends Controller
      */
     public function sendPasswordReset(User $user): RedirectResponse
     {
+        if ($user->isSuperAdmin() && ! auth()->user()?->isSuperAdmin()) {
+            abort(403, 'Unauthorized. Only Super Admins can send password reset links to Super Admins.');
+        }
+
         if ($user->status !== 'active') {
             return back()->withErrors([
                 'error' => 'Cannot send password recovery link to an inactive or suspended account.',

@@ -53,7 +53,7 @@
         </div>
 
         <!-- Verification Card -->
-        <div class="bg-white rounded-3xl p-6 sm:p-10 shadow-[0_25px_70px_-15px_rgba(0,0,0,0.8)] border border-white/20 relative overflow-hidden text-slate-900">
+        <div class="bg-white rounded-3xl p-5 sm:p-10 shadow-[0_25px_70px_-15px_rgba(0,0,0,0.8)] border border-white/20 relative overflow-hidden text-slate-900">
             <div class="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-[#E4262A] via-black to-[#E4262A]"></div>
 
             <div class="text-center sm:text-left">
@@ -121,7 +121,7 @@
                 </label>
 
                 <!-- 6 Unified Digit Input Boxes -->
-                <div class="flex items-center justify-between gap-1.5 sm:gap-2.5 my-3" @paste.prevent="handlePaste($event)">
+                <div class="flex items-center justify-between gap-1 xs:gap-1.5 sm:gap-2.5 my-3" @paste.prevent="handlePaste($event)">
                     <template x-for="(digit, index) in digits" :key="index">
                         <input type="text"
                                inputmode="numeric"
@@ -133,7 +133,7 @@
                                @input="handleInput($event, index)"
                                @keydown="handleKeyDown($event, index)"
                                @focus="$event.target.select()"
-                               class="w-11 h-13 sm:w-14 sm:h-16 text-center text-xl sm:text-2xl font-black font-mono bg-slate-50 hover:bg-white focus:bg-white border-2 border-slate-200 focus:border-[#E4262A] focus:ring-4 focus:ring-red-500/10 rounded-xl text-slate-900 transition-all outline-none"
+                               class="w-10 h-12 xs:w-11 xs:h-13 sm:w-14 sm:h-16 text-center text-lg xs:text-xl sm:text-2xl font-black font-mono bg-slate-50 hover:bg-white focus:bg-white border-2 border-slate-200 focus:border-[#E4262A] focus:ring-4 focus:ring-red-500/10 rounded-xl text-slate-900 transition-all outline-none"
                                :disabled="expiresIn <= 0 || isVerifying">
                     </template>
                 </div>
