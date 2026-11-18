@@ -39,7 +39,7 @@ class ExtraWorkMonthlySummaryTest extends TestCase
 
     public function test_employee_can_view_personal_monthly_work_summary_in_extra_work(): void
     {
-        $employeeUser = User::where('role', 'employee')->first();
+        $employeeUser = User::where('role', 'employee')->whereHas('employee')->first();
         $this->assertNotNull($employeeUser);
 
         $response = $this->actingAs($employeeUser)->get('/employee/extra-work?month=2026-10');
@@ -85,7 +85,7 @@ class ExtraWorkMonthlySummaryTest extends TestCase
 
     public function test_employee_monthly_summary_includes_remote_and_extra_work(): void
     {
-        $employeeUser = User::where('role', 'employee')->first();
+        $employeeUser = User::where('role', 'employee')->whereHas('employee')->first();
         $this->assertNotNull($employeeUser);
 
         $response = $this->actingAs($employeeUser)->get(route('employee.attendance.monthlySummary', ['month' => '2026-09']));
@@ -137,13 +137,13 @@ class ExtraWorkMonthlySummaryTest extends TestCase
         $response = $this->actingAs($staff)->get('/staff/dashboard');
 
         $response->assertStatus(200);
-        $response->assertSee('Staff Supervisory Monthly Summary', false);
+        $response->assertSee('Workforce Monthly Summary', false);
         $response->assertSee($currentMonthLabel, false);
     }
 
     public function test_employee_dashboard_displays_personal_monthly_work_summary_for_current_month(): void
     {
-        $employeeUser = User::where('role', 'employee')->first();
+        $employeeUser = User::where('role', 'employee')->whereHas('employee')->first();
         $this->assertNotNull($employeeUser);
 
         $currentMonthLabel = Carbon::now()->format('F Y');
@@ -160,7 +160,7 @@ class ExtraWorkMonthlySummaryTest extends TestCase
         $admin = User::where('role', 'admin')->first();
         $this->assertNotNull($admin);
 
-        $employeeUser = User::where('role', 'employee')->first();
+        $employeeUser = User::where('role', 'employee')->whereHas('employee')->first();
         $this->assertNotNull($employeeUser);
 
         $currentMonthLabel = Carbon::now()->format('F Y');
@@ -186,7 +186,7 @@ class ExtraWorkMonthlySummaryTest extends TestCase
 
     public function test_employee_extra_work_page_renders_mobile_responsive_elements(): void
     {
-        $employeeUser = User::where('role', 'employee')->first();
+        $employeeUser = User::where('role', 'employee')->whereHas('employee')->first();
         $this->assertNotNull($employeeUser);
 
         $response = $this->actingAs($employeeUser)->get(route('employee.extra-work.index'));
@@ -209,7 +209,7 @@ class ExtraWorkMonthlySummaryTest extends TestCase
 
     public function test_employee_extra_work_form_validation_shows_errors_without_overlap(): void
     {
-        $employeeUser = User::where('role', 'employee')->first();
+        $employeeUser = User::where('role', 'employee')->whereHas('employee')->first();
         $this->assertNotNull($employeeUser);
 
         // 1. Submit without reason (standard request validation)
@@ -243,7 +243,7 @@ class ExtraWorkMonthlySummaryTest extends TestCase
 
     public function test_employee_can_submit_valid_remote_extra_work(): void
     {
-        $employeeUser = User::where('role', 'employee')->first();
+        $employeeUser = User::where('role', 'employee')->whereHas('employee')->first();
         $this->assertNotNull($employeeUser);
 
         $response = $this->actingAs($employeeUser)

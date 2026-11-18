@@ -47,7 +47,8 @@ class WorkTimeClassificationService
         ?Carbon $checkOut,
         string $workLocation = 'office',
         ?Shift $shift = null,
-        ?int $breakDuration = null
+        ?int $breakDuration = null,
+        bool $isNightShiftManual = false
     ): array {
         $dateObj = is_string($date) ? Carbon::parse($date) : $date->copy();
 
@@ -183,19 +184,12 @@ class WorkTimeClassificationService
             $overtimeHours = round($otMins / 60, 2);
         }
 
-        // Period 3: Office Night Work (7:00 PM onwards)
-        // Night Work applies when an employee works at the office after 7:00 PM (or worked night shift).
-        // Night Work is calculated in Days only. Night Work Hours must NOT be calculated or displayed.
-        // Count a maximum of one Night Work Day per employee per applicable work/shift date.
-        // Whether the employee works for 30 minutes, 2 hours, or 5 hours after 7:00 PM, count only 1 Night Work Day.
-        $isNightWork = false;
-        $effectiveNightStart = $checkIn->greaterThan($nightWindowStart) ? $checkIn : $nightWindowStart;
-        if ($checkOut->greaterThan($effectiveNightStart)) {
-            $isNightWork = true;
-        } elseif ($isNightShift && $checkOut->greaterThan($checkIn)) {
-            $isNightWork = true;
-        }
-        $nightDays = $isNightWork ? 1 : 0;
+        // Period 3: Office Night Work
+        // Night Work is strictly an explicitly authorized, manually confirmed classification.
+        // It must NEVER be automatically registered based on working hours, checkout times (even 11:30 PM, 12:00 AM, or later).
+        // It is registered ONLY when an Admin or Super Admin manually activates the Night button.
+        $nightDays = ($isNightShiftManual && ! $isRemote) ? 1 : 0;
+        $isNightWork = $nightDays > 0;
         $nightHours = 0.00;
 
         // Half day check (if worked less than half standard shift e.g. 4 hours)
@@ -346,9 +340,8 @@ class WorkTimeClassificationService
             $isOffDate = $attDate->isWeekend() || in_array($dateKey, $holidayDateStrings);
             $effectiveShift = $att->shift ?? $shift;
             $attIsNight = (bool) (
-                $att->worked_night_shift ||
                 $att->is_night_shift ||
-                ($effectiveShift && $effectiveShift->type === 'night')
+                $att->worked_night_shift
             );
 
             if ($att->check_in && $att->check_out) {
@@ -536,16 +529,12 @@ class WorkTimeClassificationService
             $manualDayOt = $isOffDay ? 0.00 : (float) $manualOvertimes->where('date', $dateStr)->where('work_location', '!=', 'remote')->sum('overtime_hours');
 
             // NIGHT WORK CALCULATION:
-            // "A Night Work Day is counted when an employee performs work at the office after 7:00 PM on that working date."
+            // "Night Shift must be an explicitly authorized, manually confirmed attendance classification.
+            // Never automatically register Night Shift based on working hours or check-in/check-out times."
             $attHasNight = false;
-            if ($c && ($c['night_days'] ?? 0) > 0) {
-                $attHasNight = true;
-            } elseif ($att && ($att->work_location ?? 'office') !== 'remote') {
-                if ($att->worked_night_shift || $att->is_night_shift || ($att->shift && $att->shift->type === 'night')) {
+            if ($att && ($att->work_location ?? 'office') !== 'remote') {
+                if ($att->is_night_shift || $att->worked_night_shift) {
                     $attHasNight = true;
-                } elseif ($att->check_out) {
-                    $otEnd = Carbon::parse($att->attendance_date)->setTime(19, 0, 0);
-                    $attHasNight = Carbon::parse($att->check_out)->greaterThan($otEnd);
                 }
             }
 

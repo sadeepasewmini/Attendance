@@ -78,6 +78,11 @@ class StaffController extends Controller
         return redirect()->route('admin.staff.index')->with('success', 'Staff account created successfully.');
     }
 
+    public function show(Staff $staff)
+    {
+        return redirect()->route('admin.staff.edit', $staff);
+    }
+
     public function edit(Staff $staff)
     {
         $staff->load('user');

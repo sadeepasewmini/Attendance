@@ -21,7 +21,8 @@ class AttendanceService
         ?Carbon $checkIn,
         ?Carbon $checkOut,
         ?int $breakDuration = null,
-        string $workLocation = 'office'
+        string $workLocation = 'office',
+        bool $isNightShiftManual = false
     ): array {
         $classification = app(WorkTimeClassificationService::class)->classifyInterval(
             $attendanceDate,
@@ -29,7 +30,8 @@ class AttendanceService
             $checkOut,
             $workLocation,
             $shift,
-            $breakDuration
+            $breakDuration,
+            $isNightShiftManual
         );
 
         $breakMinutes = $breakDuration !== null ? $breakDuration : ($shift->break_duration ?? 0);

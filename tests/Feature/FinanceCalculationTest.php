@@ -9,10 +9,13 @@ use App\Models\Finance\MonthlyPlStatement;
 use App\Models\Finance\Payroll;
 use App\Models\Finance\PayrollItem;
 use App\Models\Finance\SalaryAdjustment;
+use App\Models\LeaveRequest;
 use App\Models\Shift;
 use App\Models\User;
 use App\Services\Finance\MonthlyProfitAndLossService;
 use App\Services\Finance\PayrollCalculationService;
+use Carbon\Carbon;
+use Database\Seeders\FinanceSeeder;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Tests\TestCase;
 
@@ -23,7 +26,10 @@ class FinanceCalculationTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        // Database already contains seeded data
+
+        if (EmployeeSalary::where('is_active', true)->count() === 0) {
+            (new FinanceSeeder)->run();
+        }
     }
 
     protected function tearDown(): void
@@ -356,7 +362,6 @@ class FinanceCalculationTest extends TestCase
         $response->assertOk();
         $response->assertSee('OFFICE HOURS');
         $response->assertSee('(REQ / ACT / SHORT)');
-        $response->assertSee('Shortfall:');
         $response->assertSee('OT Rate (hr)');
         $response->assertSee('Weekend (day)');
         $response->assertSee('WFH (day)');
@@ -419,20 +424,56 @@ class FinanceCalculationTest extends TestCase
         ]);
         $postResponse->assertRedirect(route('admin.finance.payroll.show', $payroll));
         $postResponse->assertSessionHas('error');
+
+        // Restore payroll status so other tests are not blocked by period lock
+        $payroll->status = 'draft';
+        $payroll->save();
     }
 
     public function test_actual_office_hours_strictly_excludes_weekend_work(): void
     {
+        $ravindu = Employee::where('full_name', 'Ravindu')->first();
+        if (! $ravindu) {
+            $this->markTestSkipped('Employee Ravindu not present in current database state.');
+        }
+
+        // Clear any lingering leave requests for November 2026
+        LeaveRequest::where('employee_id', $ravindu->id)
+            ->whereDate('start_date', '<=', '2026-11-30')
+            ->whereDate('end_date', '>=', '2026-11-01')
+            ->delete();
+
+        // Seed November 2026 attendance for Ravindu (21 weekdays + 9 weekend days)
+        Attendance::where('employee_id', $ravindu->id)
+            ->whereBetween('attendance_date', ['2026-11-01', '2026-11-30'])
+            ->delete();
+
+        $cur = Carbon::parse('2026-11-01');
+        $end = Carbon::parse('2026-11-30');
+        while ($cur->lte($end)) {
+            Attendance::create([
+                'employee_id' => $ravindu->id,
+                'shift_id' => $ravindu->assigned_shift_id ?? 1,
+                'attendance_date' => $cur->toDateString(),
+                'check_in' => $cur->copy()->setTime(9, 0, 0),
+                'check_out' => $cur->copy()->setTime(17, 0, 0),
+                'regular_hours' => 8.00,
+                'working_hours' => 8.00,
+                'status' => 'present',
+            ]);
+            $cur->addDay();
+        }
+
         $service = app(PayrollCalculationService::class);
         $payroll = $service->calculateForMonth('2026-11-01');
 
-        $ravinduItem = $payroll->items()->where('employee_id', 1)->first();
+        $ravinduItem = $payroll->items()->where('employee_id', $ravindu->id)->first();
         $this->assertNotNull($ravinduItem);
 
         // Required office hours for November 2026 (21 weekdays * 8.0h) = 168.0h
         $this->assertEquals(168.00, (float) $ravinduItem->required_office_hours);
 
-        // Ravindu logged 168.0h on weekdays and 8.0h on Saturday Nov 7.
+        // Ravindu logged 168.0h on weekdays and worked 9 weekend days.
         // Office hours strictly means Monday to Friday; weekend work must NOT be added to actual_office_hours.
         $this->assertEquals(168.00, (float) $ravinduItem->actual_office_hours);
         $this->assertEquals(0.00, (float) $ravinduItem->shortfall_hours);

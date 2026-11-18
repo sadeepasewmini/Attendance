@@ -123,8 +123,9 @@ class StaffDashboardResponsiveTest extends TestCase
         ]);
 
         // Create leave type
-        LeaveType::create([
+        LeaveType::firstOrCreate([
             'name' => 'Annual Leave',
+        ], [
             'description' => 'Standard paid leave',
             'days_allowed' => 14,
             'color' => '#3B82F6',
@@ -315,5 +316,31 @@ class StaffDashboardResponsiveTest extends TestCase
         // Admin create employee route
         $responseAdminCreate = $this->actingAs($this->staffUser)->get('/admin/employees/create');
         $responseAdminCreate->assertStatus(403);
+    }
+
+    protected function tearDown(): void
+    {
+        if (isset($this->employee)) {
+            Attendance::where('employee_id', $this->employee->id)->delete();
+            ExtraWork::where('employee_id', $this->employee->id)->delete();
+            Overtime::where('employee_id', $this->employee->id)->delete();
+            $this->employee->delete();
+        }
+        if (isset($this->employeeUser)) {
+            $this->employeeUser->delete();
+        }
+        if (isset($this->dayShift)) {
+            $this->dayShift->delete();
+        }
+        if (isset($this->nightShift)) {
+            $this->nightShift->delete();
+        }
+        if (isset($this->staff)) {
+            $this->staff->delete();
+        }
+        if (isset($this->staffUser)) {
+            $this->staffUser->delete();
+        }
+        parent::tearDown();
     }
 }

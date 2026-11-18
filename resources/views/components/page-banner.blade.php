@@ -33,13 +33,7 @@
                 </div>
             @endif
 
-            <div class="flex items-center gap-2 sm:gap-2.5 min-w-0">
-                @if($icon)
-                    <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-white/20 border border-white/30 flex items-center justify-center shrink-0 shadow-xs">
-                        <x-icon :name="$icon" class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white" />
-                    </div>
-                @endif
-                
+            <div class="min-w-0">
                 <h1 class="text-[15px] sm:text-xl lg:text-2xl font-black tracking-tight text-white font-display break-words">
                     @if($title)
                         {!! $title !!}

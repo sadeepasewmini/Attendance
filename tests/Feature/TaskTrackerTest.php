@@ -10,12 +10,15 @@ use App\Models\TaskAttachment;
 use App\Models\User;
 use App\Services\ProjectProgressService;
 use Carbon\Carbon;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class TaskTrackerTest extends TestCase
 {
+    use DatabaseTransactions;
+
     protected User $adminUser;
 
     protected User $leaderUser;
@@ -36,7 +39,22 @@ class TaskTrackerTest extends TestCase
 
         $this->adminUser = User::where('role', 'admin')->first();
 
-        // Get employees from seeded database
+        // Ensure at least 3 employees exist for testing
+        while (Employee::count() < 3) {
+            $idx = Employee::count() + 1;
+            $u = User::factory()->create(['role' => 'employee']);
+            Employee::create([
+                'user_id' => $u->id,
+                'employee_id' => 'EMP-TT-'.$idx,
+                'full_name' => 'TaskTracker Employee '.$idx,
+                'email' => $u->email,
+                'job_position' => 'Developer',
+                'joining_date' => '2026-01-01',
+                'status' => 'active',
+            ]);
+        }
+
+        // Get employees from database
         $employees = Employee::with('user')->get();
         $this->leaderEmployee = $employees[0];
         $this->leaderUser = $employees[0]->user ?? User::factory()->create(['role' => 'employee']);
@@ -46,6 +64,43 @@ class TaskTrackerTest extends TestCase
 
         $this->otherEmployee = $employees[2];
         $this->otherEmployeeUser = $employees[2]->user ?? User::factory()->create(['role' => 'employee']);
+
+        $project = Project::firstOrCreate(
+            ['code' => 'TST-PRJ'],
+            [
+                'name' => 'Default Test Project',
+                'leader_id' => $this->leaderEmployee->id,
+                'created_by' => $this->adminUser->id,
+                'status' => 'active',
+            ]
+        );
+        $project->members()->syncWithoutDetaching([$this->leaderEmployee->id, $this->regularEmployee->id, $this->otherEmployee->id]);
+
+        Task::firstOrCreate(
+            ['task_code' => 'TST-001'],
+            [
+                'project_id' => $project->id,
+                'title' => 'Task for Regular Employee',
+                'assigned_to' => $this->regularEmployee->id,
+                'created_by' => $this->adminUser->id,
+                'status' => 'to_do',
+                'priority' => 'medium',
+                'weight' => 1,
+            ]
+        );
+
+        Task::firstOrCreate(
+            ['task_code' => 'TST-002'],
+            [
+                'project_id' => $project->id,
+                'title' => 'Task for Other Employee',
+                'assigned_to' => $this->otherEmployee->id,
+                'created_by' => $this->adminUser->id,
+                'status' => 'in_progress',
+                'priority' => 'high',
+                'weight' => 2,
+            ]
+        );
     }
 
     protected function tearDown(): void
@@ -194,6 +249,7 @@ class TaskTrackerTest extends TestCase
     {
         $task = Task::where('assigned_to', $this->regularEmployee->id)->first();
         $this->assertNotNull($task, 'Seeded task for regular employee should exist');
+        $task->update(['status' => 'todo', 'progress_percent' => 0]);
 
         $response = $this->actingAs($this->employeeUser)->patch(
             route('tasktracker.tasks.updateStatus', $task),

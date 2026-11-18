@@ -194,7 +194,7 @@ class EmployeeSalaryController extends Controller
             ->selectRaw("
                 employee_id,
                 SUM(overtime_hours) as ot_hours,
-                SUM(CASE WHEN (worked_night_shift = 1 OR night_hours > 0) THEN 1 ELSE 0 END) as night_days,
+                SUM(CASE WHEN (is_night_shift = 1 OR worked_night_shift = 1) THEN 1 ELSE 0 END) as night_days,
                 SUM(CASE WHEN work_location = 'remote' THEN 1 ELSE 0 END) as wfh_days,
                 SUM(CASE WHEN DAYOFWEEK(attendance_date) IN (1, 7) THEN 1 ELSE 0 END) as weekend_days
             ")
@@ -409,7 +409,7 @@ class EmployeeSalaryController extends Controller
             ->selectRaw("
                 employee_id,
                 SUM(overtime_hours) as ot_hours,
-                SUM(CASE WHEN (worked_night_shift = 1 OR night_hours > 0) THEN 1 ELSE 0 END) as night_days,
+                SUM(CASE WHEN (is_night_shift = 1 OR worked_night_shift = 1) THEN 1 ELSE 0 END) as night_days,
                 SUM(CASE WHEN work_location = 'remote' THEN 1 ELSE 0 END) as wfh_days,
                 SUM(CASE WHEN DAYOFWEEK(attendance_date) IN (1, 7) THEN 1 ELSE 0 END) as weekend_days
             ")

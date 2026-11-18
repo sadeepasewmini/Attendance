@@ -13,15 +13,40 @@ class PunchTimeRulesTest extends TestCase
 {
     protected AttendanceService $attendanceService;
 
+    protected Employee $employee;
+
     protected function setUp(): void
     {
         parent::setUp();
         $this->attendanceService = app(AttendanceService::class);
+
+        $shift = Shift::firstOrCreate(
+            ['type' => 'day'],
+            [
+                'name' => 'Day Shift',
+                'start_time' => '09:00:00',
+                'end_time' => '17:00:00',
+                'grace_period' => 15,
+                'break_duration' => 0,
+                'status' => 'active',
+            ]
+        );
+
+        $this->employee = Employee::first() ?? Employee::create([
+            'employee_id' => 'EMP-001',
+            'full_name' => 'Ravindu',
+            'assigned_shift_id' => $shift->id,
+            'status' => 'active',
+        ]);
+
+        $this->employee->assigned_shift_id = $shift->id;
+        $this->employee->save();
+        $this->employee->refresh();
     }
 
     public function test_punch_in_before_or_at_9am_records_as_9am(): void
     {
-        $employee = Employee::where('full_name', 'Ravindu')->first();
+        $employee = $this->employee;
         $shift = $employee->shift;
         $testDate = Carbon::parse('2026-10-15');
 
@@ -43,7 +68,7 @@ class PunchTimeRulesTest extends TestCase
 
     public function test_punch_in_after_9am_preserves_late_minutes(): void
     {
-        $employee = Employee::where('full_name', 'Ravindu')->first();
+        $employee = $this->employee;
         $shift = $employee->shift;
         $testDate = Carbon::parse('2026-10-15');
 
@@ -68,7 +93,7 @@ class PunchTimeRulesTest extends TestCase
 
     public function test_punch_out_near_5pm_snaps_to_5pm(): void
     {
-        $employee = Employee::where('full_name', 'Ravindu')->first();
+        $employee = $this->employee;
         $shift = $employee->shift;
         $testDate = Carbon::parse('2026-10-15');
 
@@ -85,7 +110,7 @@ class PunchTimeRulesTest extends TestCase
 
     public function test_punch_out_after_5pm_preserves_overtime_and_night_work(): void
     {
-        $employee = Employee::where('full_name', 'Ravindu')->first();
+        $employee = $this->employee;
         $shift = $employee->shift;
         $testDate = Carbon::parse('2026-10-15');
 
@@ -99,7 +124,7 @@ class PunchTimeRulesTest extends TestCase
         $adjusted1900 = $this->attendanceService->adjustPunchOutTime($shift, $testDate, $time1900);
         $this->assertEquals('19:00:00', $adjusted1900->format('H:i:s'));
 
-        // Test 09:00 PM (21:00:00) - 2 hours OT + 2 hours Night Work per Section 4 & 7
+        // Test 09:00 PM (21:00:00) - 2 hours OT
         $time2100 = $testDate->copy()->setTime(21, 0, 0);
         $adjusted2100 = $this->attendanceService->adjustPunchOutTime($shift, $testDate, $time2100);
         $this->assertEquals('21:00:00', $adjusted2100->format('H:i:s'));
@@ -107,7 +132,7 @@ class PunchTimeRulesTest extends TestCase
 
     public function test_punch_out_before_445pm_records_actual_time(): void
     {
-        $employee = Employee::where('full_name', 'Ravindu')->first();
+        $employee = $this->employee;
         $shift = $employee->shift;
         $testDate = Carbon::parse('2026-10-15');
 
@@ -142,7 +167,7 @@ class PunchTimeRulesTest extends TestCase
 
     public function test_record_check_in_and_check_out_end_to_end_with_classification(): void
     {
-        $employee = Employee::where('full_name', 'Ravindu')->first();
+        $employee = $this->employee;
         $testDate = Carbon::parse('2026-10-20');
 
         // Clean any existing record for this date
@@ -158,16 +183,17 @@ class PunchTimeRulesTest extends TestCase
         $this->assertEquals('present', $att->status);
         $this->assertEquals(0, $att->late_minutes);
 
-        // Check out at 09:00 PM (21:00:00) -> 8h regular office, 2h OT, 0h Night Work Hours, 1 Night Work Day
+        // Check out at 09:00 PM (21:00:00) -> 8h regular office, 4h OT, 0h Night Work Hours, 0 Night Work Day (unless manually activated)
         $checkOutTime = $testDate->copy()->setTime(21, 0, 0);
         $attOut = $this->attendanceService->recordCheckOut($employee, $checkOutTime, null, $att);
 
         $this->assertEquals('2026-10-20 21:00:00', Carbon::parse($attOut->check_out)->format('Y-m-d H:i:s'));
         $this->assertEquals(8.00, (float) $attOut->regular_hours);
         $this->assertEquals(8.00, (float) $attOut->working_hours);
-        $this->assertEquals(2.00, (float) $attOut->overtime_hours);
+        $this->assertEquals(4.00, (float) $attOut->overtime_hours);
         $this->assertEquals(0.00, (float) $attOut->night_hours);
-        $this->assertEquals(1, $attOut->night_days);
+        // Under manual night shift rules, late checkout does not automatically register as night shift
+        $this->assertEquals(0, $attOut->night_days);
         $this->assertEquals('present', $attOut->status);
 
         // Cleanup

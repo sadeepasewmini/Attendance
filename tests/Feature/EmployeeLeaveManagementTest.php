@@ -11,7 +11,7 @@ class EmployeeLeaveManagementTest extends TestCase
 {
     public function test_employee_can_view_leave_index_with_responsive_elements_and_cards(): void
     {
-        $employeeUser = User::where('role', 'employee')->first();
+        $employeeUser = User::where('role', 'employee')->whereHas('employee')->first();
         $this->assertNotNull($employeeUser);
 
         $response = $this->actingAs($employeeUser)->get(route('employee.leave.index'));
@@ -42,7 +42,7 @@ class EmployeeLeaveManagementTest extends TestCase
 
     public function test_employee_leave_form_validation_rejects_missing_fields_and_weekends(): void
     {
-        $employeeUser = User::where('role', 'employee')->first();
+        $employeeUser = User::where('role', 'employee')->whereHas('employee')->first();
         $this->assertNotNull($employeeUser);
 
         // 1. Missing required fields
@@ -78,7 +78,7 @@ class EmployeeLeaveManagementTest extends TestCase
 
     public function test_employee_can_submit_valid_leave_request(): void
     {
-        $employeeUser = User::where('role', 'employee')->first();
+        $employeeUser = User::where('role', 'employee')->whereHas('employee')->first();
         $this->assertNotNull($employeeUser);
 
         $employee = $employeeUser->employee;

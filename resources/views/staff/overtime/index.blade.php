@@ -12,7 +12,6 @@
         <x-page-banner
             title="Overtime Records (Read-Only)"
             subtitle="View logged overtime hours and verification status across shifts"
-            icon="clock"
             badge="Overtime Records"
         >
             <x-slot:actions>
@@ -141,13 +140,13 @@
                             <!-- Card Header: Employee & Status -->
                             <div class="flex items-start justify-between gap-2 min-w-0">
                                 <div class="flex items-center gap-3 min-w-0">
-                                    <img src="{{ $ot->employee->avatar_url }}" alt="" class="w-10 h-10 rounded-full object-cover ring-1 ring-slate-200 shrink-0">
+                                    <img src="{{ $ot->employee?->avatar_url ?? \App\Services\AvatarService::createSvgDataUri($ot->employee?->full_name ?? 'User') }}" alt="" class="w-10 h-10 rounded-full object-cover ring-1 ring-slate-200 shrink-0">
                                     <div class="min-w-0">
-                                        <p class="font-black text-slate-900 text-sm tracking-tight truncate">{{ $ot->employee->full_name }}</p>
+                                        <p class="font-black text-slate-900 text-sm tracking-tight truncate">{{ $ot->employee?->full_name ?? 'Employee' }}</p>
                                         <div class="flex items-center gap-1.5 text-xs text-slate-400 mt-0.5 font-mono">
-                                            <span>{{ $ot->employee->employee_id }}</span>
+                                            <span>{{ $ot->employee?->employee_id ?? 'N/A' }}</span>
                                             <span>&bull;</span>
-                                            <span class="text-slate-600 font-sans truncate">{{ $ot->employee->job_position }}</span>
+                                            <span class="text-slate-600 font-sans truncate">{{ $ot->employee?->job_position ?? '' }}</span>
                                         </div>
                                     </div>
                                 </div>
@@ -168,12 +167,12 @@
                                 <div>
                                     <span class="text-[10px] uppercase font-bold text-slate-400 block mb-0.5">Assigned Shift</span>
                                     <span class="font-bold text-slate-800 flex items-center gap-1 truncate">
-                                        @if($ot->shift->type === 'night')
+                                        @if(($ot->shift?->type ?? 'day') === 'night')
                                             <x-icon name="moon" class="w-3.5 h-3.5 text-indigo-600 shrink-0" />
                                         @else
                                             <x-icon name="sun" class="w-3.5 h-3.5 text-amber-500 shrink-0" />
                                         @endif
-                                        <span class="truncate">{{ $ot->shift->name }}</span>
+                                        <span class="truncate">{{ $ot->shift?->name ?? 'Standard Shift' }}</span>
                                     </span>
                                 </div>
 
@@ -233,16 +232,16 @@
                                     <td class="px-6 py-4 font-mono font-bold text-slate-900 align-middle">{{ $ot->date->format('M d, Y') }}</td>
                                     <td class="px-6 py-4 font-bold text-slate-900 align-middle">
                                         <div class="flex items-center gap-2">
-                                            <img src="{{ $ot->employee->avatar_url }}" alt="" class="w-7 h-7 rounded-full object-cover ring-1 ring-slate-200 shrink-0">
+                                            <img src="{{ $ot->employee?->avatar_url ?? \App\Services\AvatarService::createSvgDataUri($ot->employee?->full_name ?? 'User') }}" alt="" class="w-7 h-7 rounded-full object-cover ring-1 ring-slate-200 shrink-0">
                                             <div class="min-w-0">
-                                                <span class="truncate block">{{ $ot->employee->full_name }}</span>
-                                                <span class="text-[10px] text-slate-400 font-mono block">{{ $ot->employee->employee_id }}</span>
+                                                <span class="truncate block">{{ $ot->employee?->full_name ?? 'Employee' }}</span>
+                                                <span class="text-[10px] text-slate-400 font-mono block">{{ $ot->employee?->employee_id ?? 'N/A' }}</span>
                                             </div>
                                         </div>
                                     </td>
                                     <td class="px-6 py-4 font-medium text-slate-700 align-middle">
-                                        <span>{{ $ot->shift->type === 'night' ? '🌙' : '🌞' }}</span>
-                                        {{ $ot->shift->name }}
+                                        <span>{{ ($ot->shift?->type ?? 'day') === 'night' ? '🌙' : '🌞' }}</span>
+                                        {{ $ot->shift?->name ?? 'Standard Shift' }}
                                     </td>
                                     <td class="px-6 py-4 font-mono text-slate-600 text-center align-middle">{{ $ot->regular_hours }} hrs</td>
                                     <td class="px-6 py-4 font-mono font-bold text-purple-700 text-center align-middle">+{{ $ot->overtime_hours }} hrs</td>

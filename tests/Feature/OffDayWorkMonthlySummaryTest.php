@@ -497,4 +497,18 @@ class OffDayWorkMonthlySummaryTest extends TestCase
         $this->get(route('admin.reports.monthly'))
             ->assertRedirect(route('login'));
     }
+
+    protected function tearDown(): void
+    {
+        if (isset($this->employee)) {
+            Attendance::where('employee_id', $this->employee->id)->delete();
+            ExtraWork::where('employee_id', $this->employee->id)->delete();
+            $u = $this->employee->user;
+            $this->employee->delete();
+            if ($u) {
+                $u->delete();
+            }
+        }
+        parent::tearDown();
+    }
 }
