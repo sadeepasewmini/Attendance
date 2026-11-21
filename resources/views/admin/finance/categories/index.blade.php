@@ -90,7 +90,7 @@
                                                 title="Edit Category">
                                             <x-icon name="edit" class="w-4 h-4" />
                                         </button>
-                                        <form method="POST" action="{{ route('admin.finance.categories.destroy', $cat) }}" onsubmit="return confirm('Are you sure you want to delete category \'{{ $cat->name }}\'?');" class="inline">
+                                        <form method="POST" action="{{ route('admin.finance.categories.destroy', $cat) }}" onsubmit="return confirm('Delete expense category \'{{ addslashes($cat->name) }}\'? Existing expense transactions will be kept but unlinked.');" class="inline">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="p-1.5 rounded-lg hover:bg-rose-50 text-rose-500 hover:text-rose-700 transition-colors cursor-pointer" title="Delete Category">
@@ -102,7 +102,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="5" class="py-8 text-center text-slate-400 font-medium">No expense categories registered.</td>
+                                <td colspan="5" class="py-8 text-center text-slate-500 font-medium">No expense categories registered yet. Click Add Category above to classify expenditures.</td>
                             </tr>
                         @endforelse
                     </tbody>
@@ -162,7 +162,7 @@
                                                 title="Edit Category">
                                             <x-icon name="edit" class="w-4 h-4" />
                                         </button>
-                                        <form method="POST" action="{{ route('admin.finance.categories.destroy', $cat) }}" onsubmit="return confirm('Are you sure you want to delete category \'{{ $cat->name }}\'?');" class="inline">
+                                        <form method="POST" action="{{ route('admin.finance.categories.destroy', $cat) }}" onsubmit="return confirm('Delete income category \'{{ addslashes($cat->name) }}\'? Existing income transactions will be kept but unlinked.');" class="inline">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="p-1.5 rounded-lg hover:bg-rose-50 text-rose-500 hover:text-rose-700 transition-colors cursor-pointer" title="Delete Category">
@@ -174,7 +174,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="5" class="py-8 text-center text-slate-400 font-medium">No income categories registered.</td>
+                                <td colspan="5" class="py-8 text-center text-slate-500 font-medium">No income categories registered yet. Click Add Category above to classify revenues.</td>
                             </tr>
                         @endforelse
                     </tbody>

@@ -270,6 +270,24 @@ class Attendance extends Model
         return $this->shift?->type === 'day';
     }
 
+    /**
+     * Determine if the Day shift attendance icon should display in its active yellow state.
+     * The Day icon remains in its neutral/inactive color until the employee
+     * successfully records BOTH a valid Punch In and Punch Out for this attendance entry.
+     */
+    public function getIsDayActiveAttribute(): bool
+    {
+        return (bool) ($this->is_day_shift && ! empty($this->check_in) && ! empty($this->check_out));
+    }
+
+    /**
+     * Alias for is_day_active.
+     */
+    public function getIsDayIconActiveAttribute(): bool
+    {
+        return $this->is_day_active;
+    }
+
     public function getIsNightShiftAttribute(): bool
     {
         return (bool) (($this->attributes['is_night_shift'] ?? false) || ($this->attributes['worked_night_shift'] ?? false));

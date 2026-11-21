@@ -72,7 +72,7 @@
                             </td>
                             <td class="py-3 px-4 text-slate-500">{{ $tx->creator?->name ?? 'Super Admin' }}</td>
                             <td class="py-3 px-4 text-center">
-                                <form method="POST" action="{{ route('admin.finance.income.destroy', $tx) }}" onsubmit="return confirm('Delete this income record?');">
+                                <form method="POST" action="{{ route('admin.finance.income.destroy', $tx) }}" onsubmit="return confirm('Delete income record for &quot;{{ addslashes($tx->category->name) }}&quot; (LKR {{ number_format((float) $tx->amount, 2) }})? This will update monthly revenue totals.');">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="p-1 rounded hover:bg-red-50 text-red-500 hover:text-red-700 cursor-pointer" title="Delete">
@@ -83,7 +83,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="py-6 text-center text-slate-400 font-medium">No income records found for this period.</td>
+                            <td colspan="7" class="py-6 text-center text-slate-500 font-medium">No income records found yet. Click Record Income above to log customer payments and receipts.</td>
                         </tr>
                     @endforelse
                 </tbody>

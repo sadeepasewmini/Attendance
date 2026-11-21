@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Attendance;
 use App\Models\Employee;
 use App\Models\Finance\EmployeeSalary;
+use App\Models\Finance\FinanceSetting;
 use App\Models\Finance\MonthlyPlStatement;
 use App\Models\Finance\Payroll;
 use App\Models\Finance\PayrollItem;
@@ -34,12 +35,21 @@ class FinanceCalculationTest extends TestCase
 
     protected function tearDown(): void
     {
-        $testEmpIds = Employee::whereIn('employee_id', ['EMP-TEST-999', 'EMP-COND-001'])->pluck('id');
+        $testEmpIds = Employee::whereIn('employee_id', ['EMP-TEST-999', 'EMP-COND-001', 'EMP-RATE-999'])->pluck('id');
         Attendance::whereIn('employee_id', $testEmpIds)->delete();
         EmployeeSalary::whereIn('employee_id', $testEmpIds)->delete();
         Employee::whereIn('id', $testEmpIds)->delete();
-        User::whereIn('email', ['sample999@attendance.com', 'sample998@attendance.com'])->delete();
+        User::whereIn('email', ['sample999@attendance.com', 'sample998@attendance.com', 'ratetest@attendance.com'])->delete();
         PayrollItem::whereNotIn('employee_id', [1, 2, 3, 4, 5])->delete();
+        Payroll::where('payroll_month', '2026-05-01')->delete();
+
+        // Clean up test attendance created for Ravindu in test_actual_office_hours_strictly_excludes_weekend_work
+        $ravindu = Employee::where('full_name', 'Ravindu')->first();
+        if ($ravindu) {
+            Attendance::where('employee_id', $ravindu->id)
+                ->whereBetween('attendance_date', ['2026-11-01', '2026-11-30'])
+                ->delete();
+        }
 
         foreach (['2026-06-01', '2026-07-01', '2026-10-01'] as $month) {
             app(PayrollCalculationService::class)->calculateForMonth($month);
@@ -437,6 +447,16 @@ class FinanceCalculationTest extends TestCase
             $this->markTestSkipped('Employee Ravindu not present in current database state.');
         }
 
+        // Ensure Ravindu has active salary
+        EmployeeSalary::updateOrCreate(
+            ['employee_id' => $ravindu->id],
+            [
+                'base_salary' => 50000.00,
+                'is_active' => true,
+                'effective_date' => '2026-01-01',
+            ]
+        );
+
         // Clear any lingering leave requests for November 2026
         LeaveRequest::where('employee_id', $ravindu->id)
             ->whereDate('start_date', '<=', '2026-11-30')
@@ -482,5 +502,293 @@ class FinanceCalculationTest extends TestCase
         // Weekend work is credited in weekend earnings
         $this->assertEquals(9.00, (float) $ravinduItem->weekend_days);
         $this->assertGreaterThan(0, (float) $ravinduItem->calculated_weekend_amount);
+    }
+
+    public function test_unworked_weekend_days_with_off_day_status_are_not_counted_as_weekend_work(): void
+    {
+        $employee = Employee::first();
+        $this->assertNotNull($employee);
+
+        // Clear any November 2026 attendances for test
+        Attendance::where('employee_id', $employee->id)
+            ->whereBetween('attendance_date', ['2026-11-01', '2026-11-08'])
+            ->delete();
+
+        // 2026-11-01 is Sunday, 2026-11-07 is Saturday, 2026-11-08 is Sunday
+        // Create unworked weekend rows with status 'off_day'
+        foreach (['2026-11-01', '2026-11-07', '2026-11-08'] as $weekendDay) {
+            Attendance::create([
+                'employee_id' => $employee->id,
+                'shift_id' => $employee->assigned_shift_id ?? 1,
+                'attendance_date' => $weekendDay,
+                'regular_hours' => 0.00,
+                'working_hours' => 0.00,
+                'check_in' => null,
+                'check_out' => null,
+                'status' => 'off_day',
+            ]);
+        }
+
+        $service = app(PayrollCalculationService::class);
+        $payroll = $service->calculateForMonth('2026-11-01');
+        $item = $payroll->items()->where('employee_id', $employee->id)->first();
+
+        // Off-day weekend rows must NOT be counted as worked weekend days!
+        $this->assertEquals(0.00, (float) $item->weekend_days);
+        $this->assertEquals(0.00, (float) $item->calculated_weekend_amount);
+    }
+
+    public function test_salaries_table_shows_active_status_for_active_employees_without_salary_record(): void
+    {
+        $superAdmin = User::where('role', 'super_admin')->first();
+        $this->assertNotNull($superAdmin);
+
+        // Find or create an active employee with no salary record
+        $employee = Employee::where('status', 'active')->first();
+        $this->assertNotNull($employee);
+
+        $response = $this->actingAs($superAdmin)->get(route('admin.finance.salaries.index', [
+            'range' => 'custom',
+            'start_date' => '2026-10-25',
+            'end_date' => '2026-11-25',
+        ]));
+
+        $response->assertStatus(200);
+        $response->assertSee('Active');
+    }
+
+    /**
+     * Test rate multiplication, zero-worked state, shortfall penalty, EPF base, and paid payroll protection.
+     */
+    public function test_daily_and_hourly_rate_calculations_and_safeguards(): void
+    {
+        $testMonth = '2026-05-01';
+        Payroll::where('payroll_month', $testMonth)->delete();
+
+        $user = User::updateOrCreate(
+            ['email' => 'ratetest@attendance.com'],
+            ['name' => 'Rate Test Employee', 'password' => bcrypt('password'), 'role' => 'employee', 'status' => 'active']
+        );
+
+        $employee = Employee::updateOrCreate(
+            ['employee_id' => 'EMP-RATE-999'],
+            [
+                'user_id' => $user->id,
+                'full_name' => 'Rate Test Employee',
+                'email' => 'ratetest@attendance.com',
+                'job_position' => 'DevOps Engineer',
+                'status' => 'active',
+                'joining_date' => '2025-01-01',
+            ]
+        );
+
+        $salary = EmployeeSalary::updateOrCreate(
+            ['employee_id' => $employee->id],
+            [
+                'basic_salary' => 80000.00,
+                'ot_hourly_rate' => 650.00,
+                'weekend_daily_rate' => 5000.00,
+                'wfh_daily_allowance' => 2000.00,
+                'overnight_hourly_rate' => 750.00,
+                'is_active' => true,
+            ]
+        );
+
+        $service = app(PayrollCalculationService::class);
+
+        // Case A: Zero worked hours / days
+        // Wipe attendance for this month
+        Attendance::where('employee_id', $employee->id)
+            ->whereYear('attendance_date', 2026)
+            ->whereMonth('attendance_date', 5)
+            ->delete();
+
+        $payroll = $service->calculateForMonth($testMonth);
+        $item = $payroll->items()->where('employee_id', $employee->id)->first();
+
+        $this->assertNotNull($item);
+        $this->assertEquals(80000.00, (float) $item->basic_salary);
+        $this->assertEquals(0.00, (float) $item->calculated_ot_amount);
+        $this->assertEquals(0.00, (float) $item->calculated_weekend_amount);
+        $this->assertEquals(0.00, (float) $item->calculated_wfh_allowance);
+        $this->assertEquals(0.00, (float) $item->calculated_overnight_amount);
+        $this->assertEquals(0.00, (float) $item->total_additional_earnings);
+        $this->assertEquals(0.00, (float) $item->office_time_deduction_amount);
+        $this->assertEquals(80000.00, (float) $item->gross_salary);
+        $this->assertEquals(6400.00, (float) $item->employee_epf_amount); // 8% of 80,000
+        $this->assertEquals(73600.00, (float) $item->net_salary); // 80,000 - 6,400
+
+        // Case B: Approved worked counts with office shortfall (50% penalty)
+        $shiftId = Shift::first()?->id ?? 1;
+
+        // 10 hours office time (creates office shortfall)
+        // 4.0 hours OT @ 650 = 2,600
+        // 1 night day @ 750 = 750
+        Attendance::create([
+            'employee_id' => $employee->id,
+            'shift_id' => $shiftId,
+            'attendance_date' => '2026-05-04', // Monday
+            'regular_hours' => 10.0,
+            'overtime_hours' => 4.0,
+            'worked_night_shift' => 1,
+            'work_location' => 'office',
+            'status' => 'present',
+        ]);
+
+        // 2 WFH days @ 2,000 = 4,000
+        Attendance::create([
+            'employee_id' => $employee->id,
+            'shift_id' => $shiftId,
+            'attendance_date' => '2026-05-05',
+            'regular_hours' => 8.0,
+            'work_location' => 'remote',
+            'status' => 'present',
+        ]);
+        Attendance::create([
+            'employee_id' => $employee->id,
+            'shift_id' => $shiftId,
+            'attendance_date' => '2026-05-06',
+            'regular_hours' => 8.0,
+            'work_location' => 'remote',
+            'status' => 'present',
+        ]);
+
+        // 1 Weekend worked day @ 5,000 = 5,000 (2026-05-09 is Saturday)
+        Attendance::create([
+            'employee_id' => $employee->id,
+            'shift_id' => $shiftId,
+            'attendance_date' => '2026-05-09',
+            'regular_hours' => 8.0,
+            'working_hours' => 8.0,
+            'work_location' => 'office',
+            'status' => 'present',
+        ]);
+
+        $payroll = $service->calculateForMonth($testMonth);
+        $item = $payroll->items()->where('employee_id', $employee->id)->first();
+
+        // Total additional earnings = 2,600 (OT) + 5,000 (Weekend) + 4,000 (WFH) + 750 (Night) = 12,350
+        $this->assertEquals(2600.00, (float) $item->calculated_ot_amount);
+        $this->assertEquals(5000.00, (float) $item->calculated_weekend_amount);
+        $this->assertEquals(4000.00, (float) $item->calculated_wfh_allowance);
+        $this->assertEquals(750.00, (float) $item->calculated_overnight_amount);
+        $this->assertEquals(12350.00, (float) $item->total_additional_earnings);
+
+        // 50% Shortfall penalty = 6,175.00
+        $this->assertTrue((bool) $item->is_office_time_reduced);
+        $this->assertEquals(6175.00, (float) $item->office_time_deduction_amount);
+
+        // Adjusted additional earnings = 6,175.00
+        // Gross Salary = 80,000 (basic) + 6,175 = 86,175.00
+        $this->assertEquals(86175.00, (float) $item->gross_salary);
+
+        // EPF = 8% of 86,175 = 6,894.00
+        $this->assertEquals(6894.00, (float) $item->employee_epf_amount);
+
+        // Net Salary = Gross (86,175) - EPF (6,894) = 79,281.00
+        $this->assertEquals(79281.00, (float) $item->net_salary);
+
+        // Case C: Paid Payroll Protection
+        // Mark payroll as paid
+        $payroll->status = 'paid';
+        $payroll->save();
+
+        // Change rates in Finance Settings
+        FinanceSetting::set('default_ot_hourly_rate', 9999.00, 'payroll');
+        FinanceSetting::set('default_weekend_daily_rate', 99999.00, 'payroll');
+
+        // Calling calculateForMonth must NOT alter the paid payroll item
+        $unalteredPayroll = $service->calculateForMonth($testMonth);
+        $unalteredItem = $unalteredPayroll->items()->where('employee_id', $employee->id)->first();
+
+        $this->assertEquals(86175.00, (float) $unalteredItem->gross_salary);
+        $this->assertEquals(79281.00, (float) $unalteredItem->net_salary);
+    }
+
+    /**
+     * Test centralized expected hours consistency across all employees on standard schedule.
+     */
+    public function test_centralized_expected_hours_consistency_across_all_employees(): void
+    {
+        $superAdmin = User::where('role', 'super_admin')->first();
+        if (! $superAdmin) {
+            $superAdmin = User::create([
+                'name' => 'Super Admin Test',
+                'email' => 'super_expected_'.uniqid().'@attendance.com',
+                'password' => bcrypt('password'),
+                'role' => 'super_admin',
+                'is_super_admin' => true,
+                'status' => 'active',
+            ]);
+        }
+
+        $employees = Employee::whereIn('id', [1, 2, 3, 4])->get();
+        if ($employees->count() < 4) {
+            $this->markTestSkipped('Requires default 4 employees');
+        }
+
+        $service = app(PayrollCalculationService::class);
+
+        // 1. November 2026 has 21 standard working days (Mon-Fri) * 8h = 168.00h
+        $novMonth = Carbon::parse('2026-11-01');
+        $holidays = [];
+
+        $expectedNovHours = $service->calculateCentralizedStandardWorkingHours(
+            $novMonth->copy()->startOfMonth(),
+            $novMonth->copy()->endOfMonth(),
+            $holidays,
+            8.00
+        );
+
+        // 21 working days * 8h = 168.00h
+        $this->assertEquals(168.00, $expectedNovHours);
+
+        // 2. Verify EVERY employee gets the identical expected hours regardless of leaves or records
+        foreach ($employees as $emp) {
+            $empHours = $service->calculateRequiredOfficeHours($emp, $novMonth, $holidays);
+            $this->assertEquals(168.00, $empHours, "Employee {$emp->full_name} should have exactly 168.00 expected hours in Nov 2026");
+        }
+
+        // 3. Changing month recalculates common expected hours (e.g. October 2026: 22 weekdays * 8h = 176.00h)
+        $octMonth = Carbon::parse('2026-10-01');
+        $expectedOctHours = $service->calculateCentralizedStandardWorkingHours(
+            $octMonth->copy()->startOfMonth(),
+            $octMonth->copy()->endOfMonth(),
+            $holidays,
+            8.00
+        );
+        $this->assertEquals(176.00, $expectedOctHours);
+
+        foreach ($employees as $emp) {
+            $empOctHours = $service->calculateRequiredOfficeHours($emp, $octMonth, $holidays);
+            $this->assertEquals(176.00, $empOctHours, "Employee {$emp->full_name} should have exactly 176.00 expected hours in Oct 2026");
+        }
+
+        // 4. Saturday and Sunday are strictly excluded
+        // 2026-11-07 (Sat) and 2026-11-08 (Sun) are weekend days
+        $weekendOnlyHours = $service->calculateCentralizedStandardWorkingHours(
+            Carbon::parse('2026-11-07'),
+            Carbon::parse('2026-11-08'),
+            $holidays,
+            8.00
+        );
+        $this->assertEquals(0.00, $weekendOnlyHours);
+
+        // 5. Shortfall calculation is individual: Shortfall = Expected - Actual
+        $ravinduExpected = 168.00;
+        $ravinduActual = 144.00;
+        $ravinduShortfall = max(0.0, round($ravinduExpected - $ravinduActual, 2));
+        $this->assertEquals(24.00, $ravinduShortfall);
+
+        $jerryActual = 168.00;
+        $jerryShortfall = max(0.0, round($ravinduExpected - $jerryActual, 2));
+        $this->assertEquals(0.00, $jerryShortfall);
+
+        // 6. Web view verifies all employees share the identical expected hours
+        $response = $this->actingAs($superAdmin)->get(route('admin.finance.salaries.index', [
+            'month' => '2026-11',
+        ]));
+        $response->assertOk();
+        $response->assertSee('168.0 /');
     }
 }

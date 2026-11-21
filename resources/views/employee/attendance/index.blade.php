@@ -47,89 +47,97 @@
     </x-page-banner>
 
     <!-- Stats Summary (Responsive 2 cols on mobile, 4 on desktop) -->
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3.5 md:gap-4 w-full max-w-full">
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 w-full max-w-full">
         <!-- 1. Present -->
-        <div class="bg-white p-3.5 sm:p-4 md:p-5 rounded-2xl sm:rounded-3xl border-2 border-emerald-300 shadow-sm flex flex-col justify-between hover:border-emerald-500 hover:shadow-md transition-all min-w-0">
-            <div class="flex items-center justify-between text-emerald-600 gap-1 min-w-0">
-                <span class="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-emerald-800 truncate">Days Present</span>
-                <span class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center text-xs font-bold shrink-0">🟢</span>
+        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-[#EADFD8] shadow-xs flex flex-col justify-between hover:shadow-md transition-shadow min-w-0">
+            <div class="flex items-center justify-between text-[#14683A] gap-1 min-w-0">
+                <span class="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-[#55626B] truncate">Days Present</span>
+                <span class="w-7 h-7 rounded-xl bg-[#DDF3E6] text-[#14683A] border border-[#C3EAD2] flex items-center justify-center text-xs font-bold shrink-0">
+                    <x-icon name="check" class="w-4 h-4" />
+                </span>
             </div>
-            <div class="mt-2 sm:mt-3 min-w-0">
-                <p class="text-xl sm:text-2xl lg:text-3xl font-black font-mono text-emerald-700 tabular-nums truncate">{{ $stats['present'] }}</p>
-                <span class="block text-[10px] sm:text-[11px] text-emerald-600/90 font-bold mt-0.5 truncate">On-Time &bull; Present</span>
+            <div class="mt-2.5 sm:mt-3 min-w-0">
+                <p class="text-xl sm:text-2xl lg:text-3xl font-black font-mono text-[#1F2A33] tabular-nums truncate">{{ $stats['present'] }}</p>
+                <span class="block text-[10px] sm:text-[11px] text-[#14683A] font-bold mt-0.5 truncate">On-Time &bull; Present</span>
             </div>
         </div>
 
         <!-- 2. Late -->
-        <div class="bg-white p-3.5 sm:p-4 md:p-5 rounded-2xl sm:rounded-3xl border-2 border-amber-300 shadow-sm flex flex-col justify-between hover:border-amber-500 hover:shadow-md transition-all min-w-0">
-            <div class="flex items-center justify-between text-amber-600 gap-1 min-w-0">
-                <span class="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-amber-800 truncate">Days Late</span>
-                <span class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center text-xs font-bold shrink-0">🟠</span>
+        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-[#EADFD8] shadow-xs flex flex-col justify-between hover:shadow-md transition-shadow min-w-0">
+            <div class="flex items-center justify-between text-[#7A4A00] gap-1 min-w-0">
+                <span class="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-[#55626B] truncate">Days Late</span>
+                <span class="w-7 h-7 rounded-xl bg-[#FFF0D1] text-[#7A4A00] border border-[#FFE0A3] flex items-center justify-center text-xs font-bold shrink-0">
+                    <x-icon name="clock" class="w-4 h-4" />
+                </span>
             </div>
-            <div class="mt-2 sm:mt-3 min-w-0">
-                <p class="text-xl sm:text-2xl lg:text-3xl font-black font-mono text-amber-700 tabular-nums truncate">{{ $stats['late'] }}</p>
-                <span class="block text-[10px] sm:text-[11px] text-amber-600/90 font-bold mt-0.5 truncate">Past Grace Period</span>
+            <div class="mt-2.5 sm:mt-3 min-w-0">
+                <p class="text-xl sm:text-2xl lg:text-3xl font-black font-mono text-[#7A4A00] tabular-nums truncate">{{ $stats['late'] }}</p>
+                <span class="block text-[10px] sm:text-[11px] text-[#7A4A00] font-bold mt-0.5 truncate">Past Grace Period</span>
             </div>
         </div>
 
         <!-- 3. Absences -->
-        <div class="bg-white p-3.5 sm:p-4 md:p-5 rounded-2xl sm:rounded-3xl border-2 border-rose-300 shadow-sm flex flex-col justify-between hover:border-rose-500 hover:shadow-md transition-all min-w-0">
-            <div class="flex items-center justify-between text-rose-600 gap-1 min-w-0">
-                <span class="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-rose-800 truncate">Absences</span>
-                <span class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-rose-50 text-rose-700 flex items-center justify-center text-xs font-bold shrink-0">🔴</span>
+        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-[#EADFD8] shadow-xs flex flex-col justify-between hover:shadow-md transition-shadow min-w-0">
+            <div class="flex items-center justify-between text-[#9F1619] gap-1 min-w-0">
+                <span class="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-[#55626B] truncate">Absences</span>
+                <span class="w-7 h-7 rounded-xl bg-[#FDE3E3] text-[#9F1619] border border-[#FAC7C7] flex items-center justify-center text-xs font-bold shrink-0">
+                    <x-icon name="x" class="w-4 h-4" />
+                </span>
             </div>
-            <div class="mt-2 sm:mt-3 min-w-0">
-                <p class="text-xl sm:text-2xl lg:text-3xl font-black font-mono text-rose-700 tabular-nums truncate">{{ $stats['absent'] }}</p>
-                <span class="block text-[10px] sm:text-[11px] text-rose-600/90 font-bold mt-0.5 truncate">Missed Shifts</span>
+            <div class="mt-2.5 sm:mt-3 min-w-0">
+                <p class="text-xl sm:text-2xl lg:text-3xl font-black font-mono text-[#9F1619] tabular-nums truncate">{{ $stats['absent'] }}</p>
+                <span class="block text-[10px] sm:text-[11px] text-[#9F1619] font-bold mt-0.5 truncate">Missed Shifts</span>
             </div>
         </div>
 
         <!-- 4. Total Hours -->
-        <div class="bg-white p-3.5 sm:p-4 md:p-5 rounded-2xl sm:rounded-3xl border-2 border-slate-300 shadow-sm flex flex-col justify-between hover:border-slate-500 hover:shadow-md transition-all min-w-0">
-            <div class="flex items-center justify-between text-slate-700 gap-1 min-w-0">
-                <span class="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-slate-800 truncate">Work Hours</span>
-                <span class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center text-xs font-bold shrink-0">⏱️</span>
+        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-[#EADFD8] shadow-xs flex flex-col justify-between hover:shadow-md transition-shadow min-w-0">
+            <div class="flex items-center justify-between text-[#1F2A33] gap-1 min-w-0">
+                <span class="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-[#55626B] truncate">Work Hours</span>
+                <span class="w-7 h-7 rounded-xl bg-[#FBF8F5] text-[#1F2A33] border border-[#EADFD8] flex items-center justify-center text-xs font-bold shrink-0">
+                    <x-icon name="timer" class="w-4 h-4" />
+                </span>
             </div>
-            <div class="mt-2 sm:mt-3 min-w-0">
-                <p class="text-xl sm:text-2xl lg:text-3xl font-black font-mono text-slate-900 tabular-nums truncate">{{ number_format($stats['total_hours'], 1) }}h</p>
-                <span class="block text-[10px] sm:text-[11px] text-slate-500 font-semibold mt-0.5 truncate">Cumulative Logged</span>
+            <div class="mt-2.5 sm:mt-3 min-w-0">
+                <p class="text-xl sm:text-2xl lg:text-3xl font-black font-mono text-[#1F2A33] tabular-nums truncate">{{ number_format($stats['total_hours'], 1) }}h</p>
+                <span class="block text-[10px] sm:text-[11px] text-[#55626B] font-semibold mt-0.5 truncate">Cumulative Logged</span>
             </div>
         </div>
     </div>
 
     <!-- Responsive Filter Bar (Month, Status, Search, and Action Buttons) -->
-    <div class="bg-white p-3.5 sm:p-5 rounded-2xl sm:rounded-3xl border border-slate-200/90 shadow-sm w-full max-w-full min-w-0">
+    <div class="bg-white p-4 sm:p-5 rounded-2xl border border-[#EADFD8] shadow-xs w-full max-w-full min-w-0">
         <form action="{{ route('employee.attendance.index') }}" method="GET" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             <!-- Filter by Month -->
             <div>
-                <label class="block text-[10px] sm:text-[11px] font-black uppercase tracking-wider text-slate-500 mb-1.5">
+                <label class="block text-[10px] sm:text-[11px] font-black uppercase tracking-wider text-[#55626B] mb-1.5">
                     Filter by Month
                 </label>
                 <input type="month" 
                        name="month" 
                        value="{{ request('month') }}" 
-                       class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono text-slate-800 focus:bg-white focus:border-[#E4262A] focus:ring-2 focus:ring-[#E4262A]/20 transition-all min-h-[42px]">
+                       class="w-full px-3 py-2 bg-[#FBF8F5] border border-[#EADFD8] rounded-xl text-xs font-mono text-[#1F2A33] focus:bg-white focus:border-[#C71D21] focus:ring-2 focus:ring-[#C71D21]/20 transition-all min-h-[42px]">
             </div>
 
             <!-- Status Dropdown -->
             <div>
-                <label class="block text-[10px] sm:text-[11px] font-black uppercase tracking-wider text-slate-500 mb-1.5">
+                <label class="block text-[10px] sm:text-[11px] font-black uppercase tracking-wider text-[#55626B] mb-1.5">
                     Attendance Status
                 </label>
-                <select name="status" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:bg-white focus:border-[#E4262A] focus:ring-2 focus:ring-[#E4262A]/20 transition-all min-h-[42px] cursor-pointer">
+                <select name="status" class="w-full px-3 py-2 bg-[#FBF8F5] border border-[#EADFD8] rounded-xl text-xs font-semibold text-[#1F2A33] focus:bg-white focus:border-[#C71D21] focus:ring-2 focus:ring-[#C71D21]/20 transition-all min-h-[42px] cursor-pointer">
                     <option value="">All Statuses</option>
-                    <option value="present" {{ request('status') === 'present' ? 'selected' : '' }}>🟢 Present</option>
-                    <option value="late" {{ request('status') === 'late' ? 'selected' : '' }}>🟠 Late Arrival</option>
-                    <option value="absent" {{ request('status') === 'absent' ? 'selected' : '' }}>🔴 Absent</option>
-                    <option value="half_day" {{ request('status') === 'half_day' ? 'selected' : '' }}>🟡 Half Day</option>
-                    <option value="leave" {{ request('status') === 'leave' ? 'selected' : '' }}>🔵 Approved Leave</option>
-                    <option value="off_day" {{ request('status') === 'off_day' ? 'selected' : '' }}>⚪ Weekend Off</option>
+                    <option value="present" {{ request('status') === 'present' ? 'selected' : '' }}>Present</option>
+                    <option value="late" {{ request('status') === 'late' ? 'selected' : '' }}>Late Arrival</option>
+                    <option value="absent" {{ request('status') === 'absent' ? 'selected' : '' }}>Absent</option>
+                    <option value="half_day" {{ request('status') === 'half_day' ? 'selected' : '' }}>Half Day</option>
+                    <option value="leave" {{ request('status') === 'leave' ? 'selected' : '' }}>Approved Leave</option>
+                    <option value="off_day" {{ request('status') === 'off_day' ? 'selected' : '' }}>Weekend Off</option>
                 </select>
             </div>
 
             <!-- Search Field -->
             <div>
-                <label class="block text-[10px] sm:text-[11px] font-black uppercase tracking-wider text-slate-500 mb-1.5">
+                <label class="block text-[10px] sm:text-[11px] font-black uppercase tracking-wider text-[#55626B] mb-1.5">
                     Search Keyword
                 </label>
                 <div class="relative">
@@ -137,8 +145,8 @@
                            name="search" 
                            value="{{ request('search') }}" 
                            placeholder="Search shift or late reason..." 
-                           class="w-full pl-8 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-800 placeholder-slate-400 focus:bg-white focus:border-[#E4262A] focus:ring-2 focus:ring-[#E4262A]/20 transition-all min-h-[42px]">
-                    <div class="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">
+                           class="w-full pl-8 pr-3 py-2 bg-[#FBF8F5] border border-[#EADFD8] rounded-xl text-xs font-medium text-[#1F2A33] placeholder-[#55626B]/60 focus:bg-white focus:border-[#C71D21] focus:ring-2 focus:ring-[#C71D21]/20 transition-all min-h-[42px]">
+                    <div class="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#55626B] pointer-events-none">
                         <x-icon name="search" class="w-3.5 h-3.5" />
                     </div>
                 </div>
@@ -146,12 +154,12 @@
 
             <!-- Actions (Apply & Reset) -->
             <div class="flex items-end gap-2">
-                <button type="submit" class="flex-1 min-h-[42px] px-4 bg-[#E4262A] hover:bg-[#c71d21] text-white rounded-xl text-xs font-bold transition-all shadow-md shadow-red-500/20 flex items-center justify-center gap-1.5 cursor-pointer">
+                <button type="submit" class="flex-1 min-h-[42px] px-4 bg-[#E4262A] hover:bg-[#C71D21] text-white rounded-xl text-xs font-bold transition-all shadow-md shadow-red-950/20 flex items-center justify-center gap-1.5 cursor-pointer">
                     <x-icon name="filter" class="w-3.5 h-3.5 text-white" />
                     <span>Apply Filter</span>
                 </button>
                 @if(request()->hasAny(['month', 'status', 'search', 'date']))
-                    <a href="{{ route('employee.attendance.index') }}" class="min-h-[42px] px-3.5 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl text-xs font-semibold flex items-center justify-center transition-colors shrink-0">
+                    <a href="{{ route('employee.attendance.index') }}" class="min-h-[42px] px-3.5 bg-[#FBF8F5] hover:bg-slate-100 text-[#55626B] border border-[#EADFD8] rounded-xl text-xs font-semibold flex items-center justify-center transition-colors shrink-0">
                         Reset
                     </a>
                 @endif
@@ -160,7 +168,7 @@
     </div>
 
     <!-- Attendance Shift Ledger Container -->
-    <div class="bg-white rounded-2xl sm:rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden mb-6 sm:mb-8 w-full max-w-full min-w-0">
+    <div class="bg-white rounded-2xl border border-[#EADFD8] shadow-xs overflow-hidden mb-6 sm:mb-8 w-full max-w-full min-w-0">
         
         <!-- Header Bar & Mobile View Switcher -->
         <div class="p-3.5 sm:p-5 bg-gradient-to-r from-slate-50/90 via-white to-slate-50/90 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 min-w-0">
@@ -289,7 +297,7 @@
                                 <div class="w-full">
                                     <button type="button"
                                             @click="openLateModal({{ $att->id }}, '{{ $att->attendance_date->format('d/m/Y') }}', '{{ $att->formatted_check_in }}', {{ $att->late_minutes }}, '', '')"
-                                            class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-600 text-white shadow-sm transition-colors min-h-[38px] cursor-pointer">
+                                            class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-black bg-amber-400 hover:bg-amber-500 text-amber-950 shadow-sm transition-colors min-h-[38px] cursor-pointer">
                                         <span>✏️</span>
                                         <span>Enter Late Reason</span>
                                     </button>
@@ -391,7 +399,7 @@
                                                 @else
                                                     <button type="button"
                                                             @click="openLateModal({{ $att->id }}, '{{ $att->attendance_date->format('d/m/Y') }}', '{{ $att->formatted_check_in }}', {{ $att->late_minutes }}, '', '')"
-                                                            class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-bold bg-amber-500 hover:bg-amber-600 text-white shadow-2xs transition-colors min-h-[30px] cursor-pointer">
+                                                            class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-black bg-amber-400 hover:bg-amber-500 text-amber-950 shadow-2xs transition-colors min-h-[30px] cursor-pointer">
                                                         <span>✏️</span>
                                                         <span>Enter Reason</span>
                                                     </button>

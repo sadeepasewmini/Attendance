@@ -453,42 +453,47 @@
                 </div>
             </div>
 
-            <!-- Calendar Days Header -->
-            <div class="grid grid-cols-7 border-b border-slate-200 bg-slate-50 text-center text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-slate-500 py-2 sm:py-2.5">
-                <div>Mon</div>
-                <div>Tue</div>
-                <div>Wed</div>
-                <div>Thu</div>
-                <div>Fri</div>
-                <div class="text-red-500">Sat</div>
-                <div class="text-red-500">Sun</div>
-            </div>
-
-            <!-- Calendar Days Grid -->
-            <div class="grid grid-cols-7 auto-rows-fr divide-x divide-y divide-slate-100">
-                @foreach($calendarDays as $day)
-                    <div class="min-h-[75px] sm:min-h-[110px] p-1 sm:p-2 {{ $day['isCurrentMonth'] ? 'bg-white' : 'bg-slate-50/50 text-slate-400' }} {{ $day['isToday'] ? 'ring-2 ring-inset ring-[#E4262A]/40' : '' }} flex flex-col justify-between min-w-0">
-                        <div class="flex items-center justify-between mb-1">
-                            <span class="text-[11px] sm:text-xs font-mono font-bold {{ $day['isToday'] ? 'w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-[#E4262A] text-white flex items-center justify-center font-bold text-[10px] sm:text-xs' : '' }}">
-                                {{ $day['date']->format('j') }}
-                            </span>
-                            @if($day['tasks']->isNotEmpty())
-                                <span class="text-[9px] sm:text-[10px] font-mono font-bold text-slate-400">{{ $day['tasks']->count() }}</span>
-                            @endif
-                        </div>
-
-                        <!-- Tasks Badges on this day -->
-                        <div class="space-y-1 overflow-y-auto max-h-14 sm:max-h-20">
-                            @foreach($day['tasks'] as $task)
-                                <a href="{{ route('tasktracker.tasks.show', $task) }}" 
-                                   title="{{ $task->title }} ({{ $task->task_code }})"
-                                   class="block px-1 sm:px-1.5 py-0.5 rounded text-[9px] sm:text-[10px] font-medium truncate {{ $task->status === 'completed' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : ($task->isOverdue() ? 'bg-red-50 text-red-700 border border-red-200' : 'bg-slate-100 text-slate-800 border border-slate-200') }} hover:opacity-80 transition-opacity">
-                                    <span class="font-mono font-bold">{{ $task->task_code }}</span><span class="hidden sm:inline">: {{ $task->title }}</span>
-                                </a>
-                            @endforeach
-                        </div>
+            <!-- Calendar Scroll Container for Mobile -->
+            <div class="overflow-x-auto">
+                <div class="min-w-[620px] md:min-w-0">
+                    <!-- Calendar Days Header -->
+                    <div class="grid grid-cols-7 border-b border-slate-200 bg-slate-50 text-center text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-slate-500 py-2 sm:py-2.5">
+                        <div>Mon</div>
+                        <div>Tue</div>
+                        <div>Wed</div>
+                        <div>Thu</div>
+                        <div>Fri</div>
+                        <div class="text-red-500">Sat</div>
+                        <div class="text-red-500">Sun</div>
                     </div>
-                @endforeach
+
+                    <!-- Calendar Days Grid -->
+                    <div class="grid grid-cols-7 auto-rows-fr divide-x divide-y divide-slate-100">
+                        @foreach($calendarDays as $day)
+                            <div class="min-h-[75px] sm:min-h-[110px] p-1 sm:p-2 {{ $day['isCurrentMonth'] ? 'bg-white' : 'bg-slate-50/50 text-slate-400' }} {{ $day['isToday'] ? 'ring-2 ring-inset ring-[#E4262A]/40' : '' }} flex flex-col justify-between min-w-0">
+                                <div class="flex items-center justify-between mb-1">
+                                    <span class="text-[11px] sm:text-xs font-mono font-bold {{ $day['isToday'] ? 'w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-[#E4262A] text-white flex items-center justify-center font-bold text-[10px] sm:text-xs' : '' }}">
+                                        {{ $day['date']->format('j') }}
+                                    </span>
+                                    @if($day['tasks']->isNotEmpty())
+                                        <span class="text-[9px] sm:text-[10px] font-mono font-bold text-slate-400">{{ $day['tasks']->count() }}</span>
+                                    @endif
+                                </div>
+
+                                <!-- Tasks Badges on this day -->
+                                <div class="space-y-1 overflow-y-auto max-h-14 sm:max-h-20">
+                                    @foreach($day['tasks'] as $task)
+                                        <a href="{{ route('tasktracker.tasks.show', $task) }}" 
+                                           title="{{ $task->title }} ({{ $task->task_code }})"
+                                           class="block px-1 sm:px-1.5 py-0.5 rounded text-[9px] sm:text-[10px] font-medium truncate {{ $task->status === 'completed' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : ($task->isOverdue() ? 'bg-red-50 text-red-700 border border-red-200' : 'bg-slate-100 text-slate-800 border border-slate-200') }} hover:opacity-80 transition-opacity">
+                                            <span class="font-mono font-bold">{{ $task->task_code }}</span><span class="hidden sm:inline">: {{ $task->title }}</span>
+                                        </a>
+                                    @endforeach
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
             </div>
         </div>
 

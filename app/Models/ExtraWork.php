@@ -98,6 +98,11 @@ class ExtraWork extends Model
         return sprintf('%02dh %02dm', $hours, $minutes);
     }
 
+    public function getHoursWorkedAttribute(): float
+    {
+        return (float) ($this->attributes['duration_hours'] ?? 0);
+    }
+
     /**
      * @return array{label: string, icon: string, bg: string, text: string, border: string, class: string, text_color: string, bg_color: string}
      */

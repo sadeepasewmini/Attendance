@@ -17,7 +17,7 @@
                 </a>
 
                 @if($payroll->status === 'draft' || $payroll->status === 'under_review')
-                    <form method="POST" action="{{ route('admin.finance.payroll.approve', $payroll) }}" onsubmit="return confirm('Approve this payroll for disbursement?');">
+                    <form method="POST" action="{{ route('admin.finance.payroll.approve', $payroll) }}" onsubmit="return confirm('Approve payroll for {{ $payroll->payroll_month->format('F Y') }}? Net payable of LKR {{ number_format((float) $payroll->total_net_salary, 2) }} will be locked and finalized for disbursement.');">
                         @csrf
                         <button type="submit" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition-colors shadow-sm cursor-pointer">
                             <x-icon name="check-circle" class="w-3.5 h-3.5" />
@@ -58,7 +58,7 @@
                 <span>Recalculate All Items</span>
             </button>
         @else
-            <form method="POST" action="{{ route('admin.finance.payroll.generate') }}">
+            <form method="POST" action="{{ route('admin.finance.payroll.generate') }}" onsubmit="return confirm('Recalculate all items for this payroll? Attendance records and salary rates will be re-evaluated.');">
                 @csrf
                 <input type="hidden" name="payroll_month" value="{{ $payroll->payroll_month->format('Y-m') }}">
                 <button type="submit" class="text-xs font-bold text-[#E4262A] hover:underline cursor-pointer inline-flex items-center gap-1">

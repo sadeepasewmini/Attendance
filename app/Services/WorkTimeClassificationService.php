@@ -162,25 +162,34 @@ class WorkTimeClassificationService
             $nightWindowStart = $dateObj->copy()->setTime(19, 0, 0);
         }
 
-        // Period 1: Regular Office Window (9:00 AM -> 5:00 PM)
-        $regStart = $checkIn->greaterThan($regWindowStart) ? $checkIn : $regWindowStart;
-        $regEnd = $checkOut->lessThan($regWindowEnd) ? $checkOut : $regWindowEnd;
-        $regMins = ($checkOut->greaterThan($regWindowStart) && $regEnd->greaterThan($regStart))
-            ? $regStart->diffInMinutes($regEnd)
-            : 0;
-        $regularHours = round($regMins / 60, 2);
-
-        // Period 2: Office Overtime Window
-        // Overtime applies to all eligible office work performed after regular shift hours until checkout.
-        // If an employee checks in purely after the night window start (7:00 PM), it is treated as a Night Work call (Night Days only).
+        // Period 1 & 2: Regular Office Window & Office Overtime (Option B — 8-Hour Threshold Rule)
+        // Under Option B:
+        // - Overtime only begins after the employee completes 8 full working hours (to make up for late arrival).
+        // - Standard shift length is typically 8.00 hours (480 minutes).
+        // - Check-in before standard shift start (e.g. 9:00 AM) is counted from 9:00 AM.
+        // - If check-in is after the night window start (7:00 PM) for day shift, it is treated as a Night Work call (Night Days only).
         if (! $isNightShift && $checkIn->greaterThanOrEqualTo($nightWindowStart)) {
+            $regularHours = 0.00;
             $overtimeHours = 0.00;
         } else {
-            $otStart = $checkIn->greaterThan($otWindowStart) ? $checkIn : $otWindowStart;
-            $otEnd = $checkOut;
-            $otMins = ($checkOut->greaterThan($otWindowStart) && $otEnd->greaterThan($otStart))
-                ? $otStart->diffInMinutes($otEnd)
+            $effectiveStart = $checkIn->greaterThan($regWindowStart) ? $checkIn : $regWindowStart;
+            $standardShiftMinutes = ($regWindowEnd->greaterThan($regWindowStart))
+                ? $regWindowStart->diffInMinutes($regWindowEnd)
+                : 480;
+
+            $totalWorkedMinutes = ($checkOut->greaterThan($effectiveStart))
+                ? $effectiveStart->diffInMinutes($checkOut)
                 : 0;
+
+            if ($totalWorkedMinutes > $standardShiftMinutes) {
+                $regMins = $standardShiftMinutes;
+                $otMins = $totalWorkedMinutes - $standardShiftMinutes;
+            } else {
+                $regMins = $totalWorkedMinutes;
+                $otMins = 0;
+            }
+
+            $regularHours = round($regMins / 60, 2);
             $overtimeHours = round($otMins / 60, 2);
         }
 

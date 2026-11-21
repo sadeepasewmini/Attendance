@@ -13,16 +13,16 @@
         <x-slot:actions>
             <div class="flex flex-wrap items-center gap-2">
                 @if($statement->isLocked())
-                    <button @click="reopenModal = true" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-600 text-white transition-colors shadow-sm cursor-pointer">
+                    <button @click="reopenModal = true" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-black bg-amber-400 hover:bg-amber-300 text-[#1A1200] transition-colors shadow-sm cursor-pointer">
                         <x-icon name="lock" class="w-3.5 h-3.5" />
                         <span>Reopen Period</span>
                     </button>
                 @else
-                    <form method="POST" action="{{ route('admin.finance.pnl.lock', $statement) }}" onsubmit="return confirm('Are you sure you want to lock and finalize this P&L period? Editing will be disabled until reopened.');">
+                    <form method="POST" action="{{ route('admin.finance.pnl.lock', $statement) }}" onsubmit="return confirm('Lock P&L statement for {{ Carbon\Carbon::createFromDate($selectedYear, $selectedMonth, 1)->format('F Y') }}? Financial figures will be locked from further edits.');">
                         @csrf
                         <button type="submit" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-slate-900 hover:bg-slate-50 transition-colors shadow-sm cursor-pointer">
                             <x-icon name="lock" class="w-3.5 h-3.5 text-amber-600" />
-                            <span>Finalize & Lock Period</span>
+                            <span>Lock P&L period</span>
                         </button>
                     </form>
                 @endif
@@ -91,8 +91,13 @@
             </div>
 
             <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold {{ $statement->isLocked() ? 'bg-amber-50 text-amber-700 border border-amber-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200' }}">
-                <span class="w-1.5 h-1.5 rounded-full {{ $statement->isLocked() ? 'bg-amber-500' : 'bg-emerald-500 animate-pulse' }}"></span>
-                {{ $statement->isLocked() ? 'LOCKED' : 'OPEN (EDITABLE)' }}
+                @if($statement->isLocked())
+                    <x-icon name="lock" class="w-3.5 h-3.5 text-amber-600" />
+                    <span>Locked</span>
+                @else
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span>OPEN (EDITABLE)</span>
+                @endif
             </span>
         </div>
     </div>

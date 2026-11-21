@@ -187,29 +187,6 @@ class EmployeeSalaryController extends Controller
         $employees = $query->orderBy('employee_id')->paginate(15)->withQueryString();
         $employeeIds = $employees->pluck('id');
 
-        // Attendance aggregates for the selected date period
-        $liveAttendance = Attendance::whereBetween('attendance_date', [$startDateStr, $endDateStr])
-            ->whereIn('employee_id', $employeeIds)
-            ->groupBy('employee_id')
-            ->selectRaw("
-                employee_id,
-                SUM(overtime_hours) as ot_hours,
-                SUM(CASE WHEN (is_night_shift = 1 OR worked_night_shift = 1) THEN 1 ELSE 0 END) as night_days,
-                SUM(CASE WHEN work_location = 'remote' THEN 1 ELSE 0 END) as wfh_days,
-                SUM(CASE WHEN DAYOFWEEK(attendance_date) IN (1, 7) THEN 1 ELSE 0 END) as weekend_days
-            ")
-            ->get()
-            ->keyBy('employee_id');
-
-        // Approved extra work aggregates for the selected date period
-        $liveExtraWork = ExtraWork::whereBetween('work_date', [$startDateStr, $endDateStr])
-            ->whereIn('employee_id', $employeeIds)
-            ->where('status', 'approved')
-            ->groupBy('employee_id', 'work_type')
-            ->selectRaw('employee_id, work_type, COUNT(*) as days_count')
-            ->get()
-            ->groupBy('employee_id');
-
         $holidays = Holiday::whereBetween('date', [$startDateStr, $endDateStr])
             ->pluck('date')
             ->map(fn ($d) => Carbon::parse($d)->format('Y-m-d'))
@@ -235,7 +212,7 @@ class EmployeeSalaryController extends Controller
         $epfRate = (float) FinanceSetting::get('employee_epf_rate', 8.00);
 
         // Auto-recalculate payroll if any employee's salary profile, finance settings, or adjustments were updated
-        if ($isFullMonth && $payroll) {
+        if ($isFullMonth && $payroll && ! $payroll->isLocked() && ! in_array($payroll->status, ['approved', 'paid'], true)) {
             $latestSettingUpdate = FinanceSetting::max('updated_at');
             $settingChanged = $latestSettingUpdate && Carbon::parse($latestSettingUpdate)->greaterThan($payroll->updated_at);
             $latestAdjUpdate = SalaryAdjustment::whereDate('payroll_month', $startDate->copy()->startOfMonth()->toDateString())->max('updated_at');
@@ -250,6 +227,13 @@ class EmployeeSalaryController extends Controller
                         $needsSync = true;
                         break;
                     }
+                    if ($pi) {
+                        $expectedHours = $payrollCalcService->calculateRequiredOfficeHoursForRange($emp, $startDate, $endDate, $holidays);
+                        if (abs((float) $pi->required_office_hours - (float) $expectedHours) > 0.01) {
+                            $needsSync = true;
+                            break;
+                        }
+                    }
                 }
             }
             if ($needsSync) {
@@ -258,83 +242,25 @@ class EmployeeSalaryController extends Controller
             }
         }
 
-        $actualOfficeHoursQuery = Attendance::whereBetween('attendance_date', [$startDateStr, $endDateStr])
-            ->whereIn('employee_id', $employeeIds)
-            ->where(function ($q) {
-                $q->whereNull('work_location')->orWhere('work_location', '!=', 'remote');
-            });
+        $rates = compact(
+            'defaultOtRate',
+            'defaultWeekendRate',
+            'defaultWfhRate',
+            'defaultNightRate',
+            'penaltyPercent',
+            'epfRate'
+        );
 
-        if (DB::connection()->getDriverName() === 'sqlite') {
-            $actualOfficeHoursQuery->whereRaw("strftime('%w', attendance_date) NOT IN ('0', '6')");
-        } else {
-            $actualOfficeHoursQuery->whereNotIn(DB::raw('DAYOFWEEK(attendance_date)'), [1, 7]);
-        }
-
-        $actualOfficeHoursMap = $actualOfficeHoursQuery
-            ->groupBy('employee_id')
-            ->selectRaw('employee_id, SUM(regular_hours) as actual_office_hours')
-            ->pluck('actual_office_hours', 'employee_id');
-
-        $monthlyCounts = [];
-        foreach ($employees as $emp) {
-            $salary = $emp->salary;
-            $basic = (float) ($salary->basic_salary ?? 0);
-
-            if ($isFullMonth && $payrollItems->has($emp->id)) {
-                $pItem = $payrollItems->get($emp->id);
-                $monthlyCounts[$emp->id] = [
-                    'required_office_hours' => (float) $pItem->required_office_hours,
-                    'actual_office_hours' => (float) $pItem->actual_office_hours,
-                    'shortfall_hours' => (float) $pItem->shortfall_hours,
-                    'is_office_time_reduced' => (bool) $pItem->is_office_time_reduced,
-                    'ot_hours' => (float) $pItem->ot_hours,
-                    'weekend_days' => (float) $pItem->weekend_days,
-                    'wfh_days' => (float) $pItem->wfh_days,
-                    'night_days' => (float) $pItem->overnight_hours,
-                    'net_salary' => (float) $pItem->net_salary,
-                    'gross_salary' => (float) $pItem->gross_salary,
-                    'epf_amount' => (float) $pItem->employee_epf_amount,
-                ];
-            } else {
-                $reqHours = $payrollCalcService->calculateRequiredOfficeHoursForRange($emp, $startDate, $endDate, $holidays);
-                $actHours = (float) ($actualOfficeHoursMap->get($emp->id) ?? 0.0);
-                $shortfall = max(0.0, round($reqHours - $actHours, 2));
-
-                $att = $liveAttendance->get($emp->id);
-                $extra = $liveExtraWork->get($emp->id);
-                $extraWeekend = (int) ($extra?->firstWhere('work_type', 'weekend')?->days_count ?? 0);
-                $extraWfh = (int) ($extra?->firstWhere('work_type', 'remote')?->days_count ?? 0);
-
-                $otCount = (float) ($att->ot_hours ?? 0);
-                $weekendCount = (float) max((int) ($att->weekend_days ?? 0), $extraWeekend);
-                $wfhCount = (float) max((int) ($att->wfh_days ?? 0), $extraWfh);
-                $nightCount = (float) ($att->night_days ?? 0);
-
-                $calcOt = $otCount * (float) ($salary->ot_hourly_rate ?? $defaultOtRate);
-                $calcWeekend = $weekendCount * (float) ($salary->weekend_daily_rate ?? $defaultWeekendRate);
-                $calcWfh = $wfhCount * (float) ($salary->wfh_daily_allowance ?? $defaultWfhRate);
-                $calcNight = $nightCount * (float) ($salary->overnight_hourly_rate ?? $defaultNightRate);
-                $addEarnings = $calcOt + $calcWeekend + $calcWfh + $calcNight;
-                $officeDeduction = ($shortfall > 0.05) ? round($addEarnings * ($penaltyPercent / 100.0), 2) : 0.0;
-                $grossSalary = round($basic + ($addEarnings - $officeDeduction), 2);
-                $epfAmount = round($grossSalary * ($epfRate / 100.0), 2);
-                $finalTotalSalary = round($grossSalary - $epfAmount, 2);
-
-                $monthlyCounts[$emp->id] = [
-                    'required_office_hours' => (float) $reqHours,
-                    'actual_office_hours' => (float) $actHours,
-                    'shortfall_hours' => (float) $shortfall,
-                    'is_office_time_reduced' => $shortfall > 0.05,
-                    'ot_hours' => $otCount,
-                    'weekend_days' => $weekendCount,
-                    'wfh_days' => $wfhCount,
-                    'night_days' => $nightCount,
-                    'net_salary' => $finalTotalSalary,
-                    'gross_salary' => $grossSalary,
-                    'epf_amount' => $epfAmount,
-                ];
-            }
-        }
+        $monthlyCounts = $this->calculateEmployeePeriodMetrics(
+            $employees,
+            $startDate,
+            $endDate,
+            $holidays,
+            $isFullMonth,
+            $payrollItems,
+            $payrollCalcService,
+            $rates
+        );
 
         return view('admin.finance.salaries.index', compact(
             'employees',
@@ -403,27 +329,6 @@ class EmployeeSalaryController extends Controller
         $employees = $query->orderBy('employee_id')->get();
         $employeeIds = $employees->pluck('id');
 
-        $liveAttendance = Attendance::whereBetween('attendance_date', [$startDateStr, $endDateStr])
-            ->whereIn('employee_id', $employeeIds)
-            ->groupBy('employee_id')
-            ->selectRaw("
-                employee_id,
-                SUM(overtime_hours) as ot_hours,
-                SUM(CASE WHEN (is_night_shift = 1 OR worked_night_shift = 1) THEN 1 ELSE 0 END) as night_days,
-                SUM(CASE WHEN work_location = 'remote' THEN 1 ELSE 0 END) as wfh_days,
-                SUM(CASE WHEN DAYOFWEEK(attendance_date) IN (1, 7) THEN 1 ELSE 0 END) as weekend_days
-            ")
-            ->get()
-            ->keyBy('employee_id');
-
-        $liveExtraWork = ExtraWork::whereBetween('work_date', [$startDateStr, $endDateStr])
-            ->whereIn('employee_id', $employeeIds)
-            ->where('status', 'approved')
-            ->groupBy('employee_id', 'work_type')
-            ->selectRaw('employee_id, work_type, COUNT(*) as days_count')
-            ->get()
-            ->groupBy('employee_id');
-
         $holidays = Holiday::whereBetween('date', [$startDateStr, $endDateStr])
             ->pluck('date')
             ->map(fn ($d) => Carbon::parse($d)->format('Y-m-d'))
@@ -439,7 +344,7 @@ class EmployeeSalaryController extends Controller
         $epfRate = (float) FinanceSetting::get('employee_epf_rate', 8.00);
 
         // Auto-recalculate payroll if any employee's salary profile, finance settings, or adjustments were updated
-        if ($isFullMonth && $payroll) {
+        if ($isFullMonth && $payroll && ! $payroll->isLocked() && ! in_array($payroll->status, ['approved', 'paid'], true)) {
             $latestSettingUpdate = FinanceSetting::max('updated_at');
             $settingChanged = $latestSettingUpdate && Carbon::parse($latestSettingUpdate)->greaterThan($payroll->updated_at);
             $latestAdjUpdate = SalaryAdjustment::whereDate('payroll_month', $startDate->copy()->startOfMonth()->toDateString())->max('updated_at');
@@ -454,6 +359,13 @@ class EmployeeSalaryController extends Controller
                         $needsSync = true;
                         break;
                     }
+                    if ($pi) {
+                        $expectedHours = $payrollCalcService->calculateRequiredOfficeHoursForRange($emp, $startDate, $endDate, $holidays);
+                        if (abs((float) $pi->required_office_hours - (float) $expectedHours) > 0.01) {
+                            $needsSync = true;
+                            break;
+                        }
+                    }
                 }
             }
             if ($needsSync) {
@@ -462,22 +374,25 @@ class EmployeeSalaryController extends Controller
             }
         }
 
-        $actualOfficeHoursQuery = Attendance::whereBetween('attendance_date', [$startDateStr, $endDateStr])
-            ->whereIn('employee_id', $employeeIds)
-            ->where(function ($q) {
-                $q->whereNull('work_location')->orWhere('work_location', '!=', 'remote');
-            });
+        $rates = compact(
+            'defaultOtRate',
+            'defaultWeekendRate',
+            'defaultWfhRate',
+            'defaultNightRate',
+            'penaltyPercent',
+            'epfRate'
+        );
 
-        if (DB::connection()->getDriverName() === 'sqlite') {
-            $actualOfficeHoursQuery->whereRaw("strftime('%w', attendance_date) NOT IN ('0', '6')");
-        } else {
-            $actualOfficeHoursQuery->whereNotIn(DB::raw('DAYOFWEEK(attendance_date)'), [1, 7]);
-        }
-
-        $actualOfficeHoursMap = $actualOfficeHoursQuery
-            ->groupBy('employee_id')
-            ->selectRaw('employee_id, SUM(regular_hours) as actual_office_hours')
-            ->pluck('actual_office_hours', 'employee_id');
+        $monthlyCounts = $this->calculateEmployeePeriodMetrics(
+            $employees,
+            $startDate,
+            $endDate,
+            $holidays,
+            $isFullMonth,
+            $payrollItems,
+            $payrollCalcService,
+            $rates
+        );
 
         $filename = "employee-salaries-{$startDateStr}-to-{$endDateStr}.csv";
         $headers = [
@@ -515,51 +430,21 @@ class EmployeeSalaryController extends Controller
         foreach ($employees as $emp) {
             $salary = $emp->salary;
             $basic = (float) ($salary->basic_salary ?? 0);
-            $item = $payrollItems->get($emp->id);
+            $counts = $monthlyCounts[$emp->id] ?? [];
+            $reqHours = (float) ($counts['required_office_hours'] ?? 0.0);
+            $actHours = (float) ($counts['actual_office_hours'] ?? 0.0);
+            $shortfall = (float) ($counts['shortfall_hours'] ?? 0.0);
+            $otCount = (float) ($counts['ot_hours'] ?? 0.0);
+            $weekendCount = (float) ($counts['weekend_days'] ?? 0.0);
+            $wfhCount = (float) ($counts['wfh_days'] ?? 0.0);
+            $nightCount = (float) ($counts['night_days'] ?? 0.0);
+            $finalTotalSalary = (float) ($counts['net_salary'] ?? 0.0);
+            $grossSalary = (float) ($counts['gross_salary'] ?? 0.0);
+            $epfAmount = (float) ($counts['epf_amount'] ?? 0.0);
 
-            if ($isFullMonth && $payrollItems->has($emp->id)) {
-                $pItem = $payrollItems->get($emp->id);
-                $reqHours = (float) $pItem->required_office_hours;
-                $actHours = (float) $pItem->actual_office_hours;
-                $shortfall = (float) $pItem->shortfall_hours;
-                $otCount = (float) $pItem->ot_hours;
-                $weekendCount = (float) $pItem->weekend_days;
-                $wfhCount = (float) $pItem->wfh_days;
-                $nightCount = (float) $pItem->overnight_hours;
-            } else {
-                $reqHours = $payrollCalcService->calculateRequiredOfficeHoursForRange($emp, $startDate, $endDate, $holidays);
-                $actHours = (float) ($actualOfficeHoursMap->get($emp->id) ?? 0.0);
-                $shortfall = max(0.0, round($reqHours - $actHours, 2));
-
-                $att = $liveAttendance->get($emp->id);
-                $extra = $liveExtraWork->get($emp->id);
-                $extraWeekend = (int) ($extra?->firstWhere('work_type', 'weekend')?->days_count ?? 0);
-                $extraWfh = (int) ($extra?->firstWhere('work_type', 'remote')?->days_count ?? 0);
-
-                $otCount = (float) ($att->ot_hours ?? 0);
-                $weekendCount = (float) max((int) ($att->weekend_days ?? 0), $extraWeekend);
-                $wfhCount = (float) max((int) ($att->wfh_days ?? 0), $extraWfh);
-                $nightCount = (float) ($att->night_days ?? 0);
-            }
-
-            if ($isFullMonth && $payrollItems->has($emp->id)) {
-                $pItem = $payrollItems->get($emp->id);
-                $finalTotalSalary = (float) $pItem->net_salary;
-                $grossSalary = (float) $pItem->gross_salary;
-                $epfAmount = (float) $pItem->employee_epf_amount;
-                $basis = $pItem->payroll ? 'Payroll '.Carbon::parse($pItem->payroll->payroll_month)->format('M Y') : 'Payroll Item';
-            } else {
-                $calcOt = $otCount * (float) ($salary->ot_hourly_rate ?? $defaultOtRate);
-                $calcWeekend = $weekendCount * (float) ($salary->weekend_daily_rate ?? $defaultWeekendRate);
-                $calcWfh = $wfhCount * (float) ($salary->wfh_daily_allowance ?? $defaultWfhRate);
-                $calcNight = $nightCount * (float) ($salary->overnight_hourly_rate ?? $defaultNightRate);
-                $addEarnings = $calcOt + $calcWeekend + $calcWfh + $calcNight;
-                $officeDeduction = ($shortfall > 0.05) ? round($addEarnings * ($penaltyPercent / 100.0), 2) : 0.0;
-                $grossSalary = round($basic + ($addEarnings - $officeDeduction), 2);
-                $epfAmount = round($grossSalary * ($epfRate / 100.0), 2);
-                $finalTotalSalary = round($grossSalary - $epfAmount, 2);
-                $basis = $isFullMonth ? 'Estimated Month Net' : 'Estimated Period Net';
-            }
+            $pItem = ($isFullMonth && $payrollItems->has($emp->id)) ? $payrollItems->get($emp->id) : null;
+            $basis = $pItem?->payroll ? 'Payroll '.Carbon::parse($pItem->payroll->payroll_month)->format('M Y') : ($isFullMonth ? 'Estimated Month Net' : 'Estimated Period Net');
+            $isActive = ($emp->status === 'active') && ($salary ? (bool) $salary->is_active : true);
 
             fputcsv($handle, [
                 $emp->employee_id,
@@ -584,7 +469,7 @@ class EmployeeSalaryController extends Controller
                 $basis,
                 $salary->bank_name ?? '',
                 $salary->account_number ?? '',
-                ($salary && $salary->is_active) ? 'Active' : 'Inactive',
+                $isActive ? 'Active' : 'Inactive',
             ]);
         }
 
@@ -821,5 +706,167 @@ class EmployeeSalaryController extends Controller
         }
 
         return redirect()->back()->with('success', "Salary for {$employee->full_name} updated and recalculated successfully.");
+    }
+
+    /**
+     * Calculate period metrics for employees across any date range with deduplicated dates
+     * and strictly worked attendance records.
+     */
+    protected function calculateEmployeePeriodMetrics(
+        $employees,
+        Carbon $startDate,
+        Carbon $endDate,
+        array $holidays,
+        bool $isFullMonth,
+        $payrollItems,
+        PayrollCalculationService $payrollCalcService,
+        array $rates
+    ): array {
+        $startDateStr = $startDate->toDateString();
+        $endDateStr = $endDate->toDateString();
+        $employeeIds = $employees->pluck('id');
+
+        $attendancesByEmp = Attendance::whereBetween('attendance_date', [$startDateStr, $endDateStr])
+            ->whereIn('employee_id', $employeeIds)
+            ->get()
+            ->groupBy('employee_id');
+
+        $extraWorksByEmp = ExtraWork::whereBetween('work_date', [$startDateStr, $endDateStr])
+            ->whereIn('employee_id', $employeeIds)
+            ->where('status', 'approved')
+            ->get()
+            ->groupBy('employee_id');
+
+        $defaultOtRate = $rates['defaultOtRate'];
+        $defaultWeekendRate = $rates['defaultWeekendRate'];
+        $defaultWfhRate = $rates['defaultWfhRate'];
+        $defaultNightRate = $rates['defaultNightRate'];
+        $penaltyPercent = $rates['penaltyPercent'];
+        $epfRate = $rates['epfRate'];
+
+        $metrics = [];
+        foreach ($employees as $emp) {
+            $salary = $emp->salary;
+            $basic = (float) ($salary->basic_salary ?? 0);
+
+            if ($isFullMonth && $payrollItems->has($emp->id)) {
+                $pItem = $payrollItems->get($emp->id);
+                $metrics[$emp->id] = [
+                    'required_office_hours' => (float) $pItem->required_office_hours,
+                    'actual_office_hours' => (float) $pItem->actual_office_hours,
+                    'shortfall_hours' => (float) $pItem->shortfall_hours,
+                    'is_office_time_reduced' => (bool) $pItem->is_office_time_reduced,
+                    'ot_hours' => (float) $pItem->ot_hours,
+                    'weekend_days' => (float) $pItem->weekend_days,
+                    'wfh_days' => (float) $pItem->wfh_days,
+                    'night_days' => (float) $pItem->overnight_hours,
+                    'calc_ot_amount' => (float) $pItem->calculated_ot_amount,
+                    'calc_weekend_amount' => (float) $pItem->calculated_weekend_amount,
+                    'calc_wfh_amount' => (float) $pItem->calculated_wfh_allowance,
+                    'calc_night_amount' => (float) $pItem->calculated_overnight_amount,
+                    'total_additional_earnings' => (float) $pItem->total_additional_earnings,
+                    'office_deduction_amount' => (float) $pItem->office_time_deduction_amount,
+                    'net_salary' => (float) $pItem->net_salary,
+                    'gross_salary' => (float) $pItem->gross_salary,
+                    'epf_amount' => (float) $pItem->employee_epf_amount,
+                ];
+
+                continue;
+            }
+
+            $reqHours = $payrollCalcService->calculateRequiredOfficeHoursForRange($emp, $startDate, $endDate, $holidays);
+
+            $empAtts = $attendancesByEmp->get($emp->id, collect());
+            $empExtras = $extraWorksByEmp->get($emp->id, collect());
+
+            // 1. Actual Office Hours (Mon-Fri 9-5, non-remote regular hours)
+            $actHours = (float) $empAtts->filter(function ($a) {
+                $d = Carbon::parse($a->attendance_date);
+                if ($d->isWeekend()) {
+                    return false;
+                }
+
+                return ! in_array($a->work_location, ['remote', 'remote_work', 'wfh'], true);
+            })->sum('regular_hours');
+
+            $shortfall = max(0.0, round($reqHours - $actHours, 2));
+
+            // 2. OT Hours (attendance OT + approved overtime extra work without attendance)
+            $attOt = (float) $empAtts->sum('overtime_hours');
+            $extraOt = (float) $empExtras->where('work_type', 'overtime')->whereNull('attendance_id')->sum('duration_hours');
+            $otCount = round($attOt + $extraOt, 2);
+
+            // 3. Weekend Work Days (strictly worked attendance or approved weekend extra work, deduplicated by date)
+            $weekendAttDates = $empAtts->filter(function ($a) {
+                return Carbon::parse($a->attendance_date)->isWeekend()
+                    && in_array($a->status, ['present', 'late', 'half_day'], true)
+                    && (((float) $a->working_hours > 0) || ((float) $a->regular_hours > 0) || $a->check_in !== null);
+            })->map(fn ($a) => Carbon::parse($a->attendance_date)->toDateString())->all();
+
+            $weekendExtraDates = $empExtras->filter(function ($e) {
+                return Carbon::parse($e->work_date)->isWeekend() || $e->work_type === 'weekend';
+            })->map(fn ($e) => Carbon::parse($e->work_date)->toDateString())->all();
+
+            $weekendCount = (float) count(array_unique(array_merge($weekendAttDates, $weekendExtraDates)));
+
+            // 4. WFH (Remote) Days
+            $wfhAttDates = $empAtts->filter(function ($a) {
+                return in_array($a->work_location, ['remote', 'remote_work', 'wfh'], true)
+                    && in_array($a->status, ['present', 'late', 'half_day'], true);
+            })->map(fn ($a) => Carbon::parse($a->attendance_date)->toDateString())->all();
+
+            $wfhExtraDates = $empExtras->filter(function ($e) {
+                return in_array($e->work_type, ['remote_work', 'remote'], true)
+                    || in_array($e->work_location, ['remote', 'remote_work', 'wfh'], true);
+            })->map(fn ($e) => Carbon::parse($e->work_date)->toDateString())->all();
+
+            $wfhCount = (float) count(array_unique(array_merge($wfhAttDates, $wfhExtraDates)));
+
+            // 5. Night Work Days
+            $nightAttDates = $empAtts->filter(function ($a) {
+                return ($a->is_night_shift == 1 || $a->worked_night_shift == 1)
+                    && in_array($a->status, ['present', 'late', 'half_day'], true);
+            })->map(fn ($a) => Carbon::parse($a->attendance_date)->toDateString())->all();
+
+            $nightExtraDates = $empExtras->filter(function ($e) {
+                return $e->work_type === 'night_work';
+            })->map(fn ($e) => Carbon::parse($e->work_date)->toDateString())->all();
+
+            $nightCount = (float) count(array_unique(array_merge($nightAttDates, $nightExtraDates)));
+
+            // Additional earnings & deductions
+            $calcOt = $otCount * (float) ($salary->ot_hourly_rate ?? $defaultOtRate);
+            $calcWeekend = $weekendCount * (float) ($salary->weekend_daily_rate ?? $defaultWeekendRate);
+            $calcWfh = $wfhCount * (float) ($salary->wfh_daily_allowance ?? $defaultWfhRate);
+            $calcNight = $nightCount * (float) ($salary->overnight_hourly_rate ?? $defaultNightRate);
+
+            $addEarnings = $calcOt + $calcWeekend + $calcWfh + $calcNight;
+            $officeDeduction = ($shortfall > 0.05) ? round($addEarnings * ($penaltyPercent / 100.0), 2) : 0.0;
+            $grossSalary = round($basic + ($addEarnings - $officeDeduction), 2);
+            $epfAmount = round($grossSalary * ($epfRate / 100.0), 2);
+            $finalTotalSalary = round($grossSalary - $epfAmount, 2);
+
+            $metrics[$emp->id] = [
+                'required_office_hours' => (float) $reqHours,
+                'actual_office_hours' => (float) $actHours,
+                'shortfall_hours' => (float) $shortfall,
+                'is_office_time_reduced' => ($shortfall > 0.05 && $addEarnings > 0),
+                'ot_hours' => $otCount,
+                'weekend_days' => $weekendCount,
+                'wfh_days' => $wfhCount,
+                'night_days' => $nightCount,
+                'calc_ot_amount' => round($calcOt, 2),
+                'calc_weekend_amount' => round($calcWeekend, 2),
+                'calc_wfh_amount' => round($calcWfh, 2),
+                'calc_night_amount' => round($calcNight, 2),
+                'total_additional_earnings' => round($addEarnings, 2),
+                'office_deduction_amount' => round($officeDeduction, 2),
+                'net_salary' => $finalTotalSalary,
+                'gross_salary' => $grossSalary,
+                'epf_amount' => $epfAmount,
+            ];
+        }
+
+        return $metrics;
     }
 }

@@ -82,6 +82,9 @@ class User extends Authenticatable
 
     public function dashboardRoute(): string
     {
+        if ($this->isSuperAdmin()) {
+            return route('super_admin.dashboard');
+        }
         if ($this->isAdmin()) {
             return route('admin.dashboard');
         }

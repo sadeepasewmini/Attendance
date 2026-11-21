@@ -127,7 +127,7 @@
             </div>
         </div>
 
-        <div class="grid grid-cols-6 gap-3 mt-6 pt-4 border-t border-slate-200 text-xs">
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mt-6 pt-4 border-t border-slate-200 text-xs">
             <div>
                 <span class="text-[10px] text-slate-500 uppercase font-bold block">Employee Name</span>
                 <span class="font-black text-slate-900">{{ $employee->full_name }}</span>
@@ -849,7 +849,7 @@
                                                 @else
                                                     <button type="button"
                                                             @click="openLateModal({{ $att->id }}, '{{ $att->attendance_date->format('d/m/Y') }}', '{{ $att->formatted_check_in }}', {{ $att->late_minutes }}, '', '')"
-                                                            class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-bold bg-amber-500 hover:bg-amber-600 text-white shadow-2xs transition-colors cursor-pointer">
+                                                            class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-black bg-amber-400 hover:bg-amber-500 text-amber-950 shadow-2xs transition-colors cursor-pointer">
                                                         <span>✏️</span>
                                                         <span>Enter Reason</span>
                                                     </button>

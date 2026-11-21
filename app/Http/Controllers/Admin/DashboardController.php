@@ -86,7 +86,7 @@ class DashboardController extends Controller
         $trendLabels = [];
         $trendPresent = [];
         $trendLate = [];
-        $trendAbsent = [];
+        $trendLeave = [];
 
         for ($i = 6; $i >= 0; $i--) {
             $d = $today->copy()->subDays($i);
@@ -96,7 +96,7 @@ class DashboardController extends Controller
             $dayRecords = Attendance::where('attendance_date', $dStr)->get();
             $trendPresent[] = $dayRecords->where('status', 'present')->count();
             $trendLate[] = $dayRecords->where('status', 'late')->count();
-            $trendAbsent[] = $dayRecords->where('status', 'absent')->count();
+            $trendLeave[] = $dayRecords->where('status', 'leave')->count();
         }
 
         // Chart 2: Day vs Night Shift Attendance (Past 7 days)
@@ -181,7 +181,7 @@ class DashboardController extends Controller
             'trendLabels',
             'trendPresent',
             'trendLate',
-            'trendAbsent',
+            'trendLeave',
             'dayAttendanceCount',
             'nightAttendanceCount',
             'statusDistribution',

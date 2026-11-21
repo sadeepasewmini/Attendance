@@ -16,8 +16,8 @@
                 <x-icon name="chart-no-axes-combined" class="w-3.5 h-3.5 text-white" />
                 <span>Workforce Sheet</span>
             </a>
-            <button type="button" onclick="window.print()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-[#E4262A] text-xs font-black shadow-md shadow-black/10 transition-all duration-200 hover:scale-105 active:scale-95 border border-white/80 cursor-pointer">
-                <x-icon name="printer" class="w-3.5 h-3.5 text-[#E4262A]" />
+            <button type="button" onclick="window.print()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-[#F4F6F8] text-[#C71D21] text-xs font-black shadow-md shadow-black/10 transition-all duration-200 hover:scale-105 active:scale-95 border border-white/80 cursor-pointer">
+                <x-icon name="printer" class="w-3.5 h-3.5 text-[#C71D21]" />
                 <span>Print Report</span>
             </button>
         </x-slot:actions>
@@ -38,7 +38,7 @@
     </div>
 
     <!-- 2. FILTER & SELECTION TOOLBAR (SECTION 1) -->
-    <div class="no-print bg-white p-4 sm:p-6 rounded-2xl sm:rounded-3xl border border-slate-200/90 shadow-2xs space-y-4 w-full max-w-full overflow-hidden">
+    <div class="no-print bg-white p-4 sm:p-6 rounded-2xl sm:rounded-2xl border border-[#DDE4E9] shadow-2xs space-y-4 w-full max-w-full overflow-hidden">
         <form method="GET" action="{{ route('admin.reports.analytics') }}" id="analyticsFilterForm" class="space-y-4">
             
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 sm:gap-4 items-end">
@@ -57,19 +57,19 @@
                                id="search" 
                                value="{{ $search }}" 
                                placeholder="Type name or ID..." 
-                               class="w-full pl-9 pr-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-medium focus:ring-2 focus:ring-[#E4262A] focus:border-[#E4262A] outline-hidden transition-all bg-slate-50/50">
+                               class="w-full pl-9 pr-3.5 py-2.5 rounded-xl border border-[#DDE4E9] text-xs font-medium focus:ring-2 focus:ring-[#C71D21] focus:border-[#C71D21] outline-hidden transition-all bg-[#F4F6F8]">
                     </div>
                 </div>
 
                 <!-- 2. Employee Dropdown -->
                 <div class="lg:col-span-3 space-y-1.5">
                     <label for="employee_id" class="text-xs font-black uppercase tracking-wider text-slate-600 block">
-                        Select Employee <span class="text-[#E4262A]">*</span>
+                        Select Employee <span class="text-[#C71D21]">*</span>
                     </label>
                     <select name="employee_id" 
                             id="employee_id" 
                             onchange="document.getElementById('analyticsFilterForm').submit()"
-                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-900 focus:ring-2 focus:ring-[#E4262A] focus:border-[#E4262A] outline-hidden transition-all bg-white">
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-[#DDE4E9] text-xs font-bold text-slate-900 focus:ring-2 focus:ring-[#C71D21] focus:border-[#C71D21] outline-hidden transition-all bg-white">
                         @foreach($employees as $emp)
                             <option value="{{ $emp->id }}" {{ $selectedEmployee && $selectedEmployee->id === $emp->id ? 'selected' : '' }}>
                                 {{ $emp->full_name }} ({{ $emp->employee_id }})
@@ -86,7 +86,7 @@
                     <select name="month" 
                             id="month" 
                             onchange="document.getElementById('analyticsFilterForm').submit()"
-                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-900 focus:ring-2 focus:ring-[#E4262A] focus:border-[#E4262A] outline-hidden transition-all bg-white">
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-[#DDE4E9] text-xs font-bold text-slate-900 focus:ring-2 focus:ring-[#C71D21] focus:border-[#C71D21] outline-hidden transition-all bg-white">
                         @foreach($availableMonths as $m)
                             <option value="{{ $m['value'] }}" {{ (int)$m['value'] === $monthNum ? 'selected' : '' }}>
                                 {{ $m['name'] }}
@@ -103,7 +103,7 @@
                     <select name="year" 
                             id="year" 
                             onchange="document.getElementById('analyticsFilterForm').submit()"
-                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-900 focus:ring-2 focus:ring-[#E4262A] focus:border-[#E4262A] outline-hidden transition-all bg-white">
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-[#DDE4E9] text-xs font-bold text-slate-900 focus:ring-2 focus:ring-[#C71D21] focus:border-[#C71D21] outline-hidden transition-all bg-white">
                         @foreach($availableYears as $y)
                             <option value="{{ $y }}" {{ $y === $year ? 'selected' : '' }}>
                                 {{ $y }}
@@ -114,7 +114,7 @@
 
                 <!-- 5. Actions: Apply & Reset -->
                 <div class="lg:col-span-2 flex items-center gap-2">
-                    <button type="submit" class="flex-1 py-2.5 px-3 rounded-xl bg-[#E4262A] hover:bg-[#c71d21] text-white font-bold text-xs transition-colors shadow-xs">
+                    <button type="submit" class="flex-1 py-2.5 px-3 rounded-xl bg-[#C71D21] hover:bg-[#C71D21] text-white font-bold text-xs transition-colors shadow-xs">
                         Filter
                     </button>
                     <a href="{{ route('admin.reports.analytics') }}" 
@@ -128,7 +128,7 @@
             </div>
 
             <!-- Quick Month Step Navigators -->
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 pt-3 border-t border-slate-100 text-xs min-w-0">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 pt-3 border-t border-[#DDE4E9] text-xs min-w-0">
                 <div class="flex flex-col xs:flex-row xs:items-center gap-2 min-w-0 w-full sm:w-auto">
                     <span class="text-slate-400 font-bold text-[11px] sm:text-xs shrink-0">Quick Month:</span>
                     <div class="grid grid-cols-2 xs:flex items-center gap-1.5 min-w-0 w-full xs:w-auto">
@@ -154,8 +154,8 @@
     @if($selectedEmployee && $analytics)
 
         <!-- 3. SELECTED EMPLOYEE PROFILE BANNER -->
-        <div class="bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 text-white p-4 sm:p-6 md:p-7 rounded-2xl sm:rounded-3xl border border-slate-800 shadow-xl relative overflow-hidden">
-            <div class="absolute -right-8 -bottom-8 w-64 h-64 bg-[#E4262A]/15 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 text-white p-4 sm:p-6 md:p-7 rounded-2xl sm:rounded-2xl border border-slate-800 shadow-xl relative overflow-hidden">
+            <div class="absolute -right-8 -bottom-8 w-64 h-64 bg-[#C71D21]/15 rounded-full blur-3xl pointer-events-none"></div>
 
             <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-5 sm:gap-6">
                 
@@ -163,7 +163,7 @@
                 <div class="flex items-center gap-3.5 sm:gap-5 min-w-0">
                     <div class="relative shrink-0">
                         <img src="{{ $selectedEmployee->avatar_url }}" alt="{{ $selectedEmployee->full_name }}" class="w-14 h-14 sm:w-20 sm:h-20 rounded-2xl object-cover ring-2 sm:ring-4 ring-white/10 shadow-lg shrink-0">
-                        <span class="absolute -bottom-1 -right-1 px-1.5 sm:px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-black uppercase tracking-wider whitespace-nowrap {{ $selectedEmployee->status === 'active' ? 'bg-emerald-500 text-white' : 'bg-slate-500 text-white' }}">
+                        <span class="absolute -bottom-1 -right-1 px-1.5 sm:px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-black uppercase tracking-wider whitespace-nowrap {{ $selectedEmployee->status === 'active' ? 'bg-emerald-500 text-white' : 'bg-[#F4F6F8]0 text-white' }}">
                             {{ $selectedEmployee->status }}
                         </span>
                     </div>
@@ -219,7 +219,7 @@
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-4 w-full max-w-full">
             
             <!-- Card 1 — Regular Office -->
-            <div class="bg-white p-3.5 sm:p-4 rounded-xl sm:rounded-2xl border border-slate-200/90 shadow-2xs hover:shadow-md transition-all flex flex-col justify-between relative overflow-hidden group min-w-0 w-full max-w-full">
+            <div class="bg-white p-3.5 sm:p-4 rounded-xl sm:rounded-2xl border border-[#DDE4E9] shadow-2xs hover:shadow-md transition-all flex flex-col justify-between relative overflow-hidden group min-w-0 w-full max-w-full">
                 <div class="absolute top-0 inset-x-0 h-1 bg-slate-900"></div>
                 <div class="flex items-center justify-between gap-1 mb-1.5 min-w-0">
                     <span class="text-[10px] font-black uppercase tracking-wider text-slate-700 truncate" title="Regular Office">Regular Office</span>
@@ -234,7 +234,7 @@
                         <span class="px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-900 text-[10px] font-bold tabular-nums shrink-0">{{ $analytics['regular_office']['percentage'] }}%</span>
                     </div>
                 </div>
-                <div class="mt-2 pt-2 border-t border-slate-100 text-[10px] text-slate-400 font-medium truncate" title="9:00 AM – 5:00 PM Office Only">
+                <div class="mt-2 pt-2 border-t border-[#DDE4E9] text-[10px] text-slate-400 font-medium truncate" title="9:00 AM – 5:00 PM Office Only">
                     9 AM – 5 PM Office
                 </div>
             </div>
@@ -350,12 +350,12 @@
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start w-full max-w-full">
             
             <!-- Left Chart & Table Card (8 Cols) -->
-            <div class="lg:col-span-7 bg-white p-4 sm:p-7 rounded-2xl sm:rounded-3xl border border-slate-200/90 shadow-2xs space-y-5 sm:space-y-6 w-full max-w-full overflow-hidden">
+            <div class="lg:col-span-7 bg-white p-4 sm:p-7 rounded-2xl sm:rounded-2xl border border-[#DDE4E9] shadow-2xs space-y-5 sm:space-y-6 w-full max-w-full overflow-hidden">
                 
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-3 sm:pb-4 border-b border-slate-100 min-w-0">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-3 sm:pb-4 border-b border-[#DDE4E9] min-w-0">
                     <div class="min-w-0 flex-1">
                         <div class="flex items-center gap-2 min-w-0">
-                            <span class="w-2.5 h-2.5 rounded-full bg-[#E4262A] shrink-0"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-[#C71D21] shrink-0"></span>
                             <h3 class="text-base sm:text-lg font-black text-slate-900 tracking-tight font-display break-words">
                                 Monthly Work &amp; Attendance Breakdown
                             </h3>
@@ -389,7 +389,7 @@
 
                     <!-- Side Chart Summary Mini Pills -->
                     <div class="space-y-2 sm:space-y-2.5 w-full max-w-xs mx-auto xl:mx-0 xl:w-auto xl:min-w-[190px] text-xs font-semibold min-w-0">
-                        <div class="flex items-center justify-between gap-3 sm:gap-4 p-2 sm:p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                        <div class="flex items-center justify-between gap-3 sm:gap-4 p-2 sm:p-2.5 rounded-xl bg-[#F4F6F8] border border-[#DDE4E9]">
                             <div class="flex items-center gap-2 min-w-0">
                                 <span class="w-3 h-3 rounded-md bg-slate-900 shrink-0"></span>
                                 <span class="text-slate-800 font-bold truncate">Regular Office</span>
@@ -425,9 +425,9 @@
                 </div>
 
                 <!-- SECTION 8 BREAKDOWN TABLE (EXACT SECTION 8 TABLE LAYOUT) -->
-                <div class="w-full max-w-full overflow-x-auto rounded-xl sm:rounded-2xl border border-slate-200" style="scrollbar-width: thin;">
-                    <table class="w-full text-left text-xs border-collapse">
-                        <thead class="bg-slate-50 text-slate-700 font-black uppercase tracking-wider border-b border-slate-200 text-[10px] sm:text-xs">
+                <div class="w-full max-w-full overflow-x-auto rounded-xl sm:rounded-2xl border border-[#DDE4E9]" style="scrollbar-width: thin;">
+                    <table class="w-full text-left text-sm font-medium text-[#16232B] border-collapse">
+                        <thead class="bg-[#F4F6F8] text-slate-700 font-black uppercase tracking-wider border-b border-[#DDE4E9] text-[10px] sm:text-xs">
                             <tr>
                                 <th class="px-2 sm:px-4 py-2 sm:py-3 text-left">Category</th>
                                 <th class="px-1.5 sm:px-4 py-2 sm:py-3 text-center">Days</th>
@@ -438,8 +438,8 @@
                                 </th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y divide-slate-100 font-medium text-[11px] sm:text-xs">
-                            <tr class="hover:bg-slate-50/50 transition-colors">
+                        <tbody class="divide-y divide-[#DDE4E9] font-medium text-[11px] sm:text-xs">
+                            <tr class="hover:bg-[#F4F6F8] transition-colors">
                                 <td class="px-2 sm:px-4 py-2 sm:py-3 font-bold text-slate-900 flex items-center gap-1.5 sm:gap-2 min-w-0">
                                     <span class="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-slate-900 shrink-0"></span>
                                     <span class="truncate">Regular Office</span>
@@ -493,7 +493,7 @@
             <div class="lg:col-span-5 space-y-4 sm:space-y-5 w-full max-w-full">
                 
                 <!-- SECTION 9 SEPARATE KPI METRICS CALLOUTS -->
-                <div class="bg-white p-4 sm:p-6 rounded-2xl sm:rounded-3xl border border-slate-200/90 shadow-2xs space-y-3.5 sm:space-y-4 w-full max-w-full overflow-hidden">
+                <div class="bg-white p-4 sm:p-6 rounded-2xl sm:rounded-2xl border border-[#DDE4E9] shadow-2xs space-y-3.5 sm:space-y-4 w-full max-w-full overflow-hidden">
                     <h4 class="text-xs font-black uppercase tracking-wider text-slate-400 flex items-center gap-2">
                         <span>Distinct Metric Callouts</span>
                         <span class="h-px bg-slate-200 flex-1"></span>
@@ -552,7 +552,7 @@
                 </div>
 
                 <!-- WORK TIME CLASSIFICATION RULES AUDIT BOX -->
-                <div class="bg-slate-900 text-white p-4 sm:p-6 rounded-2xl sm:rounded-3xl border border-slate-800 shadow-xl space-y-3.5 sm:space-y-4 w-full max-w-full overflow-hidden">
+                <div class="bg-slate-900 text-white p-4 sm:p-6 rounded-2xl sm:rounded-2xl border border-slate-800 shadow-xl space-y-3.5 sm:space-y-4 w-full max-w-full overflow-hidden">
                     <div class="flex items-center justify-between pb-3 border-b border-slate-800 gap-2 min-w-0">
                         <h4 class="text-xs font-black uppercase tracking-wider text-amber-400 flex items-center gap-2 truncate">
                             <x-icon name="shield-check" class="w-4 h-4 text-amber-400 shrink-0" />
@@ -601,9 +601,9 @@
         </div>
 
         <!-- 6. DAY-BY-DAY ATTENDANCE LEDGER / AUDIT MATRIX -->
-        <div class="bg-white p-4 sm:p-7 rounded-2xl sm:rounded-3xl border border-slate-200/90 shadow-2xs space-y-4 w-full max-w-full overflow-hidden">
+        <div class="bg-white p-4 sm:p-7 rounded-2xl sm:rounded-2xl border border-[#DDE4E9] shadow-2xs space-y-4 w-full max-w-full overflow-hidden">
             
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 min-w-0">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#DDE4E9] min-w-0">
                 <div class="min-w-0 flex-1">
                     <h3 class="text-base font-black text-slate-900 tracking-tight font-display flex flex-wrap items-center gap-1.5 sm:gap-2">
                         <span>Daily Attendance &amp; Classification Ledger</span>
@@ -630,9 +630,9 @@
                 </div>
             </div>
 
-            <div class="w-full max-w-full overflow-x-auto max-h-[600px] rounded-xl sm:rounded-2xl border border-slate-200 relative isolate" style="scrollbar-width: thin;">
-                <table class="w-full text-left text-xs border-collapse">
-                    <thead class="sticky top-0 z-10 bg-slate-100 text-slate-700 font-black uppercase tracking-wider border-b border-slate-200 shadow-2xs">
+            <div class="w-full max-w-full overflow-x-auto max-h-[600px] rounded-xl sm:rounded-2xl border border-[#DDE4E9] relative isolate" style="scrollbar-width: thin;">
+                <table class="w-full text-left text-sm font-medium text-[#16232B] border-collapse">
+                    <thead class="sticky top-0 z-10 bg-[#F4F6F8]/70 text-[#4B5C66] text-xs font-semibold uppercase tracking-wider border-b border-[#DDE4E9] text-slate-700 font-black uppercase tracking-wider border-b border-[#DDE4E9] shadow-2xs">
                         <tr>
                             <th class="px-4 py-3.5 text-center min-w-[60px]">Day</th>
                             <th class="px-4 py-3.5 min-w-[130px]">Date</th>
@@ -647,9 +647,9 @@
                             <th class="px-4 py-3.5 min-w-[160px]">Notes / Flags</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-slate-100 font-medium">
+                    <tbody class="divide-y divide-[#DDE4E9] font-medium">
                         @foreach($analytics['daily_records'] as $day)
-                            <tr class="hover:bg-red-50/20 transition-colors {{ $day['is_weekend'] ? 'bg-slate-50/60 text-slate-400' : '' }}">
+                            <tr class="hover:bg-red-50/20 transition-colors {{ $day['is_weekend'] ? 'bg-[#F4F6F8] text-slate-400' : '' }}">
                                 
                                 <!-- Day Num -->
                                 <td class="px-4 py-3 text-center font-bold tabular-nums text-slate-600">
@@ -681,7 +681,7 @@
                                             Leave
                                         </span>
                                     @elseif($day['status'] === 'off_day')
-                                        <span class="inline-flex items-center justify-center whitespace-nowrap px-2.5 py-0.5 rounded-full text-[10px] font-black bg-slate-100 text-slate-500 border border-slate-200">
+                                        <span class="inline-flex items-center justify-center whitespace-nowrap px-2.5 py-0.5 rounded-full text-[10px] font-black bg-slate-100 text-slate-500 border border-[#DDE4E9]">
                                             Off Day
                                         </span>
                                     @elseif($day['status'] === 'absent')
@@ -689,7 +689,7 @@
                                             Absent
                                         </span>
                                     @else
-                                        <span class="inline-flex items-center justify-center whitespace-nowrap px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-400 border border-slate-200">
+                                        <span class="inline-flex items-center justify-center whitespace-nowrap px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-400 border border-[#DDE4E9]">
                                             Scheduled
                                         </span>
                                     @endif
@@ -754,7 +754,7 @@
 
     @else
         <!-- EMPTY STATE -->
-        <div class="bg-white p-12 rounded-3xl border border-slate-200 text-center max-w-md mx-auto space-y-3">
+        <div class="bg-white p-12 rounded-2xl border border-[#DDE4E9] text-center max-w-md mx-auto space-y-3">
             <div class="w-16 h-16 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto text-2xl">
                 👤
             </div>

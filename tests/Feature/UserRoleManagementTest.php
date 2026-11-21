@@ -23,24 +23,28 @@ class UserRoleManagementTest extends TestCase
         parent::setUp();
 
         $this->superAdmin = User::factory()->create([
+            'email' => 'test_superadmin_'.uniqid().'@example.com',
             'role' => 'super_admin',
             'is_super_admin' => true,
             'status' => 'active',
         ]);
 
         $this->admin = User::factory()->create([
+            'email' => 'test_admin_'.uniqid().'@example.com',
             'role' => 'admin',
             'is_super_admin' => false,
             'status' => 'active',
         ]);
 
         $this->staff = User::factory()->create([
+            'email' => 'test_staff_'.uniqid().'@example.com',
             'role' => 'staff',
             'is_super_admin' => false,
             'status' => 'active',
         ]);
 
         $this->employee = User::factory()->create([
+            'email' => 'test_employee_'.uniqid().'@example.com',
             'role' => 'employee',
             'is_super_admin' => false,
             'status' => 'active',

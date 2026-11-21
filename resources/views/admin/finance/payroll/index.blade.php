@@ -17,7 +17,7 @@
                     <span>Generate / Recalculate Payroll</span>
                 </button>
             @else
-                <form method="POST" action="{{ route('admin.finance.payroll.generate') }}" class="flex items-center gap-2">
+                <form method="POST" action="{{ route('admin.finance.payroll.generate') }}" class="flex items-center gap-2" onsubmit="return confirm('Generate payroll for {{ $selectedMonth }}? Salary, overtime, EPF, ETF, and tax will be calculated from attendance.');">
                     @csrf
                     <input type="hidden" name="payroll_month" value="{{ $selectedMonth }}">
                     <button type="submit" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-900 hover:bg-slate-50 transition-colors shadow-sm cursor-pointer">
@@ -91,7 +91,7 @@
             </div>
             <h3 class="text-base font-black text-slate-800">No Payroll Record Found for {{ Carbon\Carbon::parse($selectedMonth.'-01')->format('F Y') }}</h3>
             <p class="text-xs text-slate-500 max-w-md mx-auto">Click below to automatically calculate working hours, overtime, weekend work, remote allowances, and 50% office shortfall deductions for all active employees.</p>
-            <form method="POST" action="{{ route('admin.finance.payroll.generate') }}">
+            <form method="POST" action="{{ route('admin.finance.payroll.generate') }}" onsubmit="return confirm('Generate payroll for {{ Carbon\Carbon::parse($selectedMonth.'-01')->format('F Y') }}? Salary, overtime, EPF, ETF, and tax will be calculated from attendance.');">
                 @csrf
                 <input type="hidden" name="payroll_month" value="{{ $selectedMonth }}">
                 <button type="submit" class="px-5 py-2.5 bg-[#E4262A] hover:bg-[#C91F23] text-white text-xs font-bold rounded-xl transition-all shadow-md cursor-pointer">
@@ -145,7 +145,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="9" class="py-6 text-center text-slate-400 font-medium">No previous payroll records found.</td>
+                            <td colspan="9" class="py-6 text-center text-slate-500 font-medium">No past payroll records yet. Select a month and click Generate Payroll above to create the first run.</td>
                         </tr>
                     @endforelse
                 </tbody>

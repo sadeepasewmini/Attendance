@@ -284,21 +284,24 @@
                         </th>
                         <th class="py-3 px-4 text-right">
                             <div>OT Rate (hr)</div>
-                            <div class="text-[9px] font-bold text-slate-400 normal-case tracking-normal">Rate &bull; Worked Count</div>
+                            <div class="text-[9px] font-bold text-slate-400 normal-case tracking-normal">Rate &bull; Worked Count &bull; Earning</div>
                         </th>
                         <th class="py-3 px-4 text-right">
                             <div>Weekend (day)</div>
-                            <div class="text-[9px] font-bold text-slate-400 normal-case tracking-normal">Rate &bull; Worked Count</div>
+                            <div class="text-[9px] font-bold text-slate-400 normal-case tracking-normal">Rate &bull; Worked Count &bull; Earning</div>
                         </th>
                         <th class="py-3 px-4 text-right">
                             <div>WFH (day)</div>
-                            <div class="text-[9px] font-bold text-slate-400 normal-case tracking-normal">Rate &bull; Worked Count</div>
+                            <div class="text-[9px] font-bold text-slate-400 normal-case tracking-normal">Rate &bull; Worked Count &bull; Earning</div>
                         </th>
                         <th class="py-3 px-4 text-right">
                             <div>Night (day)</div>
-                            <div class="text-[9px] font-bold text-slate-400 normal-case tracking-normal">Rate &bull; Worked Count</div>
+                            <div class="text-[9px] font-bold text-slate-400 normal-case tracking-normal">Rate &bull; Worked Count &bull; Earning</div>
                         </th>
-                        <th class="py-3 px-4 text-right bg-emerald-50/70 text-emerald-950 font-black">Final Total Salary (LKR)</th>
+                        <th class="py-3 px-4 text-right bg-emerald-50/70 text-emerald-950 font-black">
+                            <div>Final Total Salary (LKR)</div>
+                            <div class="text-[9px] font-bold text-emerald-800 normal-case tracking-normal">Gross &bull; EPF (8%) &bull; Net</div>
+                        </th>
                         <th class="py-3 px-4">Bank & Account</th>
                         <th class="py-3 px-4 text-center">Status</th>
                         <th class="py-3 px-4 text-center">Actions</th>
@@ -332,6 +335,18 @@
                             $wfhCount = (float) ($counts['wfh_days'] ?? 0.0);
                             $nightCount = (float) ($counts['night_days'] ?? 0.0);
 
+                            $otRate = (float) ($salary->ot_hourly_rate ?? $defaultOtRate);
+                            $weekendRate = (float) ($salary->weekend_daily_rate ?? $defaultWeekendRate);
+                            $wfhRate = (float) ($salary->wfh_daily_allowance ?? $defaultWfhRate);
+                            $nightRate = (float) ($salary->overnight_hourly_rate ?? $defaultNightRate);
+
+                            $calcOt = (float) ($counts['calc_ot_amount'] ?? round($otCount * $otRate, 2));
+                            $calcWeekend = (float) ($counts['calc_weekend_amount'] ?? round($weekendCount * $weekendRate, 2));
+                            $calcWfh = (float) ($counts['calc_wfh_amount'] ?? round($wfhCount * $wfhRate, 2));
+                            $calcNight = (float) ($counts['calc_night_amount'] ?? round($nightCount * $nightRate, 2));
+                            $totalAddEarnings = (float) ($counts['total_additional_earnings'] ?? round($calcOt + $calcWeekend + $calcWfh + $calcNight, 2));
+                            $officeDeduction = (float) ($counts['office_deduction_amount'] ?? ($shortfall > 0.05 && $totalAddEarnings > 0 ? round($totalAddEarnings * ($penaltyPercent / 100.0), 2) : 0.0));
+
                             if ($isFullMonth && $payrollItems->has($emp->id)) {
                                 $pItem = $payrollItems->get($emp->id);
                                 $finalTotalSalary = (float) $pItem->net_salary;
@@ -342,7 +357,7 @@
                             } else {
                                 $finalTotalSalary = (float) ($counts['net_salary'] ?? 0.0);
                                 $grossSalary = (float) ($counts['gross_salary'] ?? $basic);
-                                $epfAmount = (float) ($counts['epf_amount'] ?? round($basic * ($epfRate / 100.0), 2));
+                                $epfAmount = (float) ($counts['epf_amount'] ?? round($grossSalary * ($epfRate / 100.0), 2));
                                 $monthLabel = null;
                                 $isPaid = false;
                             }
@@ -361,6 +376,22 @@
                                 'default_weekend_rate' => $defaultWeekendRate,
                                 'default_wfh_rate' => $defaultWfhRate,
                                 'default_night_rate' => $defaultNightRate,
+                                'ot_count' => $otCount,
+                                'calc_ot' => $calcOt,
+                                'weekend_count' => $weekendCount,
+                                'calc_weekend' => $calcWeekend,
+                                'wfh_count' => $wfhCount,
+                                'calc_wfh' => $calcWfh,
+                                'night_count' => $nightCount,
+                                'calc_night' => $calcNight,
+                                'req_hours' => $reqHours,
+                                'act_hours' => $actHours,
+                                'shortfall_hours' => $shortfall,
+                                'total_additional_earnings' => $totalAddEarnings,
+                                'office_deduction_amount' => $officeDeduction,
+                                'gross_salary' => $grossSalary,
+                                'epf_amount' => $epfAmount,
+                                'net_salary' => $finalTotalSalary,
                                 'modify_url' => route('admin.finance.salaries.modify', $emp),
                                 'edit_url' => route('admin.finance.salaries.edit', $emp),
                             ];
@@ -394,8 +425,8 @@
                                 @endif
                             </td>
                             <td class="py-3 px-4 text-right">
-                                <div class="font-bold text-slate-800">
-                                    Rs. {{ number_format((float) ($salary->ot_hourly_rate ?? $defaultOtRate), 2) }}
+                                <div class="font-bold text-slate-800 text-[11px]">
+                                    Rs. {{ number_format($otRate, 2) }} <span class="text-[9px] text-slate-400 font-normal">/hr</span>
                                 </div>
                                 <div class="mt-0.5">
                                     @if($otCount > 0)
@@ -408,10 +439,13 @@
                                         </span>
                                     @endif
                                 </div>
+                                <div class="text-[10px] font-bold {{ $calcOt > 0 ? 'text-indigo-600' : 'text-slate-400' }} mt-0.5 font-mono">
+                                    = Rs. {{ number_format($calcOt, 2) }}
+                                </div>
                             </td>
                             <td class="py-3 px-4 text-right">
-                                <div class="font-bold text-slate-800">
-                                    Rs. {{ number_format((float) ($salary->weekend_daily_rate ?? $defaultWeekendRate), 2) }}
+                                <div class="font-bold text-slate-800 text-[11px]">
+                                    Rs. {{ number_format($weekendRate, 2) }} <span class="text-[9px] text-slate-400 font-normal">/day</span>
                                 </div>
                                 <div class="mt-0.5">
                                     @if($weekendCount > 0)
@@ -424,10 +458,13 @@
                                         </span>
                                     @endif
                                 </div>
+                                <div class="text-[10px] font-bold {{ $calcWeekend > 0 ? 'text-amber-700' : 'text-slate-400' }} mt-0.5 font-mono">
+                                    = Rs. {{ number_format($calcWeekend, 2) }}
+                                </div>
                             </td>
                             <td class="py-3 px-4 text-right">
-                                <div class="font-bold text-slate-800">
-                                    Rs. {{ number_format((float) ($salary->wfh_daily_allowance ?? $defaultWfhRate), 2) }}
+                                <div class="font-bold text-slate-800 text-[11px]">
+                                    Rs. {{ number_format($wfhRate, 2) }} <span class="text-[9px] text-slate-400 font-normal">/day</span>
                                 </div>
                                 <div class="mt-0.5">
                                     @if($wfhCount > 0)
@@ -440,10 +477,13 @@
                                         </span>
                                     @endif
                                 </div>
+                                <div class="text-[10px] font-bold {{ $calcWfh > 0 ? 'text-sky-700' : 'text-slate-400' }} mt-0.5 font-mono">
+                                    = Rs. {{ number_format($calcWfh, 2) }}
+                                </div>
                             </td>
                             <td class="py-3 px-4 text-right">
-                                <div class="font-bold text-slate-800">
-                                    Rs. {{ number_format((float) ($salary->overnight_hourly_rate ?? $defaultNightRate), 2) }}
+                                <div class="font-bold text-slate-800 text-[11px]">
+                                    Rs. {{ number_format($nightRate, 2) }} <span class="text-[9px] text-slate-400 font-normal">/day</span>
                                 </div>
                                 <div class="mt-0.5">
                                     @if($nightCount > 0)
@@ -456,23 +496,31 @@
                                         </span>
                                     @endif
                                 </div>
+                                <div class="text-[10px] font-bold {{ $calcNight > 0 ? 'text-purple-700' : 'text-slate-400' }} mt-0.5 font-mono">
+                                    = Rs. {{ number_format($calcNight, 2) }}
+                                </div>
                             </td>
-                            <td class="py-3 px-4 text-right bg-emerald-50/20">
-                                <div class="font-black text-emerald-800 text-sm">
+                            <td class="py-3 px-4 text-right bg-emerald-50/20 dark:bg-emerald-950/20">
+                                <div class="font-black text-emerald-700 dark:text-emerald-400 text-sm sm:text-base">
                                     Rs. {{ number_format($finalTotalSalary, 2) }}
                                 </div>
-                                <div class="text-[10px] text-slate-500 font-semibold leading-tight mt-0.5">
-                                    @if($isFullMonth && $monthLabel)
-                                        <span class="inline-flex items-center gap-1 {{ $isPaid ? 'text-emerald-700' : 'text-slate-600' }}">
-                                            <span class="w-1.5 h-1.5 rounded-full {{ $isPaid ? 'bg-emerald-500' : 'bg-amber-500' }}"></span>
-                                            {{ $monthLabel }} Net
-                                        </span>
-                                    @elseif($isFullMonth)
-                                        <span class="text-slate-500">Base Net (after {{ (int) $epfRate }}% EPF)</span>
-                                    @else
-                                        <span class="text-indigo-600 font-bold">Estimated Period Net</span>
+                                <div class="text-[9px] text-slate-400 font-medium">
+                                    {{ $isFullMonth ? ($monthLabel ? $monthLabel . ' Net' : 'Estimated Month Net') : 'Estimated Period Net' }}
+                                </div>
+                                <div class="text-[10px] space-y-0.5 mt-1 text-right">
+                                    <div class="text-slate-700 dark:text-slate-300 font-semibold flex items-center justify-end gap-1">
+                                        <span class="text-slate-400 font-normal">Gross:</span>
+                                        <span>Rs. {{ number_format($grossSalary, 2) }}</span>
+                                    </div>
+                                    <div class="text-rose-600 dark:text-rose-400 font-semibold flex items-center justify-end gap-1">
+                                        <span class="text-slate-400 font-normal">EPF (8%):</span>
+                                        <span>- Rs. {{ number_format($epfAmount, 2) }}</span>
+                                    </div>
+                                    @if(!empty($counts['is_office_time_reduced']))
+                                        <div class="text-amber-700 dark:text-amber-300 font-bold text-[9px] bg-amber-50 dark:bg-amber-950/50 rounded px-1.5 py-0.5 border border-amber-200 dark:border-amber-800 mt-0.5 inline-block">
+                                            50% Shortfall penalty: -Rs. {{ number_format($officeDeduction, 2) }}
+                                        </div>
                                     @endif
-                                    <span class="text-slate-400 block text-[9px]">Gross: Rs. {{ number_format($grossSalary, 0) }} &bull; EPF: -Rs. {{ number_format($epfAmount, 0) }}</span>
                                 </div>
                             </td>
                             <td class="py-3 px-4">
@@ -480,8 +528,11 @@
                                 <div class="text-[10px] font-mono text-slate-500">{{ $salary->account_number ?? 'No Account #' }}</div>
                             </td>
                             <td class="py-3 px-4 text-center">
-                                <span class="px-2 py-0.5 rounded text-[10px] font-black uppercase {{ ($salary && $salary->is_active) ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600' }}">
-                                    {{ ($salary && $salary->is_active) ? 'Active' : 'Inactive' }}
+                                @php
+                                    $isEmpActive = ($emp->status === 'active') && ($salary ? (bool) $salary->is_active : true);
+                                @endphp
+                                <span class="px-2 py-0.5 rounded text-[10px] font-black uppercase {{ $isEmpActive ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600' }}">
+                                    {{ $isEmpActive ? 'Active' : 'Inactive' }}
                                 </span>
                             </td>
                             <td class="py-3 px-4 text-center whitespace-nowrap">
@@ -723,6 +774,49 @@
                                 </div>
                             </div>
                             <p class="text-[10px] text-slate-500">Apply a performance bonus, special allowance, or authorized deduction specifically to this month's calculation without modifying base contract terms.</p>
+                        </div>
+                    </div>
+
+                    <!-- Section 3: Live Calculation Breakdown -->
+                    <div class="bg-slate-900 text-white rounded-2xl p-4 space-y-2.5 border border-slate-700">
+                        <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                            <span class="text-xs font-black uppercase tracking-wider text-slate-300">Period Calculation Breakdown</span>
+                            <span class="text-[10px] font-bold text-emerald-400 bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-800">Live Breakdown</span>
+                        </div>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs">
+                            <div>
+                                <span class="text-[10px] text-slate-400 block">Basic Salary</span>
+                                <span class="font-bold text-white">Rs. <span x-text="Number(emp?.basic_salary || 0).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})"></span></span>
+                            </div>
+                            <div>
+                                <span class="text-[10px] text-slate-400 block">OT Earnings (<span x-text="emp?.ot_count || 0"></span> hrs)</span>
+                                <span class="font-bold text-indigo-300">Rs. <span x-text="Number(emp?.calc_ot || 0).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})"></span></span>
+                            </div>
+                            <div>
+                                <span class="text-[10px] text-slate-400 block">Weekend Earnings (<span x-text="emp?.weekend_count || 0"></span> days)</span>
+                                <span class="font-bold text-amber-300">Rs. <span x-text="Number(emp?.calc_weekend || 0).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})"></span></span>
+                            </div>
+                            <div>
+                                <span class="text-[10px] text-slate-400 block">Remote / WFH (<span x-text="emp?.wfh_count || 0"></span> days)</span>
+                                <span class="font-bold text-sky-300">Rs. <span x-text="Number(emp?.calc_wfh || 0).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})"></span></span>
+                            </div>
+                            <div>
+                                <span class="text-[10px] text-slate-400 block">Night Earnings (<span x-text="emp?.night_count || 0"></span> days)</span>
+                                <span class="font-bold text-purple-300">Rs. <span x-text="Number(emp?.calc_night || 0).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})"></span></span>
+                            </div>
+                            <div>
+                                <span class="text-[10px] text-slate-400 block">Total Additional Earnings</span>
+                                <span class="font-bold text-white">Rs. <span x-text="Number(emp?.total_additional_earnings || 0).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})"></span></span>
+                            </div>
+                            <div x-show="Number(emp?.office_deduction_amount || 0) > 0" class="col-span-2 sm:col-span-3 bg-rose-950/40 p-2 rounded-xl border border-rose-900/60 flex items-center justify-between text-rose-300">
+                                <span>50% Office Shortfall Penalty applied to additional earnings:</span>
+                                <span class="font-black">- Rs. <span x-text="Number(emp?.office_deduction_amount || 0).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})"></span></span>
+                            </div>
+                        </div>
+                        <div class="border-t border-slate-800 pt-2 flex flex-wrap items-center justify-between gap-2 text-xs font-black">
+                            <span class="text-slate-300">Gross: Rs. <span x-text="Number(emp?.gross_salary || 0).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})"></span></span>
+                            <span class="text-rose-400">EPF (8%): -Rs. <span x-text="Number(emp?.epf_amount || 0).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})"></span></span>
+                            <span class="text-emerald-400 text-sm">Final Net: Rs. <span x-text="Number(emp?.net_salary || 0).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})"></span></span>
                         </div>
                     </div>
 

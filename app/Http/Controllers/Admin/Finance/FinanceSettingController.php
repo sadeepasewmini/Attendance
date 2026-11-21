@@ -32,6 +32,9 @@ class FinanceSettingController extends Controller
             'currency_symbol' => ['required', 'string', 'max:10'],
             'fy_start_month' => ['required', 'integer', 'between:1,12'],
             'employee_epf_rate' => ['required', 'numeric', 'min:0', 'max:100'],
+            'employer_epf_rate' => ['nullable', 'numeric', 'min:0', 'max:100'],
+            'employee_etf_rate' => ['nullable', 'numeric', 'min:0', 'max:100'],
+            'employer_etf_rate' => ['nullable', 'numeric', 'min:0', 'max:100'],
             'office_reduction_penalty_percent' => ['required', 'numeric', 'min:0', 'max:100'],
             'default_ot_hourly_rate' => ['required', 'numeric', 'min:0'],
             'default_weekend_daily_rate' => ['required', 'numeric', 'min:0'],
@@ -42,6 +45,10 @@ class FinanceSettingController extends Controller
             'update_employee_profiles' => ['nullable', 'boolean'],
         ]);
 
+        $validated['employer_epf_rate'] = $validated['employer_epf_rate'] ?? 12.00;
+        $validated['employee_etf_rate'] = $validated['employee_etf_rate'] ?? 0.00;
+        $validated['employer_etf_rate'] = $validated['employer_etf_rate'] ?? 3.00;
+
         $oldValues = FinanceSetting::all()->pluck('value', 'key')->toArray();
 
         foreach ($validated as $key => $value) {
@@ -50,7 +57,8 @@ class FinanceSettingController extends Controller
             }
 
             $group = match ($key) {
-                'employee_epf_rate', 'office_reduction_penalty_percent', 'default_ot_hourly_rate',
+                'employee_epf_rate', 'employer_epf_rate', 'employee_etf_rate', 'employer_etf_rate',
+                'office_reduction_penalty_percent', 'default_ot_hourly_rate',
                 'default_weekend_daily_rate', 'default_wfh_daily_allowance', 'default_overnight_hourly_rate' => 'payroll',
                 'corporate_tax_rate' => 'tax',
                 default => 'general',

@@ -442,17 +442,18 @@ class AttendanceService
             }
 
             // Check if employee has approved leave on this date
-            $hasApprovedLeave = LeaveRequest::where('employee_id', $employee->id)
+            $approvedLeave = LeaveRequest::with('leaveType')
+                ->where('employee_id', $employee->id)
                 ->where('status', 'approved')
                 ->whereDate('start_date', '<=', $dateStr)
                 ->whereDate('end_date', '>=', $dateStr)
-                ->exists();
+                ->first();
 
             $shiftId = $employee->assigned_shift_id ?? ($defaultShift ? $defaultShift->id : null);
 
-            $status = $hasApprovedLeave ? 'leave' : ($isWeekend ? 'off_day' : 'absent');
-            $notes = $hasApprovedLeave
-                ? 'On approved leave'
+            $status = $approvedLeave ? 'leave' : ($isWeekend ? 'off_day' : 'absent');
+            $notes = $approvedLeave
+                ? 'Approved Leave: '.($approvedLeave->leaveType?->name ?? 'Leave')
                 : ($isWeekend ? 'Weekend (Saturday/Sunday) - Non-working day' : null);
 
             $isNightType = $employee->shift?->type === 'night';

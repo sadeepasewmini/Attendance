@@ -72,7 +72,7 @@
                                 <span class="text-[10px] text-slate-400 font-semibold block">By {{ $adj->adjuster?->name ?? 'Super Admin' }} on {{ $adj->created_at->format('M d, Y') }}</span>
                             </td>
                             <td class="py-3 px-4 text-center">
-                                <form method="POST" action="{{ route('admin.finance.adjustments.destroy', $adj) }}" onsubmit="return confirm('Remove this adjustment?');">
+                                <form method="POST" action="{{ route('admin.finance.adjustments.destroy', $adj) }}" onsubmit="return confirm('Remove salary adjustment for {{ addslashes($adj->employee?->full_name ?? 'this employee') }}? This difference of Rs. {{ number_format((float) $adj->difference, 2) }} will no longer be applied to payroll.');">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="p-1 rounded hover:bg-red-50 text-red-500 hover:text-red-700 cursor-pointer" title="Delete">
@@ -83,7 +83,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="8" class="py-6 text-center text-slate-400 font-medium">No salary adjustments recorded for this period.</td>
+                            <td colspan="8" class="py-6 text-center text-slate-500 font-medium">No salary adjustments recorded yet. Click Add Adjustment above to apply manual corrections before payroll approval.</td>
                         </tr>
                     @endforelse
                 </tbody>

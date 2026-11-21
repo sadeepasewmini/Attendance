@@ -16,7 +16,7 @@
     </div>
 
     <!-- PRINTABLE PAYSLIP CONTAINER -->
-    <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-10 shadow-sm space-y-8 print:border-0 print:shadow-none print:p-0">
+    <div class="printable-slip bg-white rounded-2xl border border-slate-200 p-6 sm:p-10 shadow-sm space-y-8 print:border-0 print:shadow-none print:p-0 text-slate-800">
         <!-- Payslip Header -->
         <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b border-slate-200 pb-6">
             <div class="space-y-1">

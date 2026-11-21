@@ -349,17 +349,51 @@ class AttendanceController extends Controller
                 $lateReasonNotes = $request->get('late_reason_notes');
                 $att = $this->attendanceService->recordCheckIn($employee, Carbon::now(), 'Clocked in by administrator', $attendance, $lateReason, $lateReasonNotes, auth()->user());
 
+                if ($request->wantsJson()) {
+                    return response()->json([
+                        'success' => true,
+                        'message' => "Clock-in recorded for {$employee->full_name} at ".Carbon::parse($att->check_in)->format('h:i A'),
+                        'attendance' => $att,
+                        'is_day_active' => $att->is_day_active,
+                        'is_night_shift' => $att->is_night_shift,
+                    ]);
+                }
+
                 return back()->with('success', "Clock-in recorded for {$employee->full_name} at ".Carbon::parse($att->check_in)->format('h:i A'));
             } elseif ($request->action === 'clock_out') {
                 $att = $this->attendanceService->recordCheckOut($employee, Carbon::now(), 'Clocked out by administrator', $attendance);
+
+                if ($request->wantsJson()) {
+                    return response()->json([
+                        'success' => true,
+                        'message' => "Clock-out recorded for {$employee->full_name} at ".Carbon::parse($att->check_out)->format('h:i A'),
+                        'attendance' => $att,
+                        'is_day_active' => $att->is_day_active,
+                        'is_night_shift' => $att->is_night_shift,
+                    ]);
+                }
 
                 return back()->with('success', "Clock-out recorded for {$employee->full_name} at ".Carbon::parse($att->check_out)->format('h:i A'));
             } else {
                 $att = $this->attendanceService->undoCheckOut($employee, $attendance, 'Accidental check-out undone by administrator');
 
+                if ($request->wantsJson()) {
+                    return response()->json([
+                        'success' => true,
+                        'message' => "Accidental punch-out undone for {$employee->full_name}. Shift is now restored as active/in-progress.",
+                        'attendance' => $att,
+                        'is_day_active' => $att->is_day_active,
+                        'is_night_shift' => $att->is_night_shift,
+                    ]);
+                }
+
                 return back()->with('success', "Accidental punch-out undone for {$employee->full_name}. Shift is now restored as active/in-progress.");
             }
         } catch (\Exception $e) {
+            if ($request->wantsJson()) {
+                return response()->json(['success' => false, 'error' => $e->getMessage()], 422);
+            }
+
             return back()->withErrors(['clock' => $e->getMessage()]);
         }
     }
@@ -375,6 +409,10 @@ class AttendanceController extends Controller
         $nightShift = Shift::where('type', 'night')->first() ?? Shift::where('name', 'like', '%Night%')->first();
 
         if (! $dayShift || ! $nightShift) {
+            if (request()->wantsJson()) {
+                return response()->json(['success' => false, 'error' => 'Shift configurations could not be found.'], 422);
+            }
+
             return back()->withErrors(['shift' => 'Shift configurations could not be found.']);
         }
 
@@ -387,6 +425,16 @@ class AttendanceController extends Controller
         $msg = $newDayState
             ? ($nightState ? "🌞 & 🌙 {$employee->full_name} is now working BOTH Day and Night shifts!" : "🌞 {$employee->full_name} has been assigned to Day Shift.")
             : ($nightState ? "🌙 {$employee->full_name} is now working Night Shift only." : "⚪ {$employee->full_name} Day Shift removed.");
+
+        if (request()->wantsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => $msg,
+                'is_day_shift' => $attendance->is_day_shift,
+                'is_day_active' => $attendance->is_day_active,
+                'is_night_shift' => $attendance->is_night_shift,
+            ]);
+        }
 
         return back()->with('success', $msg);
     }

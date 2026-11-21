@@ -44,6 +44,7 @@ use App\Http\Controllers\Staff\ExtraWorkController as StaffExtraWorkController;
 use App\Http\Controllers\Staff\LeaveController as StaffLeaveController;
 use App\Http\Controllers\Staff\OvertimeController as StaffOvertimeController;
 use App\Http\Controllers\Staff\ReportController as StaffReportController;
+use App\Http\Controllers\SuperAdmin\SuperAdminSummaryController;
 use App\Http\Controllers\TaskTracker\MyTasksController;
 use App\Http\Controllers\TaskTracker\ProjectController;
 use App\Http\Controllers\TaskTracker\TaskController;
@@ -101,7 +102,7 @@ Route::middleware('auth')->group(function () {
 });
 
 // ADMIN ROUTES (Full CRUD)
-Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
+Route::middleware(['auth', 'role:admin', 'super_admin.readonly'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
 
     // Employees Management
@@ -125,7 +126,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 
     // Leave Management
     Route::patch('leave/{leave}/status', [AdminLeaveController::class, 'updateStatus'])->name('leave.updateStatus');
-    Route::resource('leave', AdminLeaveController::class)->only(['index', 'store', 'destroy']);
+    Route::resource('leave', AdminLeaveController::class)->only(['index', 'store', 'edit', 'update', 'destroy']);
 
     // Overtime Management
     Route::patch('overtime/{overtime}/status', [AdminOvertimeController::class, 'updateStatus'])->name('overtime.updateStatus');
@@ -159,6 +160,8 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     // Settings
     Route::get('settings', [AdminSettingController::class, 'index'])->name('settings.index');
     Route::post('settings', [AdminSettingController::class, 'update'])->name('settings.update');
+    Route::get('settings/email-recipients', [AdminSettingController::class, 'emailRecipients'])->name('settings.email-recipients');
+    Route::post('settings/email-recipients', [AdminSettingController::class, 'updateEmailRecipients'])->name('settings.email-recipients.update');
 
     // EXCLUSIVE FINANCE PORTAL (Super Admin Only)
     Route::middleware(['super_admin'])->prefix('finance')->name('finance.')->group(function () {
@@ -236,6 +239,18 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     });
 });
 
+// SUPER ADMIN SUMMARY-ONLY ROUTES (Read-Only Attendance & Workforce)
+Route::middleware(['auth', 'super_admin'])->prefix('super-admin')->name('super_admin.')->group(function () {
+    Route::get('/dashboard', [SuperAdminSummaryController::class, 'dashboard'])->name('dashboard');
+    Route::get('/attendance-summary', [SuperAdminSummaryController::class, 'attendanceSummary'])->name('attendance.summary');
+    Route::get('/workforce-summary', [SuperAdminSummaryController::class, 'workforceSummary'])->name('workforce.summary');
+    Route::get('/leaves-extra-work-summary', [SuperAdminSummaryController::class, 'leavesExtraWorkSummary'])->name('leaves_extra_work.summary');
+    Route::get('/audits-reports-summary', [SuperAdminSummaryController::class, 'auditsReportsSummary'])->name('audits_reports.summary');
+    Route::get('/tasks-summary', [SuperAdminSummaryController::class, 'tasksSummary'])->name('tasks.summary');
+    Route::get('/projects-summary', [SuperAdminSummaryController::class, 'projectsSummary'])->name('projects.summary');
+    Route::get('/settings-overview', [SuperAdminSummaryController::class, 'settingsOverview'])->name('settings.overview');
+});
+
 // STAFF ROUTES (Strictly Read-Only Monitoring)
 Route::middleware(['auth', 'role:staff', 'staff.readonly'])->prefix('staff')->name('staff.')->group(function () {
     Route::get('/dashboard', [StaffDashboardController::class, 'index'])->name('dashboard');
@@ -277,6 +292,7 @@ Route::middleware(['auth', 'role:employee'])->prefix('employee')->name('employee
     Route::get('/shift', [EmployeeShiftController::class, 'index'])->name('shift.index');
     Route::get('/leave', [EmployeeLeaveController::class, 'index'])->name('leave.index');
     Route::post('/leave', [EmployeeLeaveController::class, 'store'])->name('leave.store');
+    Route::delete('/leave/{leave}', [EmployeeLeaveController::class, 'destroy'])->name('leave.destroy');
     Route::get('/overtime', [EmployeeOvertimeController::class, 'index'])->name('overtime.index');
     Route::get('/extra-work', [EmployeeExtraWorkController::class, 'index'])->name('extra-work.index');
     Route::post('/extra-work', [EmployeeExtraWorkController::class, 'store'])->name('extra-work.store');
@@ -286,7 +302,7 @@ Route::middleware(['auth', 'role:employee'])->prefix('employee')->name('employee
 });
 
 // TASK TRACKER & PROJECT MANAGEMENT MODULE (Integrated)
-Route::middleware('auth')->prefix('tasks')->name('tasktracker.')->group(function () {
+Route::middleware(['auth', 'super_admin.readonly'])->prefix('tasks')->name('tasktracker.')->group(function () {
     Route::get('/', [TaskDashboardController::class, 'index'])->name('dashboard');
     Route::get('/my-tasks', [MyTasksController::class, 'index'])->name('my-tasks');
     Route::get('/my-projects', [MyTasksController::class, 'myProjects'])->name('my-projects');

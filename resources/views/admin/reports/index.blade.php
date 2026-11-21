@@ -13,15 +13,15 @@
                 <x-icon name="printer" class="w-3.5 h-3.5 text-white" />
                 <span>Print / Save PDF</span>
             </button>
-            <a href="{{ route('admin.reports.export', request()->query()) }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-[#E4262A] text-xs font-black shadow-md shadow-black/10 transition-all duration-200 hover:scale-105 active:scale-95 border border-white/80 cursor-pointer">
-                <x-icon name="download" class="w-3.5 h-3.5 text-[#E4262A]" />
+            <a href="{{ route('admin.reports.export', request()->query()) }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-[#F4F6F8] text-[#C71D21] text-xs font-black shadow-md shadow-black/10 transition-all duration-200 hover:scale-105 active:scale-95 border border-white/80 cursor-pointer">
+                <x-icon name="download" class="w-3.5 h-3.5 text-[#C71D21]" />
                 <span>Export CSV / Excel</span>
             </a>
         </x-slot:actions>
     </x-page-banner>
 
     <!-- REPORT TYPE TABS -->
-    <div class="flex flex-wrap items-center gap-2 mb-6 border-b border-slate-200 pb-3">
+    <div class="flex flex-wrap items-center gap-2 mb-6 border-b border-[#DDE4E9] pb-3">
         @php
             $tabs = [
                 'attendance' => '📊 Full Attendance Report',
@@ -33,30 +33,30 @@
         @endphp
         @foreach($tabs as $k => $label)
             <a href="{{ route('admin.reports.index', array_merge(request()->query(), ['type' => $k])) }}" 
-               class="px-4 py-2 rounded-xl text-xs font-bold transition-all {{ $type === $k ? 'bg-[#E4262A] text-white shadow-sm' : 'bg-white text-slate-700 hover:text-slate-900 hover:bg-slate-50 border border-slate-200 shadow-2xs' }}">
+               class="px-4 py-2 rounded-xl text-xs font-bold transition-all {{ $type === $k ? 'bg-[#C71D21] text-white shadow-sm' : 'bg-white text-slate-700 hover:text-slate-900 hover:bg-[#F4F6F8] border border-[#DDE4E9] shadow-2xs' }}">
                 {{ $label }}
             </a>
         @endforeach
     </div>
 
     <!-- FILTER BAR -->
-    <div class="bg-white p-5 rounded-3xl border border-slate-200/90 mb-6 shadow-sm">
+    <div class="bg-white p-5 rounded-2xl border border-[#DDE4E9] mb-6 shadow-sm">
         <form action="{{ route('admin.reports.index') }}" method="GET" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-4">
             <input type="hidden" name="type" value="{{ $type }}">
 
             <div>
                 <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1.5 tracking-wider">Start Date</label>
-                <input type="date" name="start_date" value="{{ $startDate }}" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono text-slate-800 shadow-2xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#E4262A]">
+                <input type="date" name="start_date" value="{{ $startDate }}" class="w-full px-3 py-2 bg-[#F4F6F8] border border-[#DDE4E9] rounded-xl text-xs font-mono text-slate-800 shadow-2xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#C71D21]">
             </div>
 
             <div>
                 <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1.5 tracking-wider">End Date</label>
-                <input type="date" name="end_date" value="{{ $endDate }}" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono text-slate-800 shadow-2xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#E4262A]">
+                <input type="date" name="end_date" value="{{ $endDate }}" class="w-full px-3 py-2 bg-[#F4F6F8] border border-[#DDE4E9] rounded-xl text-xs font-mono text-slate-800 shadow-2xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#C71D21]">
             </div>
 
             <div>
                 <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1.5 tracking-wider">Employee</label>
-                <select name="employee_id" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 shadow-2xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#E4262A]">
+                <select name="employee_id" class="w-full px-3 py-2 bg-[#F4F6F8] border border-[#DDE4E9] rounded-xl text-xs text-slate-800 shadow-2xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#C71D21]">
                     <option value="">All Employees</option>
                     @foreach($employees as $e)
                         <option value="{{ $e->id }}" {{ $employeeId == $e->id ? 'selected' : '' }}>{{ $e->full_name }}</option>
@@ -66,7 +66,7 @@
 
             <div>
                 <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1.5 tracking-wider">Shift</label>
-                <select name="shift_id" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 shadow-2xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#E4262A]">
+                <select name="shift_id" class="w-full px-3 py-2 bg-[#F4F6F8] border border-[#DDE4E9] rounded-xl text-xs text-slate-800 shadow-2xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#C71D21]">
                     <option value="">All Shifts</option>
                     @foreach($shifts as $s)
                         <option value="{{ $s->id }}" {{ $shiftId == $s->id ? 'selected' : '' }}>{{ $s->name }}</option>
@@ -75,15 +75,15 @@
             </div>
 
             <div class="flex items-end gap-2">
-                <button type="submit" class="flex-1 py-2 px-4 bg-[#E4262A] hover:bg-[#C91F23] text-white rounded-xl text-xs font-bold shadow-sm shadow-red-500/20 transition-all cursor-pointer">Generate</button>
-                <a href="{{ route('admin.reports.index', ['type' => $type]) }}" class="py-2 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold border border-slate-200 transition-colors">Reset</a>
+                <button type="submit" class="flex-1 py-2 px-4 bg-[#C71D21] hover:bg-[#9F1619] text-white rounded-xl text-xs font-bold shadow-xs transition-all cursor-pointer">Generate</button>
+                <a href="{{ route('admin.reports.index', ['type' => $type]) }}" class="py-2 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold border border-[#DDE4E9] transition-colors">Reset</a>
             </div>
         </form>
     </div>
 
     <!-- REPORT TABLE VIEW -->
-    <div class="bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden mb-8">
-        <div class="p-6 border-b border-slate-200 bg-white flex items-center justify-between">
+    <div class="bg-white rounded-2xl border border-[#DDE4E9] shadow-sm overflow-hidden mb-8">
+        <div class="p-6 border-b border-[#DDE4E9] bg-white flex items-center justify-between">
             <div>
                 <h3 class="text-sm font-extrabold text-slate-900 uppercase tracking-wider">{{ $tabs[$type] ?? 'Report' }}</h3>
                 <p class="text-xs text-slate-500 mt-0.5">Date Range: <strong class="text-slate-800">{{ $startDate }}</strong> to <strong class="text-slate-800">{{ $endDate }}</strong> &bull; Total records: {{ $data->total() }}</p>
@@ -93,8 +93,8 @@
         <div class="overflow-x-auto">
             @if($type === 'late')
                 <!-- LATE REPORT -->
-                <table class="w-full text-left text-xs">
-                    <thead class="bg-slate-50 text-slate-600 font-extrabold uppercase tracking-wider border-b border-slate-200">
+                <table class="w-full text-left text-sm font-medium text-[#16232B]">
+                    <thead class="bg-[#F4F6F8] text-slate-600 font-extrabold uppercase tracking-wider border-b border-[#DDE4E9]">
                         <tr>
                             <th class="px-6 py-4 text-left align-middle">Employee</th>
                             <th class="px-6 py-4 text-left align-middle">Date</th>
@@ -105,7 +105,7 @@
                             <th class="px-6 py-4 text-left align-middle">Notes</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-slate-100">
+                    <tbody class="divide-y divide-[#DDE4E9]">
                         @forelse($data as $r)
                             <tr class="hover:bg-red-50/20 transition-colors group">
                                 <td class="px-6 py-4 font-black text-slate-900 align-middle">{{ $r->employee?->full_name ?? 'Former Employee' }} @if($r->employee)({{ $r->employee->employee_id }})@endif</td>
@@ -124,8 +124,8 @@
 
             @elseif($type === 'absence')
                 <!-- ABSENCE REPORT -->
-                <table class="w-full text-left text-xs">
-                    <thead class="bg-slate-50 text-slate-600 font-extrabold uppercase tracking-wider border-b border-slate-200">
+                <table class="w-full text-left text-sm font-medium text-[#16232B]">
+                    <thead class="bg-[#F4F6F8] text-slate-600 font-extrabold uppercase tracking-wider border-b border-[#DDE4E9]">
                         <tr>
                             <th class="px-6 py-4 text-left align-middle">Employee</th>
                             <th class="px-6 py-4 text-left align-middle">Date of Absence</th>
@@ -134,7 +134,7 @@
                             <th class="px-6 py-4 text-left align-middle">Notes</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-slate-100">
+                    <tbody class="divide-y divide-[#DDE4E9]">
                         @forelse($data as $r)
                             <tr class="hover:bg-red-50/20 transition-colors group">
                                 <td class="px-6 py-4 font-black text-slate-900 align-middle">{{ $r->employee?->full_name ?? 'Former Employee' }} @if($r->employee)({{ $r->employee->employee_id }})@endif</td>
@@ -151,8 +151,8 @@
 
             @elseif($type === 'overtime')
                 <!-- OVERTIME REPORT -->
-                <table class="w-full text-left text-xs">
-                    <thead class="bg-slate-50 text-slate-600 font-extrabold uppercase tracking-wider border-b border-slate-200">
+                <table class="w-full text-left text-sm font-medium text-[#16232B]">
+                    <thead class="bg-[#F4F6F8] text-slate-600 font-extrabold uppercase tracking-wider border-b border-[#DDE4E9]">
                         <tr>
                             <th class="px-6 py-4 text-left align-middle">Date</th>
                             <th class="px-6 py-4 text-left align-middle">Employee</th>
@@ -163,7 +163,7 @@
                             <th class="px-6 py-4 text-center align-middle">Status</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-slate-100">
+                    <tbody class="divide-y divide-[#DDE4E9]">
                         @forelse($data as $r)
                             <tr class="hover:bg-red-50/20 transition-colors group">
                                 <td class="px-6 py-4 font-mono font-bold text-slate-900 align-middle">{{ $r->date->format('M d, Y') }}</td>
@@ -182,8 +182,8 @@
 
             @elseif($type === 'leave')
                 <!-- LEAVE REPORT -->
-                <table class="w-full text-left text-xs">
-                    <thead class="bg-slate-50 text-slate-600 font-extrabold uppercase tracking-wider border-b border-slate-200">
+                <table class="w-full text-left text-sm font-medium text-[#16232B]">
+                    <thead class="bg-[#F4F6F8] text-slate-600 font-extrabold uppercase tracking-wider border-b border-[#DDE4E9]">
                         <tr>
                             <th class="px-6 py-4 text-left align-middle">Employee</th>
                             <th class="px-6 py-4 text-left align-middle">Leave Type</th>
@@ -194,7 +194,7 @@
                             <th class="px-6 py-4 text-center align-middle">Status</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-slate-100">
+                    <tbody class="divide-y divide-[#DDE4E9]">
                         @forelse($data as $r)
                             <tr class="hover:bg-red-50/20 transition-colors group">
                                 <td class="px-6 py-4 font-black text-slate-900 align-middle">{{ $r->employee?->full_name ?? 'Former Employee' }} @if($r->employee)({{ $r->employee->employee_id }})@endif</td>
@@ -217,8 +217,8 @@
 
             @else
                 <!-- FULL ATTENDANCE REPORT -->
-                <table class="w-full text-left text-xs">
-                    <thead class="bg-slate-50 text-slate-600 font-extrabold uppercase tracking-wider border-b border-slate-200">
+                <table class="w-full text-left text-sm font-medium text-[#16232B]">
+                    <thead class="bg-[#F4F6F8] text-slate-600 font-extrabold uppercase tracking-wider border-b border-[#DDE4E9]">
                         <tr>
                             <th class="px-6 py-4 text-left align-middle">Date</th>
                             <th class="px-6 py-4 text-left align-middle">Employee</th>
@@ -230,7 +230,7 @@
                             <th class="px-6 py-4 text-center align-middle">Status</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-slate-100">
+                    <tbody class="divide-y divide-[#DDE4E9]">
                         @forelse($data as $r)
                             @php $badge = $r->status_badge; @endphp
                             <tr class="hover:bg-red-50/20 transition-colors group">
@@ -257,7 +257,7 @@
         </div>
 
         @if($data->hasPages())
-            <div class="p-4 border-t border-slate-200 bg-slate-50">
+            <div class="p-4 border-t border-[#DDE4E9] bg-[#F4F6F8]">
                 {{ $data->links() }}
             </div>
         @endif

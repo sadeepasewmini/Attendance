@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Setting;
+use App\Models\User;
 use Illuminate\Http\Request;
 
 class SettingController extends Controller
@@ -36,5 +37,35 @@ class SettingController extends Controller
         Setting::set('allow_employee_web_clock', $request->has('allow_employee_web_clock') ? '1' : '0', 'attendance');
 
         return redirect()->route('admin.settings.index')->with('success', 'System settings saved successfully.');
+    }
+
+    public function emailRecipients()
+    {
+        abort_unless(auth()->user()?->isAdmin() || auth()->user()?->isSuperAdmin(), 403, 'Only authorized administrators can configure Email Recipients Settings.');
+
+        $toEmail = Setting::get('leave_notification_to_email');
+        if (empty($toEmail)) {
+            $toEmail = User::where('role', 'super_admin')->value('email')
+                ?: Setting::get('company_email', 'info@inscript.lk');
+        }
+
+        $ccEmail = Setting::get('leave_notification_cc_email', '');
+
+        return view('admin.settings.email_recipients', compact('toEmail', 'ccEmail'));
+    }
+
+    public function updateEmailRecipients(Request $request)
+    {
+        abort_unless(auth()->user()?->isAdmin() || auth()->user()?->isSuperAdmin(), 403, 'Only authorized administrators can update Email Recipients Settings.');
+
+        $validated = $request->validate([
+            'leave_notification_to_email' => 'required|email|max:191',
+            'leave_notification_cc_email' => 'nullable|email|max:191',
+        ]);
+
+        Setting::set('leave_notification_to_email', trim($validated['leave_notification_to_email']), 'notifications');
+        Setting::set('leave_notification_cc_email', ! empty($validated['leave_notification_cc_email']) ? trim($validated['leave_notification_cc_email']) : '', 'notifications');
+
+        return redirect()->route('admin.settings.email-recipients')->with('success', 'Email notification recipients updated successfully.');
     }
 }
