@@ -15,6 +15,7 @@
         $isToday = $dayDate->isToday();
         $isPast = $dayDate->isPast() && !$isToday;
         $isWeekend = $dayDate->isWeekend();
+        $holidayObj = ($weekHolidayMap ?? [])[$dateStr] ?? null;
 
         // Find attendance matching this day
         $att = $recentAttendances->firstWhere('attendance_date', $dateStr);
@@ -24,19 +25,23 @@
 
         // Determine state
         $hoursWorked = 0;
-        $state = 'future'; // completed, today, off_day, absent, future
+        $state = 'future'; // completed, today, holiday, off_day, absent, future
 
         if ($att) {
             $hoursWorked = (float) $att->working_hours;
             if ($att->status === 'off_day' || $isWeekend) {
                 $state = 'off_day';
+            } elseif ($holidayObj && !$att->check_in && in_array($att->status, ['absent', 'holiday'], true)) {
+                $state = 'holiday';
             } elseif ($att->status === 'absent') {
                 $state = 'absent';
-            } elseif ($att->check_out || $att->status === 'present') {
+            } elseif ($att->check_out || in_array($att->status, ['present', 'late', 'half_day'], true)) {
                 $state = 'completed';
             } elseif ($isToday && $att->check_in) {
                 $state = 'today';
             }
+        } elseif ($holidayObj && !$isWeekend) {
+            $state = 'holiday';
         } elseif ($isToday) {
             $state = 'today';
         } elseif ($isWeekend) {
@@ -51,7 +56,10 @@
             'full_date' => $dateStr,
             'is_today' => $isToday,
             'state' => $state,
-            'hours' => $hoursWorked > 0 ? number_format($hoursWorked, 1) . 'h' : ($state === 'off_day' ? 'Off' : ($isPast ? '0h' : '—')),
+            'holiday_name' => $holidayObj?->name,
+            'hours' => $hoursWorked > 0
+                ? number_format($hoursWorked, 1) . 'h'
+                : ($state === 'holiday' ? 'Holiday' : ($state === 'off_day' ? 'Off' : ($isPast ? '0h' : '—'))),
         ];
     }
 
@@ -148,6 +156,8 @@
                             $cellClass = 'bg-[#FBF8F5] text-[#55626B] border-[#EADFD8]';
                             if ($wd['state'] === 'completed') {
                                 $cellClass = 'bg-[#DDF3E6] text-[#14683A] border-[#C3EAD2]';
+                            } elseif ($wd['state'] === 'holiday') {
+                                $cellClass = 'bg-indigo-50 text-indigo-800 border-indigo-200';
                             } elseif ($wd['state'] === 'today') {
                                 $cellClass = 'bg-[#032E42] text-white border-[#032E42] shadow-sm';
                             } elseif ($wd['state'] === 'off_day') {
@@ -156,7 +166,7 @@
                                 $cellClass = 'bg-[#FDE3E3] text-[#9F1619] border-[#FAC7C7]';
                             }
                         @endphp
-                        <div class="p-1 sm:p-2 md:p-3 rounded-lg sm:rounded-xl border flex flex-col items-center justify-between text-center min-h-[68px] sm:min-h-[88px] transition-all {{ $cellClass }}">
+                        <div class="p-1 sm:p-2 md:p-3 rounded-lg sm:rounded-xl border flex flex-col items-center justify-between text-center min-h-[68px] sm:min-h-[88px] transition-all {{ $cellClass }}" title="{{ $wd['holiday_name'] ? 'Holiday: ' . $wd['holiday_name'] : $wd['full_date'] }}">
                             <span class="text-[9px] sm:text-[11px] font-black uppercase tracking-wider {{ $wd['state'] === 'today' ? 'text-slate-200' : 'text-[#55626B]' }}">
                                 {{ $wd['name'] }}
                             </span>
@@ -164,14 +174,14 @@
                                 {{ $wd['date'] }}
                             </span>
                             <span class="text-[9px] sm:text-[11px] font-bold tabular-nums {{ $wd['state'] === 'today' ? 'text-slate-200' : '' }}">
-                                {{ $wd['hours'] }}
+                                {{ !empty($wd['holiday_name']) && $wd['state'] === 'completed' ? $wd['hours'] . ' 🎉' : $wd['hours'] }}
                             </span>
                         </div>
                     @endforeach
                 </div>
 
                 <div class="mt-3.5 pt-3 border-t border-[#EADFD8]/60 flex items-center justify-between text-xs text-[#55626B] flex-wrap gap-2">
-                    <div class="flex items-center gap-3">
+                    <div class="flex items-center flex-wrap gap-3">
                         <span class="inline-flex items-center gap-1.5 text-[11px]">
                             <span class="w-2.5 h-2.5 rounded-full bg-[#DDF3E6] border border-[#C3EAD2]"></span> Completed
                         </span>
@@ -179,11 +189,14 @@
                             <span class="w-2.5 h-2.5 rounded-full bg-[#032E42]"></span> Today
                         </span>
                         <span class="inline-flex items-center gap-1.5 text-[11px]">
+                            <span class="w-2.5 h-2.5 rounded-full bg-indigo-100 border border-indigo-300"></span> Holiday
+                        </span>
+                        <span class="inline-flex items-center gap-1.5 text-[11px]">
                             <span class="w-2.5 h-2.5 rounded-full bg-[#F1F5F6] border border-[#D5E0E3]"></span> Off Day
                         </span>
                     </div>
                     <span class="font-bold text-[#1F2A33]">
-                        Target: {{ $employeeMonthlySummary['working_days'] ?? 20 }} working days this month
+                        Target: {{ $employeeMonthlySummary['working_days'] ?? 20 }} working days this month{{ ($employeeMonthlySummary['holiday_weekdays'] ?? 0) > 0 ? ' (' . $employeeMonthlySummary['holiday_weekdays'] . ' holiday off)' : '' }}
                     </span>
                 </div>
             </div>
@@ -459,7 +472,51 @@
                 </div>
             </div>
 
-            <!-- 3. "MY REQUESTS" CARD (Latest Leave and Extra-Work Requests with Pending/Approved Chips) -->
+            <!-- 3. "UPCOMING HOLIDAYS" CARD (Read-Only) -->
+            <div class="bg-white rounded-2xl border border-[#EADFD8] p-5 sm:p-6 shadow-xs">
+                <div class="flex items-center justify-between gap-2 mb-4">
+                    <div>
+                        <h3 class="text-sm sm:text-base font-extrabold text-[#1F2A33] flex items-center gap-2">
+                            <x-icon name="calendar" class="w-4 h-4 text-indigo-600" />
+                            <span>Upcoming Holidays</span>
+                        </h3>
+                        <p class="text-xs text-[#55626B] mt-0.5">Scheduled public, company &amp; special holidays</p>
+                    </div>
+                    @if(\Illuminate\Support\Facades\Route::has('employee.holidays.index'))
+                        <a href="{{ route('employee.holidays.index') }}" class="text-xs font-bold text-[#C71D21] hover:underline shrink-0">
+                            View all &rarr;
+                        </a>
+                    @endif
+                </div>
+
+                <div class="space-y-2.5">
+                    @if(isset($upcomingHolidays) && $upcomingHolidays->isNotEmpty())
+                        @foreach($upcomingHolidays->take(4) as $holiday)
+                            <div class="p-3 rounded-xl border border-[#EADFD8] bg-[#FBF8F5] flex items-start justify-between gap-2.5">
+                                <div class="min-w-0 flex-1">
+                                    <p class="text-xs font-extrabold text-[#1F2A33] truncate">{{ $holiday->name }}</p>
+                                    <p class="text-[11px] text-[#55626B] font-mono mt-0.5">
+                                        {{ $holiday->start_date->format('d M Y') }}@if($holiday->end_date && !$holiday->end_date->isSameDay($holiday->start_date)) &ndash; {{ $holiday->end_date->format('d M Y') }}@endif
+                                    </p>
+                                    <span class="inline-block text-[10px] font-bold text-[#55626B] mt-1">
+                                        {{ $holiday->duration }} {{ $holiday->duration === 1 ? 'Day' : 'Days' }}
+                                    </span>
+                                </div>
+                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold border shrink-0 {{ $holiday->type_badge_color }}">
+                                    {{ $holiday->type_label }}
+                                </span>
+                            </div>
+                        @endforeach
+                    @else
+                        <div class="text-center py-5 px-4 bg-[#FBF8F5] rounded-xl border border-dashed border-[#EADFD8]">
+                            <p class="text-xs font-bold text-[#1F2A33]">No upcoming holidays</p>
+                            <p class="text-[11px] text-[#55626B] mt-0.5">Scheduled holidays will appear here once published.</p>
+                        </div>
+                    @endif
+                </div>
+            </div>
+
+            <!-- 4. "MY REQUESTS" CARD (Latest Leave and Extra-Work Requests with Pending/Approved Chips) -->
             <div class="bg-white rounded-2xl border border-[#EADFD8] p-5 sm:p-6 shadow-xs">
                 <div class="flex items-center justify-between gap-2 mb-4">
                     <div>

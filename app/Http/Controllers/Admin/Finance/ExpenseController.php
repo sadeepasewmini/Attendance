@@ -3,16 +3,21 @@
 namespace App\Http\Controllers\Admin\Finance;
 
 use App\Http\Controllers\Controller;
-use App\Models\Finance\FinanceAuditLog;
 use App\Models\Finance\FinanceCategory;
 use App\Models\Finance\FinanceTransaction;
+use App\Services\Finance\FinanceSynchronizationService;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class ExpenseController extends Controller
 {
+    public function __construct(
+        protected FinanceSynchronizationService $syncService
+    ) {}
+
     public function index(Request $request): View
     {
         abort_unless($request->user()?->isSuperAdmin(), 403);
@@ -42,7 +47,10 @@ class ExpenseController extends Controller
         $categories = FinanceCategory::where('type', 'expense')->get();
         $totalExpenses = (float) $query->sum('amount');
 
-        return view('admin.finance.expenses.index', compact('transactions', 'categories', 'selectedMonth', 'totalExpenses'));
+        $selectedDate = Carbon::parse($selectedMonth.'-01');
+        $isSelectedPeriodLocked = $this->syncService->isPeriodLocked($selectedDate->year, $selectedDate->month);
+
+        return view('admin.finance.expenses.index', compact('transactions', 'categories', 'selectedMonth', 'totalExpenses', 'isSelectedPeriodLocked'));
     }
 
     public function store(Request $request): RedirectResponse
@@ -50,7 +58,7 @@ class ExpenseController extends Controller
         abort_unless($request->user()?->isSuperAdmin(), 403);
 
         $validated = $request->validate([
-            'category_id' => ['required', 'exists:finance_categories,id'],
+            'category_id' => ['required', Rule::exists('finance_categories', 'id')->where('type', 'expense')],
             'transaction_date' => ['required', 'date'],
             'amount' => ['required', 'numeric', 'min:0.01'],
             'description' => ['required', 'string', 'max:255'],
@@ -58,32 +66,43 @@ class ExpenseController extends Controller
             'notes' => ['nullable', 'string', 'max:500'],
         ]);
 
-        $accountingMonth = Carbon::parse($validated['transaction_date'])->startOfMonth()->toDateString();
-
-        $tx = FinanceTransaction::create([
-            'category_id' => $validated['category_id'],
-            'type' => 'expense',
-            'transaction_date' => $validated['transaction_date'],
-            'amount' => $validated['amount'],
-            'description' => $validated['description'],
-            'reference_number' => $validated['reference_number'] ?? null,
-            'accounting_month' => $accountingMonth,
-            'source' => 'manual',
-            'notes' => $validated['notes'] ?? null,
-            'created_by' => $request->user()->id,
-        ]);
-
-        FinanceAuditLog::log(
-            actionType: 'expense_recorded',
-            module: 'expenses',
-            recordId: $tx->id,
-            recordType: FinanceTransaction::class,
-            newValue: $tx->toArray(),
-            reason: 'Expense transaction added'
-        );
+        try {
+            $this->syncService->createTransaction('expense', $validated, $request->user()->id);
+        } catch (\DomainException $e) {
+            return back()->withInput()->with('error', $e->getMessage());
+        }
 
         return redirect()->route('admin.finance.expenses.index', ['month' => Carbon::parse($validated['transaction_date'])->format('Y-m')])
-            ->with('success', 'Expense transaction recorded successfully.');
+            ->with('success', 'Expense transaction recorded and synchronized with P&L and Tax.');
+    }
+
+    public function update(Request $request, FinanceTransaction $transaction): RedirectResponse
+    {
+        abort_unless($request->user()?->isSuperAdmin(), 403);
+        abort_unless($transaction->type === 'expense', 404);
+
+        $amountRule = $transaction->source === 'pnl_reversal'
+            ? ['required', 'numeric', 'not_in:0']
+            : ['required', 'numeric', 'min:0.01'];
+
+        $validated = $request->validate([
+            'category_id' => ['required', Rule::exists('finance_categories', 'id')->where('type', 'expense')],
+            'transaction_date' => ['required', 'date'],
+            'amount' => $amountRule,
+            'description' => ['required', 'string', 'max:255'],
+            'reference_number' => ['nullable', 'string', 'max:100'],
+            'notes' => ['nullable', 'string', 'max:500'],
+            'audit_reason' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        try {
+            $this->syncService->updateTransaction($transaction, $validated);
+        } catch (\DomainException $e) {
+            return back()->withInput()->with('error', $e->getMessage());
+        }
+
+        return redirect()->route('admin.finance.expenses.index', ['month' => Carbon::parse($validated['transaction_date'])->format('Y-m')])
+            ->with('success', 'Expense transaction updated and synchronized with P&L and Tax.');
     }
 
     public function destroy(Request $request, FinanceTransaction $transaction): RedirectResponse
@@ -93,18 +112,13 @@ class ExpenseController extends Controller
 
         $month = Carbon::parse($transaction->transaction_date)->format('Y-m');
 
-        FinanceAuditLog::log(
-            actionType: 'expense_deleted',
-            module: 'expenses',
-            recordId: $transaction->id,
-            recordType: FinanceTransaction::class,
-            oldValue: $transaction->toArray(),
-            reason: 'Expense transaction deleted by Super Admin'
-        );
-
-        $transaction->delete();
+        try {
+            $this->syncService->deleteTransaction($transaction);
+        } catch (\DomainException $e) {
+            return back()->with('error', $e->getMessage());
+        }
 
         return redirect()->route('admin.finance.expenses.index', ['month' => $month])
-            ->with('success', 'Expense transaction deleted.');
+            ->with('success', 'Expense transaction deleted and synchronized with P&L and Tax.');
     }
 }

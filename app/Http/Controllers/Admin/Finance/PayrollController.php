@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Admin\Finance;
 
 use App\Http\Controllers\Controller;
 use App\Models\Finance\FinanceAuditLog;
-use App\Models\Finance\FinanceSetting;
 use App\Models\Finance\Payroll;
 use App\Models\Finance\PayrollItem;
 use App\Services\Finance\PayrollCalculationService;
@@ -74,7 +73,7 @@ class PayrollController extends Controller
         abort_unless($request->user()?->isSuperAdmin(), 403);
 
         $item->load(['employee.shift', 'employee.user', 'adjustments']);
-        $currency = FinanceSetting::get('currency_symbol', 'Rs.');
+        $currency = finance_currency_symbol();
 
         return view('admin.finance.payroll.payslip', compact('payroll', 'item', 'currency'));
     }
@@ -148,31 +147,35 @@ class PayrollController extends Controller
             'Content-Disposition' => "attachment; filename=\"{$csvFileName}\"",
         ];
 
+        $curr = finance_currency_code();
+        $epfRate = (float) finance_setting('employee_epf_rate', 8.00);
+        $penaltyPct = (float) finance_setting('office_reduction_penalty_percent', 50.00);
+
         $handle = fopen('php://temp', 'r+');
         fputcsv($handle, [
             'Payslip No',
             'Employee ID',
             'Employee Name',
-            'Basic Salary (LKR)',
+            "Basic Salary ({$curr})",
             'Required Office Hours',
             'Actual Office Hours',
             'Shortfall Hours',
-            'Office Reduction Applied (50%)',
-            'Office Reduction Amount (LKR)',
+            "Office Reduction Applied ({$penaltyPct}%)",
+            "Office Reduction Amount ({$curr})",
             'OT Hours',
-            'OT Amount (LKR)',
+            "OT Amount ({$curr})",
             'Weekend Days',
-            'Weekend Amount (LKR)',
+            "Weekend Amount ({$curr})",
             'WFH Days',
-            'WFH Allowance (LKR)',
+            "WFH Allowance ({$curr})",
             'Overnight Hours',
-            'Overnight Amount (LKR)',
-            'Total Additional Earnings (LKR)',
-            'Gross Salary (LKR)',
-            'Employee EPF 8% (LKR)',
-            'Other Deductions (LKR)',
-            'Net Salary (LKR)',
-            'Company Cost (LKR)',
+            "Overnight Amount ({$curr})",
+            "Total Additional Earnings ({$curr})",
+            "Gross Salary ({$curr})",
+            "Employee EPF {$epfRate}% ({$curr})",
+            "Other Deductions ({$curr})",
+            "Net Salary ({$curr})",
+            "Company Cost ({$curr})",
             'Status',
         ]);
 
@@ -181,26 +184,26 @@ class PayrollController extends Controller
                 $item->payslip_number,
                 $item->employee->employee_id ?? '',
                 $item->employee->full_name ?? '',
-                number_format((float) $item->basic_salary, 2, '.', ''),
+                finance_money_raw($item->basic_salary),
                 number_format((float) $item->required_office_hours, 2, '.', ''),
                 number_format((float) $item->actual_office_hours, 2, '.', ''),
                 number_format((float) $item->shortfall_hours, 2, '.', ''),
                 $item->is_office_time_reduced ? 'YES (50%)' : 'NO',
-                number_format((float) $item->office_time_deduction_amount, 2, '.', ''),
+                finance_money_raw($item->office_time_deduction_amount),
                 number_format((float) $item->ot_hours, 2, '.', ''),
-                number_format((float) $item->adjusted_ot_amount, 2, '.', ''),
+                finance_money_raw($item->adjusted_ot_amount),
                 number_format((float) $item->weekend_days, 2, '.', ''),
-                number_format((float) $item->adjusted_weekend_amount, 2, '.', ''),
+                finance_money_raw($item->adjusted_weekend_amount),
                 number_format((float) $item->wfh_days, 2, '.', ''),
-                number_format((float) $item->adjusted_wfh_allowance, 2, '.', ''),
+                finance_money_raw($item->adjusted_wfh_allowance),
                 number_format((float) $item->overnight_hours, 2, '.', ''),
-                number_format((float) $item->adjusted_overnight_amount, 2, '.', ''),
-                number_format((float) $item->total_additional_earnings, 2, '.', ''),
-                number_format((float) $item->gross_salary, 2, '.', ''),
-                number_format((float) $item->employee_epf_amount, 2, '.', ''),
-                number_format((float) $item->other_deductions, 2, '.', ''),
-                number_format((float) $item->net_salary, 2, '.', ''),
-                number_format((float) $item->total_company_cost, 2, '.', ''),
+                finance_money_raw($item->adjusted_overnight_amount),
+                finance_money_raw($item->total_additional_earnings),
+                finance_money_raw($item->gross_salary),
+                finance_money_raw($item->employee_epf_amount),
+                finance_money_raw($item->other_deductions),
+                finance_money_raw($item->net_salary),
+                finance_money_raw($item->total_company_cost),
                 strtoupper($item->payment_status),
             ]);
         }

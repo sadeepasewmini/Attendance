@@ -4,6 +4,8 @@ namespace Tests\Feature;
 
 use App\Models\Attendance;
 use App\Models\Employee;
+use App\Models\EmployeeShift;
+use App\Models\NightShiftAuditLog;
 use App\Models\Shift;
 use App\Models\User;
 use App\Services\AttendanceService;
@@ -45,11 +47,15 @@ class DayNightIconAttendanceLogicTest extends TestCase
             'status' => 'active',
         ]);
 
+        NightShiftAuditLog::where('attendance_date', 'like', '2030-%')->delete();
+        EmployeeShift::where('start_date', 'like', '2030-%')->delete();
         Attendance::where('attendance_date', 'like', '2030-%')->delete();
     }
 
     protected function tearDown(): void
     {
+        NightShiftAuditLog::where('attendance_date', 'like', '2030-%')->delete();
+        EmployeeShift::where('start_date', 'like', '2030-%')->delete();
         Attendance::where('attendance_date', 'like', '2030-%')->delete();
         parent::tearDown();
     }
@@ -237,16 +243,71 @@ class DayNightIconAttendanceLogicTest extends TestCase
             'status' => 'present',
         ]);
 
-        $response = $this->actingAs($this->admin)->get(route('admin.attendance.index', ['date' => '2030-11-08']));
+        $response = $this->actingAs($this->admin)->get(route('admin.attendance.index', [
+            'date' => '2030-11-08',
+            'employee_id' => $this->employee->id,
+        ]));
         $response->assertStatus(200);
 
         // Completed attendance has Day Shift: Completed (Active)
         $response->assertSee('Day Shift: Completed (Active)', false);
 
-        $responseIncomplete = $this->actingAs($this->admin)->get(route('admin.attendance.index', ['date' => '2030-11-07']));
+        $responseIncomplete = $this->actingAs($this->admin)->get(route('admin.attendance.index', [
+            'date' => '2030-11-07',
+            'employee_id' => $this->employee->id,
+        ]));
         $responseIncomplete->assertStatus(200);
 
         // Incomplete attendance has Punch Out Pending
         $responseIncomplete->assertSee('Punch Out Pending', false);
+    }
+
+    public function test_toggle_night_shift_returns_json_for_confirmation_modal_without_double_toggling(): void
+    {
+        $attendance = Attendance::create([
+            'employee_id' => $this->employee->id,
+            'shift_id' => $this->dayShift->id,
+            'worked_day_shift' => true,
+            'worked_night_shift' => false,
+            'is_night_shift' => false,
+            'attendance_date' => '2030-11-09',
+            'check_in' => Carbon::parse('2030-11-09 12:30:00'),
+            'check_out' => Carbon::parse('2030-11-09 17:00:00'),
+            'working_hours' => 4.50,
+            'regular_hours' => 4.50,
+            'late_minutes' => 210,
+            'status' => 'late',
+        ]);
+
+        // Simulate confirmation-modal fetch() request with Accept: application/json
+        $activateResponse = $this->actingAs($this->admin)
+            ->postJson(route('admin.attendance.toggleNightShift', $attendance));
+
+        $activateResponse->assertOk()
+            ->assertJson([
+                'success' => true,
+                'is_day_shift' => true,
+                'is_day_active' => true,
+                'is_night_shift' => true,
+            ]);
+
+        $attendance->refresh();
+        $this->assertTrue($attendance->is_night_shift);
+        $this->assertTrue($attendance->worked_night_shift);
+        $this->assertTrue($attendance->is_day_active);
+        $this->assertSame('late', $attendance->status);
+
+        // Confirm audit log contains a single 'activated' entry and no unintended deactivation
+        $this->assertDatabaseHas('night_shift_audit_logs', [
+            'attendance_id' => $attendance->id,
+            'action' => 'activated',
+            'previous_status' => 0,
+            'new_status' => 1,
+        ]);
+
+        // Also assert shared confirmation-modal does not re-submit the form after successful fetch()
+        $modalBlade = file_get_contents(resource_path('views/components/confirmation-modal.blade.php'));
+        $this->assertIsString($modalBlade);
+        $this->assertStringNotContainsString('form.submit();', $modalBlade);
     }
 }

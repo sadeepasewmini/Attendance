@@ -3,50 +3,28 @@
 
 <div class="space-y-6 w-full max-w-full overflow-hidden min-w-0">
 
-    <!-- 1. SUPER ADMIN SUMMARY HEADER -->
-    <div class="bg-white rounded-2xl border border-[#DDE4E9] p-5 sm:p-6 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div>
-            <div class="flex items-center gap-2 mb-1.5 flex-wrap">
-                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-[#032E42] text-white">
-                    <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
-                    <span>Super Admin &bull; Summary Dashboard</span>
-                </span>
-                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-slate-100 text-slate-700 border border-slate-200">
-                    <x-icon name="shield" class="w-3 h-3 text-slate-500" />
-                    <span>Read-Only Operational View</span>
-                </span>
-                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#F4F6F8] text-[#4B5C66] border border-[#DDE4E9]">
-                    <x-icon name="calendar" class="w-3 h-3 text-[#4B5C66]" />
-                    <span>{{ \Carbon\Carbon::parse($todayDateStr)->format('l, M d, Y') }}</span>
-                </span>
+    <!-- 1. SUPER ADMIN SUMMARY HEADER (System Admin Signature Red Page Banner) -->
+    <x-page-banner
+        title="Executive Operations Summary"
+        subtitle="Consolidated real-time operational metrics across workforce attendance, operational queues, and ongoing projects."
+        icon="layout-dashboard"
+        :badge="'Super Admin &bull; Summary Dashboard &bull; Read-Only Operational View &bull; ' . \Carbon\Carbon::parse($todayDateStr)->format('l, M d, Y')"
+    >
+        <x-slot:actions>
+            <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                <a href="{{ route('super_admin.attendance.summary') }}"
+                   class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold backdrop-blur-md border border-white/25 transition-all duration-200 hover:border-white/40 cursor-pointer shadow-xs shrink-0">
+                    <x-icon name="calendar-check" class="w-3.5 h-3.5 text-white shrink-0" />
+                    <span>Attendance Summary</span>
+                </a>
+                <a href="{{ route('super_admin.workforce.summary') }}"
+                   class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold backdrop-blur-md border border-white/25 transition-all duration-200 hover:border-white/40 cursor-pointer shadow-xs shrink-0">
+                    <x-icon name="users" class="w-3.5 h-3.5 text-white shrink-0" />
+                    <span>Workforce Summary</span>
+                </a>
             </div>
-            <h1 class="text-xl sm:text-2xl font-black text-[#16232B] tracking-tight font-display">
-                Executive Operations Summary
-            </h1>
-            <p class="text-xs text-[#4B5C66] mt-0.5">
-                Consolidated real-time operational metrics across workforce attendance, operational queues, and ongoing projects.
-            </p>
-        </div>
-
-        <!-- Header Actions: Direct Link to Finance Portal + Module Quick Links -->
-        <div class="flex flex-wrap items-center gap-2.5 shrink-0 w-full sm:w-auto">
-            <a href="{{ route('admin.finance.dashboard') }}" 
-               class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#F2B84B] hover:bg-[#dca437] text-[#1A1200] text-xs font-black shadow-xs transition-all duration-150 hover:scale-[1.02] active:scale-[0.98]">
-                <x-icon name="landmark" class="w-4 h-4 text-[#1A1200]" stroke-width="2.5" />
-                <span>Finance Portal (Full Access)</span>
-            </a>
-            <a href="{{ route('super_admin.attendance.summary') }}" 
-               class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl border border-[#DDE4E9] bg-white hover:bg-[#F4F6F8] text-[#16232B] text-xs font-bold transition-colors">
-                <x-icon name="calendar-check" class="w-4 h-4 text-[#4B5C66]" />
-                <span>Attendance Summary</span>
-            </a>
-            <a href="{{ route('super_admin.workforce.summary') }}" 
-               class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl border border-[#DDE4E9] bg-white hover:bg-[#F4F6F8] text-[#16232B] text-xs font-bold transition-colors">
-                <x-icon name="users" class="w-4 h-4 text-[#4B5C66]" />
-                <span>Workforce Summary</span>
-            </a>
-        </div>
-    </div>
+        </x-slot:actions>
+    </x-page-banner>
 
     <!-- 2. 11 CORE KPI TILES -->
     <div>
@@ -339,27 +317,6 @@
             @endif
         </div>
 
-    </div>
-
-    <!-- 5. EXCLUSIVE FINANCE PORTAL HERO BANNER -->
-    <div class="bg-gradient-to-r from-[#091219] via-[#14262F] to-[#091219] rounded-2xl border border-[#24404D] p-5 sm:p-6 shadow-md flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-        <div class="space-y-1">
-            <div class="flex items-center gap-2">
-                <span class="px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-[#F2B84B] text-[#1A1200]">
-                    SUPER ADMIN EXCLUSIVE
-                </span>
-                <span class="text-xs font-bold text-[#E8EEF1]">INSCRIPT Financial Intelligence</span>
-            </div>
-            <h3 class="text-lg font-black text-white">Full-Featured Corporate Finance Portal</h3>
-            <p class="text-xs text-[#9DB1BB] max-w-2xl">
-                Manage company salaries, monthly payroll batches, EPF &amp; ETF schedules, P&amp;L statements, income &amp; expense ledgers, tax compliance, and finance audit logs.
-            </p>
-        </div>
-        <a href="{{ route('admin.finance.dashboard') }}" 
-           class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#F2B84B] hover:bg-[#dca437] text-[#1A1200] font-black text-xs shadow-md transition-all shrink-0">
-            <x-icon name="landmark" class="w-4 h-4 text-[#1A1200]" stroke-width="2.5" />
-            <span>Launch Finance Portal</span>
-        </a>
     </div>
 
 </div>

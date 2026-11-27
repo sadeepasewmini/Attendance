@@ -19,8 +19,8 @@
             <!-- Left: Logo & Portal Tag -->
             <div class="flex items-center gap-3 shrink-0">
                 <a href="{{ route('employee.dashboard') }}" class="flex items-center gap-2.5 group">
-                    <img src="{{ asset('images/inscript-mark.png') }}" alt="INSCRIPT" class="h-7 w-auto object-contain block sm:hidden">
-                    <img src="{{ asset('images/inscript-logo-official.png') }}" alt="INSCRIPT" class="h-6 sm:h-7 w-auto object-contain hidden sm:block">
+                    <x-inscript-mark class="h-7 w-auto block sm:hidden" />
+                    <x-inscript-logo class="h-6 sm:h-7 w-auto hidden sm:block text-[#010101] dark:text-white" />
                     <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-black tracking-wider uppercase bg-[#FDE8E8] text-[#9F1619] border border-[#EADFD8]">
                         Workday <span class="sr-only">Employee Portal</span>
                     </span>
@@ -45,7 +45,7 @@
 
                 <!-- Notifications Dropdown -->
                 <div class="relative" x-data="{ notifOpen: false }" @click.outside="notifOpen = false" @keydown.escape.window="notifOpen = false">
-                    <button @click.stop="notifOpen = !notifOpen" 
+                    <button @click="notifOpen = !notifOpen" 
                             type="button" 
                             class="relative p-2 text-[#55626B] hover:text-[#1F2A33] hover:bg-[#F1F5F6] rounded-full transition-colors cursor-pointer" 
                             title="Notifications" 
@@ -109,7 +109,7 @@
 
                 <!-- User Dropdown Menu -->
                 <div class="relative" x-data="{ userMenuOpen: false }" @click.outside="userMenuOpen = false" @keydown.escape.window="userMenuOpen = false">
-                    <button @click.stop="userMenuOpen = !userMenuOpen" 
+                    <button @click="userMenuOpen = !userMenuOpen" 
                             type="button" 
                             class="flex items-center gap-2 p-1 sm:p-1.5 rounded-full hover:bg-[#F1F5F6] transition-colors border border-transparent hover:border-[#EADFD8] cursor-pointer" 
                             title="User Menu" 

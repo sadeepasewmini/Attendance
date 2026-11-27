@@ -1,9 +1,10 @@
 <x-app-layout>
     <x-slot name="header">Attendance Management</x-slot>
 
-    <!-- Header Actions -->
+    <!-- Top Action Header (Signature Red Page Banner matching Day & Night Shifts) -->
     <x-page-banner
         title="Master Attendance Records"
+        subtitle="Centralized real-time workforce attendance tracking, shift deployments, and approval queues."
         icon="calendar-check"
         badge="Attendance Command"
     >
@@ -13,17 +14,50 @@
                     <x-icon name="download" class="w-3.5 h-3.5 text-white shrink-0" />
                     <span class="whitespace-nowrap">Export CSV</span>
                 </a>
+                <a href="{{ route('admin.reports.monthly') }}" class="w-full xs:w-auto xs:flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold backdrop-blur-md border border-white/25 transition-all duration-200 hover:border-white/40 cursor-pointer shadow-xs active:scale-95 text-center shrink-0">
+                    <x-icon name="bar-chart-2" class="w-3.5 h-3.5 text-white shrink-0" />
+                    <span class="whitespace-nowrap">Monthly Summary</span>
+                </a>
                 <button onclick="document.getElementById('quickClockModal').classList.remove('hidden')" type="button" class="w-full xs:w-auto xs:flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold backdrop-blur-md border border-white/25 transition-all duration-200 hover:border-white/40 cursor-pointer shadow-xs active:scale-95 text-center shrink-0">
                     <x-icon name="clock" class="w-3.5 h-3.5 text-white shrink-0" />
-                    <span class="whitespace-nowrap">Admin Quick Clock</span>
+                    <span class="whitespace-nowrap">Log attendance</span>
                 </button>
                 <a href="{{ route('admin.attendance.create') }}" class="w-full xs:w-auto xs:flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 rounded-xl bg-white hover:bg-[#F4F6F8] text-[#C71D21] text-xs font-black shadow-md shadow-black/10 transition-all duration-200 hover:scale-105 active:scale-95 border border-white/80 cursor-pointer text-center shrink-0">
                     <x-icon name="plus" class="w-3.5 h-3.5 text-[#C71D21] shrink-0" stroke-width="2.5" />
-                    <span class="whitespace-nowrap">Manual Entry</span>
+                    <span class="whitespace-nowrap">Add Attendance</span>
                 </a>
             </div>
         </x-slot:actions>
     </x-page-banner>
+
+    @if(!empty($activeFilterHoliday) || (isset($activeHolidaysInView) && $activeHolidaysInView->isNotEmpty()))
+        <div class="rounded-2xl border border-indigo-200 dark:border-indigo-500/30 bg-indigo-50/80 dark:bg-indigo-950/30 px-4 py-3.5 sm:px-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 shadow-2xs">
+            <div class="flex items-start sm:items-center gap-3">
+                <span class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 text-base shadow-xs">🎉</span>
+                <div class="text-xs sm:text-sm text-indigo-950 dark:text-indigo-100">
+                    @if(!empty($activeFilterHoliday))
+                        <p class="font-bold">Holiday Period Active: {{ $activeFilterHoliday->name }}</p>
+                        <p class="text-[11px] sm:text-xs text-indigo-800/80 dark:text-indigo-200/80">
+                            {{ $activeFilterHoliday->formatted_period }} ({{ $activeFilterHoliday->duration }} {{ $activeFilterHoliday->duration === 1 ? 'day' : 'days' }} &middot; {{ $activeFilterHoliday->type_label }}). Non-working day for office hours; genuine check-ins remain preserved.
+                        </p>
+                    @else
+                        <p class="font-bold">
+                            Holidays in Selected View ({{ $activeHolidaysInView->count() }}):
+                            {{ $activeHolidaysInView->pluck('name')->implode(', ') }}
+                        </p>
+                        <p class="text-[11px] sm:text-xs text-indigo-800/80 dark:text-indigo-200/80">
+                            Active holiday dates are excluded from expected office working days and will not mark employees absent.
+                        </p>
+                    @endif
+                </div>
+            </div>
+            @if(\Illuminate\Support\Facades\Route::has('admin.holidays.index'))
+                <a href="{{ route('admin.holidays.index') }}" class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-700 text-indigo-700 dark:text-indigo-300 text-xs font-bold hover:bg-indigo-100/70 transition-colors shrink-0">
+                    Manage Holidays &rarr;
+                </a>
+            @endif
+        </div>
+    @endif
 
     <!-- Search & Dynamic Filter Panel (Pixel-Perfect Alignment Across Viewports) -->
     <div class="bg-white p-3.5 xs:p-4 sm:p-5 lg:p-6 rounded-2xl sm:rounded-2xl border border-[#DDE4E9] shadow-xs">
@@ -73,6 +107,7 @@
                             <option value="absent" {{ request('status') === 'absent' ? 'selected' : '' }}>🔴 Absent</option>
                             <option value="half_day" {{ request('status') === 'half_day' ? 'selected' : '' }}>🟡 Half Day</option>
                             <option value="leave" {{ request('status') === 'leave' ? 'selected' : '' }}>🔵 Leave</option>
+                            <option value="holiday" {{ request('status') === 'holiday' ? 'selected' : '' }}>🎉 Holiday</option>
                             <option value="off_day" {{ request('status') === 'off_day' ? 'selected' : '' }}>⚪ Weekend Off</option>
                         </select>
                     </div>
@@ -170,19 +205,40 @@
         <!-- 1. MOBILE RESPONSIVE CARDS VIEW -->
         <div x-show="viewMode === 'cards'" class="p-3 sm:p-4 grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
             @forelse($attendances as $att)
-                @php $badge = $att->status_badge; @endphp
+                @php
+                    $attHoliday = ($holidayMap ?? [])[$att->attendance_date->toDateString()] ?? null;
+                    $isWorkedOnHoliday = $attHoliday && ($att->check_in || in_array($att->status, ['present', 'late', 'half_day', 'off_day_work'], true));
+                    $effectiveStatus = ($attHoliday && !$isWorkedOnHoliday && in_array($att->status, ['absent', 'holiday'], true)) ? 'holiday' : $att->status;
+                    $badge = $effectiveStatus === 'holiday'
+                        ? ['label' => 'Holiday', 'color' => 'bg-purple-50 text-purple-700 border-purple-200', 'icon' => '🎉']
+                        : $att->status_badge;
+                @endphp
                 <div class="bg-white rounded-2xl border border-[#DDE4E9] p-3.5 sm:p-4 shadow-2xs hover:border-red-200 transition-all space-y-3">
                     
                     <!-- Card Top Row: Date & Status Badge -->
-                    <div class="flex items-center justify-between gap-2 border-b border-[#DDE4E9] pb-2.5">
-                        <div class="flex items-center gap-2">
-                            <span class="font-mono font-bold text-xs text-slate-900">{{ $att->attendance_date->format('d/m/Y') }}</span>
-                            <span class="text-[10px] text-slate-500 font-sans font-medium">({{ $att->attendance_date->format('D') }})</span>
+                    <div class="flex items-start justify-between gap-2 border-b border-[#DDE4E9] pb-2.5">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="font-mono font-bold text-xs text-slate-900">{{ $att->attendance_date->format('d/m/Y') }}</span>
+                                <span class="text-[10px] text-slate-500 font-sans font-medium">({{ $att->attendance_date->format('D') }})</span>
+                            </div>
+                            @if($attHoliday)
+                                <span class="mt-0.5 inline-flex items-center gap-1 text-[10px] font-semibold text-indigo-700 dark:text-indigo-300">
+                                    🎉 Holiday: {{ $attHoliday->name }}
+                                </span>
+                            @endif
                         </div>
-                        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-black border shadow-2xs whitespace-nowrap shrink-0 {{ $badge['color'] }}" style="white-space: nowrap !important;">
-                            <span class="shrink-0">{{ $badge['icon'] }}</span>
-                            <span class="whitespace-nowrap" style="white-space: nowrap !important;">{!! str_replace(' ', '&nbsp;', $badge['label']) !!}</span>
-                        </span>
+                        <div class="flex flex-col items-end gap-1 shrink-0">
+                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-black border shadow-2xs whitespace-nowrap shrink-0 {{ $badge['color'] }}" style="white-space: nowrap !important;">
+                                <span class="shrink-0">{{ $badge['icon'] }}</span>
+                                <span class="whitespace-nowrap" style="white-space: nowrap !important;">{!! str_replace(' ', '&nbsp;', $effectiveStatus === 'holiday' ? 'HOLIDAY' : $badge['label']) !!}</span>
+                            </span>
+                            @if($isWorkedOnHoliday)
+                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 whitespace-nowrap">
+                                    🎉 HOLIDAY WORK
+                                </span>
+                            @endif
+                        </div>
                     </div>
 
                     <!-- Employee Details -->
@@ -249,8 +305,14 @@
                             <span class="block text-[9px] font-bold uppercase tracking-wider text-slate-400">Duration</span>
                             <span class="font-black text-slate-900 text-xs font-mono">{{ $att->formatted_duration }}</span>
                             @if($att->overtime_hours > 0)
+                                @php
+                                    $otTotalMinutes = (int) round((float) $att->overtime_hours * 60);
+                                    $otH = intdiv($otTotalMinutes, 60);
+                                    $otM = $otTotalMinutes % 60;
+                                    $otText = ($otH > 0 && $otM > 0) ? "{$otH}h {$otM}m" : (($otH > 0) ? "{$otH}h" : "{$otM}m");
+                                @endphp
                                 <span class="inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded-md text-[9px] font-black text-purple-700 bg-purple-50 border border-purple-200 mt-0.5 block w-max">
-                                    +{{ $att->overtime_hours }}h OT
+                                    +{{ $otText }} OT
                                 </span>
                             @endif
                         </div>
@@ -261,14 +323,42 @@
                             <div class="flex items-center gap-2">
                                 <!-- Day Shift Form -->
                                 @if(auth()->user()?->isAdmin())
-                                    <form action="{{ route('admin.attendance.toggleDayShift', $att) }}" method="POST" class="inline" onsubmit="return confirm('{{ $att->is_day_shift ? 'Remove Day Shift for ' . addslashes($att->employee?->full_name ?? 'this employee') . '?' : 'Assign Day Shift to ' . addslashes($att->employee?->full_name ?? 'this employee') . '?' }}');">
+                                    <form action="{{ route('admin.attendance.toggleDayShift', $att) }}" method="POST" class="inline">
                                         @csrf
                                         @if($att->is_day_active)
-                                            <button type="submit" class="inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-amber-400 hover:bg-amber-500 text-amber-950 font-black text-xs shadow-xs ring-2 ring-amber-300 cursor-pointer active:scale-95 transition-all" title="Day Shift: Completed (Active) - Click to toggle">
+                                            <button type="button" 
+                                                    data-confirm-modal
+                                                    data-variant="warning"
+                                                    data-icon="sun"
+                                                    data-title="Remove Day Shift for {{ addslashes($att->employee?->full_name ?? 'this employee') }}?"
+                                                    data-message="This will remove the active Day Shift designation for {{ addslashes($att->employee?->full_name ?? 'this employee') }} today."
+                                                    data-confirm-text="Remove Day Shift"
+                                                    data-cancel-text="Cancel"
+                                                    data-employee-name="{{ $att->employee?->full_name ?? 'Employee' }}"
+                                                    data-employee-code="{{ $att->employee?->employee_id ?? 'EMP' }}"
+                                                    data-employee-title="{{ $att->employee?->job_position ?? $att->employee?->shift?->name ?? 'Staff' }}"
+                                                    data-employee-avatar="{{ $att->employee?->avatar_url }}"
+                                                    data-employee-initials="{{ $att->employee ? mb_strtoupper(mb_substr($att->employee->full_name, 0, 1)) : '?' }}"
+                                                    class="inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-amber-400 hover:bg-amber-500 text-amber-950 font-black text-xs shadow-xs ring-2 ring-amber-300 cursor-pointer active:scale-95 transition-all" 
+                                                    title="Day Shift: Completed (Active) - Click to toggle">
                                                 <span>🌞</span>
                                             </button>
                                         @else
-                                            <button type="submit" class="inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-xl border border-[#DDE4E9] bg-[#F4F6F8] text-slate-400 hover:text-amber-600 hover:bg-amber-50 hover:border-amber-200 transition-all cursor-pointer active:scale-95" title="{{ $att->is_day_shift ? ($att->check_in ? 'Day Shift: In Progress (Punch Out Pending)' : 'Day Shift: Assigned (Punch In Pending)') : 'Day Shift: Not Assigned' }} - Click to toggle">
+                                            <button type="button" 
+                                                    data-confirm-modal
+                                                    data-variant="warning"
+                                                    data-icon="sun"
+                                                    data-title="Assign Day Shift to {{ addslashes($att->employee?->full_name ?? 'this employee') }}?"
+                                                    data-message="This will assign Day Shift status to {{ addslashes($att->employee?->full_name ?? 'this employee') }} for today."
+                                                    data-confirm-text="Assign Day Shift"
+                                                    data-cancel-text="Cancel"
+                                                    data-employee-name="{{ $att->employee?->full_name ?? 'Employee' }}"
+                                                    data-employee-code="{{ $att->employee?->employee_id ?? 'EMP' }}"
+                                                    data-employee-title="{{ $att->employee?->job_position ?? $att->employee?->shift?->name ?? 'Staff' }}"
+                                                    data-employee-avatar="{{ $att->employee?->avatar_url }}"
+                                                    data-employee-initials="{{ $att->employee ? mb_strtoupper(mb_substr($att->employee->full_name, 0, 1)) : '?' }}"
+                                                    class="inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-xl border border-[#DDE4E9] bg-[#F4F6F8] text-slate-400 hover:text-amber-600 hover:bg-amber-50 hover:border-amber-200 transition-all cursor-pointer active:scale-95" 
+                                                    title="{{ $att->is_day_shift ? ($att->check_in ? 'Day Shift: In Progress (Punch Out Pending)' : 'Day Shift: Assigned (Punch In Pending)') : 'Day Shift: Not Assigned' }} - Click to toggle">
                                                 <span class="text-xs opacity-40">🌞</span>
                                             </button>
                                         @endif
@@ -287,14 +377,42 @@
 
                                 <!-- Night Shift Form -->
                                 @if(auth()->user()?->isAdmin())
-                                    <form action="{{ route('admin.attendance.toggleNightShift', $att) }}" method="POST" class="inline" onsubmit="return confirm('{{ $att->is_night_shift ? 'Deactivate Night Shift for ' . addslashes($att->employee?->full_name ?? 'this employee') . '?' : 'Manually activate Night Shift for ' . addslashes($att->employee?->full_name ?? 'this employee') . '?' }}');">
+                                    <form action="{{ route('admin.attendance.toggleNightShift', $att) }}" method="POST" class="inline">
                                         @csrf
                                         @if($att->is_night_shift)
-                                            <button type="submit" class="inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xs shadow-xs ring-2 ring-indigo-300 cursor-pointer active:scale-95 transition-all" title="Night Shift: Active (Click to deactivate)">
+                                            <button type="button" 
+                                                    data-confirm-modal
+                                                    data-variant="warning"
+                                                    data-icon="moon"
+                                                    data-title="Deactivate Night Shift for {{ addslashes($att->employee?->full_name ?? 'this employee') }}?"
+                                                    data-message="This will deactivate the Night Shift designation for {{ addslashes($att->employee?->full_name ?? 'this employee') }}."
+                                                    data-confirm-text="Deactivate Shift"
+                                                    data-cancel-text="Cancel"
+                                                    data-employee-name="{{ $att->employee?->full_name ?? 'Employee' }}"
+                                                    data-employee-code="{{ $att->employee?->employee_id ?? 'EMP' }}"
+                                                    data-employee-title="{{ $att->employee?->job_position ?? $att->employee?->shift?->name ?? 'Staff' }}"
+                                                    data-employee-avatar="{{ $att->employee?->avatar_url }}"
+                                                    data-employee-initials="{{ $att->employee ? mb_strtoupper(mb_substr($att->employee->full_name, 0, 1)) : '?' }}"
+                                                    class="inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xs shadow-xs ring-2 ring-indigo-300 cursor-pointer active:scale-95 transition-all" 
+                                                    title="Night Shift: Active (Click to deactivate)">
                                                 <span>🌙</span>
                                             </button>
                                         @else
-                                            <button type="submit" class="inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-xl border border-[#DDE4E9] bg-[#F4F6F8] text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 hover:border-indigo-200 transition-all cursor-pointer active:scale-95" title="Night Shift: Not Marked (Click to manually activate)">
+                                            <button type="button" 
+                                                    data-confirm-modal
+                                                    data-variant="warning"
+                                                    data-icon="moon"
+                                                    data-title="Manually activate Night Shift for {{ addslashes($att->employee?->full_name ?? 'this employee') }}?"
+                                                    data-message="This will record and activate Night Shift for {{ addslashes($att->employee?->full_name ?? 'this employee') }} today."
+                                                    data-confirm-text="Activate Night Shift"
+                                                    data-cancel-text="Cancel"
+                                                    data-employee-name="{{ $att->employee?->full_name ?? 'Employee' }}"
+                                                    data-employee-code="{{ $att->employee?->employee_id ?? 'EMP' }}"
+                                                    data-employee-title="{{ $att->employee?->job_position ?? $att->employee?->shift?->name ?? 'Staff' }}"
+                                                    data-employee-avatar="{{ $att->employee?->avatar_url }}"
+                                                    data-employee-initials="{{ $att->employee ? mb_strtoupper(mb_substr($att->employee->full_name, 0, 1)) : '?' }}"
+                                                    class="inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-xl border border-[#DDE4E9] bg-[#F4F6F8] text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 hover:border-indigo-200 transition-all cursor-pointer active:scale-95" 
+                                                    title="Night Shift: Not Marked (Click to manually activate)">
                                                 <span class="text-xs opacity-40">🌙</span>
                                             </button>
                                         @endif
@@ -320,12 +438,28 @@
                         <!-- Punch / Status Action -->
                         <div>
                             @if($att->check_in && !$att->check_out)
-                                <form action="{{ route('admin.attendance.quickClock') }}" method="POST" class="inline" onsubmit="return confirm('Punch out {{ $att->employee?->full_name ?? 'this employee' }} now?');">
+                                <form action="{{ route('admin.attendance.quickClock') }}" method="POST" class="inline">
                                     @csrf
                                     <input type="hidden" name="employee_id" value="{{ $att->employee_id }}">
                                     <input type="hidden" name="attendance_id" value="{{ $att->id }}">
                                     <input type="hidden" name="action" value="clock_out">
-                                    <button type="submit" class="px-3 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 font-black text-xs border border-red-200 shadow-2xs transition-all active:scale-95 cursor-pointer inline-flex items-center gap-1 whitespace-nowrap shrink-0" style="white-space: nowrap !important;">
+                                    <button type="button" 
+                                            data-confirm-modal
+                                            data-variant="danger"
+                                            data-icon="log-out"
+                                            data-title="Punch out {{ $att->employee?->full_name ?? 'this employee' }}?"
+                                            data-message="This records the check-out time and ends today's shift. You can undo it from the ledger."
+                                            data-confirm-text="Punch out"
+                                            data-cancel-text="Cancel"
+                                            data-employee-name="{{ $att->employee?->full_name ?? 'Employee' }}"
+                                            data-employee-code="{{ $att->employee?->employee_id ?? 'EMP' }}"
+                                            data-employee-title="{{ $att->employee?->job_position ?? $att->employee?->shift?->name ?? 'Staff' }}"
+                                            data-employee-avatar="{{ $att->employee?->avatar_url }}"
+                                            data-employee-initials="{{ $att->employee ? mb_strtoupper(mb_substr($att->employee->full_name, 0, 1)) : '?' }}"
+                                            data-check-in="{{ $att->formatted_check_in }}"
+                                            data-check-in-raw="{{ $att->check_in ? $att->check_in->toIso8601String() : '' }}"
+                                            class="px-3 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 font-black text-xs border border-red-200 shadow-2xs transition-all active:scale-95 cursor-pointer inline-flex items-center gap-1 whitespace-nowrap shrink-0" 
+                                            style="white-space: nowrap !important;">
                                         <x-icon name="log-out" class="w-3.5 h-3.5 shrink-0" />
                                         <span class="whitespace-nowrap" style="white-space: nowrap !important;">Punch&nbsp;Out</span>
                                     </button>
@@ -350,12 +484,31 @@
                                     </button>
                                 </form>
                             @elseif($att->check_in && $att->check_out)
-                                <form action="{{ route('admin.attendance.quickClock') }}" method="POST" class="inline" onsubmit="return confirm('Undo punch-out for {{ $att->employee?->full_name ?? 'this employee' }} and restore active shift?');">
+                                <form action="{{ route('admin.attendance.quickClock') }}" method="POST" class="inline">
                                     @csrf
                                     <input type="hidden" name="employee_id" value="{{ $att->employee_id }}">
                                     <input type="hidden" name="attendance_id" value="{{ $att->id }}">
                                     <input type="hidden" name="action" value="undo_clock_out">
-                                    <button type="submit" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 font-black text-xs border border-amber-200 shadow-2xs transition-all active:scale-95 cursor-pointer whitespace-nowrap shrink-0" title="Undo punch out" style="white-space: nowrap !important;">
+                                    <button type="button" 
+                                            data-confirm-modal
+                                            data-variant="warning"
+                                            data-icon="undo-2"
+                                            data-title="Undo punch-out for {{ addslashes($att->employee?->full_name ?? 'this employee') }}?"
+                                            data-message="This removes the recorded check-out and restores the active shift. Attendance will show as in progress again."
+                                            data-confirm-text="Undo punch-out"
+                                            data-cancel-text="Keep punched out"
+                                            data-employee-name="{{ $att->employee?->full_name ?? 'Employee' }}"
+                                            data-employee-code="{{ $att->employee?->employee_id ?? 'EMP' }}"
+                                            data-employee-title="{{ $att->employee?->job_position ?? $att->employee?->shift?->name ?? 'Staff' }}"
+                                            data-employee-avatar="{{ $att->employee?->avatar_url }}"
+                                            data-employee-initials="{{ $att->employee ? mb_strtoupper(mb_substr($att->employee->full_name, 0, 1)) : '?' }}"
+                                            data-check-out="{{ $att->check_out ? $att->check_out->format('h:i A') : '' }}"
+                                            data-worked-duration="{{ $att->formatted_working_hours ?: ($att->working_hours > 0 ? number_format($att->working_hours, 1) . 'h' : '0m') }}"
+                                            data-new-status="Present &bull; In progress"
+                                            data-success-toast="{{ $att->employee?->first_name ?? $att->employee?->full_name ?? 'Employee' }}'s shift is active again"
+                                            class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 font-black text-xs border border-amber-200 shadow-2xs transition-all active:scale-95 cursor-pointer whitespace-nowrap shrink-0" 
+                                            title="Undo punch out" 
+                                            style="white-space: nowrap !important;">
                                         <x-icon name="undo-2" class="w-3.5 h-3.5 text-amber-600 shrink-0" />
                                         <span class="whitespace-nowrap" style="white-space: nowrap !important;">Undo&nbsp;Out</span>
                                     </button>
@@ -368,10 +521,24 @@
                             <a href="{{ route('admin.attendance.edit', $att) }}" class="p-2 text-slate-500 hover:text-[#C71D21] hover:bg-red-50 rounded-xl transition-colors border border-[#DDE4E9]/80" title="Edit Attendance">
                                 <x-icon name="pencil" class="w-3.5 h-3.5" />
                             </a>
-                            <form action="{{ route('admin.attendance.destroy', $att) }}" method="POST" onsubmit="return confirm('Delete attendance record for {{ addslashes($att->employee?->full_name ?? 'this employee') }} on {{ $att->attendance_date->format('M d, Y') }}? This removes the entry and recalculates daily hours.');" class="inline">
+                            <form action="{{ route('admin.attendance.destroy', $att) }}" method="POST" class="inline">
                                 @csrf
                                 @method('DELETE')
-                                <button type="submit" class="p-2 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-colors border border-[#DDE4E9]/80 cursor-pointer" title="Delete">
+                                <button type="button" 
+                                        data-confirm-modal
+                                        data-variant="danger"
+                                        data-icon="trash-2"
+                                        data-title="Delete this record?"
+                                        data-message="Delete attendance record for {{ addslashes($att->employee?->full_name ?? 'this employee') }} on {{ $att->attendance_date->format('M d, Y') }}? This removes the entry and recalculates daily hours."
+                                        data-confirm-text="Delete record"
+                                        data-cancel-text="Cancel"
+                                        data-employee-name="{{ $att->employee?->full_name ?? 'Employee' }}"
+                                        data-employee-code="{{ $att->employee?->employee_id ?? 'EMP' }}"
+                                        data-employee-title="{{ $att->employee?->job_position ?? $att->employee?->shift?->name ?? 'Staff' }}"
+                                        data-employee-avatar="{{ $att->employee?->avatar_url }}"
+                                        data-employee-initials="{{ $att->employee ? mb_strtoupper(mb_substr($att->employee->full_name, 0, 1)) : '?' }}"
+                                        class="p-2 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-colors border border-[#DDE4E9]/80 cursor-pointer" 
+                                        title="Delete">
                                     <x-icon name="trash-2" class="w-3.5 h-3.5" />
                                 </button>
                             </form>
@@ -419,12 +586,24 @@
                 </thead>
                 <tbody class="divide-y divide-[#DDE4E9]">
                     @forelse($attendances as $att)
-                        @php $badge = $att->status_badge; @endphp
+                        @php
+                            $attHoliday = ($holidayMap ?? [])[$att->attendance_date->toDateString()] ?? null;
+                            $isWorkedOnHoliday = $attHoliday && ($att->check_in || in_array($att->status, ['present', 'late', 'half_day', 'off_day_work'], true));
+                            $effectiveStatus = ($attHoliday && !$isWorkedOnHoliday && in_array($att->status, ['absent', 'holiday'], true)) ? 'holiday' : $att->status;
+                            $badge = $effectiveStatus === 'holiday'
+                                ? ['label' => 'Holiday', 'color' => 'bg-purple-50 text-purple-700 border-purple-200', 'icon' => '🎉']
+                                : $att->status_badge;
+                        @endphp
                         <tr class="hover:bg-red-50/20 transition-colors group">
                             <!-- Date Column -->
-                            <td class="w-[110px] px-5 py-3.5 font-mono font-bold text-slate-900 align-middle whitespace-nowrap">
+                            <td class="w-[140px] px-5 py-3.5 font-mono font-bold text-slate-900 align-middle whitespace-nowrap">
                                 {{ $att->attendance_date->format('d/m/Y') }}
                                 <span class="block text-[10px] text-slate-500 font-normal font-sans">{{ $att->attendance_date->format('l') }}</span>
+                                @if($attHoliday)
+                                    <span class="mt-0.5 inline-flex items-center gap-1 text-[10px] font-semibold font-sans text-indigo-700 dark:text-indigo-300" title="{{ $attHoliday->name }}">
+                                        🎉 {{ \Illuminate\Support\Str::limit($attHoliday->name, 20) }}
+                                    </span>
+                                @endif
                             </td>
 
                             <!-- Name Column -->
@@ -482,17 +661,41 @@
                             <!-- Day Shift Column -->
                             <td class="w-16 px-3 py-3.5 text-center align-middle whitespace-nowrap">
                                 @if(auth()->user()?->isAdmin())
-                                    <form action="{{ route('admin.attendance.toggleDayShift', $att) }}" method="POST" class="inline-flex items-center justify-center" onsubmit="return confirm('{{ $att->is_day_shift ? 'Remove Day Shift for ' . addslashes($att->employee?->full_name ?? 'this employee') . '?' : 'Assign Day Shift to ' . addslashes($att->employee?->full_name ?? 'this employee') . '?' }}');">
+                                    <form action="{{ route('admin.attendance.toggleDayShift', $att) }}" method="POST" class="inline-flex items-center justify-center">
                                         @csrf
                                         @if($att->is_day_active)
-                                            <button type="submit" 
-                                                    class="group relative inline-flex items-center justify-center w-7 h-7 rounded-xl bg-amber-400 hover:bg-amber-500 text-amber-950 font-black text-xs shadow-sm ring-2 ring-amber-300 hover:ring-amber-400 transition-all duration-200 hover:scale-110 cursor-pointer" 
+                                            <button type="button" 
+                                                    data-confirm-modal
+                                                    data-variant="warning"
+                                                    data-icon="sun"
+                                                    data-title="Remove Day Shift for {{ addslashes($att->employee?->full_name ?? 'this employee') }}?"
+                                                    data-message="This will remove the active Day Shift designation for {{ addslashes($att->employee?->full_name ?? 'this employee') }} today."
+                                                    data-confirm-text="Remove Day Shift"
+                                                    data-cancel-text="Cancel"
+                                                    data-employee-name="{{ $att->employee?->full_name ?? 'Employee' }}"
+                                                    data-employee-code="{{ $att->employee?->employee_id ?? 'EMP' }}"
+                                                    data-employee-title="{{ $att->employee?->job_position ?? $att->employee?->shift?->name ?? 'Staff' }}"
+                                                    data-employee-avatar="{{ $att->employee?->avatar_url }}"
+                                                    data-employee-initials="{{ $att->employee ? mb_strtoupper(mb_substr($att->employee->full_name, 0, 1)) : '?' }}"
+                                                    class="group relative inline-flex items-center justify-center w-8 h-8 rounded-xl bg-amber-400 hover:bg-amber-500 text-amber-950 font-black text-xs shadow-sm ring-2 ring-amber-300 hover:ring-amber-400 transition-colors duration-200 cursor-pointer" 
                                                     title="Day Shift: Completed (Active) - Click to toggle">
                                                 <span>🌞</span>
                                             </button>
                                         @else
-                                            <button type="submit" 
-                                                    class="group relative inline-flex items-center justify-center w-7 h-7 rounded-xl border border-[#DDE4E9] bg-[#F4F6F8] hover:bg-amber-50 hover:border-amber-300 text-slate-400 hover:text-amber-600 transition-all duration-200 shadow-2xs hover:scale-110 cursor-pointer" 
+                                            <button type="button" 
+                                                    data-confirm-modal
+                                                    data-variant="warning"
+                                                    data-icon="sun"
+                                                    data-title="Assign Day Shift to {{ addslashes($att->employee?->full_name ?? 'this employee') }}?"
+                                                    data-message="This will assign Day Shift status to {{ addslashes($att->employee?->full_name ?? 'this employee') }} for today."
+                                                    data-confirm-text="Assign Day Shift"
+                                                    data-cancel-text="Cancel"
+                                                    data-employee-name="{{ $att->employee?->full_name ?? 'Employee' }}"
+                                                    data-employee-code="{{ $att->employee?->employee_id ?? 'EMP' }}"
+                                                    data-employee-title="{{ $att->employee?->job_position ?? $att->employee?->shift?->name ?? 'Staff' }}"
+                                                    data-employee-avatar="{{ $att->employee?->avatar_url }}"
+                                                    data-employee-initials="{{ $att->employee ? mb_strtoupper(mb_substr($att->employee->full_name, 0, 1)) : '?' }}"
+                                                    class="group relative inline-flex items-center justify-center w-8 h-8 rounded-xl border border-[#DDE4E9] bg-[#F4F6F8] hover:bg-amber-50 hover:border-amber-300 text-slate-400 hover:text-amber-600 transition-colors duration-200 shadow-2xs cursor-pointer" 
                                                     title="{{ $att->is_day_shift ? ($att->check_in ? 'Day Shift: In Progress (Punch Out Pending)' : 'Day Shift: Assigned (Punch In Pending)') : 'Day Shift: Not Assigned' }} - Click to toggle">
                                                 <span class="text-xs opacity-35 group-hover:opacity-100 transition-all duration-200">🌞</span>
                                             </button>
@@ -514,17 +717,41 @@
                             <!-- Night Shift Column -->
                             <td class="w-16 px-3 py-3.5 text-center align-middle whitespace-nowrap">
                                 @if(auth()->user()?->isAdmin())
-                                    <form action="{{ route('admin.attendance.toggleNightShift', $att) }}" method="POST" class="inline-flex items-center justify-center" onsubmit="return confirm('{{ $att->is_night_shift ? 'Deactivate Night Shift for ' . addslashes($att->employee?->full_name ?? 'this employee') . '?' : 'Manually activate Night Shift for ' . addslashes($att->employee?->full_name ?? 'this employee') . '?' }}');">
+                                    <form action="{{ route('admin.attendance.toggleNightShift', $att) }}" method="POST" class="inline-flex items-center justify-center">
                                         @csrf
                                         @if($att->is_night_shift)
-                                            <button type="submit" 
-                                                    class="group relative inline-flex items-center justify-center w-7 h-7 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xs shadow-sm ring-2 ring-indigo-300 hover:ring-indigo-400 transition-all duration-200 hover:scale-110 cursor-pointer" 
+                                            <button type="button" 
+                                                    data-confirm-modal
+                                                    data-variant="warning"
+                                                    data-icon="moon"
+                                                    data-title="Deactivate Night Shift for {{ addslashes($att->employee?->full_name ?? 'this employee') }}?"
+                                                    data-message="This will deactivate the Night Shift designation for {{ addslashes($att->employee?->full_name ?? 'this employee') }}."
+                                                    data-confirm-text="Deactivate Shift"
+                                                    data-cancel-text="Cancel"
+                                                    data-employee-name="{{ $att->employee?->full_name ?? 'Employee' }}"
+                                                    data-employee-code="{{ $att->employee?->employee_id ?? 'EMP' }}"
+                                                    data-employee-title="{{ $att->employee?->job_position ?? $att->employee?->shift?->name ?? 'Staff' }}"
+                                                    data-employee-avatar="{{ $att->employee?->avatar_url }}"
+                                                    data-employee-initials="{{ $att->employee ? mb_strtoupper(mb_substr($att->employee->full_name, 0, 1)) : '?' }}"
+                                                    class="group relative inline-flex items-center justify-center w-8 h-8 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xs shadow-sm ring-2 ring-indigo-300 hover:ring-indigo-400 transition-colors duration-200 cursor-pointer" 
                                                     title="Night Shift is ACTIVE. Click to deactivate.">
                                                 <span>🌙</span>
                                             </button>
                                         @else
-                                            <button type="submit" 
-                                                    class="group relative inline-flex items-center justify-center w-7 h-7 rounded-xl border border-[#DDE4E9] bg-[#F4F6F8] hover:bg-indigo-50 hover:border-indigo-300 text-slate-400 hover:text-indigo-600 transition-all duration-200 shadow-2xs hover:scale-110 cursor-pointer" 
+                                            <button type="button" 
+                                                    data-confirm-modal
+                                                    data-variant="warning"
+                                                    data-icon="moon"
+                                                    data-title="Manually activate Night Shift for {{ addslashes($att->employee?->full_name ?? 'this employee') }}?"
+                                                    data-message="This will record and activate Night Shift for {{ addslashes($att->employee?->full_name ?? 'this employee') }} today."
+                                                    data-confirm-text="Activate Night Shift"
+                                                    data-cancel-text="Cancel"
+                                                    data-employee-name="{{ $att->employee?->full_name ?? 'Employee' }}"
+                                                    data-employee-code="{{ $att->employee?->employee_id ?? 'EMP' }}"
+                                                    data-employee-title="{{ $att->employee?->job_position ?? $att->employee?->shift?->name ?? 'Staff' }}"
+                                                    data-employee-avatar="{{ $att->employee?->avatar_url }}"
+                                                    data-employee-initials="{{ $att->employee ? mb_strtoupper(mb_substr($att->employee->full_name, 0, 1)) : '?' }}"
+                                                    class="group relative inline-flex items-center justify-center w-8 h-8 rounded-xl border border-[#DDE4E9] bg-[#F4F6F8] hover:bg-indigo-50 hover:border-indigo-300 text-slate-400 hover:text-indigo-600 transition-colors duration-200 shadow-2xs cursor-pointer" 
                                                     title="Night Shift is NOT MARKED. Click to manually activate.">
                                                 <span class="text-xs opacity-35 group-hover:opacity-100 transition-all duration-200">🌙</span>
                                             </button>
@@ -547,30 +774,60 @@
                             <td class="min-w-[110px] px-5 py-3.5 font-mono text-center align-middle whitespace-nowrap">
                                 <span class="font-black text-slate-900 text-xs">{{ $att->formatted_duration }}</span>
                                 @if($att->overtime_hours > 0)
+                                    @php
+                                        $otTotalMinutes = (int) round((float) $att->overtime_hours * 60);
+                                        $otH = intdiv($otTotalMinutes, 60);
+                                        $otM = $otTotalMinutes % 60;
+                                        $otText = ($otH > 0 && $otM > 0) ? "{$otH}h {$otM}m" : (($otH > 0) ? "{$otH}h" : "{$otM}m");
+                                    @endphp
                                     <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-black text-purple-700 bg-purple-50 border border-purple-200 mt-0.5 block w-max mx-auto">
-                                        +{{ $att->overtime_hours }}h OT
+                                        +{{ $otText }} OT
                                     </span>
                                 @endif
                             </td>
 
                             <!-- Status Column -->
                             <td class="min-w-[130px] px-5 py-3.5 text-center align-middle whitespace-nowrap">
-                                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-black border shadow-2xs whitespace-nowrap shrink-0 {{ $badge['color'] }}" style="white-space: nowrap !important;">
-                                    <span class="shrink-0">{{ $badge['icon'] }}</span>
-                                    <span class="whitespace-nowrap" style="white-space: nowrap !important;">{!! str_replace(' ', '&nbsp;', $badge['label']) !!}</span>
-                                </span>
+                                <div class="inline-flex flex-col items-center gap-1">
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-black border shadow-2xs whitespace-nowrap shrink-0 {{ $badge['color'] }}" style="white-space: nowrap !important;">
+                                        <span class="shrink-0">{{ $badge['icon'] }}</span>
+                                        <span class="whitespace-nowrap" style="white-space: nowrap !important;">{!! str_replace(' ', '&nbsp;', $effectiveStatus === 'holiday' ? 'HOLIDAY' : $badge['label']) !!}</span>
+                                    </span>
+                                    @if($isWorkedOnHoliday)
+                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 whitespace-nowrap" title="Worked during {{ $attHoliday->name }}">
+                                            🎉 HOLIDAY WORK
+                                        </span>
+                                    @endif
+                                </div>
                             </td>
 
                             <!-- Actions Column -->
                             <td class="min-w-[160px] px-5 py-3.5 text-right align-middle whitespace-nowrap">
                                 <div class="flex items-center justify-end gap-1.5">
                                     @if($att->check_in && !$att->check_out)
-                                        <form action="{{ route('admin.attendance.quickClock') }}" method="POST" class="inline" onsubmit="return confirm('Punch out {{ $att->employee?->full_name ?? 'this employee' }} now?');">
+                                        <form action="{{ route('admin.attendance.quickClock') }}" method="POST" class="inline">
                                             @csrf
                                             <input type="hidden" name="employee_id" value="{{ $att->employee_id }}">
                                             <input type="hidden" name="attendance_id" value="{{ $att->id }}">
                                             <input type="hidden" name="action" value="clock_out">
-                                            <button type="submit" class="px-3 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 hover:text-red-700 font-black text-[11px] border border-red-200 shadow-2xs transition-all hover:scale-105 active:scale-95 cursor-pointer whitespace-nowrap shrink-0" title="Punch Out" style="white-space: nowrap !important;">
+                                            <button type="button" 
+                                                    data-confirm-modal
+                                                    data-variant="danger"
+                                                    data-icon="log-out"
+                                                    data-title="Punch out {{ $att->employee?->full_name ?? 'this employee' }}?"
+                                                    data-message="This records the check-out time and ends today's shift. You can undo it from the ledger."
+                                                    data-confirm-text="Punch out"
+                                                    data-cancel-text="Cancel"
+                                                    data-employee-name="{{ $att->employee?->full_name ?? 'Employee' }}"
+                                                    data-employee-code="{{ $att->employee?->employee_id ?? 'EMP' }}"
+                                                    data-employee-title="{{ $att->employee?->job_position ?? $att->employee?->shift?->name ?? 'Staff' }}"
+                                                    data-employee-avatar="{{ $att->employee?->avatar_url }}"
+                                                    data-employee-initials="{{ $att->employee ? mb_strtoupper(mb_substr($att->employee->full_name, 0, 1)) : '?' }}"
+                                                    data-check-in="{{ $att->formatted_check_in }}"
+                                                    data-check-in-raw="{{ $att->check_in ? $att->check_in->toIso8601String() : '' }}"
+                                                    class="px-3 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 hover:text-red-700 font-black text-[11px] border border-red-200 shadow-2xs transition-all hover:scale-105 active:scale-95 cursor-pointer whitespace-nowrap shrink-0" 
+                                                    title="Punch Out" 
+                                                    style="white-space: nowrap !important;">
                                                 Punch&nbsp;Out
                                             </button>
                                         </form>
@@ -593,12 +850,31 @@
                                             </button>
                                         </form>
                                     @elseif($att->check_in && $att->check_out)
-                                        <form action="{{ route('admin.attendance.quickClock') }}" method="POST" class="inline" onsubmit="return confirm('Undo punch-out for {{ $att->employee?->full_name ?? 'this employee' }} and restore active shift?');">
+                                        <form action="{{ route('admin.attendance.quickClock') }}" method="POST" class="inline">
                                             @csrf
                                             <input type="hidden" name="employee_id" value="{{ $att->employee_id }}">
                                             <input type="hidden" name="attendance_id" value="{{ $att->id }}">
                                             <input type="hidden" name="action" value="undo_clock_out">
-                                            <button type="submit" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 font-black text-[11px] border border-amber-200 shadow-2xs transition-all hover:scale-105 active:scale-95 cursor-pointer whitespace-nowrap shrink-0" title="Accidental punch out? Click to undo and restore shift in progress" style="white-space: nowrap !important;">
+                                            <button type="button" 
+                                                    data-confirm-modal
+                                                    data-variant="warning"
+                                                    data-icon="undo-2"
+                                                    data-title="Undo punch-out for {{ addslashes($att->employee?->full_name ?? 'this employee') }}?"
+                                                    data-message="This removes the recorded check-out and restores the active shift. Attendance will show as in progress again."
+                                                    data-confirm-text="Undo punch-out"
+                                                    data-cancel-text="Keep punched out"
+                                                    data-employee-name="{{ $att->employee?->full_name ?? 'Employee' }}"
+                                                    data-employee-code="{{ $att->employee?->employee_id ?? 'EMP' }}"
+                                                    data-employee-title="{{ $att->employee?->job_position ?? $att->employee?->shift?->name ?? 'Staff' }}"
+                                                    data-employee-avatar="{{ $att->employee?->avatar_url }}"
+                                                    data-employee-initials="{{ $att->employee ? mb_strtoupper(mb_substr($att->employee->full_name, 0, 1)) : '?' }}"
+                                                    data-check-out="{{ $att->check_out ? $att->check_out->format('h:i A') : '' }}"
+                                                    data-worked-duration="{{ $att->formatted_working_hours ?: ($att->working_hours > 0 ? number_format($att->working_hours, 1) . 'h' : '0m') }}"
+                                                    data-new-status="Present &bull; In progress"
+                                                    data-success-toast="{{ $att->employee?->first_name ?? $att->employee?->full_name ?? 'Employee' }}'s shift is active again"
+                                                    class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 font-black text-[11px] border border-amber-200 shadow-2xs transition-all hover:scale-105 active:scale-95 cursor-pointer whitespace-nowrap shrink-0" 
+                                                    title="Accidental punch out? Click to undo and restore shift in progress" 
+                                                    style="white-space: nowrap !important;">
                                                 <x-icon name="undo-2" class="w-3.5 h-3.5 text-amber-600 shrink-0" />
                                                 <span class="whitespace-nowrap" style="white-space: nowrap !important;">Undo&nbsp;Out</span>
                                             </button>
@@ -608,10 +884,24 @@
                                     <a href="{{ route('admin.attendance.edit', $att) }}" class="p-2 text-slate-400 hover:text-[#C71D21] hover:bg-red-50 rounded-xl transition-colors" title="Edit Attendance">
                                         <x-icon name="pencil" class="w-3.5 h-3.5" />
                                     </a>
-                                    <form action="{{ route('admin.attendance.destroy', $att) }}" method="POST" onsubmit="return confirm('Delete attendance record for {{ addslashes($att->employee?->full_name ?? 'this employee') }} on {{ $att->attendance_date->format('M d, Y') }}? This removes the entry and recalculates working hours.');" class="inline">
+                                    <form action="{{ route('admin.attendance.destroy', $att) }}" method="POST" class="inline">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-colors cursor-pointer" title="Delete">
+                                        <button type="button" 
+                                                data-confirm-modal
+                                                data-variant="danger"
+                                                data-icon="trash-2"
+                                                data-title="Delete this record?"
+                                                data-message="Delete attendance record for {{ addslashes($att->employee?->full_name ?? 'this employee') }} on {{ $att->attendance_date->format('M d, Y') }}? This removes the entry and recalculates working hours."
+                                                data-confirm-text="Delete record"
+                                                data-cancel-text="Cancel"
+                                                data-employee-name="{{ $att->employee?->full_name ?? 'Employee' }}"
+                                                data-employee-code="{{ $att->employee?->employee_id ?? 'EMP' }}"
+                                                data-employee-title="{{ $att->employee?->job_position ?? $att->employee?->shift?->name ?? 'Staff' }}"
+                                                data-employee-avatar="{{ $att->employee?->avatar_url }}"
+                                                data-employee-initials="{{ $att->employee ? mb_strtoupper(mb_substr($att->employee->full_name, 0, 1)) : '?' }}"
+                                                class="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-colors cursor-pointer" 
+                                                title="Delete">
                                             <x-icon name="trash-2" class="w-3.5 h-3.5" />
                                         </button>
                                     </form>

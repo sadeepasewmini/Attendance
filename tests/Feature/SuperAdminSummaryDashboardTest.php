@@ -90,9 +90,11 @@ class SuperAdminSummaryDashboardTest extends TestCase
         $response->assertSee('Recent Leave Requests');
         $response->assertSee('Recent Extra Work Logs');
 
-        // Finance Portal Hero Banner
-        $response->assertSee('Full-Featured Corporate Finance Portal');
-        $response->assertSee('Launch Finance Portal');
+        // Signature System Admin Red Banner & Sidebar Finance Portal Link (Header button removed)
+        $response->assertSee('from-[#E4262A] via-[#C91F23] to-[#B91C1C]', false);
+        $response->assertDontSee('Full-Featured Corporate Finance Portal');
+        $response->assertDontSee('rounded-xl bg-white hover:bg-[#F4F6F8] text-[#C71D21]', false);
+        $response->assertSee('Finance Portal (Full Access)');
         $response->assertSee(route('admin.finance.dashboard'));
     }
 

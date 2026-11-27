@@ -399,7 +399,7 @@
                         <!-- 2. Basic Salary -->
                         <td class="st-td st-align-right">
                             <span class="st-basic-salary">
-                                Rs. {{ number_format((float) ($e->basic_salary ?? 0), 2) }}
+                                {{ finance_money($e->basic_salary ?? 0) }}
                             </span>
                         </td>
 
@@ -438,10 +438,10 @@
                                             <span>{{ $chip['label'] }}</span>
                                         </div>
                                         <span class="st-chip-amount">
-                                            Rs. {{ number_format($chip['amount'], 2) }}
+                                            {{ finance_money($chip['amount']) }}
                                         </span>
                                         <span class="st-chip-muted">
-                                            {{ $workedVal }} {{ $unitLabel }} at {{ number_format($chip['rate'], 2) }}/{{ $chip['rate_unit'] }}
+                                            {{ $workedVal }} {{ $unitLabel }} at {{ finance_money($chip['rate'], showSymbol: false) }}/{{ $chip['rate_unit'] }}
                                         </span>
                                     </div>
                                 @endforeach
@@ -452,14 +452,14 @@
                         <td class="st-td">
                             <div class="st-deductions-box">
                                 <span class="st-deduction-gross">
-                                    Gross: Rs. {{ number_format((float) ($e->gross ?? 0), 2) }}
+                                    Gross: {{ finance_money($e->gross ?? 0) }}
                                 </span>
                                 <span class="st-deduction-item">
-                                    EPF (8%): - Rs. {{ number_format((float) ($e->epf ?? 0), 2) }}
+                                    EPF ({{ (float) finance_setting('employee_epf_rate', 8) }}%): - {{ finance_money($e->epf ?? 0) }}
                                 </span>
                                 @if((float) ($e->penalty ?? 0) > 0)
                                     <span class="st-deduction-item">
-                                        Shortfall penalty (50%): - Rs. {{ number_format((float) $e->penalty, 2) }}
+                                        Shortfall penalty ({{ (float) finance_setting('office_reduction_penalty_percent', 50) }}%): - {{ finance_money($e->penalty) }}
                                     </span>
                                 @endif
                             </div>
@@ -468,7 +468,7 @@
                         <!-- 6. Net Salary -->
                         <td class="st-td st-align-right">
                             <span class="st-net-salary">
-                                Rs. {{ number_format((float) ($e->net ?? 0), 2) }}
+                                {{ finance_money($e->net ?? 0) }}
                             </span>
                         </td>
 

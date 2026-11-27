@@ -45,13 +45,16 @@ class UserFriendlyRulesVerificationTest extends TestCase
                 'employee_id' => 'FRN-EMP-01',
                 'first_name' => 'Friendly',
                 'last_name' => 'Employee',
+                'full_name' => 'Friendly Employee',
                 'email' => $empUser->email,
                 'department' => 'Engineering',
                 'job_position' => 'Developer',
                 'shift_id' => $shift->id,
                 'employment_status' => 'active',
+                'joining_date' => '2024-01-01',
                 'date_of_joining' => '2024-01-01',
             ]);
+            $empUser->load('employee');
         }
         $this->employeeUser = $empUser;
 
@@ -171,7 +174,7 @@ class UserFriendlyRulesVerificationTest extends TestCase
         $response->assertSee(route('admin.reports.export', ['type' => 'attendance']), false);
 
         // Shift toggle and delete confirm dialogs
-        $response->assertSee('onsubmit="return confirm(', false);
+        $response->assertSee('data-confirm-modal', false);
     }
 
     public function test_finance_dashboard_has_statutory_hints_and_payroll_confirmation(): void
@@ -190,7 +193,7 @@ class UserFriendlyRulesVerificationTest extends TestCase
         $response->assertSee('Deducted from staff pay');
 
         // Confirm prompt and plain language
-        $response->assertSee('onsubmit="return confirm(', false);
+        $response->assertSee('data-confirm-modal', false);
         $response->assertSee("You'll be asked to confirm first.", false);
     }
 
@@ -201,7 +204,7 @@ class UserFriendlyRulesVerificationTest extends TestCase
 
         // P&L lock button or status
         $response->assertSee('Lock P&L period', false);
-        $response->assertSee('onsubmit="return confirm(', false);
+        $response->assertSee('data-confirm-modal', false);
     }
 
     public function test_employee_leave_page_has_actionable_empty_state_and_preserved_inputs(): void

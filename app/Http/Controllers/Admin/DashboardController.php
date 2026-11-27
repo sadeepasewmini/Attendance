@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Attendance;
 use App\Models\Employee;
 use App\Models\ExtraWork;
+use App\Models\Holiday;
 use App\Models\LeaveRequest;
 use App\Models\Overtime;
 use App\Models\Shift;
@@ -50,6 +51,7 @@ class DashboardController extends Controller
         $leaveToday = $todayAttendances->where('status', 'leave')->count();
         $offDayToday = $todayAttendances->where('status', 'off_day')->count();
         $isWeekend = $today->isWeekend();
+        $todayHoliday = Holiday::getHolidayForDate($todayDateStr);
 
         // Day vs Night shift employees
         $dayShiftEmployees = Employee::whereHas('shift', function ($q) {
@@ -76,8 +78,8 @@ class DashboardController extends Controller
         // Pending leaves
         $pendingLeaves = LeaveRequest::where('status', 'pending')->count();
 
-        // Attendance Percentage - on weekends, expected workday workforce is 0, capped at 100%
-        $totalExpectedToday = $isWeekend ? 0 : $dayShiftEmployees; // Night shift employees start tonight
+        // Attendance Percentage - on weekends or active holidays, expected workday workforce is 0, capped at 100%
+        $totalExpectedToday = ($isWeekend || $todayHoliday) ? 0 : $dayShiftEmployees; // Night shift employees start tonight
         $attendancePercentage = $totalExpectedToday > 0
             ? min(100.0, round((($presentToday + $lateToday + $halfDayToday) / $totalExpectedToday) * 100, 1))
             : 0;
@@ -171,6 +173,7 @@ class DashboardController extends Controller
             'leaveToday',
             'offDayToday',
             'isWeekend',
+            'todayHoliday',
             'dayShiftEmployees',
             'nightShiftEmployees',
             'currentlyWorking',

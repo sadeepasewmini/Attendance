@@ -32,9 +32,9 @@
             </div>
         </div>
 
-        <!-- Attendance (Group) -->
+        <!-- Attendance & Work (Group) -->
         @php
-            $attGroupActive = request()->routeIs('admin.attendance.*') || request()->routeIs('admin.shifts.*');
+            $attGroupActive = request()->routeIs('admin.attendance.*') || request()->routeIs('work-from-home.*') || request()->routeIs('admin.shifts.*') || request()->routeIs('admin.holidays.*');
         @endphp
         <div x-data="{ open: {{ $attGroupActive ? 'true' : 'false' }} }" class="relative group">
             <button @click="open = !open" 
@@ -43,7 +43,7 @@
                     class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all duration-150 cursor-pointer {{ $attGroupActive ? 'text-white font-bold bg-white/10' : 'text-[#D3E1E8]/80 hover:text-white hover:bg-white/10' }}">
                 <div class="flex items-center gap-3 min-w-0">
                     <x-icon name="calendar-check" class="w-4 h-4 shrink-0 {{ $attGroupActive ? 'text-[#C71D21]' : 'text-[#D3E1E8]/70' }}" />
-                    <span class="truncate">Attendance</span>
+                    <span class="truncate">Attendance &amp; Work</span>
                 </div>
                 <svg class="w-3.5 h-3.5 transition-transform duration-200 shrink-0 pointer-events-none text-[#D3E1E8]/60" 
                      :class="open ? 'rotate-180 text-white' : ''" 
@@ -56,25 +56,39 @@
                    class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('admin.attendance.*') ? 'bg-[#C71D21] text-white font-bold shadow-2xs' : 'text-[#D3E1E8]/70 hover:text-white hover:bg-white/10' }}">
                     Attendance Ledger
                 </a>
+                <a href="{{ route('work-from-home.index') }}" 
+                   class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('work-from-home.*') ? 'bg-[#C71D21] text-white font-bold shadow-2xs' : 'text-[#D3E1E8]/70 hover:text-white hover:bg-white/10' }}">
+                    Work From Home
+                </a>
                 <a href="{{ route('admin.shifts.index') }}" 
                    class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('admin.shifts.*') ? 'bg-[#C71D21] text-white font-bold shadow-2xs' : 'text-[#D3E1E8]/70 hover:text-white hover:bg-white/10' }}">
                     Day &amp; Night Shifts
                 </a>
+                <a href="{{ route('admin.holidays.index') }}" 
+                   class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('admin.holidays.*') ? 'bg-[#C71D21] text-white font-bold shadow-2xs' : 'text-[#D3E1E8]/70 hover:text-white hover:bg-white/10' }}">
+                    Holiday Management
+                </a>
             </div>
             <!-- Collapsed Trigger Button -->
-            <a href="{{ route('admin.attendance.index') }}" x-show="sidebarCollapsed" title="Attendance Ledger" class="w-10 h-10 mx-auto rounded-xl flex items-center justify-center transition-all duration-150 cursor-pointer {{ $attGroupActive ? 'bg-[#C71D21] text-white font-bold' : 'text-[#D3E1E8]/70 hover:bg-white/10 hover:text-white' }}" x-cloak>
+            <a href="{{ route('admin.attendance.index') }}" x-show="sidebarCollapsed" title="Attendance & Work" class="w-10 h-10 mx-auto rounded-xl flex items-center justify-center transition-all duration-150 cursor-pointer {{ $attGroupActive ? 'bg-[#C71D21] text-white font-bold' : 'text-[#D3E1E8]/70 hover:bg-white/10 hover:text-white' }}" x-cloak>
                 <x-icon name="calendar-check" class="w-4 h-4 shrink-0" />
             </a>
             <!-- Collapsed Flyout Popover -->
             <div x-show="sidebarCollapsed" class="absolute left-full top-0 pl-2.5 hidden group-hover:block z-50 min-w-[200px] pointer-events-auto" x-cloak>
                 <div class="relative bg-[#091219] text-white text-xs rounded-2xl shadow-2xl p-2 space-y-1 border border-white/10">
                     <div class="absolute -left-1 top-4 w-2 h-2 bg-[#091219] rotate-45 border-l border-b border-white/10"></div>
-                    <p class="px-2.5 py-1 text-[10px] font-black uppercase text-[#D3E1E8]/75 tracking-wider border-b border-white/10">Attendance</p>
+                    <p class="px-2.5 py-1 text-[10px] font-black uppercase text-[#D3E1E8]/75 tracking-wider border-b border-white/10">Attendance &amp; Work</p>
                     <a href="{{ route('admin.attendance.index') }}" class="block px-2.5 py-1.5 rounded-lg text-xs {{ request()->routeIs('admin.attendance.*') ? 'bg-[#C71D21] text-white font-bold' : 'text-[#D3E1E8]/80 hover:text-white hover:bg-white/10' }}">
                         Attendance Ledger
                     </a>
+                    <a href="{{ route('work-from-home.index') }}" class="block px-2.5 py-1.5 rounded-lg text-xs {{ request()->routeIs('work-from-home.*') ? 'bg-[#C71D21] text-white font-bold' : 'text-[#D3E1E8]/80 hover:text-white hover:bg-white/10' }}">
+                        Work From Home
+                    </a>
                     <a href="{{ route('admin.shifts.index') }}" class="block px-2.5 py-1.5 rounded-lg text-xs {{ request()->routeIs('admin.shifts.*') ? 'bg-[#C71D21] text-white font-bold' : 'text-[#D3E1E8]/80 hover:text-white hover:bg-white/10' }}">
                         Day &amp; Night Shifts
+                    </a>
+                    <a href="{{ route('admin.holidays.index') }}" class="block px-2.5 py-1.5 rounded-lg text-xs {{ request()->routeIs('admin.holidays.*') ? 'bg-[#C71D21] text-white font-bold' : 'text-[#D3E1E8]/80 hover:text-white hover:bg-white/10' }}">
+                        Holiday Management
                     </a>
                 </div>
             </div>
@@ -161,7 +175,7 @@
                     <div class="relative">
                         <x-icon name="file-text" class="w-4 h-4 shrink-0 {{ $reqGroupActive ? 'text-[#C71D21]' : 'text-[#D3E1E8]/70' }}" />
                         @if($totalWaitingCount > 0)
-                            <span class="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-[#C71D21] ring-2 ring-[#032E42]"></span>
+                            <span class="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-[#C71D21]"></span>
                         @endif
                     </div>
                     <span class="truncate">Leaves &amp; Extra Work</span>
@@ -204,7 +218,7 @@
             <a href="{{ route('admin.leave.index') }}" x-show="sidebarCollapsed" title="Leaves & Extra Work" class="w-10 h-10 mx-auto rounded-xl flex items-center justify-center transition-all duration-150 cursor-pointer relative {{ $reqGroupActive ? 'bg-[#C71D21] text-white font-bold' : 'text-[#D3E1E8]/70 hover:bg-white/10 hover:text-white' }}" x-cloak>
                 <x-icon name="file-text" class="w-4 h-4 shrink-0" />
                 @if($totalWaitingCount > 0)
-                    <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#C71D21] ring-2 ring-[#032E42]"></span>
+                    <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#C71D21]"></span>
                 @endif
             </a>
             <!-- Collapsed Flyout Popover -->

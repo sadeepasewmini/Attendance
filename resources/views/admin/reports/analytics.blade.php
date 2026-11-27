@@ -163,7 +163,7 @@
                 <div class="flex items-center gap-3.5 sm:gap-5 min-w-0">
                     <div class="relative shrink-0">
                         <img src="{{ $selectedEmployee->avatar_url }}" alt="{{ $selectedEmployee->full_name }}" class="w-14 h-14 sm:w-20 sm:h-20 rounded-2xl object-cover ring-2 sm:ring-4 ring-white/10 shadow-lg shrink-0">
-                        <span class="absolute -bottom-1 -right-1 px-1.5 sm:px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-black uppercase tracking-wider whitespace-nowrap {{ $selectedEmployee->status === 'active' ? 'bg-emerald-500 text-white' : 'bg-[#F4F6F8]0 text-white' }}">
+                        <span class="absolute -bottom-1.5 -right-1.5 px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-black uppercase tracking-wider whitespace-nowrap ring-2 ring-slate-900 shadow-md {{ $selectedEmployee->status === 'active' ? 'bg-emerald-600 text-white' : 'bg-slate-600 text-white' }}" data-theme-ignore>
                             {{ $selectedEmployee->status }}
                         </span>
                     </div>
@@ -264,19 +264,19 @@
             <div class="bg-white p-3.5 sm:p-4 rounded-xl sm:rounded-2xl border border-sky-200/90 shadow-2xs hover:shadow-md transition-all flex flex-col justify-between relative overflow-hidden group min-w-0 w-full max-w-full">
                 <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-sky-500 to-blue-500"></div>
                 <div class="flex items-center justify-between gap-1 mb-1.5 min-w-0">
-                    <span class="text-[10px] font-black uppercase tracking-wider text-sky-900 truncate" title="Remote Work">Remote Work</span>
-                    <x-icon name="house" class="w-4 h-4 text-sky-600 shrink-0" />
+                    <span class="text-[10px] font-black uppercase tracking-wider text-sky-900 dark:text-sky-200 truncate" title="Remote Work">Remote Work</span>
+                    <x-icon name="house" class="w-4 h-4 text-sky-600 dark:text-sky-400 shrink-0" />
                 </div>
                 <div>
-                    <span class="text-xl sm:text-2xl font-extrabold text-sky-700 tracking-tight tabular-nums block truncate">
-                        {{ $analytics['remote_work']['days'] }} <span class="text-xs font-bold font-sans text-sky-500">{{ $analytics['remote_work']['days'] === 1 ? 'Day' : 'Days' }}</span>
+                    <span class="text-xl sm:text-2xl font-extrabold text-sky-700 dark:text-sky-300 tracking-tight tabular-nums block truncate">
+                        {{ $analytics['remote_work']['days'] }} <span class="text-xs font-bold font-sans text-sky-500 dark:text-sky-300">{{ $analytics['remote_work']['days'] === 1 ? 'Day' : 'Days' }}</span>
                     </span>
-                    <div class="flex items-center justify-between text-xs font-bold mt-1 text-sky-800">
+                    <div class="flex items-center justify-between text-xs font-bold mt-1 text-sky-800 dark:text-sky-200">
                         <span class="tabular-nums font-bold">{{ number_format($analytics['remote_work']['hours'], 1) }}h</span>
-                        <span class="px-1.5 py-0.5 rounded-md bg-sky-100 text-sky-900 text-[10px] font-bold tabular-nums shrink-0">{{ $analytics['remote_work']['percentage'] }}%</span>
+                        <span class="px-1.5 py-0.5 rounded-md bg-sky-100 text-sky-900 dark:bg-sky-500/20 dark:text-sky-200 text-[10px] font-bold tabular-nums shrink-0">{{ $analytics['remote_work']['percentage'] }}%</span>
                     </div>
                 </div>
-                <div class="mt-2 pt-2 border-t border-sky-100 text-[10px] text-sky-600/80 font-medium truncate" title="Home/Remote after 5 PM">
+                <div class="mt-2 pt-2 border-t border-sky-100 dark:border-sky-500/20 text-[10px] text-sky-600/80 dark:text-sky-300 font-medium truncate" title="Home/Remote after 5 PM">
                     Home / Remote Work
                 </div>
             </div>
@@ -373,52 +373,52 @@
                 <div class="flex flex-col xl:flex-row items-center justify-center gap-6 sm:gap-8 py-2 w-full max-w-full">
                     
                     <div class="relative w-48 h-48 sm:w-56 sm:h-56 xl:w-60 xl:h-60 shrink-0 max-w-full">
-                        <canvas id="monthlyBreakdownChart"></canvas>
-                        
-                        <!-- Center Cutout Label -->
-                        <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center">
+                        <!-- Center Cutout Label (z-0 behind canvas so Chart.js tooltip renders cleanly above it) -->
+                        <div class="absolute inset-0 z-0 flex flex-col items-center justify-center pointer-events-none text-center">
                             <span class="text-[9px] sm:text-[10px] font-black uppercase tracking-wider text-slate-400">Total Accounted</span>
-                            <span class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight tabular-nums">
+                            <span class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight tabular-nums">
                                 {{ number_format($analytics['total_accounted_units'], 1) }}h
                             </span>
-                            <span class="text-[10px] sm:text-[11px] font-bold text-slate-500 mt-0.5 tabular-nums">
+                            <span class="text-[10px] sm:text-[11px] font-bold text-slate-500 dark:text-slate-300 mt-0.5 tabular-nums">
                                 {{ $analytics['working_days'] }} Workdays
                             </span>
                         </div>
+
+                        <canvas id="monthlyBreakdownChart" class="relative z-10"></canvas>
                     </div>
 
                     <!-- Side Chart Summary Mini Pills -->
                     <div class="space-y-2 sm:space-y-2.5 w-full max-w-xs mx-auto xl:mx-0 xl:w-auto xl:min-w-[190px] text-xs font-semibold min-w-0">
                         <div class="flex items-center justify-between gap-3 sm:gap-4 p-2 sm:p-2.5 rounded-xl bg-[#F4F6F8] border border-[#DDE4E9]">
                             <div class="flex items-center gap-2 min-w-0">
-                                <span class="w-3 h-3 rounded-md bg-slate-900 shrink-0"></span>
-                                <span class="text-slate-800 font-bold truncate">Regular Office</span>
+                                <span class="w-3 h-3 rounded-md bg-slate-900 dark:bg-slate-400 shrink-0"></span>
+                                <span class="text-slate-800 dark:text-slate-100 font-bold truncate">Regular Office</span>
                             </div>
-                            <span class="font-extrabold text-slate-900 tabular-nums shrink-0">{{ $analytics['regular_office']['percentage'] }}%</span>
+                            <span class="font-extrabold text-slate-900 dark:text-white tabular-nums shrink-0">{{ $analytics['regular_office']['percentage'] }}%</span>
                         </div>
 
                         <div class="flex items-center justify-between gap-3 sm:gap-4 p-2 sm:p-2.5 rounded-xl bg-purple-50/60 border border-purple-100">
                             <div class="flex items-center gap-2 min-w-0">
                                 <span class="w-3 h-3 rounded-md bg-purple-600 shrink-0"></span>
-                                <span class="text-purple-900 font-bold truncate">Overtime</span>
+                                <span class="text-purple-900 dark:text-purple-200 font-bold truncate">Overtime</span>
                             </div>
-                            <span class="font-extrabold text-purple-700 tabular-nums shrink-0">{{ $analytics['overtime']['percentage'] }}%</span>
+                            <span class="font-extrabold text-purple-700 dark:text-purple-300 tabular-nums shrink-0">{{ $analytics['overtime']['percentage'] }}%</span>
                         </div>
 
                         <div class="flex items-center justify-between gap-3 sm:gap-4 p-2 sm:p-2.5 rounded-xl bg-sky-50/60 border border-sky-100">
                             <div class="flex items-center gap-2 min-w-0">
-                                <span class="w-3 h-3 rounded-md bg-sky-600 shrink-0"></span>
-                                <span class="text-sky-900 font-bold truncate">Remote Work</span>
+                                <span class="w-3 h-3 rounded-md bg-sky-600 dark:bg-sky-400 shrink-0"></span>
+                                <span class="text-sky-900 dark:text-sky-200 font-bold truncate">Remote Work</span>
                             </div>
-                            <span class="font-extrabold text-sky-700 tabular-nums shrink-0">{{ $analytics['remote_work']['percentage'] }}%</span>
+                            <span class="font-extrabold text-sky-700 dark:text-sky-300 tabular-nums shrink-0">{{ $analytics['remote_work']['percentage'] }}%</span>
                         </div>
 
                         <div class="flex items-center justify-between gap-3 sm:gap-4 p-2 sm:p-2.5 rounded-xl bg-blue-50/60 border border-blue-100">
                             <div class="flex items-center gap-2 min-w-0">
-                                <span class="w-3 h-3 rounded-md bg-blue-600 shrink-0"></span>
-                                <span class="text-blue-900 font-bold truncate">Leave</span>
+                                <span class="w-3 h-3 rounded-md bg-blue-600 dark:bg-blue-400 shrink-0"></span>
+                                <span class="text-blue-900 dark:text-blue-200 font-bold truncate">Leave</span>
                             </div>
-                            <span class="font-extrabold text-blue-700 tabular-nums shrink-0">{{ $analytics['leave']['percentage'] }}%</span>
+                            <span class="font-extrabold text-blue-700 dark:text-blue-300 tabular-nums shrink-0">{{ $analytics['leave']['percentage'] }}%</span>
                         </div>
                     </div>
 
@@ -440,36 +440,36 @@
                         </thead>
                         <tbody class="divide-y divide-[#DDE4E9] font-medium text-[11px] sm:text-xs">
                             <tr class="hover:bg-[#F4F6F8] transition-colors">
-                                <td class="px-2 sm:px-4 py-2 sm:py-3 font-bold text-slate-900 flex items-center gap-1.5 sm:gap-2 min-w-0">
-                                    <span class="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-slate-900 shrink-0"></span>
+                                <td class="px-2 sm:px-4 py-2 sm:py-3 font-bold text-slate-900 dark:text-white flex items-center gap-1.5 sm:gap-2 min-w-0">
+                                    <span class="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-slate-900 dark:bg-slate-400 shrink-0"></span>
                                     <span class="truncate">Regular Office</span>
                                 </td>
-                                <td class="px-1.5 sm:px-4 py-2 sm:py-3 text-center font-bold text-slate-700 tabular-nums">{{ $analytics['regular_office']['days'] }}</td>
-                                <td class="px-1.5 sm:px-4 py-2 sm:py-3 text-center font-bold text-slate-900 tabular-nums">{{ number_format($analytics['regular_office']['hours'], 1) }}h</td>
-                                <td class="px-1.5 sm:px-4 py-2 sm:py-3 text-center font-extrabold text-slate-900 tabular-nums">
+                                <td class="px-1.5 sm:px-4 py-2 sm:py-3 text-center font-bold text-slate-700 dark:text-slate-200 tabular-nums">{{ $analytics['regular_office']['days'] }}</td>
+                                <td class="px-1.5 sm:px-4 py-2 sm:py-3 text-center font-bold text-slate-900 dark:text-white tabular-nums">{{ number_format($analytics['regular_office']['hours'], 1) }}h</td>
+                                <td class="px-1.5 sm:px-4 py-2 sm:py-3 text-center font-extrabold text-slate-900 dark:text-white tabular-nums">
                                     <span class="px-1.5 sm:px-2 py-0.5 rounded-md bg-slate-100 text-[10px] sm:text-xs">{{ $analytics['regular_office']['percentage'] }}%</span>
                                 </td>
                             </tr>
                             <tr class="hover:bg-purple-50/30 transition-colors">
-                                <td class="px-2 sm:px-4 py-2 sm:py-3 font-bold text-purple-950 flex items-center gap-1.5 sm:gap-2 min-w-0">
-                                    <span class="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-purple-600 shrink-0"></span>
+                                <td class="px-2 sm:px-4 py-2 sm:py-3 font-bold text-purple-950 dark:text-purple-200 flex items-center gap-1.5 sm:gap-2 min-w-0">
+                                    <span class="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-purple-600 dark:bg-purple-400 shrink-0"></span>
                                     <span class="truncate">Overtime</span>
                                 </td>
-                                <td class="px-1.5 sm:px-4 py-2 sm:py-3 text-center font-bold text-purple-800 tabular-nums">{{ $analytics['overtime']['days'] }}</td>
-                                <td class="px-1.5 sm:px-4 py-2 sm:py-3 text-center font-bold text-purple-900 tabular-nums">{{ number_format($analytics['overtime']['hours'], 1) }}h</td>
-                                <td class="px-1.5 sm:px-4 py-2 sm:py-3 text-center font-extrabold text-purple-900 tabular-nums">
-                                    <span class="px-1.5 sm:px-2 py-0.5 rounded-md bg-purple-100 text-purple-900 text-[10px] sm:text-xs">{{ $analytics['overtime']['percentage'] }}%</span>
+                                <td class="px-1.5 sm:px-4 py-2 sm:py-3 text-center font-bold text-purple-800 dark:text-purple-200 tabular-nums">{{ $analytics['overtime']['days'] }}</td>
+                                <td class="px-1.5 sm:px-4 py-2 sm:py-3 text-center font-bold text-purple-900 dark:text-purple-200 tabular-nums">{{ number_format($analytics['overtime']['hours'], 1) }}h</td>
+                                <td class="px-1.5 sm:px-4 py-2 sm:py-3 text-center font-extrabold text-purple-900 dark:text-purple-200 tabular-nums">
+                                    <span class="px-1.5 sm:px-2 py-0.5 rounded-md bg-purple-100 text-purple-900 dark:bg-purple-500/20 dark:text-purple-200 text-[10px] sm:text-xs">{{ $analytics['overtime']['percentage'] }}%</span>
                                 </td>
                             </tr>
                             <tr class="hover:bg-sky-50/30 transition-colors">
-                                <td class="px-2 sm:px-4 py-2 sm:py-3 font-bold text-sky-950 flex items-center gap-1.5 sm:gap-2 min-w-0">
-                                    <span class="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-sky-600 shrink-0"></span>
+                                <td class="px-2 sm:px-4 py-2 sm:py-3 font-bold text-sky-950 dark:text-sky-200 flex items-center gap-1.5 sm:gap-2 min-w-0">
+                                    <span class="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-sky-600 dark:bg-sky-400 shrink-0"></span>
                                     <span class="truncate">Remote Work</span>
                                 </td>
-                                <td class="px-1.5 sm:px-4 py-2 sm:py-3 text-center font-bold text-sky-800 tabular-nums">{{ $analytics['remote_work']['days'] }}</td>
-                                <td class="px-1.5 sm:px-4 py-2 sm:py-3 text-center font-bold text-sky-900 tabular-nums">{{ number_format($analytics['remote_work']['hours'], 1) }}h</td>
-                                <td class="px-1.5 sm:px-4 py-2 sm:py-3 text-center font-extrabold text-sky-900 tabular-nums">
-                                    <span class="px-1.5 sm:px-2 py-0.5 rounded-md bg-sky-100 text-sky-900 text-[10px] sm:text-xs">{{ $analytics['remote_work']['percentage'] }}%</span>
+                                <td class="px-1.5 sm:px-4 py-2 sm:py-3 text-center font-bold text-sky-800 dark:text-sky-300 tabular-nums">{{ $analytics['remote_work']['days'] }}</td>
+                                <td class="px-1.5 sm:px-4 py-2 sm:py-3 text-center font-bold text-sky-900 dark:text-sky-200 tabular-nums">{{ number_format($analytics['remote_work']['hours'], 1) }}h</td>
+                                <td class="px-1.5 sm:px-4 py-2 sm:py-3 text-center font-extrabold text-sky-900 dark:text-sky-200 tabular-nums">
+                                    <span class="px-1.5 sm:px-2 py-0.5 rounded-md bg-sky-100 text-sky-900 dark:bg-sky-500/20 dark:text-sky-200 text-[10px] sm:text-xs">{{ $analytics['remote_work']['percentage'] }}%</span>
                                 </td>
                             </tr>
                             <tr class="hover:bg-blue-50/30 transition-colors">
@@ -680,6 +680,10 @@
                                         <span class="inline-flex items-center justify-center whitespace-nowrap px-2.5 py-0.5 rounded-full text-[10px] font-black bg-blue-100 text-blue-800 border border-blue-200">
                                             Leave
                                         </span>
+                                    @elseif($day['status'] === 'holiday')
+                                        <span class="inline-flex items-center justify-center whitespace-nowrap px-2.5 py-0.5 rounded-full text-[10px] font-black bg-purple-100 text-purple-800 border border-purple-200">
+                                            🎉 Holiday
+                                        </span>
                                     @elseif($day['status'] === 'off_day')
                                         <span class="inline-flex items-center justify-center whitespace-nowrap px-2.5 py-0.5 rounded-full text-[10px] font-black bg-slate-100 text-slate-500 border border-[#DDE4E9]">
                                             Off Day
@@ -788,10 +792,11 @@
                     this.chartInstance.destroy();
                 }
 
+                const isDark = document.documentElement.classList.contains('dark');
                 const isAllZero = !chartConfigData.data || chartConfigData.data.every(v => Number(v) === 0);
                 const chartData = isAllZero ? [1] : chartConfigData.data;
-                const chartColors = isAllZero ? ['#e2e8f0'] : chartConfigData.colors;
-                const chartHoverColors = isAllZero ? ['#cbd5e1'] : chartConfigData.hover_colors;
+                const chartColors = isAllZero ? [isDark ? '#24414D' : '#e2e8f0'] : chartConfigData.colors;
+                const chartHoverColors = isAllZero ? [isDark ? '#2E5261' : '#cbd5e1'] : chartConfigData.hover_colors;
 
                 this.chartInstance = new Chart(ctx, {
                     type: 'doughnut',
@@ -801,7 +806,7 @@
                             data: chartData,
                             backgroundColor: chartColors,
                             hoverBackgroundColor: chartHoverColors,
-                            borderColor: '#ffffff',
+                            borderColor: isDark ? '#142832' : '#ffffff',
                             borderWidth: 3,
                             hoverOffset: isAllZero ? 0 : 6,
                             cutout: '72%',
@@ -822,7 +827,9 @@
                             },
                             tooltip: {
                                 enabled: !isAllZero,
-                                backgroundColor: '#0f172a',
+                                backgroundColor: isDark ? '#0B1920' : '#0f172a',
+                                borderColor: isDark ? '#24414D' : 'transparent',
+                                borderWidth: isDark ? 1 : 0,
                                 titleFont: { size: 13, weight: '600', family: "'Inter', sans-serif" },
                                 bodyFont: { size: 12, weight: '500', family: "'Inter', sans-serif" },
                                 padding: 12,

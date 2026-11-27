@@ -11,8 +11,8 @@
             badge="SUPER ADMIN EXCLUSIVE"
             badgeIcon="shield-check">
             <x-slot:actions>
-                <button @click="addModal = true" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-slate-900 hover:bg-slate-50 transition-colors shadow-sm cursor-pointer">
-                    <x-icon name="plus-circle" class="w-3.5 h-3.5 text-[#E4262A]" />
+                <button type="button" @click="addModal = true" data-theme-ignore class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-black bg-white dark:bg-white hover:bg-[#F4F6F8] dark:hover:bg-[#F4F6F8] text-[#C71D21] border border-white/80 transition-all shadow-md shadow-black/10 cursor-pointer">
+                    <x-icon name="plus-circle" class="w-3.5 h-3.5 text-[#C71D21]" />
                     <span>New Category</span>
                 </button>
             </x-slot:actions>
@@ -90,7 +90,21 @@
                                                 title="Edit Category">
                                             <x-icon name="edit" class="w-4 h-4" />
                                         </button>
-                                        <form method="POST" action="{{ route('admin.finance.categories.destroy', $cat) }}" onsubmit="return confirm('Delete expense category \'{{ addslashes($cat->name) }}\'? Existing expense transactions will be kept but unlinked.');" class="inline">
+                                        @php
+                                            $deleteExpCatConfirm = [
+                                                'title' => 'Delete expense category?',
+                                                'message' => "Delete expense category '{$cat->name}'? Existing expense transactions will be kept but unlinked.",
+                                                'variant' => 'danger',
+                                                'icon' => 'bin',
+                                                'confirmText' => 'Delete category',
+                                                'submittingText' => 'Deleting…',
+                                                'item' => [
+                                                    'name' => $cat->name,
+                                                    'subtitle' => 'Expense Category · ' . ($cat->transactions_count ?? 0) . ' linked transactions',
+                                                ],
+                                            ];
+                                        @endphp
+                                        <form method="POST" action="{{ route('admin.finance.categories.destroy', $cat) }}" data-confirm='@json($deleteExpCatConfirm)' class="inline">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="p-1.5 rounded-lg hover:bg-rose-50 text-rose-500 hover:text-rose-700 transition-colors cursor-pointer" title="Delete Category">
@@ -162,7 +176,21 @@
                                                 title="Edit Category">
                                             <x-icon name="edit" class="w-4 h-4" />
                                         </button>
-                                        <form method="POST" action="{{ route('admin.finance.categories.destroy', $cat) }}" onsubmit="return confirm('Delete income category \'{{ addslashes($cat->name) }}\'? Existing income transactions will be kept but unlinked.');" class="inline">
+                                        @php
+                                            $deleteIncCatConfirm = [
+                                                'title' => 'Delete income category?',
+                                                'message' => "Delete income category '{$cat->name}'? Existing income transactions will be kept but unlinked.",
+                                                'variant' => 'danger',
+                                                'icon' => 'bin',
+                                                'confirmText' => 'Delete category',
+                                                'submittingText' => 'Deleting…',
+                                                'item' => [
+                                                    'name' => $cat->name,
+                                                    'subtitle' => 'Income Category · ' . ($cat->transactions_count ?? 0) . ' linked transactions',
+                                                ],
+                                            ];
+                                        @endphp
+                                        <form method="POST" action="{{ route('admin.finance.categories.destroy', $cat) }}" data-confirm='@json($deleteIncCatConfirm)' class="inline">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="p-1.5 rounded-lg hover:bg-rose-50 text-rose-500 hover:text-rose-700 transition-colors cursor-pointer" title="Delete Category">
@@ -183,11 +211,11 @@
         </div>
 
         <!-- MODAL: ADD CATEGORY -->
-        <div x-show="addModal" class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4" x-cloak>
-            <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4" @click.away="addModal = false">
+        <div x-show="addModal" @keydown.escape.window="addModal = false" @pointerdown="if ($event.target === $el) $el.dataset.bd = '1'; else delete $el.dataset.bd;" @click.self="if ($el.dataset.bd === '1') { delete $el.dataset.bd; addModal = false; }" class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4" x-cloak>
+            <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
                 <div class="flex items-center justify-between border-b border-slate-100 pb-3">
                     <h3 class="text-base font-black text-slate-900">Add Finance Category</h3>
-                    <button @click="addModal = false" class="text-slate-400 hover:text-slate-700 text-lg">&times;</button>
+                    <button type="button" @click="addModal = false" class="text-slate-400 hover:text-slate-700 text-lg p-1.5 min-h-[34px] min-w-[34px] inline-flex items-center justify-center cursor-pointer" aria-label="Close modal">&times;</button>
                 </div>
                 <form method="POST" action="{{ route('admin.finance.categories.store') }}" class="space-y-3">
                     @csrf
@@ -219,11 +247,11 @@
         </div>
 
         <!-- MODAL: EDIT CATEGORY -->
-        <div x-show="editModal" class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4" x-cloak>
-            <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4" @click.away="editModal = false">
+        <div x-show="editModal" @keydown.escape.window="editModal = false" @pointerdown="if ($event.target === $el) $el.dataset.bd = '1'; else delete $el.dataset.bd;" @click.self="if ($el.dataset.bd === '1') { delete $el.dataset.bd; editModal = false; }" class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4" x-cloak>
+            <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
                 <div class="flex items-center justify-between border-b border-slate-100 pb-3">
                     <h3 class="text-base font-black text-slate-900">Edit Category</h3>
-                    <button @click="editModal = false" class="text-slate-400 hover:text-slate-700 text-lg">&times;</button>
+                    <button type="button" @click="editModal = false" class="text-slate-400 hover:text-slate-700 text-lg p-1.5 min-h-[34px] min-w-[34px] inline-flex items-center justify-center cursor-pointer" aria-label="Close modal">&times;</button>
                 </div>
                 <form :action="'{{ url('admin/finance/categories') }}/' + currentCategory.id" method="POST" class="space-y-3">
                     @csrf
@@ -238,7 +266,7 @@
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">Description</label>
-                        <textarea name="description" rows="2" :value="currentCategory.description" class="w-full text-xs font-semibold rounded-xl border-slate-200 bg-slate-50 p-2.5"></textarea>
+                        <textarea name="description" rows="2" x-model="currentCategory.description" class="w-full text-xs font-semibold rounded-xl border-slate-200 bg-slate-50 p-2.5"></textarea>
                     </div>
                     <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
                         <button type="button" @click="editModal = false" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100">Cancel</button>

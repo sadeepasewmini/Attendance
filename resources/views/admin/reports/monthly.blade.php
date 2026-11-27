@@ -24,7 +24,7 @@
     <!-- 1. STANDARDIZED PAGE BANNER -->
     <x-page-banner class="no-print"
         title="Monthly Work Summary"
-        subtitle="Period: {{ $dateRangeFormatted }} ({{ $rangeLabel }}) &bull; {{ $totalWorkingDaysInMonth ?? 22 }} Working Days (Mon&ndash;Fri) &bull; {{ $totalWeekendDaysInMonth ?? 8 }} Weekend Off"
+        subtitle="Period: {{ $dateRangeFormatted }} ({{ $rangeLabel }}) &bull; {{ $totalWorkingDaysInMonth ?? 22 }} Working Days (Mon&ndash;Fri) &bull; {{ $totalWeekendDaysInMonth ?? 8 }} Weekend Off{{ ($totalHolidayWeekdaysInMonth ?? 0) > 0 ? ' • ' . $totalHolidayWeekdaysInMonth . ' Holiday Off' : '' }}"
         icon="clipboard-list"
         badge="End of Month Work Summary"
         badge-icon="chart-bar"
@@ -69,7 +69,7 @@
             </div>
             <div>
                 <span class="text-[10px] text-slate-500 uppercase font-bold block">Working Days</span>
-                <span class="font-bold text-slate-900 tabular-nums">{{ $totalWorkingDaysInMonth ?? 22 }} Days ({{ $totalWeekendDaysInMonth ?? 8 }} Off)</span>
+                <span class="font-bold text-slate-900 tabular-nums">{{ $totalWorkingDaysInMonth ?? 22 }} Days ({{ $totalWeekendDaysInMonth ?? 8 }} Weekend{{ ($totalHolidayWeekdaysInMonth ?? 0) > 0 ? ', ' . $totalHolidayWeekdaysInMonth . ' Holiday' : '' }} Off)</span>
             </div>
             <div>
                 <span class="text-[10px] text-slate-500 uppercase font-bold block">Expected Hours</span>
@@ -365,7 +365,7 @@
                 </div>
                 <div class="mt-auto">
                     <span class="text-2xl sm:text-3xl font-extrabold text-sky-700 tracking-tight tabular-nums block truncate">{{ $totalWorkingDaysInMonth ?? 22 }}</span>
-                    <span class="block text-[10px] sm:text-[11px] text-sky-600/90 font-bold mt-0.5 truncate" title="{{ $totalWeekendDaysInMonth ?? 8 }} Weekend Off">{{ $totalWeekendDaysInMonth ?? 8 }} Weekend Off</span>
+                    <span class="block text-[10px] sm:text-[11px] text-sky-600/90 font-bold mt-0.5 truncate" title="{{ $totalWeekendDaysInMonth ?? 8 }} Weekend Off{{ ($totalHolidayWeekdaysInMonth ?? 0) > 0 ? ' · ' . $totalHolidayWeekdaysInMonth . ' Holiday Off' : '' }}">{{ $totalWeekendDaysInMonth ?? 8 }} Weekend Off{{ ($totalHolidayWeekdaysInMonth ?? 0) > 0 ? ' · ' . $totalHolidayWeekdaysInMonth . ' Holiday Off' : '' }}</span>
                 </div>
             </div>
 
@@ -383,7 +383,10 @@
             </div>
 
             <!-- Card 4: Off-Day Work (Clickable Filter) -->
-            <div @click="statusFilter = (statusFilter === 'off_day_work' ? 'all' : 'off_day_work')"
+            <div role="button" tabindex="0"
+                 @click="statusFilter = (statusFilter === 'off_day_work' ? 'all' : 'off_day_work')"
+                 @keydown.enter.prevent="statusFilter = (statusFilter === 'off_day_work' ? 'all' : 'off_day_work')"
+                 @keydown.space.prevent="statusFilter = (statusFilter === 'off_day_work' ? 'all' : 'off_day_work')"
                  :class="statusFilter === 'off_day_work' ? 'ring-2 ring-amber-500 bg-amber-50/60 shadow-md' : 'bg-white hover:shadow-lg hover:shadow-amber-500/10'"
                  class="px-3.5 py-3 pt-4 sm:px-4 sm:py-3.5 sm:pt-5 rounded-2xl border border-amber-200/90 shadow-2xs hover:-translate-y-0.5 transition-all duration-300 relative overflow-hidden group flex flex-col justify-between min-h-[105px] cursor-pointer"
                  title="Click to filter employees who worked on Off Days">

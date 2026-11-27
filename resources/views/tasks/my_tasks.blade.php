@@ -266,7 +266,7 @@
                             <div class="space-y-3 overflow-y-auto flex-1 pr-1 pb-1 flex flex-col">
                                 @forelse($column['tasks'] as $task)
                                     <div draggable="true"
-                                         @dragstart="handleDragStart($event, {{ $task->id }})"
+                                         @dragstart="if ($event.target.closest('a, button, input, select, textarea')) { $event.preventDefault(); return; } handleDragStart($event, {{ $task->id }})"
                                          @dragend="handleDragEnd($event)"
                                          class="bg-white p-3.5 rounded-xl border {{ $task->isOverdue() ? 'border-red-300 ring-1 ring-red-200 bg-red-50/20' : 'border-slate-200/90' }} shadow-2xs hover:shadow-md transition-all group shrink-0 cursor-grab active:cursor-grabbing">
                                         
@@ -597,7 +597,7 @@
                     <!-- Project Group Header -->
                     <div class="p-4 sm:p-5 bg-gradient-to-r from-slate-50 via-white to-slate-50 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 sm:gap-4">
                         <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
-                            <button @click="open = !open" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors shrink-0" aria-label="Toggle project tasks">
+                            <button type="button" @click="open = !open" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors shrink-0" aria-label="Toggle project tasks">
                                 <x-icon name="chevron-down" class="w-4 h-4 transition-transform duration-200" ::class="{ '-rotate-90': !open }" />
                             </button>
                             <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-red-50 text-[#E4262A] flex items-center justify-center font-bold font-mono text-xs border border-red-100 shadow-xs shrink-0">
@@ -722,9 +722,12 @@
     <!-- QUICK STATUS & PROGRESS MODAL -->
     <div x-show="statusModalOpen" 
          x-cloak 
+         @keydown.escape.window="statusModalOpen = false"
+         @pointerdown="if ($event.target === $el) $el.dataset.bd = '1'; else delete $el.dataset.bd;"
+         @click.self="if ($el.dataset.bd === '1') { delete $el.dataset.bd; statusModalOpen = false; }"
          class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-3.5 sm:p-4">
         
-        <div @click.away="statusModalOpen = false" 
+        <div 
              x-transition:enter="transition ease-out duration-200"
              x-transition:enter-start="opacity-0 scale-95"
              x-transition:enter-end="opacity-100 scale-100"
@@ -738,7 +741,7 @@
                     <span class="text-[10px] font-mono font-black uppercase text-slate-400 block" x-text="selectedTask ? selectedTask.task_code : ''"></span>
                     <h3 class="text-sm sm:text-base font-extrabold text-slate-900 truncate max-w-xs sm:max-w-sm" x-text="selectedTask ? selectedTask.title : 'Update Task'"></h3>
                 </div>
-                <button @click="statusModalOpen = false" class="text-slate-400 hover:text-slate-700 p-1.5 rounded-lg shrink-0 min-h-[38px] min-w-[38px] flex items-center justify-center cursor-pointer" aria-label="Close modal">
+                <button type="button" @click="statusModalOpen = false" class="text-slate-400 hover:text-slate-700 p-1.5 rounded-lg shrink-0 min-h-[38px] min-w-[38px] flex items-center justify-center cursor-pointer" aria-label="Close modal">
                     <x-icon name="x" class="w-5 h-5" />
                 </button>
             </div>

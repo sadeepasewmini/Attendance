@@ -2,22 +2,13 @@
     <x-slot name="header">My Monthly Work Summary &bull; Personal Attendance & Hours</x-slot>
 
     @php
-        $workingDaysCount = 0;
-        $weekendDaysCount = 0;
-        $cur = $parsedDate->copy()->startOfMonth();
-        $end = $parsedDate->copy()->endOfMonth();
         $daysInMonth = $parsedDate->daysInMonth;
-        
-        while ($cur->lte($end)) {
-            if ($cur->isWeekend()) {
-                $weekendDaysCount++;
-            } else {
-                $workingDaysCount++;
-            }
-            $cur->addDay();
-        }
-        
-        $expectedHours = $workingDaysCount * 8.0;
+        $workingDaysCount = (int) ($data['working_days'] ?? 0);
+        $weekendDaysCount = (int) ($data['weekend_days'] ?? 0);
+        $holidayDaysCount = (int) ($data['total_holidays'] ?? 0);
+        $holidayWeekdaysCount = (int) ($data['holiday_weekdays'] ?? 0);
+        $holidayMap = $data['holiday_map'] ?? [];
+        $expectedHours = (float) ($data['expected_hours'] ?? ($workingDaysCount * 8.0));
         $completionPct = $workingDaysCount > 0 ? round(($daysWorked / $workingDaysCount) * 100, 1) : 0;
         $hoursPct = $expectedHours > 0 ? round(($totalHoursWorked / $expectedHours) * 100, 1) : 0;
         $grandHoursPct = $expectedHours > 0 ? round(($grandTotalHours / $expectedHours) * 100, 1) : 0;
@@ -185,7 +176,7 @@
                 </div>
                 <div class="flex flex-col xs:flex-row xs:items-center justify-between text-[10px] sm:text-[11px] text-slate-500 mt-2 font-semibold gap-1">
                     <span>0 days completed</span>
-                    <span class="break-words">Standard Workdays: {{ $workingDaysCount }} Days ({{ $weekendDaysCount }} Weekend Days Off)</span>
+                    <span class="break-words">Standard Workdays: {{ $workingDaysCount }} Days ({{ $weekendDaysCount }} Weekend Off{{ $holidayWeekdaysCount > 0 ? ', ' . $holidayWeekdaysCount . ' Holiday Off' : '' }})</span>
                 </div>
             </div>
         </div>
@@ -455,6 +446,7 @@
                 <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0"></span> Late</span>
                 <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-purple-500 shrink-0"></span> Half Day</span>
                 <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-blue-500 shrink-0"></span> Leave</span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-indigo-500 shrink-0"></span> Holiday</span>
                 <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-sky-500 shrink-0"></span> Remote</span>
                 <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-purple-600 shrink-0"></span> Extra OT</span>
             </div>
@@ -510,14 +502,26 @@
                             @php
                                 $dayCarbon = \Carbon\Carbon::create($parsedDate->year, $parsedDate->month, $day);
                                 $isWeekend = $dayCarbon->isWeekend();
+                                $holidayObj = $holidayMap[$dayCarbon->toDateString()] ?? null;
                                 $record = $attendancesByDay->get($day);
+                                $isWorkedOnHoliday = $holidayObj && $record && ($record->check_in || in_array($record->status, ['present', 'late', 'half_day', 'off_day_work'], true));
+                                $holidayTileClass = match($holidayObj?->type) {
+                                    'company' => 'bg-emerald-50/60 border-emerald-300 hover:border-emerald-400',
+                                    'special' => 'bg-purple-50/60 border-purple-300 hover:border-purple-400',
+                                    default   => 'bg-blue-50/60 border-blue-300 hover:border-blue-400',
+                                };
+                                $holidayPillClass = match($holidayObj?->type) {
+                                    'company' => 'bg-emerald-100 text-emerald-900 border-emerald-300/80',
+                                    'special' => 'bg-purple-100 text-purple-900 border-purple-300/80',
+                                    default   => 'bg-blue-100 text-blue-900 border-blue-300/80',
+                                };
                                 $dayExtraWorks = $extraWorksByDay->get($day, collect());
                                 $dayApprovedExtraHours = (float) $dayExtraWorks->where('status', 'approved')->sum('duration_hours');
                                 $hasExtra = $dayExtraWorks->isNotEmpty();
                             @endphp
 
                             <div class="min-h-24 sm:min-h-28 rounded-2xl p-2.5 flex flex-col justify-between transition-all duration-200 border relative group
-                                {{ $record 
+                                {{ $record && !($holidayObj && !$isWorkedOnHoliday && in_array($record->status, ['absent', 'holiday'], true))
                                     ? ($record->status === 'present' 
                                         ? 'bg-emerald-50/40 border-emerald-200 hover:border-emerald-400 hover:shadow-md' 
                                         : ($record->status === 'late' 
@@ -527,57 +531,74 @@
                                                 : ($record->status === 'leave'
                                                     ? 'bg-blue-50/40 border-blue-200 hover:border-blue-400'
                                                     : 'bg-rose-50/40 border-rose-200 hover:border-rose-400'))))
-                                    : ($hasExtra
-                                        ? 'bg-sky-50/30 border-sky-300 hover:border-sky-400 hover:shadow-md'
-                                        : ($isWeekend 
-                                            ? 'bg-slate-50 border-slate-200/80 text-slate-400' 
-                                            : 'bg-white border-slate-200 hover:border-slate-300'))
+                                    : ($holidayObj
+                                        ? $holidayTileClass
+                                        : ($hasExtra
+                                            ? 'bg-sky-50/30 border-sky-300 hover:border-sky-400 hover:shadow-md'
+                                            : ($isWeekend 
+                                                ? 'bg-slate-50 border-slate-200/80 text-slate-400' 
+                                                : 'bg-white border-slate-200 hover:border-slate-300')))
                                 }}">
 
                                 <!-- Top row in day cell: Date Number & Badge -->
-                                <div class="flex items-center justify-between">
-                                    <span class="font-mono text-xs sm:text-sm font-black {{ $record || $hasExtra ? 'text-slate-900' : ($isWeekend ? 'text-slate-400' : 'text-slate-600') }}">
+                                <div class="flex items-start justify-between gap-1">
+                                    <span class="font-mono text-xs sm:text-sm font-black {{ $record || $hasExtra || $holidayObj ? 'text-slate-900' : ($isWeekend ? 'text-slate-400' : 'text-slate-600') }}">
                                         {{ $day }}
                                     </span>
 
-                                    @if($record)
-                                        @if($record->status === 'present')
-                                            <span class="px-1.5 py-0.5 rounded-md text-[9px] font-black uppercase tracking-tight bg-emerald-100 text-emerald-900 border border-emerald-300/80">
-                                                On-Time
-                                            </span>
-                                        @elseif($record->status === 'late')
-                                            <div class="flex flex-col items-end gap-0.5">
-                                                <span class="px-1.5 py-0.5 rounded-md text-[9px] font-black uppercase tracking-tight bg-amber-100 text-amber-900 border border-amber-300/80">
-                                                    Late {{ $record->late_minutes > 0 ? '+'.$record->late_minutes.'m' : '' }}
+                                    @if($record && !($holidayObj && !$isWorkedOnHoliday && in_array($record->status, ['absent', 'holiday'], true)))
+                                        <div class="flex flex-col items-end gap-0.5">
+                                            @if($record->status === 'present')
+                                                <span class="px-1.5 py-0.5 rounded-md text-[9px] font-black uppercase tracking-tight bg-emerald-100 text-emerald-900 border border-emerald-300/80">
+                                                    On-Time
                                                 </span>
-                                                @if($record->late_reason)
-                                                    <button type="button" 
-                                                            @click="openLateModal({{ $record->id }}, '{{ $record->attendance_date->format('d/m/Y') }}', '{{ $record->formatted_check_in }}', {{ $record->late_minutes }}, '{{ addslashes($record->late_reason) }}', '{{ addslashes($record->late_reason_notes ?? '') }}')"
-                                                            class="text-[8px] font-bold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-200 px-1 py-0.2 rounded truncate max-w-[85px] text-right"
-                                                            title="{{ $record->late_reason }}">
-                                                        📋 {{ Str::limit($record->late_reason, 10) }}
-                                                    </button>
-                                                @else
-                                                    <button type="button" 
-                                                            @click="openLateModal({{ $record->id }}, '{{ $record->attendance_date->format('d/m/Y') }}', '{{ $record->formatted_check_in }}', {{ $record->late_minutes }}, '', '')"
-                                                            class="text-[8px] font-bold text-amber-700 hover:text-amber-900 underline">
-                                                        + Reason
-                                                    </button>
-                                                @endif
-                                            </div>
-                                        @elseif($record->status === 'half_day')
-                                            <span class="px-1.5 py-0.5 rounded-md text-[9px] font-black uppercase tracking-tight bg-purple-100 text-purple-900 border border-purple-300/80">
-                                                Half Day
-                                            </span>
-                                        @elseif($record->status === 'leave')
-                                            <span class="px-1.5 py-0.5 rounded-md text-[9px] font-black uppercase tracking-tight bg-blue-100 text-blue-900 border border-blue-300/80">
-                                                Leave
-                                            </span>
-                                        @elseif($record->status === 'absent')
-                                            <span class="px-1.5 py-0.5 rounded-md text-[9px] font-black uppercase tracking-tight bg-rose-100 text-rose-900 border border-rose-300/80">
-                                                Absent
-                                            </span>
-                                        @endif
+                                            @elseif($record->status === 'late')
+                                                <div class="flex flex-col items-end gap-0.5">
+                                                    <span class="px-1.5 py-0.5 rounded-md text-[9px] font-black uppercase tracking-tight bg-amber-100 text-amber-900 border border-amber-300/80">
+                                                        Late {{ $record->late_minutes > 0 ? '+'.$record->late_minutes.'m' : '' }}
+                                                    </span>
+                                                    @if($record->late_reason)
+                                                        <button type="button" 
+                                                                @click="openLateModal({{ $record->id }}, '{{ $record->attendance_date->format('d/m/Y') }}', '{{ $record->formatted_check_in }}', {{ $record->late_minutes }}, '{{ addslashes($record->late_reason) }}', '{{ addslashes($record->late_reason_notes ?? '') }}')"
+                                                                class="text-[8px] font-bold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-200 px-1 py-0.2 rounded truncate max-w-[85px] text-right"
+                                                                title="{{ $record->late_reason }}">
+                                                            📋 {{ Str::limit($record->late_reason, 10) }}
+                                                        </button>
+                                                    @else
+                                                        <button type="button" 
+                                                                @click="openLateModal({{ $record->id }}, '{{ $record->attendance_date->format('d/m/Y') }}', '{{ $record->formatted_check_in }}', {{ $record->late_minutes }}, '', '')"
+                                                                class="text-[8px] font-bold text-amber-700 hover:text-amber-900 underline">
+                                                            + Reason
+                                                        </button>
+                                                    @endif
+                                                </div>
+                                            @elseif($record->status === 'half_day')
+                                                <span class="px-1.5 py-0.5 rounded-md text-[9px] font-black uppercase tracking-tight bg-purple-100 text-purple-900 border border-purple-300/80">
+                                                    Half Day
+                                                </span>
+                                            @elseif($record->status === 'leave')
+                                                <span class="px-1.5 py-0.5 rounded-md text-[9px] font-black uppercase tracking-tight bg-blue-100 text-blue-900 border border-blue-300/80">
+                                                    Leave
+                                                </span>
+                                            @elseif($record->status === 'off_day_work')
+                                                <span class="px-1.5 py-0.5 rounded-md text-[9px] font-black uppercase tracking-tight bg-indigo-100 text-indigo-900 border border-indigo-300/80">
+                                                    Off Work
+                                                </span>
+                                            @elseif($record->status === 'absent')
+                                                <span class="px-1.5 py-0.5 rounded-md text-[9px] font-black uppercase tracking-tight bg-rose-100 text-rose-900 border border-rose-300/80">
+                                                    Absent
+                                                </span>
+                                            @endif
+                                            @if($isWorkedOnHoliday)
+                                                <span class="px-1 py-0.2 rounded text-[8px] font-extrabold uppercase {{ $holidayPillClass }}" title="{{ $holidayObj->name }}">
+                                                    🎉 Holiday
+                                                </span>
+                                            @endif
+                                        </div>
+                                    @elseif($holidayObj)
+                                        <span class="px-1.5 py-0.5 rounded-md text-[9px] font-black uppercase tracking-tight border {{ $holidayPillClass }}">
+                                            HOLIDAY
+                                        </span>
                                     @elseif($hasExtra)
                                         <span class="px-1.5 py-0.5 rounded-md text-[9px] font-black uppercase tracking-tight bg-sky-100 text-sky-900 border border-sky-300">
                                             Extra Work
@@ -589,7 +610,7 @@
 
                                 <!-- Center / Content in day cell -->
                                 <div class="my-1 space-y-1">
-                                    @if($record)
+                                    @if($record && !($holidayObj && !$isWorkedOnHoliday && in_array($record->status, ['absent', 'holiday'], true)))
                                         <div class="text-[10px] font-mono leading-tight space-y-0.5">
                                             @if($record->check_in)
                                                 <div class="text-slate-700 font-bold flex items-center gap-1">
@@ -604,6 +625,10 @@
                                                 </div>
                                             @endif
                                         </div>
+                                    @elseif($holidayObj)
+                                        <span class="text-[10px] font-bold text-slate-700 block truncate mt-1" title="{{ $holidayObj->name }}">
+                                            🎉 {{ $holidayObj->name }}
+                                        </span>
                                     @elseif(!$hasExtra)
                                         @if($isWeekend)
                                             <span class="text-[10px] text-slate-400 italic block mt-1">Weekend</span>
@@ -1034,11 +1059,12 @@
         <!-- EMPLOYEE LATE ARRIVAL REASON SUBMISSION MODAL -->
         <div x-show="lateModalOpen" 
              x-cloak 
+             @pointerdown="if ($event.target === $el) $el.dataset.bd = '1'; else delete $el.dataset.bd;"
+             @click.self="if ($el.dataset.bd === '1') { delete $el.dataset.bd; lateModalOpen = false; }"
              class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/60 backdrop-blur-xs overflow-y-auto"
              @keydown.escape.window="lateModalOpen = false">
             
-            <div class="bg-white w-full max-w-lg rounded-2xl sm:rounded-3xl shadow-2xl border border-slate-200 overflow-hidden max-h-[90vh] flex flex-col my-auto"
-                 @click.outside="lateModalOpen = false">
+            <div class="bg-white w-full max-w-lg rounded-2xl sm:rounded-3xl shadow-2xl border border-slate-200 overflow-hidden max-h-[90vh] flex flex-col my-auto">
                 
                 <!-- Modal Header -->
                 <div class="px-4 sm:px-6 py-4 sm:py-5 bg-gradient-to-r from-amber-50 via-white to-amber-50/50 border-b border-amber-200/80 flex items-center justify-between shrink-0">

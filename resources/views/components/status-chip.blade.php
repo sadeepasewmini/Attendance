@@ -18,7 +18,9 @@
         'rejected'  => 'chip-absent',
         'overdue'   => 'chip-absent',
         'leave'     => 'chip-leave',
+        'holiday'   => 'bg-purple-50 text-purple-700 border-purple-200',
         'off_day'   => 'chip-leave',
+        'off_day_work' => 'bg-indigo-50 text-indigo-700 border-indigo-200',
         'weekend'   => 'chip-leave',
     ];
 

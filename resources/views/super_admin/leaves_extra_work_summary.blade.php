@@ -4,31 +4,50 @@
 <div class="space-y-6 w-full max-w-full overflow-hidden min-w-0">
 
     <!-- 1. HEADER -->
-    <div class="bg-white rounded-2xl border border-[#DDE4E9] p-5 sm:p-6 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-            <div class="flex items-center gap-2 mb-1.5 flex-wrap">
-                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-[#032E42] text-white">
-                    <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
-                    <span>Operations &bull; Read-Only Queue</span>
-                </span>
-                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-slate-100 text-slate-700 border border-slate-200">
-                    <x-icon name="shield" class="w-3 h-3 text-slate-500" />
-                    <span>Summary Mode</span>
-                </span>
+    <x-page-banner
+        title="Leaves &amp; Extra Work Summary"
+        subtitle="Overview of submitted leave applications, remote work authorizations, and extra work requests with Super Admin approvals."
+        icon="calendar-days"
+        badge="Operations &bull; Leave Management &bull; Super Admin Authority"
+    >
+        <x-slot:actions>
+            <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/15 border border-white/25 text-white backdrop-blur-md text-xs font-bold">
+                <x-icon name="shield-check" class="w-4 h-4 text-white" />
+                <span>Super Admin Leave Management &amp; Approvals Enabled</span>
             </div>
-            <h1 class="text-xl sm:text-2xl font-black text-[#16232B] tracking-tight font-display">
-                Leaves &amp; Extra Work Summary
-            </h1>
-            <p class="text-xs text-[#4B5C66] mt-0.5">
-                Overview of submitted leave applications, remote work authorizations, and extra work requests.
-            </p>
-        </div>
+        </x-slot:actions>
+    </x-page-banner>
 
-        <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 text-xs font-bold">
-            <x-icon name="lock" class="w-4 h-4 text-slate-500" />
-            <span>Approval actions managed by Operations Admin</span>
+    <!-- FLASH NOTIFICATIONS -->
+    @if(session('success'))
+        <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold flex items-center justify-between shadow-xs">
+            <div class="flex items-center gap-2">
+                <x-icon name="check-circle" class="w-4 h-4 text-emerald-600 shrink-0" />
+                <span>{{ session('success') }}</span>
+            </div>
+            <button type="button" onclick="this.parentElement.remove()" class="text-emerald-600 hover:text-emerald-900 text-sm font-black cursor-pointer">&times;</button>
         </div>
-    </div>
+    @endif
+
+    @if(session('info'))
+        <div class="p-4 rounded-xl bg-blue-50 border border-blue-200 text-blue-800 text-xs font-bold flex items-center justify-between shadow-xs">
+            <div class="flex items-center gap-2">
+                <x-icon name="info" class="w-4 h-4 text-blue-600 shrink-0" />
+                <span>{{ session('info') }}</span>
+            </div>
+            <button type="button" onclick="this.parentElement.remove()" class="text-blue-600 hover:text-blue-900 text-sm font-black cursor-pointer">&times;</button>
+        </div>
+    @endif
+
+    @if(session('error') || $errors->any())
+        <div class="p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-bold flex items-center justify-between shadow-xs">
+            <div class="flex items-center gap-2">
+                <x-icon name="alert-triangle" class="w-4 h-4 text-rose-600 shrink-0" />
+                <span>{{ session('error') ?? $errors->first() }}</span>
+            </div>
+            <button type="button" onclick="this.parentElement.remove()" class="text-rose-600 hover:text-rose-900 text-sm font-black cursor-pointer">&times;</button>
+        </div>
+    @endif
 
     <!-- 2. SUMMARY KPI TILES -->
     <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5 sm:gap-4">
@@ -77,7 +96,7 @@
 
     </div>
 
-    <!-- 3. SECTION: LEAVE REQUESTS TABLE (Read-Only) -->
+    <!-- 3. SECTION: LEAVE REQUESTS TABLE (Management & Actions) -->
     <div class="bg-white rounded-2xl border border-[#DDE4E9] shadow-xs overflow-hidden">
         
         <div class="px-5 py-3.5 bg-[#F4F6F8]/70 border-b border-[#DDE4E9] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -86,6 +105,9 @@
                     <x-icon name="calendar-days" class="w-4 h-4" />
                 </span>
                 <h2 class="text-xs font-black uppercase tracking-wider text-[#16232B]">Employee Leave Requests</h2>
+                <span class="ml-2 px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-100 text-emerald-800 border border-emerald-200">
+                    Actions Active
+                </span>
             </div>
             
             <!-- Filter by Status -->
@@ -114,6 +136,7 @@
                         <th class="py-3 px-3">Total Days</th>
                         <th class="py-3 px-3">Reason</th>
                         <th class="py-3 px-4 text-center">Status</th>
+                        <th class="py-3 px-4 text-right">Actions</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
@@ -140,10 +163,129 @@
                                     {{ ucfirst($leave->status) }}
                                 </span>
                             </td>
+                            <td class="py-3 px-4 text-right align-middle whitespace-nowrap">
+                                <div class="flex items-center justify-end gap-1.5">
+                                    @if($leave->status === 'pending')
+                                        <!-- Approve Button (Green) -->
+                                        <form action="{{ route('super_admin.leaves.updateStatus', $leave) }}" 
+                                              method="POST" 
+                                              class="inline-block">
+                                            @csrf
+                                            @method('PATCH')
+                                            <input type="hidden" name="status" value="approved">
+                                            <button type="button" 
+                                                    data-confirm-modal
+                                                    data-variant="success"
+                                                    data-icon="log-in"
+                                                    data-title="Approve leave request?"
+                                                    data-message="Approve {{ (float)($leave->days ?? 1) }} day(s) of leave for {{ addslashes($leave->employee?->full_name ?? 'this employee') }}? The leave dates will be recorded as approved leave on the attendance ledger."
+                                                    data-confirm-text="Approve Leave"
+                                                    data-cancel-text="Cancel"
+                                                    data-employee-name="{{ $leave->employee?->full_name }}"
+                                                    data-employee-code="{{ $leave->employee?->employee_id }}"
+                                                    data-employee-title="{{ $leave->employee?->job_position }}"
+                                                    class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-black shadow-2xs transition-colors cursor-pointer"
+                                                    title="Approve leave request">
+                                                <x-icon name="check" class="w-3.5 h-3.5" />
+                                                <span>Approve</span>
+                                            </button>
+                                        </form>
+
+                                        <!-- Reject Button (Red) -->
+                                        <form action="{{ route('super_admin.leaves.updateStatus', $leave) }}" 
+                                              method="POST" 
+                                              onsubmit="let r = prompt('Please enter the reason for rejecting this leave request (the employee will see this):'); if (r === null) return false; this.querySelector('input[name=admin_notes]').value = r.trim(); return true;" 
+                                              class="inline-block">
+                                            @csrf
+                                            @method('PATCH')
+                                            <input type="hidden" name="status" value="rejected">
+                                            <input type="hidden" name="admin_notes" value="">
+                                            <button type="submit" 
+                                                    class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-black border border-rose-200 transition-colors cursor-pointer"
+                                                    title="Reject leave request">
+                                                <x-icon name="x" class="w-3.5 h-3.5" />
+                                                <span>Reject</span>
+                                            </button>
+                                        </form>
+
+                                        <!-- Delete Button (Red/Danger) -->
+                                        <form action="{{ route('super_admin.leaves.destroy', $leave) }}" 
+                                              method="POST" 
+                                              class="inline-block">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="button" 
+                                                    data-confirm-modal
+                                                    data-variant="danger"
+                                                    data-icon="trash-2"
+                                                    data-title="Delete pending leave request?"
+                                                    data-message="Delete this pending leave request for {{ addslashes($leave->employee?->full_name ?? 'this employee') }}? This removes the record permanently."
+                                                    data-confirm-text="Delete Request"
+                                                    data-cancel-text="Cancel"
+                                                    data-employee-name="{{ $leave->employee?->full_name }}"
+                                                    data-employee-code="{{ $leave->employee?->employee_id }}"
+                                                    data-employee-title="{{ $leave->employee?->job_position }}"
+                                                    class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 border border-transparent hover:border-rose-200 text-[11px] font-bold transition-colors cursor-pointer"
+                                                    title="Delete pending leave request">
+                                                <x-icon name="trash-2" class="w-3.5 h-3.5 text-rose-500" />
+                                                <span>Delete</span>
+                                            </button>
+                                        </form>
+                                    @elseif($leave->status === 'approved')
+                                        <!-- Delete Approved (Red/Danger with Attendance Reversal Warning) -->
+                                        <form action="{{ route('super_admin.leaves.destroy', $leave) }}" 
+                                              method="POST" 
+                                              class="inline-block">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="button" 
+                                                    data-confirm-modal
+                                                    data-variant="danger"
+                                                    data-icon="trash-2"
+                                                    data-title="Delete approved leave & reverse attendance?"
+                                                    data-message="Delete approved leave for {{ addslashes($leave->employee?->full_name ?? 'this employee') }}? This will safely reverse the leave attendance records on the attendance ledger. Genuine check-ins will be preserved."
+                                                    data-confirm-text="Delete & Reverse"
+                                                    data-cancel-text="Cancel"
+                                                    data-employee-name="{{ $leave->employee?->full_name }}"
+                                                    data-employee-code="{{ $leave->employee?->employee_id }}"
+                                                    data-employee-title="{{ $leave->employee?->job_position }}"
+                                                    class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-black border border-rose-200 transition-colors cursor-pointer"
+                                                    title="Delete approved leave and reverse attendance">
+                                                <x-icon name="trash-2" class="w-3.5 h-3.5 text-rose-600" />
+                                                <span>Delete</span>
+                                            </button>
+                                        </form>
+                                    @elseif($leave->status === 'rejected')
+                                        <!-- Delete Rejected (Red/Danger) -->
+                                        <form action="{{ route('super_admin.leaves.destroy', $leave) }}" 
+                                              method="POST" 
+                                              class="inline-block">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="button" 
+                                                    data-confirm-modal
+                                                    data-variant="danger"
+                                                    data-icon="trash-2"
+                                                    data-title="Delete rejected leave request?"
+                                                    data-message="Delete this rejected leave request for {{ addslashes($leave->employee?->full_name ?? 'this employee') }}? This removes the record permanently."
+                                                    data-confirm-text="Delete Record"
+                                                    data-cancel-text="Cancel"
+                                                    data-employee-name="{{ $leave->employee?->full_name }}"
+                                                    data-employee-code="{{ $leave->employee?->employee_id }}"
+                                                    data-employee-title="{{ $leave->employee?->job_position }}"
+                                                    class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 border border-transparent hover:border-rose-200 text-[11px] font-bold transition-colors cursor-pointer"
+                                                    title="Delete rejected leave record">
+                                                <x-icon name="trash-2" class="w-3.5 h-3.5 text-rose-500" />
+                                                <span>Delete</span>
+                                            </button>
+                                        </form>
+                                    @endif
+                                </div>
+                            </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="text-center py-8 text-xs text-slate-400">
+                            <td colspan="7" class="text-center py-8 text-xs text-slate-400">
                                 No leave requests found matching the current filter.
                             </td>
                         </tr>

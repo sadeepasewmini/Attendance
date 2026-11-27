@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Attendance;
 use App\Models\Employee;
 use App\Models\ExtraWork;
+use App\Models\Holiday;
 use App\Models\LeaveRequest;
 use App\Models\Overtime;
 use App\Models\Shift;
@@ -35,14 +36,25 @@ class AttendanceAnalyticsService
         $endOfMonth = $parsedDate->copy()->endOfMonth()->toDateString();
         $daysInMonth = $parsedDate->daysInMonth;
 
-        // 1. Calculate working days (Mondays through Fridays, excluding Saturday & Sunday)
+        // 1. Calculate working days (Mondays through Fridays, excluding Saturday, Sunday, and active holidays)
+        $holidayMap = Holiday::getActiveHolidayMapInRange($startOfMonth, $endOfMonth);
+        $holidayDates = array_keys($holidayMap);
         $workingDaysCount = 0;
         $weekendDaysCount = 0;
+        $holidayDaysCount = 0;
+        $holidayWeekdaysCount = 0;
         $cur = $parsedDate->copy()->startOfMonth();
         $end = $parsedDate->copy()->endOfMonth();
         while ($cur->lte($end)) {
+            $dStr = $cur->toDateString();
+            $isHol = in_array($dStr, $holidayDates, true);
+            if ($isHol) {
+                $holidayDaysCount++;
+            }
             if ($cur->isWeekend()) {
                 $weekendDaysCount++;
+            } elseif ($isHol) {
+                $holidayWeekdaysCount++;
             } else {
                 $workingDaysCount++;
             }
@@ -112,7 +124,7 @@ class AttendanceAnalyticsService
             $c = $lrStart->copy();
             while ($c->lte($lrEnd)) {
                 $cDate = $c->toDateString();
-                if ($cDate >= $startOfMonth && $cDate <= $endOfMonth && ! $c->isWeekend()) {
+                if ($cDate >= $startOfMonth && $cDate <= $endOfMonth && ! $c->isWeekend() && ! in_array($cDate, $holidayDates, true)) {
                     $approvedLeaveDates->push($cDate);
                 }
                 $c->addDay();
@@ -208,8 +220,10 @@ class AttendanceAnalyticsService
         $latePercentage = $workingDaysCount > 0 ? round(($lateDays / $workingDaysCount) * 100, 2) : 0.0;
         $totalLateMinutes = (int) $attendances->sum('late_minutes');
 
-        // 10. Absent Days
-        $absentDays = $attendances->where('status', 'absent')->count();
+        // 10. Absent Days (exclude dates covered by approved WFH)
+        $absentDays = $attendances->where('status', 'absent')
+            ->reject(fn ($a) => $remoteDates->contains(Carbon::parse($a->attendance_date)->toDateString()))
+            ->count();
 
         // 11. Overall Attendance Percentage (Section 11)
         // Formula: Actual Regular Office Hours / Expected Regular Office Hours × 100
@@ -299,7 +313,8 @@ class AttendanceAnalyticsService
             $attendances,
             $approvedExtraWorks,
             $pendingExtraWorks,
-            $leaveRequests
+            $leaveRequests,
+            $holidayMap
         );
 
         return [
@@ -313,6 +328,8 @@ class AttendanceAnalyticsService
             'days_in_month' => $daysInMonth,
             'working_days' => $workingDaysCount,
             'weekend_days' => $weekendDaysCount,
+            'total_holidays' => $holidayDaysCount,
+            'holiday_weekdays' => $holidayWeekdaysCount,
             'shift_duration' => $shiftDuration,
             'expected_regular_hours' => $expectedRegularHours,
             'attendance_percentage' => $attendancePercentage,
@@ -392,7 +409,8 @@ class AttendanceAnalyticsService
         Collection $attendances,
         Collection $approvedExtraWorks,
         Collection $pendingExtraWorks,
-        Collection $leaveRequests
+        Collection $leaveRequests,
+        array $holidayMap = []
     ): array {
         $dailyRecords = [];
         $curDate = $monthDate->copy()->startOfMonth();
@@ -406,6 +424,8 @@ class AttendanceAnalyticsService
             $dateStr = $curDate->toDateString();
             $dayNum = $curDate->day;
             $isWeekend = $curDate->isWeekend();
+            $holidayObj = $holidayMap[$dateStr] ?? null;
+            $isHoliday = $holidayObj !== null;
 
             $att = $attByDate->get($dateStr);
             $dayApprovedExtras = $approvedExtrasByDate->get($dateStr, collect());
@@ -445,7 +465,10 @@ class AttendanceAnalyticsService
                 $lateMinutes = (int) $att->late_minutes;
             } elseif ($isWeekend) {
                 $status = 'off_day';
-                $notes = 'Weekend Off';
+                $notes = $isHoliday ? "Weekend & Holiday: {$holidayObj->name}" : 'Weekend Off';
+            } elseif ($isHoliday) {
+                $status = 'holiday';
+                $notes = "Holiday: {$holidayObj->name}";
             } else {
                 $onLeave = $leaveRequests->contains(function ($lr) use ($dateStr) {
                     return $dateStr >= Carbon::parse($lr->start_date)->toDateString()

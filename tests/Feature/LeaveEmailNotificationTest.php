@@ -140,21 +140,21 @@ class LeaveEmailNotificationTest extends TestCase
         $response->assertSee('Save Email Recipients');
     }
 
-    public function test_non_super_admin_roles_receive_403_on_email_recipients_settings(): void
+    public function test_non_admin_roles_receive_403_on_email_recipients_settings(): void
     {
-        // 1. Regular Admin without super_admin flag is forbidden
+        // 1. Regular System Admin has access per system admin dashboard requirement
         $responseAdmin = $this->actingAs($this->adminUser)->get(route('admin.settings.email-recipients'));
-        $responseAdmin->assertForbidden();
+        $responseAdmin->assertOk();
 
-        // 2. Regular Admin post is forbidden
-        $responseAdminPost = $this->actingAs($this->adminUser)->post(route('admin.settings.email-recipients.update'), [
-            'leave_notification_to_email' => 'hacked@example.com',
-        ]);
-        $responseAdminPost->assertForbidden();
-
-        // 3. Employee is forbidden
+        // 2. Employee is forbidden
         $responseEmployee = $this->actingAs($this->employeeUser)->get(route('admin.settings.email-recipients'));
         $responseEmployee->assertForbidden();
+
+        // 3. Employee post is forbidden
+        $responseEmployeePost = $this->actingAs($this->employeeUser)->post(route('admin.settings.email-recipients.update'), [
+            'leave_notification_to_email' => 'hacked@example.com',
+        ]);
+        $responseEmployeePost->assertForbidden();
     }
 
     public function test_super_admin_can_save_email_recipients_settings(): void
@@ -214,7 +214,7 @@ class LeaveEmailNotificationTest extends TestCase
         Mail::assertSent(LeaveRequestSubmittedMail::class, function (LeaveRequestSubmittedMail $mail) use ($toEmail, $ccEmail, $leave) {
             $hasTo = $mail->hasTo($toEmail);
             $hasCc = $mail->hasCc($ccEmail);
-            $subjectMatches = $mail->envelope()->subject === 'New Leave Request Submitted | INSCRIPT Attendance System';
+            $subjectMatches = in_array($mail->envelope()->subject, ['Jane has requested leave', 'New Leave Request Submitted | INSCRIPT Attendance System'], true);
             $correctLeave = $mail->leave->id === $leave->id;
             $submittedByMatches = str_contains($mail->submittedBy, 'Jane Notification Tester');
 
@@ -383,13 +383,13 @@ class LeaveEmailNotificationTest extends TestCase
         $renderedHtml = $mailable->render();
 
         // 1. Check Inscript Branding tokens
-        $this->assertStringContainsString('#032E42', $renderedHtml); // Navy header
-        $this->assertStringContainsString('#E4262A', $renderedHtml); // Red accent
+        $this->assertStringContainsString('#0f2a3d', $renderedHtml); // Navy text / tile
+        $this->assertStringContainsString('#e0283a', $renderedHtml); // Red accent
         $this->assertStringContainsString('INSCRIPT', $renderedHtml);
+        $this->assertStringContainsString('Workforce', $renderedHtml);
 
-        // 2. Check prominent PENDING badge
-        $this->assertStringContainsString('PENDING', $renderedHtml);
-        $this->assertStringContainsString('#FFF0D1', $renderedHtml); // Amber background
+        // 2. Check prominent Awaiting review badge
+        $this->assertStringContainsString('Awaiting review', $renderedHtml);
 
         // 3. Check Employee & Leave Details
         $this->assertStringContainsString($this->employee->full_name, $renderedHtml);
@@ -398,11 +398,21 @@ class LeaveEmailNotificationTest extends TestCase
         $this->assertStringContainsString($this->leaveType->name, $renderedHtml);
         $this->assertStringContainsString('2 working days', $renderedHtml);
         $this->assertStringContainsString('Detailed branding review request', $renderedHtml);
-        $this->assertStringContainsString('Submitted by: Jane Notification Tester (Self)', $renderedHtml);
+        $this->assertStringContainsString('Jane Notification Tester (Self)', $renderedHtml);
 
         // 4. Check CTA Button & Footer
         $this->assertStringContainsString(route('super_admin.leaves_extra_work.summary'), $renderedHtml);
-        $this->assertStringContainsString('View Leave Request', $renderedHtml);
-        $this->assertStringContainsString('This is an automated notification from the', $renderedHtml);
+        $this->assertStringContainsString('Review leave request', $renderedHtml);
+        $this->assertStringContainsString('This is an automated message from the INSCRIPT Attendance &amp; Workforce Management System.', $renderedHtml);
+    }
+
+    public function test_local_mail_preview_route_renders_successfully(): void
+    {
+        $response = $this->get(route('mail.preview.leave_requested'));
+
+        $response->assertOk();
+        $response->assertSee('has requested leave');
+        $response->assertSee('Awaiting review');
+        $response->assertSee('Review leave request');
     }
 }

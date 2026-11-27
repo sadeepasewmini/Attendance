@@ -4,28 +4,15 @@
 <div class="space-y-6 w-full max-w-full overflow-hidden min-w-0">
 
     <!-- 1. HEADER -->
-    <div class="bg-white rounded-2xl border border-[#DDE4E9] p-5 sm:p-6 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div>
-            <div class="flex items-center gap-2 mb-1.5 flex-wrap">
-                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-[#032E42] text-white">
-                    <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
-                    <span>Project Governance &bull; Read-Only</span>
-                </span>
-                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-slate-100 text-slate-700 border border-slate-200">
-                    <x-icon name="folder-kanban" class="w-3 h-3 text-slate-500" />
-                    <span>Progress Summary</span>
-                </span>
-            </div>
-            <h1 class="text-xl sm:text-2xl font-black text-[#16232B] tracking-tight font-display">
-                Project Progress Summary
-            </h1>
-            <p class="text-xs text-[#4B5C66] mt-0.5">
-                Executive portfolio progress, team leadership allocations, and task milestone execution rates.
-            </p>
-        </div>
+    <x-page-banner
+        title="Project Progress Summary"
+        subtitle="Executive portfolio progress, team leadership allocations, and task milestone execution rates."
+        icon="folder-kanban"
+        badge="Project Governance &bull; Read-Only &bull; Progress Summary"
+    />
 
-        <!-- Filter Form -->
-        <form method="GET" action="{{ route('super_admin.projects.summary') }}" class="flex flex-wrap items-center gap-2.5 shrink-0">
+    <div class="bg-white rounded-2xl border border-[#DDE4E9] p-4 shadow-xs">
+        <form method="GET" action="{{ route('super_admin.projects.summary') }}" class="flex flex-wrap items-center gap-2.5">
             <select name="status" 
                     onchange="this.form.submit()" 
                     class="bg-[#F4F6F8] border border-[#DDE4E9] rounded-xl px-3 py-2 text-xs font-bold text-[#16232B] focus:outline-hidden cursor-pointer">

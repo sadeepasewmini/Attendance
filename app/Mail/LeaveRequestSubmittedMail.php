@@ -32,12 +32,17 @@ class LeaveRequestSubmittedMail extends Mailable
      */
     public function envelope(): Envelope
     {
+        $firstName = $this->leave->employee?->first_name
+            ?? ($this->leave->employee?->full_name ? explode(' ', trim($this->leave->employee->full_name))[0] : null)
+            ?? (isset($this->leave->employee_name) ? explode(' ', trim($this->leave->employee_name))[0] : null)
+            ?? 'Employee';
+
         return new Envelope(
             from: new Address(
                 config('mail.from.address', 'notifications@inscript.lk'),
-                config('mail.from.name', 'INSCRIPT Attendance System')
+                config('mail.from.name', 'INSCRIPT Workforce')
             ),
-            subject: 'New Leave Request Submitted | INSCRIPT Attendance System',
+            subject: "{$firstName} has requested leave",
         );
     }
 

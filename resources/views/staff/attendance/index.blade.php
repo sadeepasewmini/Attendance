@@ -34,6 +34,35 @@
             </x-slot:actions>
         </x-page-banner>
 
+        @if(!empty($activeFilterHoliday) || (isset($activeHolidaysInView) && $activeHolidaysInView->isNotEmpty()))
+            <div class="rounded-2xl border border-indigo-200 dark:border-indigo-500/30 bg-indigo-50/80 dark:bg-indigo-950/30 px-4 py-3.5 sm:px-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 shadow-2xs">
+                <div class="flex items-start sm:items-center gap-3">
+                    <span class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 text-base shadow-xs">🎉</span>
+                    <div class="text-xs sm:text-sm text-indigo-950 dark:text-indigo-100">
+                        @if(!empty($activeFilterHoliday))
+                            <p class="font-bold">Holiday Period Active: {{ $activeFilterHoliday->name }}</p>
+                            <p class="text-[11px] sm:text-xs text-indigo-800/80 dark:text-indigo-200/80">
+                                {{ $activeFilterHoliday->formatted_period }} ({{ $activeFilterHoliday->duration }} {{ $activeFilterHoliday->duration === 1 ? 'day' : 'days' }} &middot; {{ $activeFilterHoliday->type_label }}). Non-working day for office hours; genuine attendance remains preserved.
+                            </p>
+                        @else
+                            <p class="font-bold">
+                                Holidays in Selected View ({{ $activeHolidaysInView->count() }}):
+                                {{ $activeHolidaysInView->pluck('name')->implode(', ') }}
+                            </p>
+                            <p class="text-[11px] sm:text-xs text-indigo-800/80 dark:text-indigo-200/80">
+                                Active holiday dates are excluded from expected office working days.
+                            </p>
+                        @endif
+                    </div>
+                </div>
+                @if(\Illuminate\Support\Facades\Route::has('staff.holidays.index'))
+                    <a href="{{ route('staff.holidays.index') }}" class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-700 text-indigo-700 dark:text-indigo-300 text-xs font-bold hover:bg-indigo-100/70 transition-colors shrink-0">
+                        View Holiday Calendar &rarr;
+                    </a>
+                @endif
+            </div>
+        @endif
+
         <!-- Filters Bar -->
         <div class="bg-white p-4 sm:p-5 rounded-2xl border border-[#D5E0E3] shadow-xs">
             <form action="{{ url()->current() }}" method="GET" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
@@ -58,6 +87,8 @@
                         <option value="absent" {{ request('status') === 'absent' ? 'selected' : '' }}>🔴 Absent</option>
                         <option value="half_day" {{ request('status') === 'half_day' ? 'selected' : '' }}>🟡 Half Day</option>
                         <option value="leave" {{ request('status') === 'leave' ? 'selected' : '' }}>🔵 Leave</option>
+                        <option value="holiday" {{ request('status') === 'holiday' ? 'selected' : '' }}>🎉 Holiday</option>
+                        <option value="off_day" {{ request('status') === 'off_day' ? 'selected' : '' }}>⚪ Weekend Off</option>
                     </select>
                 </div>
 
@@ -108,7 +139,12 @@
             <div x-show="viewMode === 'cards'" class="p-3.5 sm:p-5">
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
                     @forelse($attendances as $att)
-                        @php $badge = $att->status_badge; @endphp
+                        @php
+                            $attHoliday = ($holidayMap ?? [])[$att->attendance_date->toDateString()] ?? null;
+                            $isWorkedOnHoliday = $attHoliday && ($att->check_in || in_array($att->status, ['present', 'late', 'half_day', 'off_day_work'], true));
+                            $effectiveStatus = ($attHoliday && !$isWorkedOnHoliday && in_array($att->status, ['absent', 'holiday'], true)) ? 'holiday' : $att->status;
+                            $badge = $att->status_badge;
+                        @endphp
                         <div class="bg-white p-4 sm:p-5 rounded-xl border border-[#D5E0E3] shadow-2xs hover:border-[#0F766E]/50 transition-all flex flex-col justify-between gap-3.5 min-w-0">
                             <!-- Card Header: Date & Status -->
                             <div class="flex items-start justify-between gap-2 min-w-0">
@@ -119,8 +155,20 @@
                                     <span class="text-[11px] text-[#50626B] font-medium block">
                                         {{ $att->attendance_date->format('l') }}
                                     </span>
+                                    @if($attHoliday)
+                                        <span class="mt-0.5 inline-flex items-center gap-1 text-[10px] font-semibold text-indigo-700 truncate">
+                                            🎉 {{ $attHoliday->name }}
+                                        </span>
+                                    @endif
                                 </div>
-                                <x-status-chip :status="$att->status" />
+                                <div class="flex flex-col items-end gap-1 shrink-0">
+                                    <x-status-chip :status="$effectiveStatus" :label="$effectiveStatus === 'holiday' ? '🎉 HOLIDAY' : null" />
+                                    @if($isWorkedOnHoliday)
+                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 whitespace-nowrap">
+                                            🎉 HOLIDAY WORK
+                                        </span>
+                                    @endif
+                                </div>
                             </div>
 
                             <!-- Middle Section: Employee & Shift -->
@@ -205,10 +253,20 @@
                         </thead>
                         <tbody class="divide-y divide-[#D5E0E3] bg-white">
                             @forelse($attendances as $att)
+                                @php
+                                    $attHoliday = ($holidayMap ?? [])[$att->attendance_date->toDateString()] ?? null;
+                                    $isWorkedOnHoliday = $attHoliday && ($att->check_in || in_array($att->status, ['present', 'late', 'half_day', 'off_day_work'], true));
+                                    $effectiveStatus = ($attHoliday && !$isWorkedOnHoliday && in_array($att->status, ['absent', 'holiday'], true)) ? 'holiday' : $att->status;
+                                @endphp
                                 <tr class="hover:bg-[#F1F5F6]/60 transition-colors">
                                     <td class="py-3.5 px-4 sm:px-6 font-mono font-medium text-[#12303A] align-middle">
                                         {{ $att->attendance_date->format('d/m/Y') }}
                                         <span class="block text-[10px] text-[#50626B] font-normal font-sans">{{ $att->attendance_date->format('l') }}</span>
+                                        @if($attHoliday)
+                                            <span class="mt-0.5 inline-flex items-center gap-1 text-[10px] font-semibold font-sans text-indigo-700" title="{{ $attHoliday->name }}">
+                                                🎉 {{ \Illuminate\Support\Str::limit($attHoliday->name, 22) }}
+                                            </span>
+                                        @endif
                                     </td>
                                     <td class="py-3.5 px-4 sm:px-6 align-middle">
                                         @if($att->employee)
@@ -272,7 +330,14 @@
                                         @endif
                                     </td>
                                     <td class="py-3.5 px-4 sm:px-6 text-center align-middle">
-                                        <x-status-chip :status="$att->status" />
+                                        <div class="inline-flex flex-col items-center gap-1">
+                                            <x-status-chip :status="$effectiveStatus" :label="$effectiveStatus === 'holiday' ? '🎉 HOLIDAY' : null" />
+                                            @if($isWorkedOnHoliday)
+                                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 whitespace-nowrap" title="Worked during {{ $attHoliday->name }}">
+                                                    🎉 HOLIDAY WORK
+                                                </span>
+                                            @endif
+                                        </div>
                                     </td>
                                     <td class="py-3.5 px-4 sm:px-6 text-right align-middle">
                                         <a href="{{ route('staff.attendance.show', $att) }}" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#F1F5F6] hover:bg-[#D9EFEC] text-[#50626B] hover:text-[#0F766E] text-xs font-bold transition-all shadow-2xs min-h-[32px]">

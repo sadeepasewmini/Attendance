@@ -4,28 +4,15 @@
 <div class="space-y-6 w-full max-w-full overflow-hidden min-w-0">
 
     <!-- 1. HEADER & FILTER BAR -->
-    <div class="bg-white rounded-2xl border border-[#DDE4E9] p-5 sm:p-6 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div>
-            <div class="flex items-center gap-2 mb-1.5 flex-wrap">
-                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-[#032E42] text-white">
-                    <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
-                    <span>Attendance Summary &bull; Read-Only</span>
-                </span>
-                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#F4F6F8] text-[#4B5C66] border border-[#DDE4E9]">
-                    <x-icon name="calendar" class="w-3 h-3 text-[#4B5C66]" />
-                    <span>{{ \Carbon\Carbon::parse($selectedDate)->format('l, F j, Y') }}</span>
-                </span>
-            </div>
-            <h1 class="text-xl sm:text-2xl font-black text-[#16232B] tracking-tight font-display">
-                Attendance Summary Ledger
-            </h1>
-            <p class="text-xs text-[#4B5C66] mt-0.5">
-                Daily attendance records, clock times, shift allocations, and working hour summaries.
-            </p>
-        </div>
+    <x-page-banner
+        title="Attendance Summary Ledger"
+        subtitle="Daily attendance records, clock times, shift allocations, and working hour summaries."
+        icon="calendar-check"
+        :badge="'Attendance Summary &bull; Read-Only &bull; ' . \Carbon\Carbon::parse($selectedDate)->format('l, F j, Y')"
+    />
 
-        <!-- Date & Status Filter Form -->
-        <form method="GET" action="{{ route('super_admin.attendance.summary') }}" class="flex flex-wrap items-center gap-2.5 shrink-0">
+    <div class="bg-white rounded-2xl border border-[#DDE4E9] p-4 shadow-xs">
+        <form method="GET" action="{{ route('super_admin.attendance.summary') }}" class="flex flex-wrap items-center gap-2.5">
             <div class="flex items-center gap-2 bg-[#F4F6F8] border border-[#DDE4E9] rounded-xl px-3 py-1.5">
                 <x-icon name="calendar" class="w-4 h-4 text-[#4B5C66]" />
                 <input type="date" 
@@ -147,8 +134,9 @@
                             <td class="py-3 px-4">
                                 <div class="flex items-center gap-3">
                                     <div class="w-8 h-8 rounded-full overflow-hidden bg-slate-100 shrink-0 ring-1 ring-slate-200">
-                                        <img src="{{ $att->employee?->photo_url ?? asset('images/avatar-default.png') }}" 
+                                        <img src="{{ $att->employee?->avatar_url ?? \App\Services\AvatarService::createSvgDataUri($att->employee?->full_name) }}" 
                                              alt="{{ $att->employee?->full_name }}" 
+                                             onerror="this.onerror=null;this.src='{{ \App\Services\AvatarService::createSvgDataUri($att->employee?->full_name) }}';"
                                              class="w-full h-full object-cover">
                                     </div>
                                     <div class="min-w-0">

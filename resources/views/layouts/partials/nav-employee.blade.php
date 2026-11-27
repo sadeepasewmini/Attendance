@@ -14,20 +14,32 @@
 
     <!-- 2. Attendance & Work (Collapsible Group) -->
     @php
-        $attActive = request()->routeIs('employee.attendance.*') || request()->routeIs('employee.extra-work.*');
+        $attActive = request()->routeIs('employee.attendance.*') || request()->routeIs('work-from-home.*') || request()->routeIs('employee.extra-work.*') || request()->routeIs('employee.holidays.*');
     @endphp
     <x-nav-group label="Attendance & Work" icon="calendar-check" :active="$attActive">
-        <a href="{{ route('employee.attendance.monthlySummary') }}" 
-           class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('employee.attendance.monthlySummary*') ? 'bg-[var(--accent-soft,#FDE8E8)] text-[var(--accent-ink,#9F1619)] font-bold shadow-2xs' : 'text-[var(--muted,#55626B)] hover:text-[var(--ink,#1F2A33)] hover:bg-[var(--bg,#FBF8F5)]' }}">
-            Monthly Summary
-        </a>
         <a href="{{ route('employee.attendance.index') }}" 
            class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('employee.attendance.index') ? 'bg-[var(--accent-soft,#FDE8E8)] text-[var(--accent-ink,#9F1619)] font-bold shadow-2xs' : 'text-[var(--muted,#55626B)] hover:text-[var(--ink,#1F2A33)] hover:bg-[var(--bg,#FBF8F5)]' }}">
-            Attendance History
+            Attendance
+        </a>
+        <a href="{{ route('work-from-home.index') }}" 
+           class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('work-from-home.*') ? 'bg-[var(--accent-soft,#FDE8E8)] text-[var(--accent-ink,#9F1619)] font-bold shadow-2xs' : 'text-[var(--muted,#55626B)] hover:text-[var(--ink,#1F2A33)] hover:bg-[var(--bg,#FBF8F5)]' }}">
+            Work From Home
         </a>
         <a href="{{ route('employee.extra-work.index') }}" 
            class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('employee.extra-work.*') ? 'bg-[var(--accent-soft,#FDE8E8)] text-[var(--accent-ink,#9F1619)] font-bold shadow-2xs' : 'text-[var(--muted,#55626B)] hover:text-[var(--ink,#1F2A33)] hover:bg-[var(--bg,#FBF8F5)]' }}">
-            Remote &amp; Extra Work
+            Extra Work
+        </a>
+        <a href="{{ route('employee.leave.index') }}" 
+           class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('employee.leave.*') ? 'bg-[var(--accent-soft,#FDE8E8)] text-[var(--accent-ink,#9F1619)] font-bold shadow-2xs' : 'text-[var(--muted,#55626B)] hover:text-[var(--ink,#1F2A33)] hover:bg-[var(--bg,#FBF8F5)]' }}">
+            Leave Management
+        </a>
+        <a href="{{ route('employee.holidays.index') }}" 
+           class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('employee.holidays.*') ? 'bg-[var(--accent-soft,#FDE8E8)] text-[var(--accent-ink,#9F1619)] font-bold shadow-2xs' : 'text-[var(--muted,#55626B)] hover:text-[var(--ink,#1F2A33)] hover:bg-[var(--bg,#FBF8F5)]' }}">
+            Holiday Management
+        </a>
+        <a href="{{ route('employee.attendance.monthlySummary') }}" 
+           class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('employee.attendance.monthlySummary*') ? 'bg-[var(--accent-soft,#FDE8E8)] text-[var(--accent-ink,#9F1619)] font-bold shadow-2xs' : 'text-[var(--muted,#55626B)] hover:text-[var(--ink,#1F2A33)] hover:bg-[var(--bg,#FBF8F5)]' }}">
+            Monthly Work Summary
         </a>
     </x-nav-group>
 

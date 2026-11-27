@@ -211,10 +211,14 @@ class LeaveController extends Controller
             'admin_notes' => 'nullable|string|max:500',
         ]);
 
-        DB::transaction(function () use ($validated, $leave) {
-            $oldStatus = $leave->status;
-            $newStatus = $validated['status'];
+        $oldStatus = $leave->status;
+        $newStatus = $validated['status'];
 
+        if ($oldStatus === $newStatus) {
+            return redirect()->route('admin.leave.index')->with('info', "Leave request is already {$newStatus}.");
+        }
+
+        DB::transaction(function () use ($validated, $leave, $oldStatus, $newStatus) {
             $leave->update([
                 'status' => $newStatus,
                 'admin_notes' => $validated['admin_notes'] ?? $leave->admin_notes,
@@ -228,6 +232,14 @@ class LeaveController extends Controller
                 $this->syncService->reverseLeaveAttendance($leave);
             }
         });
+
+        // Safely notify employee outside transaction
+        $this->notificationService->notifyLeaveStatusChanged(
+            $leave,
+            $newStatus,
+            $validated['admin_notes'] ?? null,
+            auth()->user()?->name
+        );
 
         return redirect()->route('admin.leave.index')->with('success', "Leave request marked as {$validated['status']} and synchronized with attendance ledger.");
     }

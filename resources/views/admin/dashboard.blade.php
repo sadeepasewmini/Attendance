@@ -10,67 +10,55 @@
 
 <div class="space-y-6 w-full max-w-full overflow-hidden min-w-0">
 
-    <!-- 1. OPERATIONS DASHBOARD HEADER -->
-    <div class="bg-white rounded-2xl border border-[#DDE4E9] p-5 sm:p-6 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div>
-            <div class="flex items-center gap-2 mb-1.5 flex-wrap">
-                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-[#032E42] text-white">
-                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                    <span>Admin Analytics &bull; Operations Console</span>
-                </span>
-                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#F4F6F8] text-[#4B5C66] border border-[#DDE4E9]">
-                    <x-icon name="calendar" class="w-3 h-3 text-[#4B5C66]" />
-                    <span>{{ \Carbon\Carbon::parse($todayDateStr)->format('l, M d, Y') }}</span>
-                </span>
-                @if($isWeekend)
-                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
-                        <span>Weekend Off</span> &bull; <span>Non-Working Weekend</span>
-                    </span>
-                @endif
+    <!-- 1. OPERATIONS DASHBOARD HEADER (Signature Red Page Banner matching Day & Night Shifts) -->
+    <x-page-banner
+        title="Operations Dashboard"
+        subtitle="Centralized real-time workforce attendance tracking, shift deployments, and approval queues."
+        icon="layout-dashboard"
+        badge="Admin Analytics &bull; Operations Console"
+    >
+        <x-slot:actions>
+            <div class="flex flex-col xs:flex-row items-stretch xs:items-center gap-2 w-full sm:w-auto">
+                <a href="{{ route('admin.reports.export', ['type' => 'attendance']) }}" class="w-full xs:w-auto xs:flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold backdrop-blur-md border border-white/25 transition-all duration-200 hover:border-white/40 cursor-pointer shadow-xs active:scale-95 text-center shrink-0" title="Export Current Attendance CSV">
+                    <x-icon name="download" class="w-3.5 h-3.5 text-white shrink-0" />
+                    <span class="whitespace-nowrap">Export CSV</span>
+                </a>
+                <a href="{{ route('admin.reports.monthly') }}" class="w-full xs:w-auto xs:flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold backdrop-blur-md border border-white/25 transition-all duration-200 hover:border-white/40 cursor-pointer shadow-xs active:scale-95 text-center shrink-0">
+                    <x-icon name="bar-chart-2" class="w-3.5 h-3.5 text-white shrink-0" />
+                    <span class="whitespace-nowrap">Monthly Summary</span>
+                </a>
+                <a href="{{ route('admin.attendance.create') }}" class="w-full xs:w-auto xs:flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold backdrop-blur-md border border-white/25 transition-all duration-200 hover:border-white/40 cursor-pointer shadow-xs active:scale-95 text-center shrink-0" title="Manual Attendance Form">
+                    <x-icon name="clipboard-pen-line" class="w-3.5 h-3.5 text-white shrink-0" />
+                    <span class="whitespace-nowrap">Add Attendance</span>
+                </a>
+                <button type="button" 
+                        onclick="document.getElementById('quickClockModal').classList.remove('hidden')" 
+                        class="w-full xs:w-auto xs:flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 rounded-xl bg-white hover:bg-[#F4F6F8] text-[#C71D21] text-xs font-black shadow-md shadow-black/10 transition-all duration-200 hover:scale-105 active:scale-95 border border-white/80 cursor-pointer text-center shrink-0">
+                    <x-icon name="plus-circle" class="w-3.5 h-3.5 text-[#C71D21] shrink-0" stroke-width="2.5" />
+                    <span class="whitespace-nowrap">Log attendance</span>
+                </button>
             </div>
-            <h1 class="text-xl sm:text-2xl font-black text-[#16232B] tracking-tight font-display">
-                Operations dashboard
-            </h1>
-            <p class="text-xs text-[#4B5C66] mt-0.5">
-                Centralized real-time workforce attendance tracking, shift deployments, and approval queues.
-            </p>
+        </x-slot:actions>
+    </x-page-banner>
+
+    @if(!empty($todayHoliday))
+        <div class="rounded-2xl border border-indigo-200 dark:border-indigo-500/30 bg-indigo-50/90 dark:bg-indigo-950/40 px-4 py-3.5 sm:px-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 shadow-xs">
+            <div class="flex items-start sm:items-center gap-3">
+                <span class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 text-lg shadow-xs">🎉</span>
+                <div class="text-xs sm:text-sm text-indigo-950 dark:text-indigo-100">
+                    <p class="font-extrabold">Today is a Holiday: {{ $todayHoliday->name }}</p>
+                    <p class="text-[11px] sm:text-xs text-indigo-800/85 dark:text-indigo-200/80">
+                        {{ $todayHoliday->type_label }} &middot; {{ $todayHoliday->formatted_period }} ({{ $todayHoliday->duration }} {{ $todayHoliday->duration === 1 ? 'day' : 'days' }}). Expected working hours exclude holiday dates and employees will not be marked absent automatically.
+                    </p>
+                </div>
+            </div>
+            @if(auth()->user()?->role === 'admin')
+                <a href="{{ route('admin.holidays.index') }}" class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-700 text-indigo-700 dark:text-indigo-300 text-xs font-bold hover:bg-indigo-100/70 transition-colors shrink-0">
+                    Holiday Management &rarr;
+                </a>
+            @endif
         </div>
-
-        <!-- Header Actions -->
-        <div class="flex flex-wrap items-center gap-2.5 shrink-0 w-full sm:w-auto">
-            <!-- Primary Red Button: Log attendance / Quick Clock -->
-            <button type="button" 
-                    onclick="document.getElementById('quickClockModal').classList.remove('hidden')" 
-                    class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#C71D21] hover:bg-[#9F1619] text-white text-xs font-bold shadow-sm transition-all duration-150 hover:scale-[1.02] active:scale-[0.98] cursor-pointer min-h-[44px]">
-                <x-icon name="plus-circle" class="w-4 h-4 text-white" stroke-width="2.5" />
-                <span>Log attendance</span>
-                <span class="hidden sm:inline font-normal opacity-90">(Quick Clock)</span>
-            </button>
-
-            <!-- Create Attendance Manual Route -->
-            <a href="{{ route('admin.attendance.create') }}" 
-               class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl border border-[#DDE4E9] bg-white hover:bg-[#F4F6F8] text-[#16232B] text-xs font-bold transition-colors min-h-[42px]"
-               title="Manual Attendance Form">
-                <x-icon name="clipboard-pen-line" class="w-4 h-4 text-[#4B5C66]" />
-                <span>Add Attendance</span>
-            </a>
-
-            <!-- Monthly Summary Link -->
-            <a href="{{ route('admin.reports.monthly') }}" 
-               class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl border border-[#DDE4E9] bg-white hover:bg-[#F4F6F8] text-[#16232B] text-xs font-bold transition-colors min-h-[42px]">
-                <x-icon name="bar-chart-2" class="w-4 h-4 text-[#4B5C66]" />
-                <span>Monthly Summary</span>
-            </a>
-
-            <!-- Export CSV -->
-            <a href="{{ route('admin.reports.export', ['type' => 'attendance']) }}" 
-               class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl border border-[#DDE4E9] bg-white hover:bg-[#F4F6F8] text-[#16232B] text-xs font-bold transition-colors min-h-[42px]"
-               title="Export Current Attendance CSV">
-                <x-icon name="download" class="w-4 h-4 text-[#4B5C66]" />
-                <span class="hidden sm:inline">Export CSV</span>
-            </a>
-        </div>
-    </div>
+    @endif
 
     <!-- 2. FIVE KPI TILES -->
     <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-3.5 sm:gap-4">
@@ -179,12 +167,16 @@
                 <!-- Legend -->
                 <div class="flex items-center gap-3 text-xs font-semibold text-[#4B5C66]">
                     <div class="flex items-center gap-1.5">
-                        <span class="w-3 h-3 rounded bg-[#032E42]"></span>
+                        <span class="w-3 h-3 rounded bg-[#032E42] dark:bg-[#10B981]"></span>
                         <span>Present</span>
                     </div>
                     <div class="flex items-center gap-1.5">
                         <span class="w-3 h-3 rounded bg-[#F59E0B]"></span>
                         <span>Late</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-3 h-3 rounded bg-[#3B82F6]"></span>
+                        <span>Leave</span>
                     </div>
                 </div>
             </div>
@@ -242,15 +234,25 @@
                                 </p>
                             </div>
                             <div class="flex items-center gap-1.5 shrink-0 self-end sm:self-center">
-                                <form action="{{ route('admin.leave.updateStatus', $pl) }}" method="POST" onsubmit="return confirm('Approve leave for {{ addslashes($pl->employee?->full_name ?? 'this employee') }}? The days will be recorded as approved leave on the attendance ledger.');">
+                                <form action="{{ route('admin.leave.updateStatus', $pl) }}" method="POST">
                                     @csrf
                                     @method('PATCH')
                                     <input type="hidden" name="status" value="approved">
-                                    <button type="submit" class="px-2.5 py-1 text-xs font-bold rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white shadow-2xs transition-colors cursor-pointer">
+                                    <button type="button" 
+                                            data-confirm-modal
+                                            data-variant="success"
+                                            data-icon="log-in"
+                                            data-title="Approve leave request?"
+                                            data-message="Approve leave for {{ addslashes($pl->employee?->full_name ?? 'this employee') }}? The days will be recorded as approved leave on the attendance ledger."
+                                            data-confirm-text="Approve Leave"
+                                            data-cancel-text="Cancel"
+                                            data-employee-name="{{ $pl->employee?->full_name }}"
+                                            data-employee-code="{{ $pl->employee?->employee_id }}"
+                                            class="px-2.5 py-1 text-xs font-bold rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white shadow-2xs transition-colors cursor-pointer">
                                         Approve
                                     </button>
                                 </form>
-                                <form action="{{ route('admin.leave.updateStatus', $pl) }}" method="POST" onsubmit="let r = prompt('Reason for rejection (the employee will see this):'); if (!r || !r.trim()) return false; this.querySelector('input[name=admin_notes]').value = r.trim(); return confirm('Reject leave request for {{ addslashes($pl->employee?->full_name ?? 'this employee') }}? The employee will be notified with your reason.');">
+                                <form action="{{ route('admin.leave.updateStatus', $pl) }}" method="POST" onsubmit="let r = prompt('Reason for rejection (the employee will see this):'); if (!r || !r.trim()) return false; this.querySelector('input[name=admin_notes]').value = r.trim(); return true;">
                                     @csrf
                                     @method('PATCH')
                                     <input type="hidden" name="status" value="rejected">
@@ -278,15 +280,25 @@
                                 </p>
                             </div>
                             <div class="flex items-center gap-1.5 shrink-0 self-end sm:self-center">
-                                <form action="{{ route('admin.overtime.updateStatus', $pot) }}" method="POST" onsubmit="return confirm('Approve {{ $pot->overtime_hours }} overtime hour(s) for {{ addslashes($pot->employee?->full_name ?? 'this employee') }}? The hours will be credited to overtime pay.');">
+                                <form action="{{ route('admin.overtime.updateStatus', $pot) }}" method="POST">
                                     @csrf
                                     @method('PATCH')
                                     <input type="hidden" name="status" value="approved">
-                                    <button type="submit" class="px-2.5 py-1 text-xs font-bold rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white shadow-2xs transition-colors cursor-pointer">
+                                    <button type="button" 
+                                            data-confirm-modal
+                                            data-variant="success"
+                                            data-icon="log-in"
+                                            data-title="Approve overtime?"
+                                            data-message="Approve {{ $pot->overtime_hours }} overtime hour(s) for {{ addslashes($pot->employee?->full_name ?? 'this employee') }}? The hours will be credited to overtime pay."
+                                            data-confirm-text="Approve Overtime"
+                                            data-cancel-text="Cancel"
+                                            data-employee-name="{{ $pot->employee?->full_name }}"
+                                            data-employee-code="{{ $pot->employee?->employee_id }}"
+                                            class="px-2.5 py-1 text-xs font-bold rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white shadow-2xs transition-colors cursor-pointer">
                                         Approve
                                     </button>
                                 </form>
-                                <form action="{{ route('admin.overtime.updateStatus', $pot) }}" method="POST" onsubmit="let r = prompt('Reason for rejection (the employee will see this):'); if (!r || !r.trim()) return false; return confirm('Reject overtime for {{ addslashes($pot->employee?->full_name ?? 'this employee') }}? The employee will be notified with your reason.');">
+                                <form action="{{ route('admin.overtime.updateStatus', $pot) }}" method="POST" onsubmit="let r = prompt('Reason for rejection (the employee will see this):'); if (!r || !r.trim()) return false; return true;">
                                     @csrf
                                     @method('PATCH')
                                     <input type="hidden" name="status" value="rejected">
@@ -313,14 +325,23 @@
                                 </p>
                             </div>
                             <div class="flex items-center gap-1.5 shrink-0 self-end sm:self-center">
-                                <form action="{{ route('admin.extra-work.updateStatus', $pew) }}" method="POST" onsubmit="return confirm('Approve extra work for {{ addslashes($pew->employee?->full_name ?? 'this employee') }}? {{ $pew->formatted_duration }} will be credited to attendance and payroll.');">
+                                <form action="{{ route('admin.extra-work.updateStatus', $pew) }}" method="POST">
                                     @csrf
                                     <input type="hidden" name="status" value="approved">
-                                    <button type="submit" class="px-2.5 py-1 text-xs font-bold rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white shadow-2xs transition-colors cursor-pointer">
+                                    <button type="button" 
+                                            data-confirm-modal
+                                            data-variant="success"
+                                            data-icon="log-in"
+                                            data-title="Approve extra work?"
+                                            data-message="Approve extra work for {{ addslashes($pew->employee?->full_name ?? 'this employee') }}? {{ $pew->formatted_duration }} will be credited to attendance and payroll."
+                                            data-confirm-text="Approve Extra Work"
+                                            data-cancel-text="Cancel"
+                                            data-employee-name="{{ $pew->employee?->full_name }}"
+                                            class="px-2.5 py-1 text-xs font-bold rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white shadow-2xs transition-colors cursor-pointer">
                                         Approve
                                     </button>
                                 </form>
-                                <form action="{{ route('admin.extra-work.updateStatus', $pew) }}" method="POST" onsubmit="let r = prompt('Reason for rejection (the employee will see this):'); if (!r || !r.trim()) return false; this.querySelector('input[name=admin_notes]').value = r.trim(); return confirm('Reject extra work for {{ addslashes($pew->employee?->full_name ?? 'this employee') }}? The employee will be notified with your reason.');">
+                                <form action="{{ route('admin.extra-work.updateStatus', $pew) }}" method="POST" onsubmit="let r = prompt('Reason for rejection (the employee will see this):'); if (!r || !r.trim()) return false; this.querySelector('input[name=admin_notes]').value = r.trim(); return true;">
                                     @csrf
                                     <input type="hidden" name="status" value="rejected">
                                     <input type="hidden" name="admin_notes" value="">
@@ -455,15 +476,24 @@
                                             <td class="py-2.5 text-right font-sans">
                                                 @if($ew->status === 'pending')
                                                     <div class="flex items-center justify-end gap-1">
-                                                        <form action="{{ route('admin.extra-work.updateStatus', $ew) }}" method="POST" onsubmit="return confirm('Approve extra work for {{ addslashes($ew->employee?->full_name ?? 'this employee') }}? {{ $ew->formatted_duration }} will be credited.');">
+                                                        <form action="{{ route('admin.extra-work.updateStatus', $ew) }}" method="POST">
                                                             @csrf
                                                             @method('PATCH')
                                                             <input type="hidden" name="status" value="approved">
-                                                            <button type="submit" class="px-2 py-0.5 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold cursor-pointer">
+                                                            <button type="button" 
+                                                                    data-confirm-modal
+                                                                    data-variant="success"
+                                                                    data-icon="log-in"
+                                                                    data-title="Approve extra work?"
+                                                                    data-message="Approve extra work for {{ addslashes($ew->employee?->full_name ?? 'this employee') }}? {{ $ew->formatted_duration }} will be credited."
+                                                                    data-confirm-text="Approve Extra Work"
+                                                                    data-cancel-text="Cancel"
+                                                                    data-employee-name="{{ $ew->employee?->full_name }}"
+                                                                    class="px-2 py-0.5 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold cursor-pointer">
                                                                 Approve
                                                             </button>
                                                         </form>
-                                                        <form action="{{ route('admin.extra-work.updateStatus', $ew) }}" method="POST" onsubmit="let r = prompt('Reason for rejection:'); if (!r || !r.trim()) return false; this.querySelector('input[name=admin_notes]').value = r.trim(); return confirm('Reject extra work?');">
+                                                        <form action="{{ route('admin.extra-work.updateStatus', $ew) }}" method="POST" onsubmit="let r = prompt('Reason for rejection:'); if (!r || !r.trim()) return false; this.querySelector('input[name=admin_notes]').value = r.trim(); return true;">
                                                             @csrf
                                                             @method('PATCH')
                                                             <input type="hidden" name="status" value="rejected">
@@ -604,7 +634,7 @@
                                 <div class="flex items-center gap-3">
                                     <div class="relative shrink-0">
                                         <img src="{{ $att->employee->avatar_url }}" alt="{{ $att->employee->full_name }}" class="w-9 h-9 rounded-full object-cover border border-[#DDE4E9]">
-                                        <span class="w-2.5 h-2.5 rounded-full absolute -bottom-0.5 -right-0.5 {{ $att->check_in && !$att->check_out ? 'bg-emerald-500 ring-2 ring-white animate-pulse' : ($att->check_out ? 'bg-indigo-500 ring-2 ring-white' : 'bg-slate-400 ring-2 ring-white') }}"></span>
+                                        <span class="w-2.5 h-2.5 rounded-full absolute -bottom-0.5 -right-0.5 {{ $att->check_in && !$att->check_out ? 'bg-emerald-500 animate-pulse' : ($att->check_out ? 'bg-indigo-500' : 'bg-slate-400') }}"></span>
                                     </div>
                                     <div class="min-w-0 flex-1">
                                         <a href="{{ route('admin.employees.show', $att->employee) }}" class="font-bold text-[#16232B] hover:text-[#C71D21] transition-colors truncate block text-sm">
@@ -626,20 +656,44 @@
                             <td class="px-3 sm:px-4 py-3.5 text-center align-middle">
                                 <div class="flex items-center justify-center gap-1.5">
                                     <!-- Day Shift Toggle -->
-                                    <form action="{{ route('admin.attendance.toggleDayShift', $att) }}" method="POST" class="inline" onsubmit="return confirm('{{ $att->is_day_shift ? 'Remove Day Shift for ' . addslashes($att->employee?->full_name ?? 'this employee') . '?' : 'Assign Day Shift to ' . addslashes($att->employee?->full_name ?? 'this employee') . '?' }}');">
+                                    <form action="{{ route('admin.attendance.toggleDayShift', $att) }}" method="POST" class="inline">
                                         @csrf
-                                        <button type="submit" 
-                                                class="w-7 h-7 rounded-lg inline-flex items-center justify-center transition-all cursor-pointer {{ $att->is_day_active ? 'bg-amber-400 text-amber-950 font-bold shadow-2xs ring-2 ring-amber-300' : 'bg-[#F4F6F8] text-[#4B5C66] hover:bg-amber-50 hover:text-amber-700 border border-[#DDE4E9]' }}"
+                                        <button type="button" 
+                                                data-confirm-modal
+                                                data-variant="warning"
+                                                data-icon="sun"
+                                                data-title="{{ $att->is_day_shift ? 'Remove Day Shift for ' . addslashes($att->employee?->full_name ?? 'this employee') . '?' : 'Assign Day Shift to ' . addslashes($att->employee?->full_name ?? 'this employee') . '?' }}"
+                                                data-message="{{ $att->is_day_shift ? 'This will remove the active Day Shift designation for ' . addslashes($att->employee?->full_name ?? 'this employee') . ' today.' : 'This will assign Day Shift status to ' . addslashes($att->employee?->full_name ?? 'this employee') . ' for today.' }}"
+                                                data-confirm-text="{{ $att->is_day_shift ? 'Remove Day Shift' : 'Assign Day Shift' }}"
+                                                data-cancel-text="Cancel"
+                                                data-employee-name="{{ $att->employee?->full_name ?? 'Employee' }}"
+                                                data-employee-code="{{ $att->employee?->employee_id ?? 'EMP' }}"
+                                                data-employee-title="{{ $att->employee?->job_position ?? $att->employee?->shift?->name ?? 'Staff' }}"
+                                                data-employee-avatar="{{ $att->employee?->avatar_url }}"
+                                                data-employee-initials="{{ $att->employee ? mb_strtoupper(mb_substr($att->employee->full_name, 0, 1)) : '?' }}"
+                                                class="w-7 h-7 rounded-lg inline-flex items-center justify-center transition-all cursor-pointer {{ $att->is_day_active ? 'bg-amber-400 text-amber-950 dark:text-[#1A1200] font-bold shadow-2xs ring-2 ring-amber-300 dark:ring-amber-400/50' : 'bg-[#F4F6F8] text-[#4B5C66] dark:bg-[#1B3543] dark:text-[#E2E8F0] hover:bg-amber-50 hover:text-amber-700 border border-[#DDE4E9] dark:border-[#2E5060]' }}"
                                                 title="Day Shift: {{ $att->is_day_active ? 'Completed (Active)' : ($att->is_day_shift ? ($att->check_in ? 'In Progress (Punch Out Pending)' : 'Assigned') : 'Inactive') }}">
                                             <x-icon name="sun" class="w-3.5 h-3.5" />
                                         </button>
                                     </form>
 
                                     <!-- Night Shift Toggle -->
-                                    <form action="{{ route('admin.attendance.toggleNightShift', $att) }}" method="POST" class="inline" onsubmit="return confirm('{{ $att->is_night_shift ? 'Deactivate Night Shift for ' . addslashes($att->employee?->full_name ?? 'this employee') . '?' : 'Manually activate Night Shift for ' . addslashes($att->employee?->full_name ?? 'this employee') . '?' }}');">
+                                    <form action="{{ route('admin.attendance.toggleNightShift', $att) }}" method="POST" class="inline">
                                         @csrf
-                                        <button type="submit" 
-                                                class="w-7 h-7 rounded-lg inline-flex items-center justify-center transition-all cursor-pointer {{ $att->is_night_shift ? 'bg-indigo-600 text-white font-bold shadow-2xs' : 'bg-[#F4F6F8] text-[#4B5C66] hover:bg-indigo-50 hover:text-indigo-700 border border-[#DDE4E9]' }}"
+                                        <button type="button" 
+                                                data-confirm-modal
+                                                data-variant="warning"
+                                                data-icon="moon"
+                                                data-title="{{ $att->is_night_shift ? 'Deactivate Night Shift for ' . addslashes($att->employee?->full_name ?? 'this employee') . '?' : 'Manually activate Night Shift for ' . addslashes($att->employee?->full_name ?? 'this employee') . '?' }}"
+                                                data-message="{{ $att->is_night_shift ? 'This will deactivate the Night Shift designation for ' . addslashes($att->employee?->full_name ?? 'this employee') . '.' : 'This will record and activate Night Shift for ' . addslashes($att->employee?->full_name ?? 'this employee') . ' today.' }}"
+                                                data-confirm-text="{{ $att->is_night_shift ? 'Deactivate Shift' : 'Activate Night Shift' }}"
+                                                data-cancel-text="Cancel"
+                                                data-employee-name="{{ $att->employee?->full_name ?? 'Employee' }}"
+                                                data-employee-code="{{ $att->employee?->employee_id ?? 'EMP' }}"
+                                                data-employee-title="{{ $att->employee?->job_position ?? $att->employee?->shift?->name ?? 'Staff' }}"
+                                                data-employee-avatar="{{ $att->employee?->avatar_url }}"
+                                                data-employee-initials="{{ $att->employee ? mb_strtoupper(mb_substr($att->employee->full_name, 0, 1)) : '?' }}"
+                                                class="w-7 h-7 rounded-lg inline-flex items-center justify-center transition-all cursor-pointer {{ $att->is_night_shift ? 'bg-indigo-600 text-white font-bold shadow-2xs ring-1 dark:ring-indigo-400/60' : 'bg-[#F4F6F8] text-[#4B5C66] dark:bg-[#1B3543] dark:text-[#E2E8F0] hover:bg-indigo-50 hover:text-indigo-700 border border-[#DDE4E9] dark:border-[#2E5060]' }}"
                                                 title="Night Shift: {{ $att->is_night_shift ? 'Active' : 'Inactive' }}">
                                             <x-icon name="moon" class="w-3.5 h-3.5" />
                                         </button>
@@ -933,10 +987,27 @@
 <script>
     document.addEventListener('DOMContentLoaded', function () {
         
+        const isDarkTheme = () => document.documentElement.classList.contains('dark');
+        const getTrendPalette = () => {
+            const dark = isDarkTheme();
+            return {
+                present: dark ? '#10B981' : '#032E42',
+                late: '#F59E0B',
+                leave: dark ? '#60A5FA' : '#3B82F6',
+                night: dark ? '#38BDF8' : '#032E42',
+                tick: dark ? '#A9C4D5' : '#4B5C66',
+                grid: dark ? 'rgba(169, 196, 213, 0.14)' : '#DDE4E9',
+                tooltipBg: dark ? '#0B1920' : '#032E42',
+            };
+        };
+
+        const initPalette = getTrendPalette();
+
         // 1. ATTENDANCE LAST 7 DAYS STACKED BAR CHART
         const trendEl = document.getElementById('attendanceTrendChart');
+        let trendChart = null;
         if (trendEl && window.Chart) {
-            new Chart(trendEl, {
+            trendChart = new Chart(trendEl, {
                 type: 'bar',
                 data: {
                     labels: {!! json_encode($trendLabels) !!},
@@ -944,21 +1015,21 @@
                         {
                             label: 'Present',
                             data: {!! json_encode($trendPresent) !!},
-                            backgroundColor: '#032E42',
+                            backgroundColor: initPalette.present,
                             borderRadius: 6,
                             borderSkipped: false
                         },
                         {
                             label: 'Late',
                             data: {!! json_encode($trendLate) !!},
-                            backgroundColor: '#F59E0B',
+                            backgroundColor: initPalette.late,
                             borderRadius: 6,
                             borderSkipped: false
                         },
                         {
                             label: 'Leave',
                             data: {!! json_encode($trendLeave ?? []) !!},
-                            backgroundColor: '#3B82F6',
+                            backgroundColor: initPalette.leave,
                             borderRadius: 6,
                             borderSkipped: false
                         }
@@ -971,7 +1042,7 @@
                     plugins: {
                         legend: { display: false },
                         tooltip: {
-                            backgroundColor: '#032E42',
+                            backgroundColor: initPalette.tooltipBg,
                             padding: 10,
                             cornerRadius: 8,
                             titleFont: { family: 'Inter', weight: 'bold', size: 12 },
@@ -982,13 +1053,13 @@
                         x: {
                             stacked: true,
                             grid: { display: false },
-                            ticks: { font: { family: 'Inter', size: 11 }, color: '#4B5C66' }
+                            ticks: { font: { family: 'Inter', size: 11 }, color: initPalette.tick }
                         },
                         y: {
                             stacked: true,
                             beginAtZero: true,
-                            ticks: { precision: 0, font: { family: 'Inter', size: 11 }, color: '#4B5C66' },
-                            grid: { color: '#DDE4E9', borderDash: [2, 2] }
+                            ticks: { precision: 0, font: { family: 'Inter', size: 11 }, color: initPalette.tick },
+                            grid: { color: initPalette.grid, borderDash: [2, 2] }
                         }
                     }
                 }
@@ -997,14 +1068,15 @@
 
         // 2. DAY VS NIGHT SHIFT BAR CHART
         const dayNightEl = document.getElementById('dayNightChart');
+        let dayNightChart = null;
         if (dayNightEl && window.Chart) {
-            new Chart(dayNightEl, {
+            dayNightChart = new Chart(dayNightEl, {
                 type: 'bar',
                 data: {
                     labels: ['Day Shift', 'Night Shift'],
                     datasets: [{
                         data: [{{ $dayAttendanceCount ?? 0 }}, {{ $nightAttendanceCount ?? 0 }}],
-                        backgroundColor: ['#F59E0B', '#032E42'],
+                        backgroundColor: [initPalette.late, initPalette.night],
                         borderRadius: 6
                     }]
                 },
@@ -1080,6 +1152,28 @@
             });
         }
 
+        const syncDashboardChartThemes = () => {
+            const p = getTrendPalette();
+            if (trendChart) {
+                trendChart.data.datasets[0].backgroundColor = p.present;
+                trendChart.data.datasets[1].backgroundColor = p.late;
+                trendChart.data.datasets[2].backgroundColor = p.leave;
+                trendChart.options.plugins.tooltip.backgroundColor = p.tooltipBg;
+                trendChart.options.scales.x.ticks.color = p.tick;
+                trendChart.options.scales.y.ticks.color = p.tick;
+                trendChart.options.scales.y.grid.color = p.grid;
+                trendChart.update('none');
+            }
+            if (dayNightChart) {
+                dayNightChart.data.datasets[0].backgroundColor = [p.late, p.night];
+                dayNightChart.update('none');
+            }
+        };
+
+        new MutationObserver(syncDashboardChartThemes).observe(document.documentElement, {
+            attributes: true,
+            attributeFilter: ['class', 'data-theme']
+        });
     });
 </script>
 

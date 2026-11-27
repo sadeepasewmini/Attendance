@@ -157,8 +157,8 @@
             </div>
 
             <!-- Users Table -->
-            <div class="bg-white rounded-2xl border border-[#DDE4E9] shadow-2xs overflow-hidden">
-                <div class="overflow-x-auto">
+            <div class="bg-white rounded-2xl border border-[#DDE4E9] shadow-2xs overflow-visible">
+                <div class="overflow-x-auto md:overflow-visible">
                     <table class="w-full text-left border-collapse">
                         <thead>
                             <tr class="bg-[#F4F6F8]/75 border-b border-[#DDE4E9]/80 text-[10px] uppercase font-black tracking-wider text-slate-500">
@@ -298,13 +298,13 @@
                                             </span>
                                         @else
                                             <div class="inline-flex items-center gap-1.5" x-data="{ openMenu: false }">
-                                            <a href="{{ route('admin.users.edit', $user) }}" class="p-1.5 text-slate-500 hover:text-slate-900 hover:bg-[#F4F6F8] rounded-lg transition-colors" title="Edit User">
+                                            <a href="{{ route('admin.users.edit', $user) }}" class="p-2 min-h-[34px] min-w-[34px] inline-flex items-center justify-center text-slate-500 hover:text-slate-900 hover:bg-[#F4F6F8] rounded-lg transition-colors" title="Edit User">
                                                 <x-icon name="pencil" class="w-4 h-4" />
                                             </a>
 
                                             <!-- Context Dropdown -->
                                             <div class="relative">
-                                                <button @click="openMenu = !openMenu" type="button" class="p-1.5 text-slate-500 hover:text-slate-900 hover:bg-[#F4F6F8] rounded-lg transition-colors" title="More Actions">
+                                                <button @click="openMenu = !openMenu" type="button" class="p-2 min-h-[34px] min-w-[34px] inline-flex items-center justify-center text-slate-500 hover:text-slate-900 hover:bg-[#F4F6F8] rounded-lg transition-colors cursor-pointer" title="More Actions">
                                                     <x-icon name="ellipsis-vertical" class="w-4 h-4" />
                                                 </button>
 
@@ -353,11 +353,19 @@
                                                         @endif
 
                                                         @if($user->status !== 'inactive')
-                                                            <form action="{{ route('admin.users.toggleStatus', $user) }}" method="POST" onsubmit="return confirm('Deactivate this user account? The user will be immediately logged out.');">
+                                                            <form action="{{ route('admin.users.toggleStatus', $user) }}" method="POST">
                                                                 @csrf
                                                                 @method('PATCH')
                                                                 <input type="hidden" name="status" value="inactive">
-                                                                <button type="submit" class="w-full flex items-center gap-2 px-3 py-1.5 text-amber-600 hover:bg-amber-50 font-semibold">
+                                                                <button type="button" 
+                                                                        data-confirm-modal
+                                                                        data-variant="warning"
+                                                                        data-icon="alert-triangle"
+                                                                        data-title="Deactivate account for {{ addslashes($user->name) }}?"
+                                                                        data-message="Deactivate this user account? The user will be immediately logged out and unable to access the portal."
+                                                                        data-confirm-text="Deactivate Account"
+                                                                        data-cancel-text="Cancel"
+                                                                        class="w-full flex items-center gap-2 px-3 py-1.5 text-amber-600 hover:bg-amber-50 font-semibold cursor-pointer">
                                                                     <x-icon name="pause-circle" class="w-3.5 h-3.5 text-amber-500" />
                                                                     <span>Deactivate Account</span>
                                                                 </button>
@@ -365,11 +373,19 @@
                                                         @endif
 
                                                         @if($user->status !== 'suspended')
-                                                            <form action="{{ route('admin.users.toggleStatus', $user) }}" method="POST" onsubmit="return confirm('Suspend this user account? The user will be immediately barred from access.');">
+                                                            <form action="{{ route('admin.users.toggleStatus', $user) }}" method="POST">
                                                                 @csrf
                                                                 @method('PATCH')
                                                                 <input type="hidden" name="status" value="suspended">
-                                                                <button type="submit" class="w-full flex items-center gap-2 px-3 py-1.5 text-red-600 hover:bg-red-50 font-semibold">
+                                                                <button type="button" 
+                                                                        data-confirm-modal
+                                                                        data-variant="danger"
+                                                                        data-icon="trash-2"
+                                                                        data-title="Suspend account for {{ addslashes($user->name) }}?"
+                                                                        data-message="Suspend this user account? The user will be immediately barred from accessing the system."
+                                                                        data-confirm-text="Suspend Account"
+                                                                        data-cancel-text="Cancel"
+                                                                        class="w-full flex items-center gap-2 px-3 py-1.5 text-red-600 hover:bg-red-50 font-semibold cursor-pointer">
                                                                     <x-icon name="ban" class="w-3.5 h-3.5 text-red-500" />
                                                                     <span>Suspend Account</span>
                                                                 </button>
@@ -442,8 +458,8 @@
             </div>
 
             <!-- Invitations Table -->
-            <div class="bg-white rounded-2xl border border-[#DDE4E9] shadow-2xs overflow-hidden">
-                <div class="overflow-x-auto">
+            <div class="bg-white rounded-2xl border border-[#DDE4E9] shadow-2xs overflow-visible">
+                <div class="overflow-x-auto md:overflow-visible">
                     <table class="w-full text-left border-collapse">
                         <thead>
                             <tr class="bg-[#F4F6F8]/75 border-b border-[#DDE4E9]/80 text-[10px] uppercase font-black tracking-wider text-slate-500">
@@ -530,10 +546,19 @@
 
                                                 @if($invitation->status === 'pending')
                                                     <!-- Revoke Invitation -->
-                                                    <form action="{{ route('admin.invitations.revoke', $invitation) }}" method="POST" onsubmit="return confirm('Revoke this pending invitation? The existing link will immediately stop working.');">
+                                                    <form action="{{ route('admin.invitations.revoke', $invitation) }}" method="POST">
                                                         @csrf
                                                         @method('DELETE')
-                                                        <button type="submit" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-[#C71D21] text-[11px] font-bold transition-colors" title="Revoke token">
+                                                        <button type="button" 
+                                                                data-confirm-modal
+                                                                data-variant="danger"
+                                                                data-icon="trash-2"
+                                                                data-title="Revoke this pending invitation?"
+                                                                data-message="Revoke this pending invitation for {{ addslashes($invitation->email) }}? The existing link will immediately stop working."
+                                                                data-confirm-text="Revoke Invitation"
+                                                                data-cancel-text="Cancel"
+                                                                class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-[#C71D21] text-[11px] font-bold transition-colors cursor-pointer" 
+                                                                title="Revoke token">
                                                             Revoke
                                                         </button>
                                                     </form>

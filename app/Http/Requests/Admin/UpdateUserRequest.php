@@ -11,19 +11,7 @@ class UpdateUserRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        if (! $this->user() || ! $this->user()->isAdmin()) {
-            return false;
-        }
-
-        $targetUser = $this->route('user') instanceof User
-            ? $this->route('user')
-            : User::find($this->route('user'));
-
-        if ($targetUser && $targetUser->isSuperAdmin() && ! $this->user()->isSuperAdmin()) {
-            return false;
-        }
-
-        return true;
+        return $this->user() && $this->user()->role === 'admin';
     }
 
     public function rules(): array
@@ -32,9 +20,7 @@ class UpdateUserRequest extends FormRequest
             ? $this->route('user')->id
             : $this->route('user');
 
-        $allowedRoles = $this->user()?->isSuperAdmin()
-            ? 'super_admin,admin,staff,employee'
-            : 'admin,staff,employee';
+        $allowedRoles = 'super_admin,admin,staff,employee';
 
         return [
             'name' => ['required', 'string', 'max:255'],

@@ -1,29 +1,20 @@
 <x-app-layout>
     <x-slot name="header">Employee Management</x-slot>
 
-    <!-- Consistent Page Header -->
-    <div class="bg-white rounded-2xl border border-[#DDE4E9] p-5 sm:p-6 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-        <div>
-            <div class="flex items-center gap-2 mb-1">
-                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-[#032E42] text-white">
-                    Operations Console
-                </span>
-                <span class="text-xs font-bold text-[#4B5C66]">&bull; {{ $employees->total() }} Employees</span>
-            </div>
-            <h1 class="text-xl sm:text-2xl font-black text-[#16232B] tracking-tight font-display">
-                Active Employee Roster
-            </h1>
-            <p class="text-xs text-[#4B5C66] mt-0.5">
-                Manage employee accounts, shift assignments, and profile records
-            </p>
-        </div>
-        <div class="shrink-0">
-            <a href="{{ route('admin.employees.create') }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#C71D21] hover:bg-[#9F1619] text-white text-xs font-bold shadow-sm transition-all duration-150 hover:scale-[1.02] active:scale-[0.98] cursor-pointer min-h-[42px]">
-                <x-icon name="plus" class="w-4 h-4 text-white" stroke-width="2.5" />
-                <span>Add New Employee</span>
+    <!-- Top Action Header (Signature Red Page Banner matching Day & Night Shifts) -->
+    <x-page-banner
+        title="Active Employee Roster"
+        subtitle="Manage employee accounts, shift assignments, and profile records &bull; {{ $employees->total() }} Employees"
+        icon="users"
+        badge="Operations Console"
+    >
+        <x-slot:actions>
+            <a href="{{ route('admin.employees.create') }}" class="w-full xs:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 rounded-xl bg-white hover:bg-[#F4F6F8] text-[#C71D21] text-xs font-black shadow-md shadow-black/10 transition-all duration-200 hover:scale-105 active:scale-95 border border-white/80 cursor-pointer text-center shrink-0">
+                <x-icon name="plus" class="w-3.5 h-3.5 text-[#C71D21] shrink-0" stroke-width="2.5" />
+                <span class="whitespace-nowrap">Add New Employee</span>
             </a>
-        </div>
-    </div>
+        </x-slot:actions>
+    </x-page-banner>
 
     <!-- Filters & Search Bar -->
     <div class="bg-white p-4 sm:p-5 rounded-2xl border border-[#DDE4E9] mb-6 shadow-xs">
@@ -128,10 +119,22 @@
                                     <a href="{{ route('admin.employees.edit', $emp) }}" class="p-2 text-slate-400 hover:text-[#C71D21] hover:bg-red-50 rounded-xl transition-colors" title="Edit Employee">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
                                     </a>
-                                    <form action="{{ route('admin.employees.destroy', $emp) }}" method="POST" onsubmit="return confirm('Delete employee record for {{ addslashes($emp->full_name) }} ({{ $emp->employee_id }})? This will deactivate their user access and remove their profile.');" class="inline">
+                                    <form action="{{ route('admin.employees.destroy', $emp) }}" method="POST" class="inline">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="p-2 text-[#C71D21] hover:text-[#9F1619] hover:bg-[#FDE8E8] rounded-xl transition-colors cursor-pointer" title="Delete Employee">
+                                        <button type="button" 
+                                                data-confirm-modal
+                                                data-variant="danger"
+                                                data-icon="trash-2"
+                                                data-title="Delete employee {{ addslashes($emp->full_name) }}?"
+                                                data-message="Delete employee record for {{ addslashes($emp->full_name) }} ({{ $emp->employee_id }})? This will deactivate their user access and remove their profile."
+                                                data-confirm-text="Delete Employee"
+                                                data-cancel-text="Cancel"
+                                                data-employee-name="{{ $emp->full_name }}"
+                                                data-employee-code="{{ $emp->employee_id }}"
+                                                data-employee-title="{{ $emp->job_position }}"
+                                                class="p-2 text-[#C71D21] hover:text-[#9F1619] hover:bg-[#FDE8E8] rounded-xl transition-colors cursor-pointer" 
+                                                title="Delete Employee">
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                                         </button>
                                     </form>

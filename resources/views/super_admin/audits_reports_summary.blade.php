@@ -4,31 +4,19 @@
 <div class="space-y-6 w-full max-w-full overflow-hidden min-w-0">
 
     <!-- 1. HEADER -->
-    <div class="bg-white rounded-2xl border border-[#DDE4E9] p-5 sm:p-6 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-            <div class="flex items-center gap-2 mb-1.5 flex-wrap">
-                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-[#032E42] text-white">
-                    <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
-                    <span>System Analytics &bull; Read-Only</span>
-                </span>
-                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-slate-100 text-slate-700 border border-slate-200">
-                    <x-icon name="shield-check" class="w-3 h-3 text-slate-500" />
-                    <span>Operational Scope</span>
-                </span>
+    <x-page-banner
+        title="Audits &amp; Reports Summary"
+        subtitle="Monthly performance overview, attendance statistics, operational audit logs, and recent access activity."
+        icon="file-spreadsheet"
+        badge="System Analytics &bull; Read-Only &bull; Operational Scope"
+    >
+        <x-slot:actions>
+            <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/15 text-white border border-white/25 backdrop-blur-md text-xs font-bold">
+                <x-icon name="calendar" class="w-4 h-4 text-white" />
+                <span>Cycle: {{ \Carbon\Carbon::parse($currentMonth)->format('F Y') }}</span>
             </div>
-            <h1 class="text-xl sm:text-2xl font-black text-[#16232B] tracking-tight font-display">
-                Audits &amp; Reports Summary
-            </h1>
-            <p class="text-xs text-[#4B5C66] mt-0.5">
-                Monthly performance overview, attendance statistics, operational audit logs, and recent access activity.
-            </p>
-        </div>
-
-        <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 text-xs font-bold">
-            <x-icon name="calendar" class="w-4 h-4 text-[#4B5C66]" />
-            <span>Cycle: {{ \Carbon\Carbon::parse($currentMonth)->format('F Y') }}</span>
-        </div>
-    </div>
+        </x-slot:actions>
+    </x-page-banner>
 
     <!-- 2. MONTHLY ATTENDANCE REPORT OVERVIEW TILES -->
     <div>

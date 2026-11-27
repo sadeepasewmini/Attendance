@@ -20,12 +20,12 @@ class PayrollCalculationService
     /**
      * Calculate and generate payroll for a given month.
      */
-    public function calculateForMonth(Carbon|string $month): Payroll
+    public function calculateForMonth(Carbon|string $month, bool $force = false): Payroll
     {
         $date = $month instanceof Carbon ? $month->copy()->startOfMonth() : Carbon::parse($month)->startOfMonth();
         $periodKey = $date->format('Y-m');
 
-        return DB::transaction(function () use ($date) {
+        return DB::transaction(function () use ($date, $force) {
             $payroll = Payroll::firstOrCreate(
                 ['payroll_month' => $date->format('Y-m-d')],
                 [
@@ -34,8 +34,8 @@ class PayrollCalculationService
                 ]
             );
 
-            // Do not recalculate or modify finalized, paid, or approved payrolls
-            if (! $payroll->wasRecentlyCreated && ($payroll->isLocked() || in_array($payroll->status, ['approved', 'paid'], true))) {
+            // Do not recalculate or modify finalized, paid, or approved payrolls unless forced (e.g. global settings change)
+            if (! $force && ! $payroll->wasRecentlyCreated && ($payroll->isLocked() || in_array($payroll->status, ['approved', 'paid'], true))) {
                 return $payroll;
             }
 
@@ -75,11 +75,10 @@ class PayrollCalculationService
             $employeeEtfRate = (float) FinanceSetting::get('employee_etf_rate', 0.00);
             $employerEtfRate = (float) FinanceSetting::get('employer_etf_rate', 3.00);
 
-            $holidays = Holiday::whereYear('date', $date->year)
-                ->whereMonth('date', $date->month)
-                ->pluck('date')
-                ->map(fn ($d) => Carbon::parse($d)->format('Y-m-d'))
-                ->toArray();
+            $holidays = Holiday::getActiveHolidayDatesInRange(
+                $date->copy()->startOfMonth(),
+                $date->copy()->endOfMonth()
+            );
 
             foreach ($employees as $employee) {
                 /** @var EmployeeSalary $salary */
@@ -354,6 +353,9 @@ class PayrollCalculationService
                 'total_company_cost' => $totalCompanyCost,
             ]);
 
+            $penaltyLabel = rtrim(rtrim(number_format($penaltyPercent, 2, '.', ''), '0'), '.');
+            $epfLabel = rtrim(rtrim(number_format($epfRate, 2, '.', ''), '0'), '.');
+
             FinanceAuditLog::log(
                 actionType: 'payroll_calculated',
                 module: 'payroll',
@@ -366,8 +368,10 @@ class PayrollCalculationService
                     'total_net' => $totalNet,
                     'total_employee_epf' => $totalEmployeeEpf,
                 ],
-                reason: 'Calculated monthly payroll with 50% office shortfall reduction and 8% employee EPF'
+                reason: "Calculated monthly payroll with {$penaltyLabel}% office shortfall reduction and {$epfLabel}% employee EPF"
             );
+
+            app(FinanceSynchronizationService::class)->syncPayrollForPeriod($date->year, $date->month);
 
             return $payroll->load('items.employee');
         });

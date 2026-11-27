@@ -73,9 +73,17 @@
                 </div>
 
                 @if($employee->profile_photo && file_exists(public_path('uploads/'.$employee->profile_photo)))
-                    <form action="{{ route('employee.profile.removePhoto') }}" method="POST" onsubmit="return confirm('Remove your profile photo and revert to initials avatar?');" class="w-full sm:w-auto self-center sm:self-auto">
+                    <form action="{{ route('employee.profile.removePhoto') }}" method="POST" class="w-full sm:w-auto self-center sm:self-auto">
                         @csrf
-                        <button type="submit" class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 rounded-xl bg-[#FDE3E3] hover:bg-[#FAC7C7] text-[#9F1619] border border-[#FAC7C7] text-xs font-bold transition-all cursor-pointer min-h-[42px] sm:min-h-0">
+                        <button type="button" 
+                                data-confirm-modal
+                                data-variant="danger"
+                                data-icon="trash-2"
+                                data-title="Remove profile photo?"
+                                data-message="Remove your profile photo and revert to initials avatar?"
+                                data-confirm-text="Remove Photo"
+                                data-cancel-text="Cancel"
+                                class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 rounded-xl bg-[#FDE3E3] hover:bg-[#FAC7C7] text-[#9F1619] border border-[#FAC7C7] text-xs font-bold transition-all cursor-pointer min-h-[42px] sm:min-h-0">
                             <x-icon name="trash-2" class="w-4 h-4 text-[#9F1619] shrink-0" />
                             <span>Remove Photo</span>
                         </button>
@@ -88,6 +96,10 @@
                 <div class="p-3.5 sm:p-4 rounded-xl bg-[#FBF8F5] border border-[#EADFD8] min-w-0">
                     <span class="text-[#55626B] block font-semibold mb-1 text-[11px] uppercase tracking-wider">Email (Account Username)</span>
                     <span class="font-bold text-[#1F2A33] text-xs sm:text-sm font-mono break-all">{{ $employee->email }}</span>
+                    <p class="text-[11px] text-[#55626B] mt-2 pt-2 border-t border-[#EADFD8]/60 flex items-start gap-1.5 leading-relaxed">
+                        <x-icon name="info" class="w-3.5 h-3.5 text-[#C71D21] shrink-0 mt-0.5" />
+                        <span>Your registered email address can only be changed by the System Admin. Please contact the System Admin if you need to update it.</span>
+                    </p>
                 </div>
 
                 <div class="p-3.5 sm:p-4 rounded-xl bg-[#FBF8F5] border border-[#EADFD8] min-w-0">
@@ -203,7 +215,7 @@
                         <div class="sm:col-span-2">
                             <label class="block text-xs font-extrabold uppercase tracking-wider text-[#1F2A33] mb-1.5">Confirm New Password</label>
                             <div class="relative">
-                                <input :type="showConfirmPass ? 'text' : 'password'" name="new_password_confirmation" placeholder="••••••••"
+                                <input :type="showConfirmPass ? 'text' : 'password'" name="new_password_confirmation" placeholder="••••••••••••"
                                        class="w-full px-3.5 py-3 sm:py-2.5 bg-[#FBF8F5] border border-[#EADFD8] rounded-xl text-sm sm:text-xs font-mono text-[#1F2A33] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#C71D21]/20 focus:border-[#C71D21] pr-10 min-h-[44px] sm:min-h-0 transition-all">
                                 <button type="button" @click="showConfirmPass = !showConfirmPass" 
                                         class="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center text-[#55626B] hover:text-[#1F2A33] cursor-pointer">
@@ -211,6 +223,10 @@
                                     <span x-show="showConfirmPass" x-cloak><x-icon name="eye-off" class="w-4 h-4" /></span>
                                 </button>
                             </div>
+                            <p class="text-[11px] text-[#55626B] mt-1.5 flex items-center gap-1.5">
+                                <x-icon name="shield-check" class="w-3.5 h-3.5 text-[#C71D21] shrink-0" />
+                                <span>Password must be at least 12 characters and contain both letters and numbers.</span>
+                            </p>
                         </div>
                     </div>
                 </div>

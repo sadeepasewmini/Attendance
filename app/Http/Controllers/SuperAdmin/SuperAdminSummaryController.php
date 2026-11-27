@@ -13,8 +13,11 @@ use App\Models\Shift;
 use App\Models\Staff;
 use App\Models\Task;
 use App\Models\User;
+use App\Services\LeaveAttendanceSynchronizationService;
+use App\Services\LeaveNotificationService;
 use App\Services\WorkTimeClassificationService;
 use Carbon\Carbon;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
@@ -22,7 +25,9 @@ use Illuminate\View\View;
 class SuperAdminSummaryController extends Controller
 {
     public function __construct(
-        protected WorkTimeClassificationService $classificationService
+        protected WorkTimeClassificationService $classificationService,
+        protected LeaveAttendanceSynchronizationService $leaveSyncService,
+        protected LeaveNotificationService $leaveNotificationService
     ) {}
 
     /**
@@ -305,6 +310,102 @@ class SuperAdminSummaryController extends Controller
             'leaveRequests',
             'extraWorks'
         ));
+    }
+
+    /**
+     * 4.1 OPERATIONS: Approve or Reject a Leave Request (Super Admin Authority)
+     */
+    public function updateLeaveStatus(Request $request, LeaveRequest $leave): RedirectResponse
+    {
+        abort_unless($request->user()?->isSuperAdmin(), 403, 'Unauthorized. Super Admin access required.');
+
+        $validated = $request->validate([
+            'status' => 'required|in:approved,rejected',
+            'admin_notes' => 'nullable|string|max:500',
+        ]);
+
+        $oldStatus = $leave->status;
+        $newStatus = $validated['status'];
+
+        if ($oldStatus === $newStatus) {
+            return back()->with('info', "Leave request is already {$newStatus}.");
+        }
+
+        DB::transaction(function () use ($validated, $leave, $oldStatus, $newStatus) {
+            $auditNote = sprintf(
+                '[Status updated to %s on %s by %s (Super Admin)]',
+                strtoupper($newStatus),
+                Carbon::now()->format('Y-m-d H:i'),
+                auth()->user()?->name ?? 'Super Admin'
+            );
+
+            $notes = trim(($validated['admin_notes'] ?? $leave->admin_notes ?? '')."\n".$auditNote);
+
+            $leave->update([
+                'status' => $newStatus,
+                'admin_notes' => $notes,
+                'actioned_by' => auth()->id(),
+                'actioned_at' => Carbon::now(),
+            ]);
+
+            if ($newStatus === 'approved') {
+                $this->leaveSyncService->syncApprovedLeave($leave);
+            } elseif ($newStatus === 'rejected' && $oldStatus === 'approved') {
+                $this->leaveSyncService->reverseLeaveAttendance($leave);
+            }
+
+            FinanceAuditLog::log(
+                actionType: 'leave_'.$newStatus,
+                module: 'leave',
+                recordId: $leave->id,
+                recordType: LeaveRequest::class,
+                oldValue: ['status' => $oldStatus, 'admin_notes' => $leave->getOriginal('admin_notes')],
+                newValue: ['status' => $newStatus, 'admin_notes' => $notes],
+                reason: "Leave request marked as {$newStatus} by Super Admin"
+            );
+        });
+
+        // Dispatch notification to employee safely outside transaction
+        $this->leaveNotificationService->notifyLeaveStatusChanged(
+            $leave,
+            $newStatus,
+            $validated['admin_notes'] ?? null,
+            auth()->user()?->name
+        );
+
+        $msg = $newStatus === 'approved'
+            ? 'Leave request approved successfully and synchronized with attendance ledger.'
+            : 'Leave request marked as rejected.';
+
+        return back()->with('success', $msg);
+    }
+
+    /**
+     * 4.2 OPERATIONS: Delete a Leave Request with safe attendance reversal
+     */
+    public function destroyLeave(Request $request, LeaveRequest $leave): RedirectResponse
+    {
+        abort_unless($request->user()?->isSuperAdmin(), 403, 'Unauthorized. Super Admin access required.');
+
+        DB::transaction(function () use ($leave) {
+            if ($leave->status === 'approved') {
+                $this->leaveSyncService->reverseLeaveAttendance($leave);
+            }
+
+            FinanceAuditLog::log(
+                actionType: 'leave_deleted',
+                module: 'leave',
+                recordId: $leave->id,
+                recordType: LeaveRequest::class,
+                oldValue: $leave->toArray(),
+                newValue: null,
+                reason: 'Leave request deleted by Super Admin'
+            );
+
+            $leave->delete();
+        });
+
+        return back()->with('success', 'Leave record removed and attendance ledger updated successfully.');
     }
 
     /**

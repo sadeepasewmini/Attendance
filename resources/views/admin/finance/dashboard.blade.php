@@ -4,40 +4,42 @@
 
     <div class="space-y-6">
 
-        <!-- Top Header & Accounting Period Bar -->
-        <div class="bg-[#14262F] rounded-2xl p-4 sm:p-5 border border-[#24404D] shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div>
-                <div class="flex items-center gap-2">
-                    <span class="w-2.5 h-2.5 rounded-full bg-[#F2B84B] animate-pulse"></span>
-                    <h1 class="text-xl sm:text-2xl font-black text-[#E8EEF1] tracking-tight font-display">
-                        Finance Dashboard
-                    </h1>
-                </div>
-                <p class="text-xs text-[#9DB1BB] mt-0.5">
-                    Super Admin Finance Command &bull; {{ $ytd['fy_label'] }} &bull; Statement Status: <span class="uppercase font-bold {{ $statement->isLocked() ? 'text-[#F2B84B]' : 'text-emerald-400' }}">{{ $statement->status }}</span>
-                </p>
-            </div>
+        <!-- Page Banner -->
+        <x-page-banner
+            title="Finance Dashboard"
+            icon="landmark"
+            badge="SUPER ADMIN EXCLUSIVE"
+            badgeIcon="shield-check"
+        >
+            <x-slot:subtitleSlot>
+                Super Admin Finance Command &bull; {{ $ytd['fy_label'] }} &bull; Statement Status:
+                <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-black uppercase tracking-wide {{ $statement->isLocked() ? 'bg-amber-400/25 text-amber-100 border border-amber-200/40' : 'bg-emerald-500/25 text-emerald-100 border border-emerald-200/40' }}" data-theme-ignore>
+                    {{ $statement->status }}
+                </span>
+            </x-slot:subtitleSlot>
 
-            <!-- Month & Year Switcher -->
-            <form method="GET" action="{{ route('admin.finance.dashboard') }}" class="flex flex-wrap items-center gap-2">
-                <span class="text-xs font-bold uppercase text-[#9DB1BB] tracking-wider hidden sm:inline">Period:</span>
-                <select name="year" aria-label="Select Accounting Year" class="text-xs font-bold rounded-xl border-[#24404D] bg-[#091219] text-[#E8EEF1] py-2 px-3 focus:ring-2 focus:ring-[#F2B84B] focus:border-[#F2B84B]">
-                    @foreach(range(2020, Carbon\Carbon::now()->year + 1) as $y)
-                        <option value="{{ $y }}" {{ $selectedYear == $y ? 'selected' : '' }}>{{ $y }}</option>
-                    @endforeach
-                </select>
-                <select name="month" aria-label="Select Accounting Month" class="text-xs font-bold rounded-xl border-[#24404D] bg-[#091219] text-[#E8EEF1] py-2 px-3 focus:ring-2 focus:ring-[#F2B84B] focus:border-[#F2B84B]">
-                    @foreach(range(1, 12) as $m)
-                        <option value="{{ $m }}" {{ $selectedMonth == $m ? 'selected' : '' }}>
-                            {{ Carbon\Carbon::create(null, $m, 1)->format('F') }}
-                        </option>
-                    @endforeach
-                </select>
-                <button type="submit" class="px-4 py-2 bg-[#F2B84B] hover:bg-[#e0a738] text-[#1A1200] text-xs font-black rounded-xl transition-all shadow-xs cursor-pointer">
-                    Change
-                </button>
-            </form>
-        </div>
+            <x-slot:actions>
+                <!-- Month & Year Switcher -->
+                <form method="GET" action="{{ route('admin.finance.dashboard') }}" class="flex flex-wrap items-center gap-2 bg-white/15 backdrop-blur-md border border-white/25 rounded-2xl p-2 shadow-xs">
+                    <span class="text-[11px] font-black uppercase text-white/90 tracking-wider px-1.5 hidden sm:inline" data-theme-ignore>Period:</span>
+                    <select name="year" aria-label="Select Accounting Year" class="text-xs font-bold rounded-xl border-white/25 py-1.5 px-3 focus:ring-2 focus:ring-white/50 focus:border-white cursor-pointer">
+                        @foreach(range(2020, Carbon\Carbon::now()->year + 1) as $y)
+                            <option value="{{ $y }}" {{ $selectedYear == $y ? 'selected' : '' }}>{{ $y }}</option>
+                        @endforeach
+                    </select>
+                    <select name="month" aria-label="Select Accounting Month" class="text-xs font-bold rounded-xl border-white/25 py-1.5 px-3 focus:ring-2 focus:ring-white/50 focus:border-white cursor-pointer">
+                        @foreach(range(1, 12) as $m)
+                            <option value="{{ $m }}" {{ $selectedMonth == $m ? 'selected' : '' }}>
+                                {{ Carbon\Carbon::create(null, $m, 1)->format('F') }}
+                            </option>
+                        @endforeach
+                    </select>
+                    <button type="submit" data-theme-ignore class="px-4 py-1.5 rounded-xl bg-white dark:bg-white hover:bg-[#F4F6F8] dark:hover:bg-[#F4F6F8] text-[#C71D21] text-xs font-black shadow-md shadow-black/10 transition-all border border-white/80 cursor-pointer">
+                        Change
+                    </button>
+                </form>
+            </x-slot:actions>
+        </x-page-banner>
 
         <!-- 2. PAYROLL RUN CARD -->
         @php
@@ -61,15 +63,19 @@
             $deductions = (float) (($currentPayroll->total_office_time_deductions ?? 0) + ($currentPayroll->total_employee_epf ?? 0) + ($currentPayroll->total_other_deductions ?? 0));
             $netPayable = (float) ($currentPayroll->total_net_salary ?? 0);
 
-            // Statutory figures for Due this month
+            // Statutory figures for Due this month (driven by Finance Settings)
+            $epfEmpRate = ((float) finance_setting('employee_epf_rate', 8.00)) / 100.0;
+            $epfEmprRate = ((float) finance_setting('employer_epf_rate', 12.00)) / 100.0;
+            $etfEmprRate = ((float) finance_setting('employer_etf_rate', 3.00)) / 100.0;
+
             $epfBase = (float) ($currentPayroll->total_gross_salary ?? 0);
-            $epfEmp8 = (float) ($currentPayroll->total_employee_epf ?? ($epfBase * 0.08));
+            $epfEmp8 = (float) ($currentPayroll->total_employee_epf ?? ($epfBase * $epfEmpRate));
             if ($epfEmp8 == 0 && $employeeEpfPayable > 0) {
                 $epfEmp8 = (float) $employeeEpfPayable;
-                $epfBase = $epfEmp8 / 0.08;
+                $epfBase = $epfEmpRate > 0 ? ($epfEmp8 / $epfEmpRate) : 0.0;
             }
-            $epfEmpr12 = round($epfBase * 0.12, 2);
-            $etfEmpr3 = round($epfBase * 0.03, 2);
+            $epfEmpr12 = round($epfBase * $epfEmprRate, 2);
+            $etfEmpr3 = round($epfBase * $etfEmprRate, 2);
             $taxWithheld = (float) $taxPayable;
         @endphp
 
@@ -150,9 +156,9 @@
                 <div class="bg-[#091219] rounded-xl p-4 border border-[#24404D]">
                     <span class="text-[10px] font-black uppercase text-[#9DB1BB] tracking-wider block">Gross pay</span>
                     <div class="mt-1 flex items-baseline gap-1">
-                        <span class="text-xs font-bold text-[#9DB1BB]">LKR</span>
+                        <span class="text-xs font-bold text-[#9DB1BB]">{{ finance_currency_code() }}</span>
                         <span class="text-xl sm:text-2xl font-black text-[#E8EEF1] font-mono tabular-nums">
-                            {{ number_format($grossPay, 2) }}
+                            {{ finance_money($grossPay, showSymbol: false) }}
                         </span>
                     </div>
                     <span class="text-[10px] text-[#9DB1BB] block mt-0.5">Basic + OT + Allowances</span>
@@ -162,21 +168,21 @@
                 <div class="bg-[#091219] rounded-xl p-4 border border-[#24404D]">
                     <span class="text-[10px] font-black uppercase text-[#9DB1BB] tracking-wider block">Deductions</span>
                     <div class="mt-1 flex items-baseline gap-1">
-                        <span class="text-xs font-bold text-rose-400">LKR</span>
+                        <span class="text-xs font-bold text-rose-400">{{ finance_currency_code() }}</span>
                         <span class="text-xl sm:text-2xl font-black text-rose-300 font-mono tabular-nums">
-                            {{ number_format($deductions, 2) }}
+                            {{ finance_money($deductions, showSymbol: false) }}
                         </span>
                     </div>
-                    <span class="text-[10px] text-[#9DB1BB] block mt-0.5">EPF 8% + Office Time Adj</span>
+                    <span class="text-[10px] text-[#9DB1BB] block mt-0.5">EPF {{ (float) finance_setting('employee_epf_rate', 8) }}% + Office Time Adj</span>
                 </div>
 
                 <!-- Figure 3: Net Payable -->
                 <div class="bg-[#091219] rounded-xl p-4 border border-[#F2B84B]/40 bg-[#F2B84B]/5">
                     <span class="text-[10px] font-black uppercase text-[#F2B84B] tracking-wider block">Net payable</span>
                     <div class="mt-1 flex items-baseline gap-1">
-                        <span class="text-xs font-bold text-[#F2B84B]">LKR</span>
+                        <span class="text-xs font-bold text-[#F2B84B]">{{ finance_currency_code() }}</span>
                         <span class="text-xl sm:text-2xl font-black text-[#F2B84B] font-mono tabular-nums">
-                            {{ number_format($netPayable, 2) }}
+                            {{ finance_money($netPayable, showSymbol: false) }}
                         </span>
                     </div>
                     <span class="text-[10px] text-[#9DB1BB] block mt-0.5">{{ $currentPayroll ? $currentPayroll->total_employees.' Active Staff' : 'No staff calculated' }}</span>
@@ -185,8 +191,19 @@
                 <!-- Primary Gold Action Button -->
                 <div class="flex flex-col gap-2 justify-center">
                     @if(! $hasPayroll)
+                        @php
+                            $dashPeriodLabel = \Carbon\Carbon::createFromDate($selectedYear, $selectedMonth, 1)->format('F Y');
+                            $dashGenerateConfirm = [
+                                'title' => "Generate payroll for {$dashPeriodLabel}?",
+                                'message' => "Generate monthly payroll for {$dashPeriodLabel}? Salary, overtime, EPF, and tax will be calculated from attendance.",
+                                'variant' => 'warning',
+                                'icon' => 'refresh',
+                                'confirmText' => 'Generate Payroll',
+                                'submittingText' => 'Generating…',
+                            ];
+                        @endphp
                         <!-- Generate Payroll Button -->
-                        <form action="{{ route('admin.finance.payroll.generate') }}" method="POST" onsubmit="return confirm('Generate monthly payroll for {{ \Carbon\Carbon::createFromDate($selectedYear, $selectedMonth, 1)->format('F Y') }}?')">
+                        <form action="{{ route('admin.finance.payroll.generate') }}" method="POST" data-confirm='@json($dashGenerateConfirm)'>
                             @csrf
                             <input type="hidden" name="payroll_month" value="{{ sprintf('%04d-%02d-01', $selectedYear, $selectedMonth) }}">
                             <button type="submit" class="w-full py-3.5 px-4 rounded-xl bg-[#F2B84B] hover:bg-[#e0a738] text-[#1A1200] font-black text-sm tracking-tight transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer">
@@ -196,8 +213,23 @@
                         </form>
                         <span class="text-[11px] text-center text-[#9DB1BB]">You'll be asked to confirm first.</span>
                     @elseif($payrollStatus === 'draft' || $payrollStatus === 'under_review')
+                        @php
+                            $dashPeriodLabel = \Carbon\Carbon::createFromDate($selectedYear, $selectedMonth, 1)->format('F Y');
+                            $dashApproveConfirm = [
+                                'title' => 'Approve payroll?',
+                                'message' => "Approve payroll #{$currentPayroll->id} for {$dashPeriodLabel}? Approved payroll can't be recalculated.",
+                                'variant' => 'success',
+                                'icon' => 'check',
+                                'confirmText' => 'Approve payroll',
+                                'submittingText' => 'Approving…',
+                                'details' => [
+                                    ['label' => 'Gross Salary', 'value' => money($currentPayroll->total_gross_salary)],
+                                    ['label' => 'Net Payout', 'value' => money($netPayable)],
+                                ],
+                            ];
+                        @endphp
                         <!-- Approve Payroll Button -->
-                        <form action="{{ route('admin.finance.payroll.approve', $currentPayroll) }}" method="POST" onsubmit="return confirm('Approve payroll #{{ $currentPayroll->id }} for {{ \Carbon\Carbon::createFromDate($selectedYear, $selectedMonth, 1)->format('F Y') }}? Net payout: LKR {{ number_format($netPayable, 2) }}')">
+                        <form action="{{ route('admin.finance.payroll.approve', $currentPayroll) }}" method="POST" data-confirm='@json($dashApproveConfirm)'>
                             @csrf
                             <button type="submit" class="w-full py-3.5 px-4 rounded-xl bg-[#F2B84B] hover:bg-[#e0a738] text-[#1A1200] font-black text-sm tracking-tight transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer">
                                 <x-icon name="check-circle" class="w-4 h-4 text-[#1A1200]" />
@@ -215,11 +247,11 @@
                             <span class="block text-[11px] text-center text-[#9DB1BB] mt-1">You'll be asked to confirm first.</span>
 
                             <!-- Mark as Paid Modal -->
-                            <div x-show="openPayModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs">
-                                <div @click.outside="openPayModal = false" class="bg-[#14262F] border border-[#24404D] rounded-2xl max-w-md w-full p-6 text-left shadow-2xl text-[#E8EEF1]">
+                            <div x-show="openPayModal" x-cloak @keydown.escape.window="openPayModal = false" @pointerdown="if ($event.target === $el) $el.dataset.bd = '1'; else delete $el.dataset.bd;" @click.self="if ($el.dataset.bd === '1') { delete $el.dataset.bd; openPayModal = false; }" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs">
+                                <div class="bg-[#14262F] border border-[#24404D] rounded-2xl max-w-md w-full p-6 text-left shadow-2xl text-[#E8EEF1]">
                                     <h3 class="text-base font-black text-[#F2B84B]">Confirm Payroll Disbursement</h3>
                                     <p class="text-xs text-[#9DB1BB] mt-1">
-                                        Mark payroll #{{ $currentPayroll->id }} as paid for {{ \Carbon\Carbon::createFromDate($selectedYear, $selectedMonth, 1)->format('F Y') }}. Total payout: <strong class="text-white">LKR {{ number_format($netPayable, 2) }}</strong>.
+                                        Mark payroll #{{ $currentPayroll->id }} as paid for {{ \Carbon\Carbon::createFromDate($selectedYear, $selectedMonth, 1)->format('F Y') }}. Total payout: <strong class="text-white">{{ finance_currency_code() }} {{ finance_money($netPayable, showSymbol: false) }}</strong>.
                                     </p>
 
                                     <form action="{{ route('admin.finance.payroll.markPaid', $currentPayroll) }}" method="POST" class="mt-4 space-y-3">
@@ -302,23 +334,32 @@
                 </div>
 
                 <!-- Monthly summary quick strip -->
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2 border-t border-[#24404D] text-center">
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-[#24404D] text-center">
                     <div class="p-2 rounded-xl bg-[#091219]">
                         <span class="text-[10px] uppercase font-bold text-[#9DB1BB] block">Month Revenue</span>
                         <span class="text-xs font-black text-[#F2B84B] font-mono tabular-nums">
-                            Rs. {{ number_format((float) $statement->total_income, 0) }}
+                            {{ finance_money($statement->total_income, 0) }}
                         </span>
                     </div>
                     <div class="p-2 rounded-xl bg-[#091219]">
                         <span class="text-[10px] uppercase font-bold text-[#9DB1BB] block">Month Expenses</span>
                         <span class="text-xs font-black text-[#6FA3BA] font-mono tabular-nums">
-                            Rs. {{ number_format((float) $statement->total_expenses, 0) }}
+                            {{ finance_money($statement->total_expenses, 0) }}
                         </span>
                     </div>
                     <div class="p-2 rounded-xl bg-[#091219]">
                         <span class="text-[10px] uppercase font-bold text-[#9DB1BB] block">Operating Profit</span>
                         <span class="text-xs font-black {{ $statement->net_profit >= 0 ? 'text-emerald-400' : 'text-rose-400' }} font-mono tabular-nums">
-                            Rs. {{ number_format((float) $statement->net_profit, 0) }}
+                            {{ finance_money($statement->net_profit, 0) }}
+                        </span>
+                    </div>
+                    <div class="p-2 rounded-xl bg-[#091219]">
+                        <span class="text-[10px] uppercase font-bold text-[#9DB1BB] block">Net Profit Margin</span>
+                        <span class="text-xs font-black {{ $netProfitMarginPercent >= 0 ? 'text-emerald-300' : 'text-rose-300' }} font-mono tabular-nums">
+                            {{ number_format($netProfitMarginPercent, 2) }}%
+                        </span>
+                        <span class="block text-[9px] text-[#9DB1BB] font-mono">
+                            After Tax: {{ finance_money($statement->net_earnings, 0) }}
                         </span>
                     </div>
                 </div>
@@ -338,18 +379,18 @@
                     </div>
 
                     <div class="space-y-2.5">
-                        <!-- Row 1: EPF employee 8% -->
+                        <!-- Row 1: EPF employee -->
                         <div class="p-3 rounded-xl bg-[#091219] border border-[#24404D] flex items-center justify-between">
                             <div>
                                 <div class="flex items-center gap-1.5">
                                     <span class="w-2 h-2 rounded-full bg-[#F2B84B]"></span>
-                                    <span class="text-xs font-black text-[#E8EEF1]">EPF employee 8%</span>
+                                    <span class="text-xs font-black text-[#E8EEF1]">EPF employee {{ (float) finance_setting('employee_epf_rate', 8) }}%</span>
                                 </div>
                                 <span class="text-[10px] text-[#9DB1BB] block mt-0.5">Deducted from staff pay</span>
                             </div>
                             <div class="text-right">
                                 <span class="text-sm font-black text-[#F2B84B] font-mono tabular-nums">
-                                    Rs. {{ number_format($epfEmp8, 2) }}
+                                    {{ finance_money($epfEmp8) }}
                                 </span>
                                 <a href="{{ route('admin.finance.epf.index', ['month' => sprintf('%04d-%02d', $selectedYear, $selectedMonth)]) }}" class="block text-[10px] text-[#9DB1BB] hover:text-white font-bold">
                                     Remit &rarr;
@@ -357,35 +398,35 @@
                             </div>
                         </div>
 
-                        <!-- Row 2: EPF employer 12% -->
+                        <!-- Row 2: EPF employer -->
                         <div class="p-3 rounded-xl bg-[#091219] border border-[#24404D] flex items-center justify-between">
                             <div>
                                 <div class="flex items-center gap-1.5">
                                     <span class="w-2 h-2 rounded-full bg-amber-400"></span>
-                                    <span class="text-xs font-black text-[#E8EEF1]">EPF employer 12%</span>
+                                    <span class="text-xs font-black text-[#E8EEF1]">EPF employer {{ (float) finance_setting('employer_epf_rate', 12) }}%</span>
                                 </div>
                                 <span class="text-[10px] text-[#9DB1BB] block mt-0.5">Paid by the company, not taken from pay</span>
                             </div>
                             <div class="text-right">
                                 <span class="text-sm font-black text-amber-300 font-mono tabular-nums">
-                                    Rs. {{ number_format($epfEmpr12, 2) }}
+                                    {{ finance_money($epfEmpr12) }}
                                 </span>
                                 <span class="block text-[10px] text-[#9DB1BB] font-mono">Company cost</span>
                             </div>
                         </div>
 
-                        <!-- Row 3: ETF employer 3% -->
+                        <!-- Row 3: ETF employer -->
                         <div class="p-3 rounded-xl bg-[#091219] border border-[#24404D] flex items-center justify-between">
                             <div>
                                 <div class="flex items-center gap-1.5">
                                     <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
-                                    <span class="text-xs font-black text-[#E8EEF1]">ETF employer 3%</span>
+                                    <span class="text-xs font-black text-[#E8EEF1]">ETF employer {{ (float) finance_setting('employer_etf_rate', 3) }}%</span>
                                 </div>
                                 <span class="text-[10px] text-[#9DB1BB] block mt-0.5">Employer only, employees pay nothing</span>
                             </div>
                             <div class="text-right">
                                 <span class="text-sm font-black text-cyan-300 font-mono tabular-nums">
-                                    Rs. {{ number_format($etfEmpr3, 2) }}
+                                    {{ finance_money($etfEmpr3) }}
                                 </span>
                                 <span class="block text-[10px] text-[#9DB1BB] font-mono">Company cost</span>
                             </div>
@@ -398,11 +439,11 @@
                                     <span class="w-2 h-2 rounded-full bg-blue-400"></span>
                                     <span class="text-xs font-black text-[#E8EEF1]">Income tax withheld</span>
                                 </div>
-                                <span class="text-[10px] text-[#9DB1BB] block mt-0.5">Provision Rate: {{ $statement->tax_rate_percent }}% of PBT</span>
+                                <span class="text-[10px] text-[#9DB1BB] block mt-0.5">Provision Rate: {{ (float) finance_setting('corporate_tax_rate', 30.0) }}% of PBT</span>
                             </div>
                             <div class="text-right">
                                 <span class="text-sm font-black text-[#E8EEF1] font-mono tabular-nums">
-                                    Rs. {{ number_format($taxWithheld, 2) }}
+                                    {{ finance_money($taxWithheld) }}
                                 </span>
                                 <a href="{{ route('admin.finance.tax.index') }}" class="block text-[10px] text-[#9DB1BB] hover:text-white font-bold">
                                     Assessments &rarr;
@@ -512,7 +553,25 @@
             const incomeData = trendData.map(item => item.income);
             const expenseData = trendData.map(item => item.expenses);
 
-            new Chart(ctx, {
+            const isDark = () => document.documentElement.classList.contains('dark');
+            const getChartPalette = () => {
+                const dark = isDark();
+                return {
+                    incomeBg: dark ? '#F2B84B' : '#D97706',
+                    incomeBorder: dark ? '#D99C2C' : '#B45309',
+                    expenseBg: dark ? '#6FA3BA' : '#0284C7',
+                    expenseBorder: dark ? '#528399' : '#0369A1',
+                    tick: dark ? '#9DB1BB' : '#475569',
+                    grid: dark ? '#24404D' : '#E2E8F0',
+                    tooltipBg: dark ? '#091219' : '#0F172A',
+                    tooltipBorder: dark ? '#24404D' : '#334155',
+                    tooltipTitle: '#F8FAFC',
+                    tooltipBody: '#CBD5E1',
+                };
+            };
+            const p = getChartPalette();
+
+            const financeBarChart = new Chart(ctx, {
                 type: 'bar',
                 data: {
                     labels: labels,
@@ -520,8 +579,8 @@
                         {
                             label: 'Income [▲ Inflow]',
                             data: incomeData,
-                            backgroundColor: '#F2B84B',
-                            borderColor: '#D99C2C',
+                            backgroundColor: p.incomeBg,
+                            borderColor: p.incomeBorder,
                             borderWidth: 1.5,
                             borderRadius: 6,
                             borderSkipped: false,
@@ -529,8 +588,8 @@
                         {
                             label: 'Expenses [▼ Cost]',
                             data: expenseData,
-                            backgroundColor: '#6FA3BA',
-                            borderColor: '#528399',
+                            backgroundColor: p.expenseBg,
+                            borderColor: p.expenseBorder,
                             borderWidth: 1.5,
                             borderRadius: 6,
                             borderSkipped: false,
@@ -549,17 +608,19 @@
                             display: false, // Customized header legend used
                         },
                         tooltip: {
-                            backgroundColor: '#091219',
-                            titleColor: '#E8EEF1',
-                            bodyColor: '#9DB1BB',
-                            borderColor: '#24404D',
+                            backgroundColor: p.tooltipBg,
+                            titleColor: p.tooltipTitle,
+                            bodyColor: p.tooltipBody,
+                            borderColor: p.tooltipBorder,
                             borderWidth: 1,
                             padding: 12,
                             boxPadding: 6,
                             usePointStyle: true,
                             callbacks: {
                                 label: function(context) {
-                                    return ` ${context.dataset.label}: Rs. ${context.parsed.y.toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
+                                    const symbol = @json(finance_currency_symbol() . ' ');
+                                    const decimals = {{ finance_currency_decimals() }};
+                                    return ` ${context.dataset.label}: ${symbol}${context.parsed.y.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals })}`;
                                 }
                             }
                         }
@@ -571,7 +632,7 @@
                                 drawBorder: false,
                             },
                             ticks: {
-                                color: '#9DB1BB',
+                                color: p.tick,
                                 font: {
                                     family: 'Inter, sans-serif',
                                     size: 11,
@@ -581,25 +642,40 @@
                         },
                         y: {
                             grid: {
-                                color: '#24404D',
+                                color: p.grid,
                                 drawBorder: false,
                             },
                             ticks: {
-                                color: '#9DB1BB',
+                                color: p.tick,
                                 font: {
                                     family: 'Inter, sans-serif',
                                     size: 10
                                 },
                                 callback: function(value) {
-                                    if (value >= 1000000) return 'Rs. ' + (value / 1000000).toFixed(1) + 'M';
-                                    if (value >= 1000) return 'Rs. ' + (value / 1000).toFixed(0) + 'k';
-                                    return 'Rs. ' + value;
+                                    const symbol = @json(finance_currency_symbol() . ' ');
+                                    if (value >= 1000000) return symbol + (value / 1000000).toFixed(1) + 'M';
+                                    if (value >= 1000) return symbol + (value / 1000).toFixed(0) + 'k';
+                                    return symbol + value;
                                 }
                             }
                         }
                     }
                 }
             });
+
+            new MutationObserver(() => {
+                const next = getChartPalette();
+                financeBarChart.data.datasets[0].backgroundColor = next.incomeBg;
+                financeBarChart.data.datasets[0].borderColor = next.incomeBorder;
+                financeBarChart.data.datasets[1].backgroundColor = next.expenseBg;
+                financeBarChart.data.datasets[1].borderColor = next.expenseBorder;
+                financeBarChart.options.plugins.tooltip.backgroundColor = next.tooltipBg;
+                financeBarChart.options.plugins.tooltip.borderColor = next.tooltipBorder;
+                financeBarChart.options.scales.x.ticks.color = next.tick;
+                financeBarChart.options.scales.y.ticks.color = next.tick;
+                financeBarChart.options.scales.y.grid.color = next.grid;
+                financeBarChart.update('none');
+            }).observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-theme'] });
         });
     </script>
 </x-app-layout>

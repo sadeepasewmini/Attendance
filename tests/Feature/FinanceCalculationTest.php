@@ -31,6 +31,15 @@ class FinanceCalculationTest extends TestCase
         if (EmployeeSalary::where('is_active', true)->count() === 0) {
             (new FinanceSeeder)->run();
         }
+
+        FinanceSetting::set('employee_epf_rate', 8.00);
+        FinanceSetting::set('employer_epf_rate', 12.00);
+        FinanceSetting::set('employee_etf_rate', 0.00);
+        FinanceSetting::set('employer_etf_rate', 3.00);
+        FinanceSetting::set('office_reduction_penalty_percent', 50.00);
+        FinanceSetting::set('currency', 'LKR');
+        FinanceSetting::set('currency_symbol', 'Rs.');
+        FinanceSetting::set('corporate_tax_rate', 30.00);
     }
 
     protected function tearDown(): void
@@ -377,7 +386,8 @@ class FinanceCalculationTest extends TestCase
         $response->assertSee('WFH (day)');
         $response->assertSee('Night (day)');
         $response->assertSee('Rate &bull; Worked Count', false);
-        $response->assertSee('Final Total Salary (LKR)');
+        $response->assertSee('Final Total Salary');
+        $response->assertSee(finance_setting('currency', 'LKR'));
 
         // Verify CSV export includes office hours and counts
         $csvResponse = $this->actingAs($superAdmin)->get(route('admin.finance.salaries.export', ['month' => '2026-10']));
@@ -790,5 +800,74 @@ class FinanceCalculationTest extends TestCase
         ]));
         $response->assertOk();
         $response->assertSee('168.0 /');
+    }
+
+    public function test_draft_pnl_statement_and_view_dynamically_synchronizes_with_finance_settings(): void
+    {
+        $superAdmin = User::factory()->create([
+            'role' => 'super_admin',
+            'is_super_admin' => true,
+            'status' => 'active',
+        ]);
+
+        // Set settings to EUR and 50%
+        FinanceSetting::set('currency', 'EUR', 'general');
+        FinanceSetting::set('currency_symbol', '€', 'general');
+        FinanceSetting::set('corporate_tax_rate', '50.00', 'tax');
+
+        $plService = app(MonthlyProfitAndLossService::class);
+        $statement = $plService->getOrInitializeStatement(2026, 11);
+
+        $this->assertEquals('draft', $statement->status);
+        $this->assertEquals('EUR', $statement->currency_code);
+        $this->assertEquals(50.00, (float) $statement->tax_rate_percent);
+
+        // View displays EUR and 50.00%
+        $response = $this->actingAs($superAdmin)->get(route('admin.finance.pnl.index', [
+            'year' => 2026,
+            'month' => 11,
+        ]));
+
+        $response->assertOk();
+        $response->assertSeeInOrder(['Currency:', 'EUR']);
+        $response->assertDontSee('Corporate Income Tax Provision');
+        $response->assertSee('Amount (EUR)');
+
+        // Now update settings to USD and 25% via controller POST
+        $postData = [
+            'currency' => 'USD',
+            'currency_symbol' => '$',
+            'fy_start_month' => 4,
+            'employee_epf_rate' => 8.00,
+            'employer_epf_rate' => 12.00,
+            'employee_etf_rate' => 0.00,
+            'employer_etf_rate' => 3.00,
+            'office_reduction_penalty_percent' => 50.00,
+            'default_ot_hourly_rate' => 650.00,
+            'default_weekend_daily_rate' => 5000.00,
+            'default_wfh_daily_allowance' => 2000.00,
+            'default_overnight_hourly_rate' => 750.00,
+            'corporate_tax_rate' => 25.00,
+            'auto_lock_days' => 20,
+        ];
+
+        $updateResponse = $this->actingAs($superAdmin)->post(route('admin.finance.settings.update'), $postData);
+        $updateResponse->assertRedirect();
+
+        // Statement was automatically synchronized
+        $statement->refresh();
+        $this->assertEquals('USD', $statement->currency_code);
+        $this->assertEquals(25.00, (float) $statement->tax_rate_percent);
+
+        // View now reflects USD and 25.00%
+        $response2 = $this->actingAs($superAdmin)->get(route('admin.finance.pnl.index', [
+            'year' => 2026,
+            'month' => 11,
+        ]));
+
+        $response2->assertOk();
+        $response2->assertSeeInOrder(['Currency:', 'USD']);
+        $response2->assertDontSee('Corporate Income Tax Provision');
+        $response2->assertSee('Amount (USD)');
     }
 }

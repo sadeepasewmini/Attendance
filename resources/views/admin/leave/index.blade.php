@@ -125,17 +125,28 @@
                                 <div class="flex items-center justify-end gap-2">
                                     @if($req->status === 'pending')
                                         <!-- Quick Approve Form -->
-                                        <form action="{{ route('admin.leave.updateStatus', $req) }}" method="POST" onsubmit="return confirm('Approve {{ $req->days }} day(s) of leave for {{ addslashes($req->employee?->full_name ?? 'this employee') }}? The days will be recorded as approved leave on the attendance ledger.');">
+                                        <form action="{{ route('admin.leave.updateStatus', $req) }}" method="POST">
                                             @csrf
                                             @method('PATCH')
                                             <input type="hidden" name="status" value="approved">
-                                            <button type="submit" class="min-h-[44px] px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-sm inline-flex items-center justify-center cursor-pointer">
+                                            <button type="button" 
+                                                    data-confirm-modal
+                                                    data-variant="success"
+                                                    data-icon="log-in"
+                                                    data-title="Approve leave request?"
+                                                    data-message="Approve {{ $req->days }} day(s) of leave for {{ addslashes($req->employee?->full_name ?? 'this employee') }}? The days will be recorded as approved leave on the attendance ledger."
+                                                    data-confirm-text="Approve Leave"
+                                                    data-cancel-text="Cancel"
+                                                    data-employee-name="{{ $req->employee?->full_name }}"
+                                                    data-employee-code="{{ $req->employee?->employee_id }}"
+                                                    data-employee-title="{{ $req->employee?->job_position }}"
+                                                    class="min-h-[44px] px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-sm inline-flex items-center justify-center cursor-pointer">
                                                 Approve
                                             </button>
                                         </form>
 
                                         <!-- Quick Reject Form -->
-                                        <form action="{{ route('admin.leave.updateStatus', $req) }}" method="POST" onsubmit="let r = prompt('Please enter the reason for rejecting this leave request (required for the employee to see):'); if (!r || !r.trim()) return false; this.querySelector('input[name=admin_notes]').value = r.trim(); return confirm('Reject leave request for {{ addslashes($req->employee?->full_name ?? 'this employee') }}? The employee will be notified with your reason.');">
+                                        <form action="{{ route('admin.leave.updateStatus', $req) }}" method="POST" onsubmit="let r = prompt('Please enter the reason for rejecting this leave request (required for the employee to see):'); if (!r || !r.trim()) return false; this.querySelector('input[name=admin_notes]').value = r.trim(); return true;">
                                             @csrf
                                             @method('PATCH')
                                             <input type="hidden" name="status" value="rejected">
@@ -162,10 +173,22 @@
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
                                     </button>
 
-                                    <form action="{{ route('admin.leave.destroy', $req) }}" method="POST" onsubmit="return confirm('Delete this leave record for {{ addslashes($req->employee?->full_name ?? 'this employee') }}? This removes the leave request permanently.');">
+                                    <form action="{{ route('admin.leave.destroy', $req) }}" method="POST">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg cursor-pointer" title="Delete leave record">
+                                        <button type="button" 
+                                                data-confirm-modal
+                                                data-variant="danger"
+                                                data-icon="trash-2"
+                                                data-title="Delete leave record?"
+                                                data-message="Delete this leave record for {{ addslashes($req->employee?->full_name ?? 'this employee') }}? This removes the leave request permanently."
+                                                data-confirm-text="Delete Record"
+                                                data-cancel-text="Cancel"
+                                                data-employee-name="{{ $req->employee?->full_name }}"
+                                                data-employee-code="{{ $req->employee?->employee_id }}"
+                                                data-employee-title="{{ $req->employee?->job_position }}"
+                                                class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg cursor-pointer" 
+                                                title="Delete leave record">
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                                         </button>
                                     </form>

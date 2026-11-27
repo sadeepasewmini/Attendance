@@ -10,10 +10,13 @@ use App\Models\SystemNotification;
 use App\Models\User;
 use App\Models\UserInvitation;
 use App\Notifications\AccountStatusChangedNotification;
+use App\Notifications\EmailChangedNotification;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Password;
 use Illuminate\View\View;
 
@@ -150,15 +153,14 @@ class UserController extends Controller
      */
     public function edit(User $user): View
     {
-        if ($user->isSuperAdmin() && ! auth()->user()?->isSuperAdmin()) {
-            abort(403, 'Unauthorized. Only Super Admins can manage Super Admin accounts.');
-        }
-
         $user->load(['employee', 'staff']);
         $employees = Employee::orderBy('full_name')->get(['id', 'employee_id', 'full_name', 'email', 'user_id']);
-        $availableRoles = auth()->user()?->isSuperAdmin()
-            ? ['super_admin' => 'Super Admin', 'admin' => 'Admin', 'staff' => 'Staff', 'employee' => 'Employee']
-            : ['admin' => 'Admin', 'staff' => 'Staff', 'employee' => 'Employee'];
+        $availableRoles = [
+            'super_admin' => 'Super Admin',
+            'admin' => 'Admin',
+            'staff' => 'Staff',
+            'employee' => 'Employee',
+        ];
 
         return view('admin.users.edit', compact('user', 'employees', 'availableRoles'));
     }
@@ -168,11 +170,10 @@ class UserController extends Controller
      */
     public function update(UpdateUserRequest $request, User $user): RedirectResponse
     {
-        if ($user->isSuperAdmin() && ! $request->user()?->isSuperAdmin()) {
-            abort(403, 'Unauthorized. Only Super Admins can update Super Admin accounts.');
-        }
-
         $validated = $request->validated();
+        $oldEmail = $user->email;
+        $newEmail = $validated['email'];
+        $emailChanged = strtolower((string) $oldEmail) !== strtolower((string) $newEmail);
 
         // Safeguard: Last active Super Admin lockout prevention
         if ($user->isSuperAdmin() && $user->status === 'active') {
@@ -217,7 +218,7 @@ class UserController extends Controller
 
         $oldStatus = $user->status;
 
-        DB::transaction(function () use ($validated, $user) {
+        DB::transaction(function () use ($validated, $user, $oldEmail, $newEmail, $emailChanged) {
             $userData = [
                 'name' => $validated['name'],
                 'email' => $validated['email'],
@@ -228,11 +229,35 @@ class UserController extends Controller
 
             if (! empty($validated['password'])) {
                 $userData['password'] = Hash::make($validated['password']);
+                Log::info('Audit log: System Admin [ID: '.auth()->id()."] reset/updated password for User [ID: {$user->id}].");
             }
 
             $user->update($userData);
 
-            // Handle employee linking / unlinking
+            // Record email changes in the existing audit log
+            if ($emailChanged) {
+                Log::info('Audit log: System Admin [ID: '.auth()->id().', '.auth()->user()->email."] changed email address for User [ID: {$user->id}, Name: {$user->name}] from {$oldEmail} to {$newEmail}.");
+
+                // In-App Security Notification for target user
+                SystemNotification::create([
+                    'user_id' => $user->id,
+                    'type' => 'security_email_changed',
+                    'title' => 'Email Address Updated by Administrator',
+                    'message' => "Your account email address was changed from {$oldEmail} to {$newEmail} by the System Admin.",
+                    'icon' => 'shield-alert',
+                    'is_read' => false,
+                ]);
+
+                // Email notifications to both old and new addresses
+                try {
+                    Notification::route('mail', $oldEmail)->notify(new EmailChangedNotification($oldEmail, $newEmail));
+                    $user->notify(new EmailChangedNotification($oldEmail, $newEmail));
+                } catch (\Throwable $e) {
+                    Log::warning('Email security notification failed: '.$e->getMessage());
+                }
+            }
+
+            // Handle employee linking / unlinking and email synchronization
             if (! empty($validated['employee_id'])) {
                 // If previous employee was linked to this user, clear link
                 Employee::where('user_id', $user->id)
@@ -246,8 +271,13 @@ class UserController extends Controller
                         'email' => $user->email,
                     ]);
                 }
-            } else {
-                // No employee selected, preserve existing if unchanged or leave as is
+            } elseif ($user->employee) {
+                $user->employee->update(['email' => $user->email]);
+            }
+
+            // Synchronize with staff record if user has one
+            if ($user->staff) {
+                $user->staff->update(['email' => $user->email]);
             }
 
             // If account is deactivated or suspended, immediately terminate active sessions

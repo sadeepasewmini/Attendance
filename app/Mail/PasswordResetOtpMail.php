@@ -3,6 +3,7 @@
 namespace App\Mail;
 
 use App\Models\User;
+use Carbon\CarbonInterface;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Address;
@@ -15,14 +16,19 @@ class PasswordResetOtpMail extends Mailable
 {
     use Queueable, SerializesModels;
 
+    public CarbonInterface $requestedAt;
+
     /**
      * Create a new message instance.
      */
     public function __construct(
         public User $user,
         public string $otp,
-        public int $expireMinutes = 5
-    ) {}
+        public int $expireMinutes = 5,
+        ?CarbonInterface $requestedAt = null
+    ) {
+        $this->requestedAt = $requestedAt ?? now();
+    }
 
     /**
      * Get the message envelope.
@@ -30,7 +36,10 @@ class PasswordResetOtpMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            from: new Address(config('mail.from.address'), config('mail.from.name', 'INSCRIPT Attendance')),
+            from: new Address(
+                config('mail.from.address', 'notifications@inscript.lk'),
+                config('mail.from.name', 'INSCRIPT Workforce')
+            ),
             subject: 'Your Password Reset Verification Code',
         );
     }
@@ -42,10 +51,13 @@ class PasswordResetOtpMail extends Mailable
     {
         return new Content(
             view: 'emails.password-reset-otp',
+            text: 'emails.password-reset-otp-text',
             with: [
                 'user' => $this->user,
                 'otp' => $this->otp,
+                'code' => $this->otp,
                 'expireMinutes' => $this->expireMinutes,
+                'requestedAt' => $this->requestedAt,
             ],
         );
     }

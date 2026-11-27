@@ -132,18 +132,43 @@
                             <td class="px-6 py-4 text-right align-middle">
                                 <div class="flex items-center justify-end gap-2">
                                     @if($ot->status !== 'approved')
-                                        <form action="{{ route('admin.overtime.updateStatus', $ot) }}" method="POST" onsubmit="return confirm('Approve {{ $ot->overtime_hours }} overtime hour(s) for {{ addslashes($ot->employee?->full_name ?? 'this employee') }}? The hours will be credited to overtime pay.');">
+                                        <form action="{{ route('admin.overtime.updateStatus', $ot) }}" method="POST">
                                             @csrf
                                             @method('PATCH')
                                             <input type="hidden" name="status" value="approved">
-                                            <button type="submit" class="px-2.5 py-1 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-[11px] font-bold cursor-pointer">Approve</button>
+                                            <button type="button" 
+                                                    data-confirm-modal
+                                                    data-variant="success"
+                                                    data-icon="log-in"
+                                                    data-title="Approve overtime?"
+                                                    data-message="Approve {{ $ot->overtime_hours }} overtime hour(s) for {{ addslashes($ot->employee?->full_name ?? 'this employee') }}? The hours will be credited to overtime pay."
+                                                    data-confirm-text="Approve Overtime"
+                                                    data-cancel-text="Cancel"
+                                                    data-employee-name="{{ $ot->employee?->full_name }}"
+                                                    data-employee-code="{{ $ot->employee?->employee_id }}"
+                                                    data-employee-title="{{ $ot->employee?->job_position }}"
+                                                    class="px-2.5 py-1 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-[11px] font-bold cursor-pointer">
+                                                Approve
+                                            </button>
                                         </form>
                                     @endif
 
-                                    <form action="{{ route('admin.overtime.destroy', $ot) }}" method="POST" onsubmit="return confirm('Delete overtime record for {{ addslashes($ot->employee?->full_name ?? 'this employee') }} on {{ $ot->date->format('M d, Y') }}? This removes the entry permanently.');">
+                                    <form action="{{ route('admin.overtime.destroy', $ot) }}" method="POST">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg cursor-pointer" title="Delete overtime record">
+                                        <button type="button" 
+                                                data-confirm-modal
+                                                data-variant="danger"
+                                                data-icon="trash-2"
+                                                data-title="Delete overtime record?"
+                                                data-message="Delete overtime record for {{ addslashes($ot->employee?->full_name ?? 'this employee') }} on {{ $ot->date->format('M d, Y') }}? This removes the entry permanently."
+                                                data-confirm-text="Delete Record"
+                                                data-cancel-text="Cancel"
+                                                data-employee-name="{{ $ot->employee?->full_name }}"
+                                                data-employee-code="{{ $ot->employee?->employee_id }}"
+                                                data-employee-title="{{ $ot->employee?->job_position }}"
+                                                class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg cursor-pointer" 
+                                                title="Delete overtime record">
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                                         </button>
                                     </form>

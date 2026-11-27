@@ -156,10 +156,19 @@
                             <a href="{{ route('admin.shifts.edit', $shift) }}" class="p-2 text-slate-400 hover:text-[#C71D21] hover:bg-red-50 rounded-xl transition-colors" title="Edit Shift">
                                 <x-icon name="pencil" class="w-4 h-4" />
                             </a>
-                            <form action="{{ route('admin.shifts.destroy', $shift) }}" method="POST" onsubmit="return confirm('Delete shift schedule &quot;{{ addslashes($shift->name) }}&quot;? Any employees currently assigned to this shift will need to be reassigned.');" class="inline">
+                            <form action="{{ route('admin.shifts.destroy', $shift) }}" method="POST" class="inline">
                                 @csrf
                                 @method('DELETE')
-                                <button type="submit" class="p-2 text-[#C71D21] hover:text-[#9F1619] hover:bg-red-50 rounded-xl transition-colors cursor-pointer" title="Delete Shift">
+                                <button type="button" 
+                                        data-confirm-modal
+                                        data-variant="danger"
+                                        data-icon="trash-2"
+                                        data-title="Delete shift schedule &quot;{{ addslashes($shift->name) }}&quot;?"
+                                        data-message="Delete shift schedule &quot;{{ addslashes($shift->name) }}&quot;? Any employees currently assigned to this shift will need to be reassigned."
+                                        data-confirm-text="Delete Shift"
+                                        data-cancel-text="Cancel"
+                                        class="p-2 text-[#C71D21] hover:text-[#9F1619] hover:bg-red-50 rounded-xl transition-colors cursor-pointer" 
+                                        title="Delete Shift">
                                     <x-icon name="trash-2" class="w-4 h-4" />
                                 </button>
                             </form>
@@ -278,10 +287,19 @@
                                         <a href="{{ route('admin.shifts.edit', $shift) }}" class="p-2 text-slate-400 hover:text-[#C71D21] hover:bg-red-50 rounded-xl transition-colors" title="Edit Shift">
                                             <x-icon name="pencil" class="w-4 h-4" />
                                         </a>
-                                        <form action="{{ route('admin.shifts.destroy', $shift) }}" method="POST" onsubmit="return confirm('Delete shift schedule &quot;{{ addslashes($shift->name) }}&quot;? Any employees currently assigned to this shift will need to be reassigned.');" class="inline">
+                                        <form action="{{ route('admin.shifts.destroy', $shift) }}" method="POST" class="inline">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="p-2 text-[#C71D21] hover:text-[#9F1619] hover:bg-red-50 rounded-xl transition-colors cursor-pointer" title="Delete Shift">
+                                            <button type="button" 
+                                                    data-confirm-modal
+                                                    data-variant="danger"
+                                                    data-icon="trash-2"
+                                                    data-title="Delete shift schedule &quot;{{ addslashes($shift->name) }}&quot;?"
+                                                    data-message="Delete shift schedule &quot;{{ addslashes($shift->name) }}&quot;? Any employees currently assigned to this shift will need to be reassigned."
+                                                    data-confirm-text="Delete Shift"
+                                                    data-cancel-text="Cancel"
+                                                    class="p-2 text-[#C71D21] hover:text-[#9F1619] hover:bg-red-50 rounded-xl transition-colors cursor-pointer" 
+                                                    title="Delete Shift">
                                                 <x-icon name="trash-2" class="w-4 h-4" />
                                             </button>
                                         </form>

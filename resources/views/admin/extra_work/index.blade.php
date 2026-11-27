@@ -223,17 +223,29 @@
                                 <div class="flex items-center justify-end gap-1.5">
                                     @if($work->status === 'pending')
                                         <!-- Quick Approve -->
-                                        <form action="{{ route('admin.extra-work.updateStatus', $work) }}" method="POST" onsubmit="return confirm('Approve extra work for {{ addslashes($work->employee?->full_name ?? 'this employee') }}? {{ $work->formatted_duration }} will be credited to attendance and payroll.');">
+                                        <form action="{{ route('admin.extra-work.updateStatus', $work) }}" method="POST">
                                             @csrf
                                             @method('PATCH')
                                             <input type="hidden" name="status" value="approved">
-                                            <button type="submit" class="min-h-[44px] px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition-colors cursor-pointer inline-flex items-center justify-center" title="Approve Record">
+                                            <button type="button" 
+                                                    data-confirm-modal
+                                                    data-variant="success"
+                                                    data-icon="log-in"
+                                                    data-title="Approve extra work?"
+                                                    data-message="Approve extra work for {{ addslashes($work->employee?->full_name ?? 'this employee') }}? {{ $work->formatted_duration }} will be credited to attendance and payroll."
+                                                    data-confirm-text="Approve Extra Work"
+                                                    data-cancel-text="Cancel"
+                                                    data-employee-name="{{ $work->employee?->full_name }}"
+                                                    data-employee-code="{{ $work->employee?->employee_id }}"
+                                                    data-employee-title="{{ $work->employee?->job_position }}"
+                                                    class="min-h-[44px] px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition-colors cursor-pointer inline-flex items-center justify-center" 
+                                                    title="Approve Record">
                                                 Approve
                                             </button>
                                         </form>
 
                                         <!-- Quick Reject -->
-                                        <form action="{{ route('admin.extra-work.updateStatus', $work) }}" method="POST" onsubmit="let r = prompt('Please enter the reason for rejecting this extra work record (required for the employee to see):'); if (!r || !r.trim()) return false; this.querySelector('input[name=admin_notes]').value = r.trim(); return confirm('Reject extra work for {{ addslashes($work->employee?->full_name ?? 'this employee') }}? The employee will be notified with your reason.');">
+                                        <form action="{{ route('admin.extra-work.updateStatus', $work) }}" method="POST" onsubmit="let r = prompt('Please enter the reason for rejecting this extra work record (required for the employee to see):'); if (!r || !r.trim()) return false; this.querySelector('input[name=admin_notes]').value = r.trim(); return true;">
                                             @csrf
                                             @method('PATCH')
                                             <input type="hidden" name="status" value="rejected">
@@ -243,21 +255,41 @@
                                             </button>
                                         </form>
                                     @elseif($work->status === 'rejected')
-                                        <form action="{{ route('admin.extra-work.updateStatus', $work) }}" method="POST" onsubmit="return confirm('Re-approve extra work for {{ addslashes($work->employee?->full_name ?? 'this employee') }}? {{ $work->formatted_duration }} will be credited.');">
+                                        <form action="{{ route('admin.extra-work.updateStatus', $work) }}" method="POST">
                                             @csrf
                                             @method('PATCH')
                                             <input type="hidden" name="status" value="approved">
-                                            <button type="submit" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-600 hover:text-white text-slate-700 text-[11px] font-bold transition-colors cursor-pointer">
+                                            <button type="button" 
+                                                    data-confirm-modal
+                                                    data-variant="success"
+                                                    data-icon="log-in"
+                                                    data-title="Re-approve extra work?"
+                                                    data-message="Re-approve extra work for {{ addslashes($work->employee?->full_name ?? 'this employee') }}? {{ $work->formatted_duration }} will be credited."
+                                                    data-confirm-text="Re-Approve"
+                                                    data-cancel-text="Cancel"
+                                                    class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-600 hover:text-white text-slate-700 text-[11px] font-bold transition-colors cursor-pointer">
                                                 Re-Approve
                                             </button>
                                         </form>
                                     @endif
 
                                     <!-- Delete -->
-                                    <form action="{{ route('admin.extra-work.destroy', $work) }}" method="POST" onsubmit="return confirm('Delete extra work record for {{ addslashes($work->employee?->full_name ?? 'this employee') }}? This removes the entry permanently.');">
+                                    <form action="{{ route('admin.extra-work.destroy', $work) }}" method="POST">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer" title="Delete">
+                                        <button type="button" 
+                                                data-confirm-modal
+                                                data-variant="danger"
+                                                data-icon="trash-2"
+                                                data-title="Delete extra work record?"
+                                                data-message="Delete extra work record for {{ addslashes($work->employee?->full_name ?? 'this employee') }}? This removes the entry permanently."
+                                                data-confirm-text="Delete Record"
+                                                data-cancel-text="Cancel"
+                                                data-employee-name="{{ $work->employee?->full_name }}"
+                                                data-employee-code="{{ $work->employee?->employee_id }}"
+                                                data-employee-title="{{ $work->employee?->job_position }}"
+                                                class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer" 
+                                                title="Delete">
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                                         </button>
                                     </form>
@@ -355,16 +387,27 @@
                     <!-- Mobile Actions Bar -->
                     <div class="flex items-center justify-end gap-2 pt-1 border-t border-[#DDE4E9]">
                         @if($work->status === 'pending')
-                            <form action="{{ route('admin.extra-work.updateStatus', $work) }}" method="POST" class="flex-1" onsubmit="return confirm('Approve extra work for {{ addslashes($work->employee?->full_name ?? 'this employee') }}? {{ $work->formatted_duration }} will be credited to attendance and payroll.');">
+                            <form action="{{ route('admin.extra-work.updateStatus', $work) }}" method="POST" class="flex-1">
                                 @csrf
                                 @method('PATCH')
                                 <input type="hidden" name="status" value="approved">
-                                <button type="submit" class="w-full min-h-[44px] py-1.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition-colors cursor-pointer text-center">
+                                <button type="button" 
+                                        data-confirm-modal
+                                        data-variant="success"
+                                        data-icon="log-in"
+                                        data-title="Approve extra work?"
+                                        data-message="Approve extra work for {{ addslashes($work->employee?->full_name ?? 'this employee') }}? {{ $work->formatted_duration }} will be credited to attendance and payroll."
+                                        data-confirm-text="Approve Extra Work"
+                                        data-cancel-text="Cancel"
+                                        data-employee-name="{{ $work->employee?->full_name }}"
+                                        data-employee-code="{{ $work->employee?->employee_id }}"
+                                        data-employee-title="{{ $work->employee?->job_position }}"
+                                        class="w-full min-h-[44px] py-1.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition-colors cursor-pointer text-center">
                                     Approve
                                 </button>
                             </form>
 
-                            <form action="{{ route('admin.extra-work.updateStatus', $work) }}" method="POST" class="flex-1" onsubmit="let r = prompt('Please enter the reason for rejecting this extra work record (required for the employee to see):'); if (!r || !r.trim()) return false; this.querySelector('input[name=admin_notes]').value = r.trim(); return confirm('Reject extra work for {{ addslashes($work->employee?->full_name ?? 'this employee') }}? The employee will be notified with your reason.');">
+                            <form action="{{ route('admin.extra-work.updateStatus', $work) }}" method="POST" class="flex-1" onsubmit="let r = prompt('Please enter the reason for rejecting this extra work record (required for the employee to see):'); if (!r || !r.trim()) return false; this.querySelector('input[name=admin_notes]').value = r.trim(); return true;">
                                 @csrf
                                 @method('PATCH')
                                 <input type="hidden" name="status" value="rejected">
@@ -374,20 +417,40 @@
                                 </button>
                             </form>
                         @elseif($work->status === 'rejected')
-                            <form action="{{ route('admin.extra-work.updateStatus', $work) }}" method="POST" class="flex-1" onsubmit="return confirm('Re-approve extra work for {{ addslashes($work->employee?->full_name ?? 'this employee') }}? {{ $work->formatted_duration }} will be credited.');">
+                            <form action="{{ route('admin.extra-work.updateStatus', $work) }}" method="POST" class="flex-1">
                                 @csrf
                                 @method('PATCH')
                                 <input type="hidden" name="status" value="approved">
-                                <button type="submit" class="w-full min-h-[44px] py-1.5 px-3 rounded-xl bg-slate-100 hover:bg-emerald-600 hover:text-white text-slate-700 text-xs font-bold transition-colors cursor-pointer text-center">
+                                <button type="button" 
+                                        data-confirm-modal
+                                        data-variant="success"
+                                        data-icon="log-in"
+                                        data-title="Re-approve extra work?"
+                                        data-message="Re-approve extra work for {{ addslashes($work->employee?->full_name ?? 'this employee') }}? {{ $work->formatted_duration }} will be credited."
+                                        data-confirm-text="Re-Approve"
+                                        data-cancel-text="Cancel"
+                                        class="w-full min-h-[44px] py-1.5 px-3 rounded-xl bg-slate-100 hover:bg-emerald-600 hover:text-white text-slate-700 text-xs font-bold transition-colors cursor-pointer text-center">
                                     Re-Approve
                                 </button>
                             </form>
                         @endif
 
-                        <form action="{{ route('admin.extra-work.destroy', $work) }}" method="POST" onsubmit="return confirm('Delete extra work record for {{ addslashes($work->employee?->full_name ?? 'this employee') }}? This removes the entry permanently.');">
+                        <form action="{{ route('admin.extra-work.destroy', $work) }}" method="POST">
                             @csrf
                             @method('DELETE')
-                            <button type="submit" class="min-h-[44px] min-w-[44px] p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-colors cursor-pointer flex items-center justify-center" title="Delete">
+                            <button type="button" 
+                                    data-confirm-modal
+                                    data-variant="danger"
+                                    data-icon="trash-2"
+                                    data-title="Delete extra work record?"
+                                    data-message="Delete extra work record for {{ addslashes($work->employee?->full_name ?? 'this employee') }}? This removes the entry permanently."
+                                    data-confirm-text="Delete Record"
+                                    data-cancel-text="Cancel"
+                                    data-employee-name="{{ $work->employee?->full_name }}"
+                                    data-employee-code="{{ $work->employee?->employee_id }}"
+                                    data-employee-title="{{ $work->employee?->job_position }}"
+                                    class="min-h-[44px] min-w-[44px] p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-colors cursor-pointer flex items-center justify-center" 
+                                    title="Delete">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                             </button>
                         </form>

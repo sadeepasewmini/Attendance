@@ -93,6 +93,38 @@
             </div>
         </div>
 
+        <!-- Work From Home (Read-Only) -->
+        @php $isWfhSum = request()->routeIs('work-from-home.*'); @endphp
+        <div class="relative group">
+            <a href="{{ route('work-from-home.index') }}"
+               class="flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition-all duration-150 {{ $isWfhSum ? 'bg-[#C71D21] text-white font-bold shadow-sm' : 'text-[#D3E1E8]/80 hover:text-white hover:bg-white/10' }}"
+               :class="sidebarCollapsed ? 'justify-center px-0 h-10 w-10 mx-auto' : ''">
+                <x-icon name="house" class="w-4 h-4 shrink-0 {{ $isWfhSum ? 'text-white' : 'text-[#D3E1E8]/70 group-hover:text-white' }}" />
+                <span x-show="!sidebarCollapsed" class="truncate">Work From Home</span>
+            </a>
+            <div x-show="sidebarCollapsed" class="absolute left-full top-1/2 -translate-y-1/2 pl-2.5 hidden group-hover:flex items-center z-50 pointer-events-none" x-cloak>
+                <div class="relative bg-[#091219] text-white text-xs font-semibold px-2.5 py-1.5 rounded-lg shadow-xl whitespace-nowrap border border-white/10">
+                    <span>Work From Home (View Only)</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Holiday Management (Read-Only) -->
+        @php $isHolidaysSum = request()->routeIs('super_admin.holidays.*'); @endphp
+        <div class="relative group">
+            <a href="{{ route('super_admin.holidays.index') }}"
+               class="flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition-all duration-150 {{ $isHolidaysSum ? 'bg-[#C71D21] text-white font-bold shadow-sm' : 'text-[#D3E1E8]/80 hover:text-white hover:bg-white/10' }}"
+               :class="sidebarCollapsed ? 'justify-center px-0 h-10 w-10 mx-auto' : ''">
+                <x-icon name="calendar-range" class="w-4 h-4 shrink-0 {{ $isHolidaysSum ? 'text-white' : 'text-[#D3E1E8]/70 group-hover:text-white' }}" />
+                <span x-show="!sidebarCollapsed" class="truncate">Holiday Calendar</span>
+            </a>
+            <div x-show="sidebarCollapsed" class="absolute left-full top-1/2 -translate-y-1/2 pl-2.5 hidden group-hover:flex items-center z-50 pointer-events-none" x-cloak>
+                <div class="relative bg-[#091219] text-white text-xs font-semibold px-2.5 py-1.5 rounded-lg shadow-xl whitespace-nowrap border border-white/10">
+                    <span>Holiday Calendar (View Only)</span>
+                </div>
+            </div>
+        </div>
+
         <!-- Audits & Reports Summary -->
         @php $isAuditsSum = request()->routeIs('super_admin.audits_reports.summary'); @endphp
         <div class="relative group">

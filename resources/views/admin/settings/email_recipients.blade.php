@@ -55,7 +55,7 @@
                         <p class="text-[11px] text-slate-500 mt-0.5">Define who receives automated notifications when an employee or administrator logs a leave request.</p>
                     </div>
                     <span class="px-2 py-0.5 rounded text-[10px] font-black uppercase bg-[#032E42]/10 text-[#032E42] border border-[#032E42]/20">
-                        SUPER ADMIN CONTROLLED
+                        SYSTEM ADMIN MANAGED
                     </span>
                 </div>
 

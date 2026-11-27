@@ -241,4 +241,119 @@ class PasswordResetEmailNotificationTest extends TestCase
             ->expectsOutputToContain('Test email delivered successfully')
             ->assertExitCode(0);
     }
+
+    public function test_password_reset_mail_renders_table_based_workforce_redesign_correctly(): void
+    {
+        $user = new User([
+            'name' => 'Sadeepa Sewmini',
+            'email' => 'sadeepa@inscript.lk',
+            'role' => 'admin',
+        ]);
+
+        $otp = '742918';
+        $mailable = new PasswordResetOtpMail($user, $otp, 5);
+        $html = $mailable->render();
+
+        // 1. Page Background & Card (Light blue-gray #eef1f4, white card, 16px radius, 5px solid red top border #e0283a)
+        $this->assertStringContainsString('#eef1f4', $html);
+        $this->assertStringNotContainsString('#090D14', $html); // Old dark background removed
+        $this->assertStringContainsString('max-width: 600px', $html);
+        $this->assertStringContainsString('border-radius: 16px', $html);
+        $this->assertStringContainsString('background-color: #e0283a', $html);
+
+        // 2. Header Row (INSCRIPT bold navy + Workforce muted gray-blue, pill badge "Security code")
+        $this->assertStringContainsString('INSCRIPT', $html);
+        $this->assertStringContainsString('Workforce', $html);
+        $this->assertStringContainsString('Security code', $html);
+        $this->assertStringContainsString('#fdf0c8', $html);
+        $this->assertStringContainsString('#8a6410', $html);
+        $this->assertStringNotContainsString('ATTENDANCE & PROJECT COMMAND', $html);
+        $this->assertStringNotContainsString('ATTENDANCE &amp; PROJECT COMMAND', $html);
+
+        // 3. Heading & Subtext with $user->first_name
+        $this->assertStringContainsString('Reset your password', $html);
+        $this->assertStringContainsString('Hello Sadeepa,', $html);
+        $this->assertStringContainsString('we received a request to reset the password for your account.', $html);
+
+        // 4. Code Box & 6 Individual Digit Tiles (48x56px, navy #0f2a3d, 8px radius, white bold 28px text)
+        $this->assertStringContainsString('Verification code', $html);
+        $this->assertStringContainsString('#f3f6f9', $html);
+        $this->assertStringContainsString('width: 48px; height: 56px;', $html);
+        $this->assertStringContainsString('background-color: #0f2a3d;', $html);
+        $this->assertStringContainsString('border-radius: 8px;', $html);
+        foreach (str_split($otp) as $digit) {
+            $this->assertStringContainsString($digit, $html);
+        }
+        $this->assertStringContainsString('Valid for', $html);
+        $this->assertStringContainsString('5 minutes', $html);
+        $this->assertStringContainsString('Single-use only.', $html);
+        $this->assertStringNotContainsString('&#9201;', $html); // Stopwatch emoji removed
+
+        // 5. Details Table (Account, Requested, Expires, 1px #e4e8ec dividers)
+        $this->assertStringContainsString('Account', $html);
+        $this->assertStringContainsString('sadeepa@inscript.lk', $html);
+        $this->assertStringContainsString('Requested', $html);
+        $this->assertStringContainsString('Expires', $html);
+        $this->assertStringContainsString('border-bottom: 1px solid #e4e8ec;', $html);
+
+        // 6. Security Notice Block (4px red #e0283a left border, #f9fafb background)
+        $this->assertStringContainsString('border-left: 4px solid #e0283a;', $html);
+        $this->assertStringContainsString('background-color: #f9fafb;', $html);
+        $this->assertStringContainsString('Security notice:', $html);
+        $this->assertStringContainsString('Never share this code with anyone.', $html);
+
+        // 7. Footer (Automated message, copyright, address, inscript.lk red link)
+        $this->assertStringContainsString('This is an automated message from the INSCRIPT Attendance &amp; Workforce Management System. Replies to this email are not monitored.', $html);
+        $this->assertStringContainsString('INSCRIPT (Private) Limited. All rights reserved.', $html);
+        $this->assertStringContainsString('Halloluwa, Kandy, Sri Lanka', $html);
+        $this->assertStringContainsString('color: #e0283a', $html);
+        $this->assertStringContainsString('inscript.lk', $html);
+
+        // 8. Meta tags
+        $this->assertStringContainsString('color-scheme', $html);
+        $this->assertStringContainsString('@media only screen and (max-width: 480px)', $html);
+    }
+
+    public function test_password_reset_mail_plain_text_version_renders_required_sections(): void
+    {
+        $user = new User([
+            'name' => 'Alice Employee',
+            'email' => 'alice@inscript.lk',
+        ]);
+
+        $otp = '592814';
+        $mailable = new PasswordResetOtpMail($user, $otp, 5);
+
+        $viewData = [
+            'user' => $user,
+            'otp' => $otp,
+            'code' => $otp,
+            'expireMinutes' => 5,
+            'requestedAt' => now(),
+        ];
+
+        $plainText = view('emails.password-reset-otp-text', $viewData)->render();
+
+        $this->assertStringContainsString('INSCRIPT Workforce', $plainText);
+        $this->assertStringContainsString('RESET YOUR PASSWORD', $plainText);
+        $this->assertStringContainsString('Hello Alice,', $plainText);
+        $this->assertStringContainsString('VERIFICATION CODE:', $plainText);
+        $this->assertStringContainsString('592814', $plainText);
+        $this->assertStringContainsString('Valid for 5 minutes. Single-use only.', $plainText);
+        $this->assertStringContainsString('Account: alice@inscript.lk', $plainText);
+        $this->assertStringContainsString('SECURITY NOTICE:', $plainText);
+        $this->assertStringContainsString('Never share this code with anyone.', $plainText);
+        $this->assertStringContainsString('This is an automated message from the INSCRIPT Attendance & Workforce Management System.', $plainText);
+    }
+
+    public function test_local_only_mail_preview_route_is_accessible_in_testing_environment(): void
+    {
+        $response = $this->get('/mail-preview/password-reset');
+
+        $response->assertOk();
+        $response->assertSee('Reset your password');
+        $response->assertSee('Verification code');
+        $response->assertSee('INSCRIPT');
+        $response->assertSee('Security code');
+    }
 }

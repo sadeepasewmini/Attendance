@@ -398,9 +398,12 @@
     <!-- Quick Status Update Modal (Touch-friendly & Responsive) -->
     <div x-show="statusModalOpen" 
          x-cloak 
+         @keydown.escape.window="statusModalOpen = false"
+         @pointerdown="if ($event.target === $el) $el.dataset.bd = '1'; else delete $el.dataset.bd;"
+         @click.self="if ($el.dataset.bd === '1') { delete $el.dataset.bd; statusModalOpen = false; }"
          class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-3.5 sm:p-4">
         
-        <div @click.away="statusModalOpen = false" 
+        <div 
              x-transition:enter="transition ease-out duration-200"
              x-transition:enter-start="opacity-0 scale-95"
              x-transition:enter-end="opacity-100 scale-100"
@@ -414,7 +417,7 @@
                     <span class="text-[10px] font-mono font-black uppercase text-slate-400 block" x-text="selectedTask ? selectedTask.task_code : ''"></span>
                     <h3 class="text-sm sm:text-base font-extrabold text-slate-900 truncate max-w-xs sm:max-w-sm" x-text="selectedTask ? selectedTask.title : 'Update Task'"></h3>
                 </div>
-                <button @click="statusModalOpen = false" class="text-slate-400 hover:text-slate-700 p-1.5 rounded-lg shrink-0 min-h-[38px] min-w-[38px] flex items-center justify-center cursor-pointer" aria-label="Close modal">
+                <button type="button" @click="statusModalOpen = false" class="text-slate-400 hover:text-slate-700 p-1.5 rounded-lg shrink-0 min-h-[38px] min-w-[38px] flex items-center justify-center cursor-pointer" aria-label="Close modal">
                     <x-icon name="x" class="w-5 h-5" />
                 </button>
             </div>

@@ -46,6 +46,34 @@
         </x-slot:actions>
     </x-page-banner>
 
+    @if(!empty($activeFilterHoliday) || (isset($activeHolidaysInView) && $activeHolidaysInView->isNotEmpty()))
+        <div class="rounded-2xl border border-indigo-200 dark:border-indigo-500/30 bg-indigo-50/85 dark:bg-indigo-950/30 px-4 py-3.5 sm:px-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 shadow-2xs">
+            <div class="flex items-start sm:items-center gap-3">
+                <span class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 text-base shadow-xs">🎉</span>
+                <div class="text-xs sm:text-sm text-indigo-950 dark:text-indigo-100">
+                    @if(!empty($activeFilterHoliday))
+                        <p class="font-bold">Holiday Notice: {{ $activeFilterHoliday->name }}</p>
+                        <p class="text-[11px] sm:text-xs text-indigo-800/80 dark:text-indigo-200/80">
+                            {{ $activeFilterHoliday->formatted_period }} ({{ $activeFilterHoliday->type_label }}). Non-working day for scheduled office hours.
+                        </p>
+                    @else
+                        <p class="font-bold">
+                            Holidays in View ({{ $activeHolidaysInView->count() }}): {{ $activeHolidaysInView->pluck('name')->implode(', ') }}
+                        </p>
+                        <p class="text-[11px] sm:text-xs text-indigo-800/80 dark:text-indigo-200/80">
+                            Active holidays are recognized automatically alongside your attendance logs.
+                        </p>
+                    @endif
+                </div>
+            </div>
+            @if(\Illuminate\Support\Facades\Route::has('employee.holidays.index'))
+                <a href="{{ route('employee.holidays.index') }}" class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-700 text-indigo-700 dark:text-indigo-300 text-xs font-bold hover:bg-indigo-100/70 transition-colors shrink-0">
+                    Holiday Calendar &rarr;
+                </a>
+            @endif
+        </div>
+    @endif
+
     <!-- Stats Summary (Responsive 2 cols on mobile, 4 on desktop) -->
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 w-full max-w-full">
         <!-- 1. Present -->
@@ -131,6 +159,7 @@
                     <option value="absent" {{ request('status') === 'absent' ? 'selected' : '' }}>Absent</option>
                     <option value="half_day" {{ request('status') === 'half_day' ? 'selected' : '' }}>Half Day</option>
                     <option value="leave" {{ request('status') === 'leave' ? 'selected' : '' }}>Approved Leave</option>
+                    <option value="holiday" {{ request('status') === 'holiday' ? 'selected' : '' }}>Holiday</option>
                     <option value="off_day" {{ request('status') === 'off_day' ? 'selected' : '' }}>Weekend Off</option>
                 </select>
             </div>
@@ -204,23 +233,44 @@
         <!-- 1. RESPONSIVE CARDS VIEW (Optimized for Mobile Screens) -->
         <div x-show="viewMode === 'cards'" class="p-3 sm:p-4 space-y-3">
             @forelse($attendances as $att)
-                @php $badge = $att->status_badge; @endphp
+                @php
+                    $attHoliday = ($holidayMap ?? [])[$att->attendance_date->toDateString()] ?? null;
+                    $isWorkedOnHoliday = $attHoliday && ($att->check_in || in_array($att->status, ['present', 'late', 'half_day', 'off_day_work'], true));
+                    $effectiveStatus = ($attHoliday && !$isWorkedOnHoliday && in_array($att->status, ['absent', 'holiday'], true)) ? 'holiday' : $att->status;
+                    $badge = $effectiveStatus === 'holiday'
+                        ? ['label' => 'Holiday', 'color' => 'bg-purple-50 text-purple-700 border-purple-200', 'icon' => '🎉']
+                        : $att->status_badge;
+                @endphp
                 <div class="p-3.5 sm:p-4 rounded-xl sm:rounded-2xl border border-slate-200/90 bg-white hover:border-slate-300 shadow-2xs space-y-2.5 transition-all">
                     <!-- Top Row: Date & Status Badge -->
-                    <div class="flex items-center justify-between gap-2 min-w-0">
-                        <div class="flex items-center gap-1.5 min-w-0">
-                            <span class="w-2 h-2 rounded-full bg-slate-400 shrink-0"></span>
-                            <span class="font-bold text-slate-900 font-mono text-xs sm:text-sm truncate">
-                                {{ $att->attendance_date->format('M d, Y') }}
-                            </span>
-                            <span class="text-[10px] sm:text-xs font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 shrink-0">
-                                {{ $att->attendance_date->format('D') }}
-                            </span>
+                    <div class="flex items-start justify-between gap-2 min-w-0">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-1.5 min-w-0">
+                                <span class="w-2 h-2 rounded-full {{ $attHoliday ? 'bg-indigo-500' : 'bg-slate-400' }} shrink-0"></span>
+                                <span class="font-bold text-slate-900 font-mono text-xs sm:text-sm truncate">
+                                    {{ $att->attendance_date->format('M d, Y') }}
+                                </span>
+                                <span class="text-[10px] sm:text-xs font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 shrink-0">
+                                    {{ $att->attendance_date->format('D') }}
+                                </span>
+                            </div>
+                            @if($attHoliday)
+                                <span class="mt-1 inline-flex items-center gap-1 text-[10px] font-semibold text-indigo-700 truncate">
+                                    🎉 Holiday: {{ $attHoliday->name }}
+                                </span>
+                            @endif
                         </div>
-                        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold border shrink-0 {{ $badge['color'] }}" style="white-space: nowrap !important;">
-                            <span class="shrink-0">{{ $badge['icon'] }}</span>
-                            <span class="whitespace-nowrap" style="white-space: nowrap !important;">{!! str_replace(' ', '&nbsp;', $badge['label']) !!}</span>
-                        </span>
+                        <div class="flex flex-col items-end gap-1 shrink-0">
+                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold border shrink-0 {{ $badge['color'] }}" style="white-space: nowrap !important;">
+                                <span class="shrink-0">{{ $badge['icon'] }}</span>
+                                <span class="whitespace-nowrap" style="white-space: nowrap !important;">{!! str_replace(' ', '&nbsp;', $effectiveStatus === 'holiday' ? 'HOLIDAY' : $badge['label']) !!}</span>
+                            </span>
+                            @if($isWorkedOnHoliday)
+                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 whitespace-nowrap">
+                                    🎉 HOLIDAY WORK
+                                </span>
+                            @endif
+                        </div>
                     </div>
 
                     <!-- Shift Info -->
@@ -340,11 +390,23 @@
                     </thead>
                     <tbody class="divide-y divide-slate-100">
                         @forelse($attendances as $att)
-                            @php $badge = $att->status_badge; @endphp
+                            @php
+                                $attHoliday = ($holidayMap ?? [])[$att->attendance_date->toDateString()] ?? null;
+                                $isWorkedOnHoliday = $attHoliday && ($att->check_in || in_array($att->status, ['present', 'late', 'half_day', 'off_day_work'], true));
+                                $effectiveStatus = ($attHoliday && !$isWorkedOnHoliday && in_array($att->status, ['absent', 'holiday'], true)) ? 'holiday' : $att->status;
+                                $badge = $effectiveStatus === 'holiday'
+                                    ? ['label' => 'Holiday', 'color' => 'bg-purple-50 text-purple-700 border-purple-200', 'icon' => '🎉']
+                                    : $att->status_badge;
+                            @endphp
                             <tr class="hover:bg-slate-50/70 transition-colors">
                                 <td class="px-4 sm:px-6 py-3.5 sm:py-4 font-mono font-bold text-slate-900 align-middle">
                                     {{ $att->attendance_date->format('M d, Y') }} 
                                     <span class="block text-[10px] text-slate-400 font-normal font-sans">{{ $att->attendance_date->format('l') }}</span>
+                                    @if($attHoliday)
+                                        <span class="mt-0.5 inline-flex items-center gap-1 text-[10px] font-semibold font-sans text-indigo-700">
+                                            🎉 {{ $attHoliday->name }}
+                                        </span>
+                                    @endif
                                 </td>
                                 <td class="px-4 sm:px-6 py-3.5 sm:py-4 align-middle">
                                     <span class="font-bold text-slate-800 block truncate">{{ $att->shift->name ?? 'Standard Day Shift' }}</span>
@@ -382,8 +444,13 @@
                                     <div class="flex flex-col items-center gap-1.5">
                                         <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold border whitespace-nowrap shrink-0 {{ $badge['color'] }}" style="white-space: nowrap !important;">
                                             <span class="shrink-0">{{ $badge['icon'] }}</span>
-                                            <span class="whitespace-nowrap" style="white-space: nowrap !important;">{!! str_replace(' ', '&nbsp;', $badge['label']) !!}</span>
+                                            <span class="whitespace-nowrap" style="white-space: nowrap !important;">{!! str_replace(' ', '&nbsp;', $effectiveStatus === 'holiday' ? 'HOLIDAY' : $badge['label']) !!}</span>
                                         </span>
+                                        @if($isWorkedOnHoliday)
+                                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 whitespace-nowrap">
+                                                🎉 HOLIDAY WORK
+                                            </span>
+                                        @endif
                                         @if($att->status === 'late' || (int)$att->late_minutes > 0 || $att->late_reason)
                                             <div class="mt-0.5 flex flex-col items-center gap-1">
                                                 @if($att->late_reason)
@@ -438,11 +505,12 @@
     <!-- EMPLOYEE LATE ARRIVAL REASON SUBMISSION MODAL (Responsive Scrollable Modal) -->
     <div x-show="lateModalOpen" 
          x-cloak 
+         @pointerdown="if ($event.target === $el) $el.dataset.bd = '1'; else delete $el.dataset.bd;"
+         @click.self="if ($el.dataset.bd === '1') { delete $el.dataset.bd; lateModalOpen = false; }"
          class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/60 backdrop-blur-xs overflow-y-auto"
          @keydown.escape.window="lateModalOpen = false">
         
-        <div class="bg-white w-full max-w-lg rounded-2xl sm:rounded-3xl shadow-2xl border border-slate-200 overflow-hidden max-h-[90vh] flex flex-col my-auto"
-             @click.outside="lateModalOpen = false">
+        <div class="bg-white w-full max-w-lg rounded-2xl sm:rounded-3xl shadow-2xl border border-slate-200 overflow-hidden max-h-[90vh] flex flex-col my-auto">
             
             <!-- Modal Header -->
             <div class="px-4 sm:px-6 py-4 sm:py-5 bg-gradient-to-r from-amber-50 via-white to-amber-50/50 border-b border-amber-200/80 flex items-center justify-between shrink-0">

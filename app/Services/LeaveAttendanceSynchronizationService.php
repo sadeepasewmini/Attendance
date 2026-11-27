@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Attendance;
+use App\Models\Holiday;
 use App\Models\LeaveRequest;
 use App\Models\Shift;
 use Carbon\Carbon;
@@ -12,7 +13,7 @@ use Illuminate\Support\Facades\DB;
 class LeaveAttendanceSynchronizationService
 {
     /**
-     * Calculate number of working days (Monday - Friday) between two dates inclusive.
+     * Calculate number of working days (Monday - Friday, excluding active holidays) between two dates inclusive.
      */
     public function calculateWorkingDays(Carbon|string $startDate, Carbon|string $endDate): int
     {
@@ -23,10 +24,12 @@ class LeaveAttendanceSynchronizationService
             return 0;
         }
 
+        $holidayDates = Holiday::getActiveHolidayDatesInRange($start, $end);
+
         $days = 0;
         $period = CarbonPeriod::create($start, $end);
         foreach ($period as $date) {
-            if (! $date->isWeekend()) {
+            if (! $date->isWeekend() && ! in_array($date->toDateString(), $holidayDates, true)) {
                 $days++;
             }
         }
@@ -91,12 +94,13 @@ class LeaveAttendanceSynchronizationService
             $conflicts = 0;
             $skippedWeekends = 0;
             $conflictNotes = [];
+            $holidayDates = Holiday::getActiveHolidayDatesInRange($start, $end);
 
             $period = CarbonPeriod::create($start, $end);
             foreach ($period as $date) {
                 $dateStr = $date->toDateString();
 
-                if ($date->isWeekend()) {
+                if ($date->isWeekend() || in_array($dateStr, $holidayDates, true)) {
                     $skippedWeekends++;
 
                     continue;

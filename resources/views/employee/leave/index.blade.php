@@ -200,10 +200,18 @@
                         <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
                             <span>Requested: {{ $req->created_at->format('M d, Y') }}</span>
                             @if($req->status === 'pending')
-                                <form action="{{ route('employee.leave.destroy', $req) }}" method="POST" onsubmit="return confirm('Cancel this pending leave request?');">
+                                <form action="{{ route('employee.leave.destroy', $req) }}" method="POST">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="text-rose-600 hover:text-rose-800 font-bold hover:underline cursor-pointer">
+                                    <button type="button" 
+                                            data-confirm-modal
+                                            data-variant="danger"
+                                            data-icon="trash-2"
+                                            data-title="Cancel leave request?"
+                                            data-message="Are you sure you want to cancel this pending leave request for {{ $req->days }} day(s) ({{ $req->start_date->format('M d') }} - {{ $req->end_date->format('M d, Y') }})?"
+                                            data-confirm-text="Cancel Request"
+                                            data-cancel-text="Keep Request"
+                                            class="text-rose-600 hover:text-rose-800 font-bold hover:underline cursor-pointer">
                                         Cancel Request
                                     </button>
                                 </form>
@@ -294,10 +302,18 @@
                                 </td>
                                 <td class="px-4 sm:px-6 py-3.5 sm:py-4 text-right align-middle whitespace-nowrap">
                                     @if($req->status === 'pending')
-                                        <form action="{{ route('employee.leave.destroy', $req) }}" method="POST" onsubmit="return confirm('Cancel this pending leave request?');">
+                                        <form action="{{ route('employee.leave.destroy', $req) }}" method="POST">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="text-rose-600 hover:text-rose-800 font-bold hover:underline cursor-pointer">
+                                            <button type="button" 
+                                                    data-confirm-modal
+                                                    data-variant="danger"
+                                                    data-icon="trash-2"
+                                                    data-title="Cancel leave request?"
+                                                    data-message="Are you sure you want to cancel this pending leave request for {{ $req->days }} day(s) ({{ $req->start_date->format('M d') }} - {{ $req->end_date->format('M d, Y') }})?"
+                                                    data-confirm-text="Cancel Request"
+                                                    data-cancel-text="Keep Request"
+                                                    class="text-rose-600 hover:text-rose-800 font-bold hover:underline cursor-pointer">
                                                 Cancel
                                             </button>
                                         </form>

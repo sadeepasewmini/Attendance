@@ -22,12 +22,16 @@
 
     <!-- Attendance Logs (Collapsible Group) -->
     @php
-        $attActive = request()->routeIs('staff.attendance.*');
+        $attActive = request()->routeIs('staff.attendance.*') || request()->routeIs('work-from-home.*') || request()->routeIs('staff.holidays.*');
     @endphp
     <x-nav-group label="Attendance Logs" icon="calendar-check" :active="$attActive">
         <a href="{{ route('staff.attendance.index') }}" 
            class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('staff.attendance.index') ? 'bg-[var(--accent-soft,#D9EFEC)] text-[var(--accent-ink,#0B5C55)] font-bold shadow-2xs' : 'text-[var(--muted,#50626B)] hover:text-[var(--ink,#12303A)] hover:bg-[var(--bg,#F1F5F6)]' }}">
             All Attendance
+        </a>
+        <a href="{{ route('work-from-home.index') }}" 
+           class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('work-from-home.*') ? 'bg-[var(--accent-soft,#D9EFEC)] text-[var(--accent-ink,#0B5C55)] font-bold shadow-2xs' : 'text-[var(--muted,#50626B)] hover:text-[var(--ink,#12303A)] hover:bg-[var(--bg,#F1F5F6)]' }}">
+            Work From Home
         </a>
         <a href="{{ route('staff.attendance.dayShift') }}" 
            class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('staff.attendance.dayShift') ? 'bg-[var(--accent-soft,#D9EFEC)] text-[var(--accent-ink,#0B5C55)] font-bold shadow-2xs' : 'text-[var(--muted,#50626B)] hover:text-[var(--ink,#12303A)] hover:bg-[var(--bg,#F1F5F6)]' }}">
@@ -36,6 +40,10 @@
         <a href="{{ route('staff.attendance.nightShift') }}" 
            class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('staff.attendance.nightShift') ? 'bg-[var(--accent-soft,#D9EFEC)] text-[var(--accent-ink,#0B5C55)] font-bold shadow-2xs' : 'text-[var(--muted,#50626B)] hover:text-[var(--ink,#12303A)] hover:bg-[var(--bg,#F1F5F6)]' }}">
             Night Shift Logs
+        </a>
+        <a href="{{ route('staff.holidays.index') }}" 
+           class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('staff.holidays.*') ? 'bg-[var(--accent-soft,#D9EFEC)] text-[var(--accent-ink,#0B5C55)] font-bold shadow-2xs' : 'text-[var(--muted,#50626B)] hover:text-[var(--ink,#12303A)] hover:bg-[var(--bg,#F1F5F6)]' }}">
+            Holiday Calendar
         </a>
     </x-nav-group>
 

@@ -95,6 +95,16 @@ class User extends Authenticatable
         return route('employee.dashboard');
     }
 
+    public function getFirstNameAttribute(): string
+    {
+        $name = trim($this->name ?? '');
+        if ($name === '') {
+            return 'User';
+        }
+
+        return explode(' ', $name)[0];
+    }
+
     public function getRoleLabelAttribute(): string
     {
         return match ($this->role) {

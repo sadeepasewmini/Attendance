@@ -187,10 +187,7 @@ class EmployeeSalaryController extends Controller
         $employees = $query->orderBy('employee_id')->paginate(15)->withQueryString();
         $employeeIds = $employees->pluck('id');
 
-        $holidays = Holiday::whereBetween('date', [$startDateStr, $endDateStr])
-            ->pluck('date')
-            ->map(fn ($d) => Carbon::parse($d)->format('Y-m-d'))
-            ->toArray();
+        $holidays = Holiday::getActiveHolidayDatesInRange($startDate, $endDate);
 
         $workingDaysInPeriod = 0;
         $cur = $startDate->copy();
@@ -329,10 +326,7 @@ class EmployeeSalaryController extends Controller
         $employees = $query->orderBy('employee_id')->get();
         $employeeIds = $employees->pluck('id');
 
-        $holidays = Holiday::whereBetween('date', [$startDateStr, $endDateStr])
-            ->pluck('date')
-            ->map(fn ($d) => Carbon::parse($d)->format('Y-m-d'))
-            ->toArray();
+        $holidays = Holiday::getActiveHolidayDatesInRange($startDate, $endDate);
 
         $payrollCalcService = app(PayrollCalculationService::class);
 
@@ -400,27 +394,30 @@ class EmployeeSalaryController extends Controller
             'Content-Disposition' => "attachment; filename=\"{$filename}\"",
         ];
 
+        $curr = finance_currency_code();
+        $epfRate = (float) finance_setting('employee_epf_rate', 8.00);
+
         $handle = fopen('php://temp', 'r+');
         fputcsv($handle, [
             'Employee ID',
             'Employee Name',
             'Job Position',
             'Date Period',
-            'Basic Salary (LKR)',
+            "Basic Salary ({$curr})",
             'Required Office Hours',
             'Actual Office Hours',
             'Shortfall Office Hours',
-            'OT Rate/Hr (LKR)',
+            "OT Rate/Hr ({$curr})",
             'OT Hours Count',
-            'Weekend Rate/Day (LKR)',
+            "Weekend Rate/Day ({$curr})",
             'Weekend Days Count',
-            'WFH Rate/Day (LKR)',
+            "WFH Rate/Day ({$curr})",
             'WFH Days Count',
-            'Night Rate/Day (LKR)',
+            "Night Rate/Day ({$curr})",
             'Night Days Count',
-            'Final Total Salary / Net (LKR)',
-            'Gross Salary (LKR)',
-            'Employee EPF 8% (LKR)',
+            "Final Total Salary / Net ({$curr})",
+            "Gross Salary ({$curr})",
+            "Employee EPF {$epfRate}% ({$curr})",
             'Salary Basis / Month',
             'Bank Name',
             'Account Number',
@@ -451,21 +448,21 @@ class EmployeeSalaryController extends Controller
                 $emp->full_name,
                 $emp->job_position,
                 $datePeriodFormatted,
-                number_format($basic, 2, '.', ''),
+                finance_money_raw($basic),
                 number_format($reqHours, 2, '.', ''),
                 number_format($actHours, 2, '.', ''),
                 number_format($shortfall, 2, '.', ''),
-                number_format((float) ($salary->ot_hourly_rate ?? $defaultOtRate), 2, '.', ''),
+                finance_money_raw((float) ($salary->ot_hourly_rate ?? $defaultOtRate)),
                 number_format($otCount, 2, '.', ''),
-                number_format((float) ($salary->weekend_daily_rate ?? $defaultWeekendRate), 2, '.', ''),
+                finance_money_raw((float) ($salary->weekend_daily_rate ?? $defaultWeekendRate)),
                 number_format($weekendCount, 2, '.', ''),
-                number_format((float) ($salary->wfh_daily_allowance ?? $defaultWfhRate), 2, '.', ''),
+                finance_money_raw((float) ($salary->wfh_daily_allowance ?? $defaultWfhRate)),
                 number_format($wfhCount, 2, '.', ''),
-                number_format((float) ($salary->overnight_hourly_rate ?? $defaultNightRate), 2, '.', ''),
+                finance_money_raw((float) ($salary->overnight_hourly_rate ?? $defaultNightRate)),
                 number_format($nightCount, 2, '.', ''),
-                number_format($finalTotalSalary, 2, '.', ''),
-                number_format($grossSalary, 2, '.', ''),
-                number_format($epfAmount, 2, '.', ''),
+                finance_money_raw($finalTotalSalary),
+                finance_money_raw($grossSalary),
+                finance_money_raw($epfAmount),
                 $basis,
                 $salary->bank_name ?? '',
                 $salary->account_number ?? '',

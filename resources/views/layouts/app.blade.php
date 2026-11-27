@@ -9,16 +9,106 @@
     $isEmployeeUser = auth()->check() && auth()->user()->isEmployee();
     $isStaffUser = auth()->check() && auth()->user()->isStaff();
     $isAdminUser = auth()->check() && (auth()->user()->isAdmin() || auth()->user()->isSuperAdmin()) && ! $isFinancePortal;
+    $themeService = app(\App\Services\ThemeService::class);
+    $initialThemePreference = auth()->check() ? $themeService->getUserPreference(auth()->user()) : 'system';
+    $hasExplicitTheme = auth()->check() && $themeService->hasExplicitPreference(auth()->user());
 @endphp
 <!DOCTYPE html>
-<html lang="en" class="h-full bg-slate-50" data-role="{{ $activeRole }}">
+<html lang="en" class="h-full" data-role="{{ $activeRole }}" data-theme-pref="{{ $initialThemePreference }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@hasSection('title')@yield('title')@elseif(isset($title)){{ $title }} | INSCRIPT (PVT) LTD@elseif(isset($header)){{ strip_tags($header) }} | INSCRIPT (PVT) LTD@else Attendance Management | INSCRIPT (PVT) LTD @endif</title>
     <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
     <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('images/inscript-favicon.png') }}">
     <link rel="apple-touch-icon" href="{{ asset('images/inscript-favicon.png') }}">
+
+    <!-- Pre-Render Theme Initialization (Prevents FOUC) -->
+    <script>
+        (function () {
+            const STORAGE_KEY = 'inscript_theme_preference';
+            const VALID = ['light', 'dark'];
+            const isAuth = @json(auth()->check());
+            const hasExplicit = @json($hasExplicitTheme);
+            const serverPref = @json($initialThemePreference);
+            const saveUrl = @json(auth()->check() ? route('theme.update') : null);
+            const mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+
+            let pref = 'light';
+            let shouldSyncGuestToServer = false;
+
+            if (isAuth) {
+                if (hasExplicit && VALID.includes(serverPref)) {
+                    pref = serverPref;
+                    try { localStorage.setItem(STORAGE_KEY, pref); } catch (e) {}
+                } else {
+                    let localPref = null;
+                    try { localPref = localStorage.getItem(STORAGE_KEY); } catch (e) {}
+                    if (VALID.includes(localPref)) {
+                        pref = localPref;
+                        shouldSyncGuestToServer = true;
+                    } else {
+                        pref = VALID.includes(serverPref) ? serverPref : ((mq && mq.matches) ? 'dark' : 'light');
+                    }
+                }
+            } else {
+                let localPref = null;
+                try { localPref = localStorage.getItem(STORAGE_KEY); } catch (e) {}
+                pref = VALID.includes(localPref) ? localPref : ((mq && mq.matches) ? 'dark' : 'light');
+            }
+
+            function applyTheme(mode) {
+                const resolved = mode === 'dark' ? 'dark' : 'light';
+                const root = document.documentElement;
+                root.dataset.themePref = resolved;
+                root.dataset.theme = resolved;
+                root.classList.toggle('dark', resolved === 'dark');
+                window.dispatchEvent(new CustomEvent('inscript:theme-changed', {
+                    detail: { preference: resolved, resolved: resolved }
+                }));
+            }
+
+            applyTheme(pref);
+
+            function persistToServer(mode) {
+                if (!isAuth || !saveUrl) return;
+                const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+                fetch(saveUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': csrf,
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: JSON.stringify({ theme: mode })
+                }).catch(function () {});
+            }
+
+            if (shouldSyncGuestToServer) {
+                document.addEventListener('DOMContentLoaded', function () {
+                    persistToServer(pref);
+                });
+            }
+
+            window.InscriptTheme = {
+                getPreference: function () {
+                    return document.documentElement.dataset.themePref || pref;
+                },
+                getResolved: function () {
+                    return document.documentElement.dataset.theme || (this.getPreference() === 'dark' ? 'dark' : 'light');
+                },
+                setPreference: function (mode) {
+                    const next = mode === 'dark' ? 'dark' : 'light';
+                    pref = next;
+                    try { localStorage.setItem(STORAGE_KEY, next); } catch (e) {}
+                    applyTheme(next);
+                    persistToServer(next);
+                }
+            };
+        })();
+    </script>
 
     <!-- Role Design Tokens & Chip Styles -->
     @include('layouts.partials.theme-tokens')
@@ -32,6 +122,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
+            darkMode: 'class',
             theme: {
                 extend: {
                     screens: {
@@ -158,7 +249,21 @@
         }
         html, body {
             overflow-x: hidden;
+            overflow-x: clip;
             max-width: 100vw;
+        }
+        /* Global touchpad, trackpad, touch & pointer interaction normalization */
+        a, button, summary, [role="button"], input[type="button"], input[type="submit"], input[type="reset"], select, label[for] {
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+        button svg, a svg, button i[data-lucide], a i[data-lucide], [role="button"] svg, [role="button"] i[data-lucide] {
+            pointer-events: none;
+        }
+        @media (hover: none), (pointer: coarse) {
+            button:hover, a:hover, [role="button"]:hover {
+                transform: none !important;
+            }
         }
     </style>
 </head>
@@ -212,25 +317,21 @@
         <!-- Top Header & Mobile Close -->
         <div class="pt-4 pb-2 flex items-center shrink-0 transition-all"
              :class="sidebarCollapsed ? 'px-2 justify-center' : 'px-5 justify-between'">
-            <!-- Expanded Logo -->
+            <!-- Expanded Logo (Transparent background, adaptive Day & Night wordmark with preserved IN mark) -->
             <a href="{{ auth()->check() ? auth()->user()->dashboardRoute() : '#' }}" class="flex items-center group" x-show="!sidebarCollapsed">
-                @if($isFinancePortal)
-                    <div class="flex flex-col">
-                        <img src="{{ asset('images/inscript-logo-white.svg') }}" alt="INSCRIPT" class="h-6 sm:h-7 w-auto object-contain group-hover:scale-102 transition-transform">
+                <div class="flex flex-col">
+                    <x-inscript-logo class="h-6 sm:h-7 w-auto group-hover:scale-102 transition-transform {{ ($isFinancePortal || $isAdminUser) ? 'text-white' : 'text-[#010101] dark:text-white' }}" />
+                    @if($isFinancePortal)
                         <span class="text-[10px] font-bold text-[#F2B84B] uppercase tracking-wider mt-1">Finance portal, Super Admin</span>
-                    </div>
-                @elseif($isAdminUser)
-                    <img src="{{ asset('images/inscript-logo-white.svg') }}" alt="INSCRIPT" class="h-6 sm:h-7 w-auto object-contain group-hover:scale-102 transition-transform">
-                @else
-                    <img src="{{ asset('images/inscript-logo-official.png') }}" alt="INSCRIPT" class="h-6 sm:h-7 w-auto object-contain group-hover:scale-102 transition-transform">
-                @endif
+                    @endif
+                </div>
             </a>
 
             <!-- Collapsed Logo Mark -->
             <div class="relative group" x-show="sidebarCollapsed" x-cloak>
-                <a href="{{ auth()->check() ? auth()->user()->dashboardRoute() : '#' }}" 
-                   class="flex items-center justify-center p-1 rounded-xl hover:bg-slate-100/80 transition-all">
-                    <img src="{{ asset('images/inscript-mark.png') }}" alt="INSCRIPT" class="h-7 w-auto max-w-[42px] rounded-sm object-contain group-hover:scale-110 transition-transform">
+                <a href="{{ auth()->check() ? auth()->user()->dashboardRoute() : '#' }}"
+                   class="flex items-center justify-center p-1 rounded-xl transition-all">
+                    <x-inscript-mark class="h-7 w-auto max-w-[42px] group-hover:scale-110 transition-transform" />
                 </a>
                 <div class="absolute left-full top-1/2 -translate-y-1/2 pl-2.5 hidden group-hover:flex items-center z-50 pointer-events-none">
                     <div class="relative bg-slate-900 text-white text-xs font-semibold px-3 py-1.5 rounded-xl shadow-xl whitespace-nowrap flex items-center gap-1.5">
@@ -240,7 +341,7 @@
                 </div>
             </div>
 
-            <button @click="sidebarOpen = false" class="lg:hidden {{ $isFinancePortal ? 'text-[#9DB1BB] hover:text-white hover:bg-[#14262F]' : ($isAdminUser ? 'text-white/60 hover:text-white hover:bg-white/10' : 'text-slate-400 hover:text-slate-700 hover:bg-slate-100') }} p-1.5 rounded-xl transition-colors" title="Close Sidebar" aria-label="Close Sidebar" x-show="!sidebarCollapsed">
+            <button type="button" @click="sidebarOpen = false" class="lg:hidden {{ $isFinancePortal ? 'text-[#9DB1BB] hover:text-white hover:bg-[#14262F]' : ($isAdminUser ? 'text-white/60 hover:text-white hover:bg-white/10' : 'text-slate-400 hover:text-slate-700 hover:bg-slate-100') }} p-1.5 rounded-xl transition-colors" title="Close Sidebar" aria-label="Close Sidebar" x-show="!sidebarCollapsed">
                 <x-icon name="x" class="w-5 h-5" />
             </button>
         </div>
@@ -253,7 +354,7 @@
                 <div class="p-0.5 rounded-full {{ $isFinancePortal ? 'bg-[#F2B84B]/20 ring-2 ring-[#F2B84B]/40' : ($isAdminUser ? 'bg-white/20 ring-2 ring-white/30' : 'bg-rose-100 ring-2 ring-rose-200/80') }} shadow-2xs">
                     <img src="{{ auth()->user()->avatar_url }}" alt="{{ auth()->user()->name }}" class="w-9 h-9 rounded-full object-cover">
                 </div>
-                <span class="w-2.5 h-2.5 rounded-full absolute bottom-0 right-0 bg-emerald-500 ring-2 {{ $isFinancePortal ? 'ring-[#091219]' : ($isAdminUser ? 'ring-[#032E42]' : 'ring-white') }}"></span>
+                <span class="w-2.5 h-2.5 rounded-full absolute bottom-0 right-0 bg-emerald-500 shadow-xs"></span>
             </div>
             
             <div class="min-w-0 flex-1" x-show="!sidebarCollapsed" x-transition>
@@ -353,12 +454,12 @@
                 
                 <!-- Left Title & Mobile Menu -->
                 <div class="flex items-center gap-1.5 sm:gap-2.5 md:gap-3 min-w-0 flex-1">
-                    <button @click="sidebarOpen = true" class="lg:hidden p-1.5 sm:p-2 {{ $isFinancePortal ? 'text-[#9DB1BB] hover:text-white hover:bg-[#14262F]' : 'text-slate-500 hover:text-slate-800 hover:bg-slate-100' }} rounded-xl transition-colors shrink-0" title="Open Navigation Menu" aria-label="Open Navigation Menu">
+                    <button type="button" @click="sidebarOpen = true" class="lg:hidden p-1.5 sm:p-2 {{ $isFinancePortal ? 'text-[#9DB1BB] hover:text-white hover:bg-[#14262F]' : 'text-slate-500 hover:text-slate-800 hover:bg-slate-100' }} rounded-xl transition-colors shrink-0" title="Open Navigation Menu" aria-label="Open Navigation Menu">
                         <x-icon name="menu" class="w-5 h-5 sm:w-6 sm:h-6" />
                     </button>
                     <a href="{{ auth()->check() ? auth()->user()->dashboardRoute() : '#' }}" class="lg:hidden flex items-center shrink-0">
-                        <img src="{{ asset('images/inscript-mark.png') }}" alt="INSCRIPT" class="h-6 sm:h-6.5 w-auto object-contain block sm:hidden">
-                        <img src="{{ $isFinancePortal ? asset('images/inscript-logo-white.svg') : asset('images/inscript-logo-official.png') }}" alt="INSCRIPT" class="h-5.5 sm:h-6 md:h-6.5 lg:h-7 w-auto object-contain hidden sm:block">
+                        <x-inscript-mark class="h-6 sm:h-6.5 w-auto block sm:hidden" />
+                        <x-inscript-logo class="h-5.5 sm:h-6 md:h-6.5 lg:h-7 w-auto hidden sm:block {{ $isFinancePortal ? 'text-white' : 'text-[#010101] dark:text-white' }}" />
                     </a>
                     <div class="flex items-center gap-1.5 sm:gap-2.5 md:gap-3 min-w-0">
                         <span class="w-1 h-5 md:h-6 lg:h-8 rounded-full {{ $isFinancePortal ? 'bg-[#F2B84B]' : ($isStaffUser ? 'bg-[#0F766E]' : 'bg-[#E4262A]') }} shadow-xs shrink-0 hidden sm:inline-block"></span>
@@ -408,10 +509,10 @@
 
                     <!-- Notifications Dropdown -->
                     <div class="relative" x-data="{ open: false }" @click.outside="open = false" @keydown.escape.window="open = false">
-                        <button @click.stop="open = !open" type="button" class="relative p-2 sm:p-3 {{ $isFinancePortal ? 'text-[#9DB1BB] hover:text-[#F2B84B] hover:bg-[#14262F]' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-100' }} rounded-2xl transition-all duration-150 cursor-pointer select-none" title="Notifications" aria-label="Notifications" :aria-expanded="open.toString()">
+                        <button @click="open = !open" type="button" class="relative p-2 sm:p-3 {{ $isFinancePortal ? 'text-[#9DB1BB] hover:text-[#F2B84B] hover:bg-[#14262F]' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-100' }} rounded-2xl transition-all duration-150 cursor-pointer select-none" title="Notifications" aria-label="Notifications" :aria-expanded="open.toString()">
                             <x-icon name="bell" class="w-5 h-5 pointer-events-none" />
                             @if($unreadNotifs->count() > 0)
-                                <span class="absolute top-1.5 right-1.5 sm:top-2 sm:right-2 w-4 h-4 {{ $isFinancePortal ? 'bg-[#F2B84B] text-[#1A1200]' : 'bg-[#E4262A] text-white' }} text-[10px] font-black rounded-full flex items-center justify-center ring-2 {{ $isFinancePortal ? 'ring-[#091219]' : 'ring-white' }} animate-pulse pointer-events-none">
+                                <span class="absolute top-1.5 right-1.5 sm:top-2 sm:right-2 w-4 h-4 {{ $isFinancePortal ? 'bg-[#F2B84B] text-[#1A1200]' : 'bg-[#E4262A] text-white' }} text-[10px] font-black rounded-full flex items-center justify-center animate-pulse pointer-events-none">
                                     {{ $unreadNotifs->count() }}
                                 </span>
                             @endif
@@ -477,7 +578,7 @@
 
                     <!-- User Profile Dropdown Menu -->
                     <div class="relative" x-data="{ open: false }" @click.outside="open = false" @keydown.escape.window="open = false">
-                        <button @click.stop="open = !open" type="button" class="flex items-center gap-1 sm:gap-2.5 p-1 sm:p-1.5 rounded-2xl {{ $isFinancePortal ? 'hover:bg-[#14262F] border border-transparent hover:border-[#24404D]' : 'hover:bg-slate-100 border border-transparent hover:border-slate-200' }} transition-all duration-150 cursor-pointer select-none" title="User Menu" aria-label="User Menu" :aria-expanded="open.toString()">
+                        <button @click="open = !open" type="button" class="flex items-center gap-1 sm:gap-2.5 p-1 sm:p-1.5 rounded-2xl {{ $isFinancePortal ? 'hover:bg-[#14262F] border border-transparent hover:border-[#24404D]' : 'hover:bg-slate-100 border border-transparent hover:border-slate-200' }} transition-all duration-150 cursor-pointer select-none" title="User Menu" aria-label="User Menu" :aria-expanded="open.toString()">
                             <img src="{{ auth()->user()->avatar_url }}" alt="{{ auth()->user()->name }}" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl object-cover ring-2 {{ $isFinancePortal ? 'ring-[#F2B84B]/40' : 'ring-red-100' }} shadow-xs pointer-events-none">
                             <div class="hidden lg:block text-left pointer-events-none">
                                 <span class="block text-xs font-extrabold {{ $isFinancePortal ? 'text-[#E8EEF1]' : 'text-slate-900' }} tracking-tight leading-tight">{{ auth()->user()->name }}</span>
@@ -548,7 +649,7 @@
                                     </div>
                                     <span class="font-semibold text-emerald-900">{{ session('success') }}</span>
                                 </div>
-                                <button onclick="this.parentElement.remove()" class="text-emerald-500 hover:text-emerald-800 text-lg font-bold p-1">&times;</button>
+                                <button type="button" onclick="this.parentElement.remove()" class="text-emerald-500 hover:text-emerald-800 text-lg font-bold p-1">&times;</button>
                             </div>
                         @endif
 
@@ -560,7 +661,7 @@
                                     </div>
                                     <span class="font-semibold text-red-900">{{ session('error') }}</span>
                                 </div>
-                                <button onclick="this.parentElement.remove()" class="text-red-500 hover:text-red-800 text-lg font-bold p-1">&times;</button>
+                                <button type="button" onclick="this.parentElement.remove()" class="text-red-500 hover:text-red-800 text-lg font-bold p-1">&times;</button>
                             </div>
                         @endif
 
@@ -636,19 +737,128 @@
     <script>
         function renderLucideIcons() {
             if (window.lucide && typeof window.lucide.createIcons === 'function') {
-                window.lucide.createIcons();
+                if (document.querySelector('i[data-lucide]')) {
+                    window.lucide.createIcons();
+                }
             }
         }
         document.addEventListener('DOMContentLoaded', renderLucideIcons);
         document.addEventListener('alpine:initialized', renderLucideIcons);
         if (window.MutationObserver) {
             let lucideDebounce;
-            const lucideObserver = new MutationObserver(function () {
+            const lucideObserver = new MutationObserver(function (mutations) {
+                let hasPendingIcons = false;
+                for (let i = 0; i < mutations.length; i++) {
+                    const added = mutations[i].addedNodes;
+                    for (let j = 0; j < added.length; j++) {
+                        const node = added[j];
+                        if (node.nodeType !== 1) {
+                            continue;
+                        }
+                        if ((node.matches && node.matches('i[data-lucide]')) || (node.querySelector && node.querySelector('i[data-lucide]'))) {
+                            hasPendingIcons = true;
+                            break;
+                        }
+                    }
+                    if (hasPendingIcons) {
+                        break;
+                    }
+                }
+                if (!hasPendingIcons) {
+                    return;
+                }
                 clearTimeout(lucideDebounce);
                 lucideDebounce = setTimeout(renderLucideIcons, 25);
             });
             lucideObserver.observe(document.documentElement, { childList: true, subtree: true });
         }
+
+        // Safe backdrop click & Escape dismissal for vanilla [id$="Modal"] overlays
+        (function () {
+            let activeBackdrop = null;
+            document.addEventListener('pointerdown', function (e) {
+                const target = e.target;
+                if (target && target.matches && target.matches('[id$="Modal"].fixed.inset-0') && !target.classList.contains('hidden')) {
+                    activeBackdrop = target;
+                } else {
+                    activeBackdrop = null;
+                }
+            });
+            document.addEventListener('click', function (e) {
+                if (activeBackdrop && e.target === activeBackdrop && !activeBackdrop.hasAttribute('x-show')) {
+                    activeBackdrop.classList.add('hidden');
+                }
+                activeBackdrop = null;
+            });
+            document.addEventListener('keydown', function (e) {
+                if (e.key !== 'Escape') {
+                    return;
+                }
+                const modals = document.querySelectorAll('[id$="Modal"].fixed.inset-0:not(.hidden)');
+                for (let i = modals.length - 1; i >= 0; i--) {
+                    if (!modals[i].hasAttribute('x-show')) {
+                        modals[i].classList.add('hidden');
+                        break;
+                    }
+                }
+            });
+        })();
+    </script>
+
+    <!-- Reusable Action Confirmation Modal & Toast System -->
+    <x-confirmation-modal />
+    <x-confirm-modal />
+
+    <!-- Floating Right-Center Theme Switcher -->
+    <x-theme-switcher />
+
+    <script>
+        (function () {
+            function syncChartsWithTheme(resolved) {
+                if (!window.Chart) return;
+                const isDark = resolved === 'dark';
+                const textColor = isDark ? '#A9C4D5' : '#64748B';
+                const gridColor = isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(226, 232, 240, 0.9)';
+                const tooltipBg = isDark ? '#142832' : '#FFFFFF';
+                const tooltipInk = isDark ? '#FFFFFF' : '#172B3A';
+                const tooltipBorder = isDark ? '#24414D' : '#E2E8F0';
+
+                Chart.defaults.color = textColor;
+                Chart.defaults.borderColor = gridColor;
+
+                if (Chart.instances) {
+                    Object.values(Chart.instances).forEach(function (chart) {
+                        if (!chart || !chart.options) return;
+                        if (chart.options.plugins && chart.options.plugins.legend && chart.options.plugins.legend.labels) {
+                            chart.options.plugins.legend.labels.color = textColor;
+                        }
+                        if (chart.options.plugins && chart.options.plugins.tooltip) {
+                            chart.options.plugins.tooltip.backgroundColor = tooltipBg;
+                            chart.options.plugins.tooltip.titleColor = tooltipInk;
+                            chart.options.plugins.tooltip.bodyColor = textColor;
+                            chart.options.plugins.tooltip.borderColor = tooltipBorder;
+                            chart.options.plugins.tooltip.borderWidth = 1;
+                        }
+                        if (chart.options.scales) {
+                            Object.values(chart.options.scales).forEach(function (scale) {
+                                if (scale.ticks) scale.ticks.color = textColor;
+                                if (scale.grid) scale.grid.color = gridColor;
+                            });
+                        }
+                        chart.update('none');
+                    });
+                }
+            }
+
+            document.addEventListener('DOMContentLoaded', function () {
+                if (window.InscriptTheme) {
+                    syncChartsWithTheme(window.InscriptTheme.getResolved());
+                }
+            });
+            window.addEventListener('inscript:theme-changed', function (e) {
+                syncChartsWithTheme(e.detail.resolved);
+            });
+        })();
     </script>
 
     @stack('scripts')

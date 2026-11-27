@@ -2,12 +2,14 @@
 
 namespace App\Services;
 
+use App\Mail\LeaveRequestStatusUpdatedMail;
 use App\Mail\LeaveRequestSubmittedMail;
 use App\Models\LeaveRequest;
 use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Route;
 
 class LeaveNotificationService
 {
@@ -52,8 +54,12 @@ class LeaveNotificationService
                 }
             }
 
-            // 4. Dispatch Email Safely
-            $mailable = new LeaveRequestSubmittedMail($leave, $submittedBy);
+            // 4. Dispatch Email Safely (Directs to Super Admin Leaves & Extra Work Summary)
+            $viewUrl = Route::has('super_admin.leaves_extra_work.summary')
+                ? route('super_admin.leaves_extra_work.summary')
+                : url('/super-admin/leaves-extra-work-summary');
+
+            $mailable = new LeaveRequestSubmittedMail($leave, $submittedBy, $viewUrl);
 
             if ($cc) {
                 Mail::to($to)->cc($cc)->send($mailable);
@@ -72,6 +78,56 @@ class LeaveNotificationService
         } catch (\Throwable $e) {
             // Never allow email sending errors to disrupt or roll back leave requests
             Log::warning('Leave request notification email failed to send: '.$e->getMessage(), [
+                'leave_id' => $leave->id ?? null,
+                'error' => $e->getMessage(),
+            ]);
+
+            return false;
+        }
+    }
+
+    /**
+     * Notify employee when their leave request status is updated (approved/rejected).
+     * Guaranteed never to fail or roll back the calling transaction.
+     */
+    public function notifyLeaveStatusChanged(
+        LeaveRequest $leave,
+        string $status,
+        ?string $reason = null,
+        ?string $actionedByName = null
+    ): bool {
+        try {
+            $leave->loadMissing(['employee.user', 'leaveType', 'actionedByUser']);
+            $employee = $leave->employee;
+            if (! $employee) {
+                return false;
+            }
+
+            $recipientEmail = $employee->email ?: $employee->user?->email;
+            if (empty($recipientEmail) || ! filter_var($recipientEmail, FILTER_VALIDATE_EMAIL)) {
+                Log::info('Leave status notification skipped: Employee has no valid email.', [
+                    'leave_id' => $leave->id,
+                    'employee_id' => $employee->id,
+                ]);
+
+                return false;
+            }
+
+            $actionedByName = $actionedByName ?? $leave->actionedByUser?->name ?? 'Management';
+            $portalUrl = Route::has('employee.leave.index') ? route('employee.leave.index') : url('/');
+            $mailable = new LeaveRequestStatusUpdatedMail($leave, $status, $reason, $portalUrl, $actionedByName);
+            Mail::to($recipientEmail)->send($mailable);
+
+            Log::info('Leave request status notification email dispatched successfully.', [
+                'leave_id' => $leave->id,
+                'employee_email' => $recipientEmail,
+                'status' => $status,
+                'actioned_by' => $actionedByName,
+            ]);
+
+            return true;
+        } catch (\Throwable $e) {
+            Log::warning('Leave status notification email failed to send: '.$e->getMessage(), [
                 'leave_id' => $leave->id ?? null,
                 'error' => $e->getMessage(),
             ]);

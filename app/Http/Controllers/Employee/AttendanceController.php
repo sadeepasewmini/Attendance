@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Employee;
 
 use App\Http\Controllers\Controller;
 use App\Models\Attendance;
+use App\Models\Holiday;
 use App\Services\WorkTimeClassificationService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -55,7 +56,12 @@ class AttendanceController extends Controller
             'total_hours' => (float) Attendance::where('employee_id', $employee->id)->sum('working_hours'),
         ];
 
-        return view('employee.attendance.index', compact('attendances', 'stats'));
+        $datesOnPage = $attendances->getCollection()->pluck('attendance_date')->filter()->map(fn ($d) => Carbon::parse($d)->toDateString());
+        $minDate = $datesOnPage->min() ?? Carbon::today()->toDateString();
+        $maxDate = $datesOnPage->max() ?? Carbon::today()->toDateString();
+        $holidayMap = Holiday::getActiveHolidayMapInRange($minDate, $maxDate);
+
+        return view('employee.attendance.index', compact('attendances', 'stats', 'holidayMap'));
     }
 
     /**

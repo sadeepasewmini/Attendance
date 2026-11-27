@@ -19,11 +19,13 @@ class ExtraWork extends Model
         'attendance_id',
         'work_date',
         'work_location',
+        'day_type',
         'work_type',
         'start_time',
         'end_time',
         'duration_hours',
         'reason',
+        'attachment_path',
         'status',
         'actioned_by',
         'actioned_at',
@@ -59,6 +61,14 @@ class ExtraWork extends Model
     public function scopeApproved(Builder $query): Builder
     {
         return $query->where('status', 'approved');
+    }
+
+    public function scopeRemoteWork(Builder $query): Builder
+    {
+        return $query->where(function (Builder $q) {
+            $q->where('work_type', 'remote_work')
+                ->orWhereIn('work_location', ['remote', 'office_remote']);
+        });
     }
 
     public function scopeRejected(Builder $query): Builder
@@ -157,6 +167,12 @@ class ExtraWork extends Model
                 'lucide_icon' => 'house',
                 'class' => 'bg-sky-50 text-sky-700 border-sky-200',
             ],
+            'office_remote' => [
+                'label' => 'Office + Remote',
+                'icon' => '🏢🏠',
+                'lucide_icon' => 'laptop',
+                'class' => 'bg-indigo-50 text-indigo-700 border-indigo-200',
+            ],
             default => [
                 'label' => 'Office',
                 'icon' => '🏢',
@@ -164,6 +180,11 @@ class ExtraWork extends Model
                 'class' => 'bg-slate-100 text-slate-700 border-slate-200',
             ],
         };
+    }
+
+    public function getDayTypeLabelAttribute(): string
+    {
+        return ($this->day_type ?? 'full_day') === 'half_day' ? 'Half Day' : 'Full Day';
     }
 
     /**

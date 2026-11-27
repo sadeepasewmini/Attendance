@@ -33,18 +33,18 @@ class LeaveRequestSubmittedMailableTest extends TestCase
         $html = $mailable->render();
 
         // 1. Structure & Branding
-        $this->assertStringContainsString('background-color: #e02b35', $html);
+        $this->assertStringContainsString('background-color: #e0283a', $html);
         $this->assertStringContainsString('INSCRIPT Workforce', $html);
         $this->assertStringContainsString('Awaiting review', $html);
 
         // 2. Headline & Subline
-        $this->assertStringContainsString('Ravindu Perera has requested leave', $html);
-        $this->assertStringContainsString('Please review this request in the portal to approve or reject it.', $html);
+        $this->assertStringContainsString('Ravindu has requested leave', $html);
+        $this->assertStringContainsString('Please approve or reject this request in the admin portal.', $html);
 
         // 3. Date Highlight Tile
-        $this->assertStringContainsString('Nov', $html);
+        $this->assertStringContainsString('NOV', $html);
         $this->assertStringContainsString('23', $html);
-        $this->assertStringContainsString('Monday, November 23, 2026', $html);
+        $this->assertStringContainsString('Monday, Nov 23, 2026', $html);
         $this->assertStringContainsString('1 working day', $html);
 
         // 4. Details List
@@ -54,7 +54,7 @@ class LeaveRequestSubmittedMailableTest extends TestCase
         $this->assertStringContainsString('Nov 20, 2026, 9:30 AM', $html);
 
         // 5. Reason Box
-        $this->assertStringContainsString('border-left: 4px solid #0b2a3b', $html);
+        $this->assertStringContainsString('border-left: 4px solid #0f2a3d', $html);
         $this->assertStringContainsString('Reason', $html);
         $this->assertStringContainsString('Severe fever and doctor advised rest.', $html);
 
@@ -65,7 +65,7 @@ class LeaveRequestSubmittedMailableTest extends TestCase
         $this->assertStringNotContainsString('→', $html);
 
         // 7. Footer
-        $this->assertStringContainsString('This is an automated notification from the INSCRIPT Attendance &amp; Workforce Management System.', $html);
+        $this->assertStringContainsString('This is an automated message from the INSCRIPT Attendance &amp; Workforce Management System.', $html);
         $this->assertStringContainsString('INSCRIPT (Private) Limited. All rights reserved.', $html);
     }
 
@@ -92,7 +92,7 @@ class LeaveRequestSubmittedMailableTest extends TestCase
 
         $html = $mailable->render();
 
-        $this->assertStringContainsString('Saduka Dias has requested leave', $html);
+        $this->assertStringContainsString('Saduka has requested leave', $html);
         $this->assertStringContainsString('3 working days', $html);
         $this->assertStringContainsString('Nov 25, 2026 to Nov 27, 2026', $html);
     }

@@ -77,23 +77,34 @@ class FinanceAuditLog extends Model
         if (is_numeric($val)) {
             $lower = strtolower($key);
             if (
+                str_contains($lower, 'percent') ||
+                str_contains($lower, 'epf_rate') ||
+                str_contains($lower, 'etf_rate') ||
+                str_contains($lower, 'tax_rate')
+            ) {
+                return number_format((float) $val, 1).'%';
+            }
+
+            if (
                 str_contains($lower, 'salary') ||
                 str_contains($lower, 'rate') ||
                 str_contains($lower, 'amount') ||
                 str_contains($lower, 'net') ||
                 str_contains($lower, 'gross') ||
                 str_contains($lower, 'epf') ||
+                str_contains($lower, 'etf') ||
                 str_contains($lower, 'cost') ||
                 str_contains($lower, 'deduction') ||
                 str_contains($lower, 'allowance') ||
                 str_contains($lower, 'difference') ||
-                str_contains($lower, 'diff')
+                str_contains($lower, 'diff') ||
+                str_contains($lower, 'payable') ||
+                str_contains($lower, 'profit') ||
+                str_contains($lower, 'expense') ||
+                str_contains($lower, 'income') ||
+                str_contains($lower, 'tax_payment')
             ) {
-                if (str_contains($lower, 'percent')) {
-                    return number_format((float) $val, 1).'%';
-                }
-
-                return 'Rs. '.number_format((float) $val, 2);
+                return finance_money((float) $val);
             }
 
             if ($key === 'employees') {
@@ -133,7 +144,19 @@ class FinanceAuditLog extends Model
             foreach ($allKeys as $k) {
                 $oldVal = $old[$k] ?? null;
                 $newVal = $new[$k] ?? null;
-                if ($oldVal != $newVal) {
+
+                $hasDiff = false;
+                if ($oldVal === null && $newVal === null) {
+                    $hasDiff = false;
+                } elseif ($oldVal === null || $newVal === null) {
+                    $hasDiff = true;
+                } elseif (is_numeric($oldVal) && is_numeric($newVal)) {
+                    $hasDiff = abs((float) $oldVal - (float) $newVal) > 0.0001;
+                } else {
+                    $hasDiff = (string) $oldVal !== (string) $newVal;
+                }
+
+                if ($hasDiff) {
                     $changes[$k] = [
                         'key' => $k,
                         'type' => 'modified',
@@ -149,7 +172,7 @@ class FinanceAuditLog extends Model
             return [
                 'type' => 'update',
                 'badge' => 'Modified',
-                'badge_color' => 'bg-amber-50 text-amber-700 border-amber-200',
+                'badge_color' => 'bg-amber-500/20 text-amber-300 border-amber-400/30',
                 'changes' => array_values($changes),
             ];
         }
@@ -170,7 +193,7 @@ class FinanceAuditLog extends Model
             return [
                 'type' => 'create',
                 'badge' => 'Created',
-                'badge_color' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                'badge_color' => 'bg-emerald-500/20 text-emerald-300 border-emerald-400/30',
                 'changes' => array_values($changes),
             ];
         }
@@ -191,7 +214,7 @@ class FinanceAuditLog extends Model
             return [
                 'type' => 'delete',
                 'badge' => 'Deleted',
-                'badge_color' => 'bg-rose-50 text-rose-700 border-rose-200',
+                'badge_color' => 'bg-rose-500/20 text-rose-300 border-rose-400/30',
                 'changes' => array_values($changes),
             ];
         }
@@ -199,7 +222,7 @@ class FinanceAuditLog extends Model
         return [
             'type' => 'none',
             'badge' => 'Logged',
-            'badge_color' => 'bg-slate-100 text-slate-700 border-slate-200',
+            'badge_color' => 'bg-slate-500/20 text-slate-300 border-slate-400/30',
             'changes' => [],
         ];
     }
