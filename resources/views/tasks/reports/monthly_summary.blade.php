@@ -143,9 +143,7 @@
                             <!-- Employee Info -->
                             <td class="px-5 py-3.5 whitespace-nowrap">
                                 <div class="flex items-center gap-3">
-                                    <div class="w-9 h-9 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center font-bold text-slate-700 shrink-0 text-xs">
-                                        {{ substr($row['employee']->full_name, 0, 2) }}
-                                    </div>
+                                    <img src="{{ $row['employee']->avatar_url }}" alt="{{ $row['employee']->full_name }}" class="w-9 h-9 rounded-2xl object-cover ring-2 ring-slate-100 shadow-2xs shrink-0">
                                     <div>
                                         <div class="font-bold text-slate-900">{{ $row['employee']->full_name }}</div>
                                         <div class="text-[10px] text-slate-400 font-mono">{{ $row['employee']->employee_id }}</div>

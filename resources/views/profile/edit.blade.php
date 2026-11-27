@@ -23,7 +23,7 @@
                 </a>
                 <a href="#change-email" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold backdrop-blur-md border border-white/25 transition-all text-center min-h-[42px] sm:min-h-0 shrink-0">
                     <x-icon name="mail" class="w-3.5 h-3.5 text-white shrink-0" />
-                    <span>Change Email</span>
+                    <span>{{ $user->role === 'admin' ? 'Change Email' : 'Registered Email' }}</span>
                 </a>
                 <a href="#change-password" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 rounded-xl bg-white hover:bg-slate-50 text-[#E4262A] text-xs font-black shadow-md shadow-black/10 transition-all border border-white/80 cursor-pointer text-center min-h-[42px] sm:min-h-0 shrink-0">
                     <x-icon name="key-round" class="w-3.5 h-3.5 text-[#E4262A] shrink-0" />
@@ -218,85 +218,122 @@
         </form>
     </div>
 
-    <!-- SECTION B: Change Email Address -->
+    <!-- SECTION B: Email Address -->
     <div id="change-email" class="bg-white rounded-2xl sm:rounded-3xl border border-slate-200/80 p-4 sm:p-6 lg:p-8 shadow-xs space-y-5 sm:space-y-6">
         <div class="border-b border-slate-100 pb-5 min-w-0">
             <h2 class="text-sm sm:text-base font-extrabold text-slate-900 tracking-tight flex items-center gap-2">
                 <x-icon name="mail" class="w-4 h-4 text-[#E4262A] shrink-0" />
-                <span>Section B: Change Email Address</span>
+                <span>Section B: {{ $user->role === 'admin' ? 'Change Email Address' : 'Registered Email Address' }}</span>
             </h2>
             <p class="text-xs text-slate-500 mt-0.5">
-                Update your account email address. For your security, this requires current password confirmation and dispatches alert notifications.
+                {{ $user->role === 'admin' 
+                    ? 'Update your account email address. For your security, this requires current password confirmation and dispatches alert notifications.' 
+                    : 'Your registered corporate email address associated with your workforce profile and authentication credentials.' }}
             </p>
         </div>
 
-        <!-- Security Warning Box -->
-        <div class="p-3.5 sm:p-4 rounded-xl sm:rounded-2xl bg-amber-50/70 border border-amber-200 text-amber-900 text-xs flex items-start gap-3">
-            <x-icon name="shield-alert" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-            <div class="space-y-1 min-w-0 flex-1">
-                <p class="font-bold">Important Account Notice</p>
-                <p class="text-amber-800 leading-relaxed text-[11px] break-words">
-                    Changing your email address will update your login credentials. A security confirmation will be sent to your registered email address (<span class="font-mono font-bold">{{ $user->email }}</span>).
-                </p>
+        @if($user->role !== 'admin')
+            <!-- Read-Only Email Display for Super Admin, Staff, and Employees -->
+            <div class="p-4 sm:p-5 rounded-xl sm:rounded-2xl bg-blue-50/70 border border-blue-200 text-blue-900 text-xs flex items-start gap-3.5">
+                <div class="w-8 h-8 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center shrink-0 mt-0.5">
+                    <x-icon name="info" class="w-4 h-4" />
+                </div>
+                <div class="space-y-1 min-w-0 flex-1">
+                    <p class="font-bold text-blue-950">Administrative Email Policy</p>
+                    <p class="text-blue-800 leading-relaxed text-xs">
+                        Your registered email address can only be changed by the System Admin. Please contact the System Admin if you need to update it.
+                    </p>
+                </div>
             </div>
-        </div>
 
-        <form action="{{ route('profile.email.update') }}" method="POST" class="space-y-4">
-            @csrf
-            @method('PUT')
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
-                <!-- Current Password Confirmation -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div class="sm:col-span-2">
                     <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-1.5">
-                        Current Password <span class="text-red-500">*</span>
+                        Registered Email Address
                     </label>
                     <div class="relative">
-                        <input :type="showCurrentEmailPass ? 'text' : 'password'" name="current_password" required
-                               placeholder="Enter your current password to authorize this change"
-                               class="w-full px-3.5 py-3 sm:py-2.5 rounded-xl border {{ $errors->updateEmail->has('current_password') || $errors->has('current_password') ? 'border-red-300 ring-2 ring-red-100' : 'border-slate-200' }} text-sm sm:text-xs font-mono text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#E4262A]/20 focus:border-[#E4262A] pr-10 min-h-[44px] sm:min-h-0 transition-all">
-                        <button type="button" @click="showCurrentEmailPass = !showCurrentEmailPass" 
-                                class="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center text-slate-400 hover:text-slate-600 cursor-pointer">
-                            <span x-show="!showCurrentEmailPass"><x-icon name="eye" class="w-4 h-4" /></span>
-                            <span x-show="showCurrentEmailPass" x-cloak><x-icon name="eye-off" class="w-4 h-4" /></span>
-                        </button>
+                        <input type="email" value="{{ $user->email }}" readonly disabled
+                               class="w-full px-3.5 py-3 sm:py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-sm sm:text-xs font-mono font-bold text-slate-700 cursor-not-allowed min-h-[44px] sm:min-h-0">
+                        <div class="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1.5 text-xs text-slate-400 font-medium pointer-events-none">
+                            <x-icon name="lock" class="w-3.5 h-3.5 text-slate-400" />
+                            <span>Read-Only</span>
+                        </div>
                     </div>
-                    @error('current_password')
-                        <p class="text-[11px] text-red-600 font-medium mt-1">{{ $message }}</p>
-                    @enderror
+                    <p class="text-[11px] text-slate-400 mt-1.5">
+                        This email address serves as your unique authentication username for logging into the INSCRIPT system.
+                    </p>
                 </div>
-
-                <!-- New Email Address -->
-                <div>
-                    <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-1.5">
-                        New Email Address <span class="text-red-500">*</span>
-                    </label>
-                    <input type="email" name="new_email" value="{{ old('new_email', old('email')) }}" required placeholder="new.email@attendance.com"
-                           class="w-full px-3.5 py-3 sm:py-2.5 rounded-xl border {{ $errors->has('email') ? 'border-red-300 ring-2 ring-red-100' : 'border-slate-200' }} text-sm sm:text-xs font-mono text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#E4262A]/20 focus:border-[#E4262A] min-h-[44px] sm:min-h-0 transition-all">
-                    @error('email')
-                        <p class="text-[11px] text-red-600 font-medium mt-1">{{ $message }}</p>
-                    @enderror
-                </div>
-
-                <!-- Confirm New Email Address -->
-                <div>
-                    <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-1.5">
-                        Confirm New Email Address <span class="text-red-500">*</span>
-                    </label>
-                    <input type="email" name="new_email_confirmation" value="{{ old('new_email_confirmation', old('email_confirmation')) }}" required placeholder="Re-enter new email address"
-                           class="w-full px-3.5 py-3 sm:py-2.5 rounded-xl border border-slate-200 text-sm sm:text-xs font-mono text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#E4262A]/20 focus:border-[#E4262A] min-h-[44px] sm:min-h-0 transition-all">
+            </div>
+        @else
+            <!-- Authorized System Admin Email Update Form -->
+            <!-- Security Warning Box -->
+            <div class="p-3.5 sm:p-4 rounded-xl sm:rounded-2xl bg-amber-50/70 border border-amber-200 text-amber-900 text-xs flex items-start gap-3">
+                <x-icon name="shield-alert" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                <div class="space-y-1 min-w-0 flex-1">
+                    <p class="font-bold">Important Account Notice</p>
+                    <p class="text-amber-800 leading-relaxed text-[11px] break-words">
+                        Changing your email address will update your login credentials. A security confirmation will be sent to your registered email address (<span class="font-mono font-bold">{{ $user->email }}</span>).
+                    </p>
                 </div>
             </div>
 
-            <div class="pt-3 flex justify-end">
-                <button type="submit" 
-                        onclick="return confirm('Are you sure you want to change your account email address? You will need to use the new email address for future logins.');"
-                        class="w-full sm:w-auto px-6 py-3 sm:py-2.5 rounded-xl bg-slate-900 hover:bg-black text-white text-xs font-bold shadow-xs transition-all cursor-pointer text-center min-h-[44px] sm:min-h-0 flex items-center justify-center gap-1.5">
-                    <x-icon name="mail-check" class="w-4 h-4 text-white" />
-                    <span>Update Email Address</span>
-                </button>
-            </div>
-        </form>
+            <form action="{{ route('profile.email.update') }}" method="POST" class="space-y-4">
+                @csrf
+                @method('PUT')
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
+                    <!-- Current Password Confirmation -->
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-1.5">
+                            Current Password <span class="text-red-500">*</span>
+                        </label>
+                        <div class="relative">
+                            <input :type="showCurrentEmailPass ? 'text' : 'password'" name="current_password" required
+                                   placeholder="Enter your current password to authorize this change"
+                                   class="w-full px-3.5 py-3 sm:py-2.5 rounded-xl border {{ $errors->updateEmail->has('current_password') || $errors->has('current_password') ? 'border-red-300 ring-2 ring-red-100' : 'border-slate-200' }} text-sm sm:text-xs font-mono text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#E4262A]/20 focus:border-[#E4262A] pr-10 min-h-[44px] sm:min-h-0 transition-all">
+                            <button type="button" @click="showCurrentEmailPass = !showCurrentEmailPass" 
+                                    class="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center text-slate-400 hover:text-slate-600 cursor-pointer">
+                                <span x-show="!showCurrentEmailPass"><x-icon name="eye" class="w-4 h-4" /></span>
+                                <span x-show="showCurrentEmailPass" x-cloak><x-icon name="eye-off" class="w-4 h-4" /></span>
+                            </button>
+                        </div>
+                        @error('current_password')
+                            <p class="text-[11px] text-red-600 font-medium mt-1">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <!-- New Email Address -->
+                    <div>
+                        <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-1.5">
+                            New Email Address <span class="text-red-500">*</span>
+                        </label>
+                        <input type="email" name="new_email" value="{{ old('new_email', old('email')) }}" required placeholder="new.email@attendance.com"
+                               class="w-full px-3.5 py-3 sm:py-2.5 rounded-xl border {{ $errors->has('email') ? 'border-red-300 ring-2 ring-red-100' : 'border-slate-200' }} text-sm sm:text-xs font-mono text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#E4262A]/20 focus:border-[#E4262A] min-h-[44px] sm:min-h-0 transition-all">
+                        @error('email')
+                            <p class="text-[11px] text-red-600 font-medium mt-1">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <!-- Confirm New Email Address -->
+                    <div>
+                        <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-1.5">
+                            Confirm New Email Address <span class="text-red-500">*</span>
+                        </label>
+                        <input type="email" name="new_email_confirmation" value="{{ old('new_email_confirmation', old('email_confirmation')) }}" required placeholder="Re-enter new email address"
+                               class="w-full px-3.5 py-3 sm:py-2.5 rounded-xl border border-slate-200 text-sm sm:text-xs font-mono text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#E4262A]/20 focus:border-[#E4262A] min-h-[44px] sm:min-h-0 transition-all">
+                    </div>
+                </div>
+
+                <div class="pt-3 flex justify-end">
+                    <button type="submit" 
+                            onclick="return confirm('Are you sure you want to change your account email address? You will need to use the new email address for future logins.');"
+                            class="w-full sm:w-auto px-6 py-3 sm:py-2.5 rounded-xl bg-slate-900 hover:bg-black text-white text-xs font-bold shadow-xs transition-all cursor-pointer text-center min-h-[44px] sm:min-h-0 flex items-center justify-center gap-1.5">
+                        <x-icon name="mail-check" class="w-4 h-4 text-white" />
+                        <span>Update Email Address</span>
+                    </button>
+                </div>
+            </form>
+        @endif
     </div>
 
     <!-- SECTION C: Change Password & Session Security -->

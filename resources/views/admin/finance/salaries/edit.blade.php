@@ -11,8 +11,8 @@
         badge="SUPER ADMIN EXCLUSIVE"
         badgeIcon="shield-check">
         <x-slot:actions>
-            <a href="{{ route('admin.finance.salaries.index') }}" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-white text-slate-800 hover:bg-slate-50 transition-colors shadow-sm">
-                &larr; Back to Profiles
+            <a href="{{ route('admin.finance.salaries.index') }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold backdrop-blur-md border border-white/25 transition-all">
+                <span>&larr; Back to Profiles</span>
             </a>
         </x-slot:actions>
     </x-page-banner>
@@ -33,7 +33,7 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Monthly Basic Salary (LKR) *</label>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Monthly Basic Salary ({{ finance_currency_code() }}) *</label>
                     <input type="number" step="0.01" name="basic_salary" value="{{ old('basic_salary', $salary->basic_salary) }}" required class="w-full text-sm font-black rounded-xl border-slate-200 bg-slate-50 p-2.5 focus:ring-2 focus:ring-[#E4262A]/20 focus:border-[#E4262A]">
                 </div>
 
@@ -56,28 +56,28 @@
                 <span>Overtime, Weekend & Remote Work Rates</span>
             </h3>
             <p class="text-xs text-slate-500">
-                Subject to the 50% office shortfall reduction rule: if required office hours are not met, 50% is deducted from earnings derived from these rates.
+                Subject to the {{ (float) finance_setting('office_reduction_penalty_percent', 50) }}% office shortfall reduction rule: if required office hours are not met, {{ (float) finance_setting('office_reduction_penalty_percent', 50) }}% is deducted from earnings derived from these rates.
             </p>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Overtime Hourly Rate (LKR)</label>
-                    <input type="number" step="0.01" name="ot_hourly_rate" value="{{ old('ot_hourly_rate', $salary->ot_hourly_rate ?? $defaultOtRate) }}" class="w-full text-xs font-semibold rounded-xl border-slate-200 bg-slate-50 p-2.5" placeholder="Default: {{ number_format($defaultOtRate, 2) }}">
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Overtime Hourly Rate ({{ finance_currency_code() }})</label>
+                    <input type="number" step="0.01" name="ot_hourly_rate" value="{{ old('ot_hourly_rate', $salary->ot_hourly_rate ?? $defaultOtRate) }}" class="w-full text-xs font-semibold rounded-xl border-slate-200 bg-slate-50 p-2.5" placeholder="Default: {{ finance_money($defaultOtRate, showSymbol: false) }}">
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Weekend Work Daily Rate (LKR)</label>
-                    <input type="number" step="0.01" name="weekend_daily_rate" value="{{ old('weekend_daily_rate', $salary->weekend_daily_rate ?? $defaultWeekendRate) }}" class="w-full text-xs font-semibold rounded-xl border-slate-200 bg-slate-50 p-2.5" placeholder="Default: {{ number_format($defaultWeekendRate, 2) }}">
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Weekend Work Daily Rate ({{ finance_currency_code() }})</label>
+                    <input type="number" step="0.01" name="weekend_daily_rate" value="{{ old('weekend_daily_rate', $salary->weekend_daily_rate ?? $defaultWeekendRate) }}" class="w-full text-xs font-semibold rounded-xl border-slate-200 bg-slate-50 p-2.5" placeholder="Default: {{ finance_money($defaultWeekendRate, showSymbol: false) }}">
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Work From Home (WFH) Daily Allowance (LKR)</label>
-                    <input type="number" step="0.01" name="wfh_daily_allowance" value="{{ old('wfh_daily_allowance', $salary->wfh_daily_allowance ?? $defaultWfhRate) }}" class="w-full text-xs font-semibold rounded-xl border-slate-200 bg-slate-50 p-2.5" placeholder="Default: {{ number_format($defaultWfhRate, 2) }}">
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Work From Home (WFH) Daily Allowance ({{ finance_currency_code() }})</label>
+                    <input type="number" step="0.01" name="wfh_daily_allowance" value="{{ old('wfh_daily_allowance', $salary->wfh_daily_allowance ?? $defaultWfhRate) }}" class="w-full text-xs font-semibold rounded-xl border-slate-200 bg-slate-50 p-2.5" placeholder="Default: {{ finance_money($defaultWfhRate, showSymbol: false) }}">
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Night Work Daily Rate (LKR)</label>
-                    <input type="number" step="0.01" name="overnight_hourly_rate" value="{{ old('overnight_hourly_rate', $salary->overnight_hourly_rate ?? $defaultNightRate) }}" class="w-full text-xs font-semibold rounded-xl border-slate-200 bg-slate-50 p-2.5" placeholder="Default: {{ number_format($defaultNightRate, 2) }}">
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Night Work Daily Rate ({{ finance_currency_code() }})</label>
+                    <input type="number" step="0.01" name="overnight_hourly_rate" value="{{ old('overnight_hourly_rate', $salary->overnight_hourly_rate ?? $defaultNightRate) }}" class="w-full text-xs font-semibold rounded-xl border-slate-200 bg-slate-50 p-2.5" placeholder="Default: {{ finance_money($defaultNightRate, showSymbol: false) }}">
                 </div>
             </div>
         </div>
@@ -139,8 +139,8 @@
                 @foreach($revisions as $rev)
                     <div class="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
                         <div>
-                            <span class="font-bold text-slate-800">Revised to Rs. {{ number_format((float) $rev->revised_basic_salary, 2) }}</span>
-                            <span class="text-slate-400 font-medium"> (Previous: Rs. {{ number_format((float) $rev->previous_basic_salary, 2) }})</span>
+                            <span class="font-bold text-slate-800">Revised to {{ finance_money($rev->revised_basic_salary) }}</span>
+                            <span class="text-slate-400 font-medium"> (Previous: {{ finance_money($rev->previous_basic_salary) }})</span>
                             <p class="text-[11px] text-slate-500 mt-0.5">{{ $rev->reason }}</p>
                         </div>
                         <div class="text-right text-[11px] text-slate-400 font-semibold">

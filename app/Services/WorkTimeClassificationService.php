@@ -162,25 +162,34 @@ class WorkTimeClassificationService
             $nightWindowStart = $dateObj->copy()->setTime(19, 0, 0);
         }
 
-        // Period 1: Regular Office Window (9:00 AM -> 5:00 PM)
-        $regStart = $checkIn->greaterThan($regWindowStart) ? $checkIn : $regWindowStart;
-        $regEnd = $checkOut->lessThan($regWindowEnd) ? $checkOut : $regWindowEnd;
-        $regMins = ($checkOut->greaterThan($regWindowStart) && $regEnd->greaterThan($regStart))
-            ? $regStart->diffInMinutes($regEnd)
-            : 0;
-        $regularHours = round($regMins / 60, 2);
-
-        // Period 2: Office Overtime Window
-        // Overtime applies to all eligible office work performed after regular shift hours until checkout.
-        // If an employee checks in purely after the night window start (7:00 PM), it is treated as a Night Work call (Night Days only).
+        // Period 1 & 2: Regular Office Window & Office Overtime (Option B — 8-Hour Threshold Rule)
+        // Under Option B:
+        // - Overtime only begins after the employee completes 8 full working hours (to make up for late arrival).
+        // - Standard shift length is typically 8.00 hours (480 minutes).
+        // - Check-in before standard shift start (e.g. 9:00 AM) is counted from 9:00 AM.
+        // - If check-in is after the night window start (7:00 PM) for day shift, it is treated as a Night Work call (Night Days only).
         if (! $isNightShift && $checkIn->greaterThanOrEqualTo($nightWindowStart)) {
+            $regularHours = 0.00;
             $overtimeHours = 0.00;
         } else {
-            $otStart = $checkIn->greaterThan($otWindowStart) ? $checkIn : $otWindowStart;
-            $otEnd = $checkOut;
-            $otMins = ($checkOut->greaterThan($otWindowStart) && $otEnd->greaterThan($otStart))
-                ? $otStart->diffInMinutes($otEnd)
+            $effectiveStart = $checkIn->greaterThan($regWindowStart) ? $checkIn : $regWindowStart;
+            $standardShiftMinutes = ($regWindowEnd->greaterThan($regWindowStart))
+                ? $regWindowStart->diffInMinutes($regWindowEnd)
+                : 480;
+
+            $totalWorkedMinutes = ($checkOut->greaterThan($effectiveStart))
+                ? $effectiveStart->diffInMinutes($checkOut)
                 : 0;
+
+            if ($totalWorkedMinutes > $standardShiftMinutes) {
+                $regMins = $standardShiftMinutes;
+                $otMins = $totalWorkedMinutes - $standardShiftMinutes;
+            } else {
+                $regMins = $totalWorkedMinutes;
+                $otMins = 0;
+            }
+
+            $regularHours = round($regMins / 60, 2);
             $overtimeHours = round($otMins / 60, 2);
         }
 
@@ -226,21 +235,29 @@ class WorkTimeClassificationService
         $parsedDate = $endDate->copy()->startOfMonth();
         $monthStr = $endDate->format('Y-m');
 
-        // Calculate working days, weekend days & scheduled off days
+        // Calculate working days, weekend days & scheduled off days (excluding active holidays)
         $workingDaysCount = 0;
         $weekendDaysCount = 0;
-        $holidays = Holiday::whereBetween('date', [$startStr, $endStr])->get();
-        $holidayDateStrings = $holidays->map(fn ($h) => Carbon::parse($h->date)->toDateString())->toArray();
+        $holidayMap = Holiday::getActiveHolidayMapInRange($startStr, $endStr);
+        $holidayDateStrings = array_keys($holidayMap);
+        $holidayDaysCount = 0;
+        $holidayWeekdaysCount = 0;
 
         $cur = $startDate->copy()->startOfDay();
         $endDay = $endDate->copy()->startOfDay();
         $scheduledOffDaysCount = 0;
         while ($cur->lte($endDay)) {
             $dStr = $cur->toDateString();
-            if ($cur->isWeekend() || in_array($dStr, $holidayDateStrings)) {
+            $isHolidayDate = in_array($dStr, $holidayDateStrings, true);
+            if ($isHolidayDate) {
+                $holidayDaysCount++;
+            }
+            if ($cur->isWeekend() || $isHolidayDate) {
                 $scheduledOffDaysCount++;
                 if ($cur->isWeekend()) {
                     $weekendDaysCount++;
+                } elseif ($isHolidayDate) {
+                    $holidayWeekdaysCount++;
                 }
             } else {
                 $workingDaysCount++;
@@ -303,8 +320,17 @@ class WorkTimeClassificationService
         $daysPresent = $scheduledAttendances->where('status', 'present')->count();
         $daysLate = $scheduledAttendances->where('status', 'late')->count();
         $daysHalfDay = $scheduledAttendances->where('status', 'half_day')->count();
-        // Off days are NEVER counted as absent days
-        $daysAbsent = $scheduledAttendances->where('status', 'absent')->count();
+        $approvedWfhDates = $extraWorks->where('status', 'approved')
+            ->filter(fn ($ew) => $ew->work_type === 'remote_work' || in_array($ew->work_location, ['remote', 'office_remote'], true))
+            ->map(fn ($ew) => Carbon::parse($ew->work_date)->toDateString())
+            ->unique()
+            ->values()
+            ->all();
+
+        // Off days and approved WFH days are NEVER counted as absent days
+        $daysAbsent = $scheduledAttendances->where('status', 'absent')
+            ->reject(fn ($a) => in_array(Carbon::parse($a->attendance_date)->toDateString(), $approvedWfhDates, true))
+            ->count();
         $daysOff = $attendances->where('status', 'off_day')->count();
 
         $attLeaveCount = $attendances->where('status', 'leave')->count();
@@ -463,7 +489,7 @@ class WorkTimeClassificationService
             return ! $d->isWeekend() && ! in_array($d->toDateString(), $holidayDateStrings);
         })->sum('duration_hours');
 
-        $approvedRemoteFromLoc = (float) $extraWorks->where('status', 'approved')->where('work_location', 'remote')->where('work_type', '!=', 'remote_work')->filter(function ($ew) use ($holidayDateStrings) {
+        $approvedRemoteFromLoc = (float) $extraWorks->where('status', 'approved')->whereIn('work_location', ['remote', 'office_remote'])->where('work_type', '!=', 'remote_work')->filter(function ($ew) use ($holidayDateStrings) {
             $d = Carbon::parse($ew->work_date);
 
             return ! $d->isWeekend() && ! in_array($d->toDateString(), $holidayDateStrings);
@@ -471,20 +497,19 @@ class WorkTimeClassificationService
 
         $approvedRemoteHours = round($approvedRemoteFromType + $approvedRemoteFromLoc + $totalAttRemoteHours, 2);
 
-        $remoteWorkDays = $extraWorks->where('status', 'approved')->filter(function ($ew) use ($holidayDateStrings) {
+        $remoteExtraDates = $extraWorks->where('status', 'approved')->filter(function ($ew) use ($holidayDateStrings) {
             $d = Carbon::parse($ew->work_date);
 
-            return (! $d->isWeekend() && ! in_array($d->toDateString(), $holidayDateStrings)) && ($ew->work_type === 'remote_work' || $ew->work_location === 'remote');
-        })->pluck('work_date')->unique()->count();
+            return (! $d->isWeekend() && ! in_array($d->toDateString(), $holidayDateStrings)) && ($ew->work_type === 'remote_work' || in_array($ew->work_location, ['remote', 'office_remote'], true));
+        })->map(fn ($ew) => Carbon::parse($ew->work_date)->toDateString());
 
-        $scheduledRemoteAtts = $attendances->where('work_location', 'remote')->filter(function ($a) use ($holidayDateStrings) {
+        $scheduledRemoteAttDates = $attendances->whereIn('work_location', ['remote', 'office_remote'])->filter(function ($a) use ($holidayDateStrings) {
             $d = Carbon::parse($a->attendance_date);
 
             return ! $d->isWeekend() && ! in_array($d->toDateString(), $holidayDateStrings);
-        });
-        if ($scheduledRemoteAtts->isNotEmpty()) {
-            $remoteWorkDays += $scheduledRemoteAtts->pluck('attendance_date')->unique()->count();
-        }
+        })->map(fn ($a) => Carbon::parse($a->attendance_date)->toDateString());
+
+        $remoteWorkDays = $remoteExtraDates->merge($scheduledRemoteAttDates)->unique()->count();
 
         // Pending Extra Work requests (displayed separately)
         $pendingExtraOtHours = round((float) $extraWorks->where('status', 'pending')->where('work_type', 'overtime')->sum('duration_hours'), 2);
@@ -560,12 +585,20 @@ class WorkTimeClassificationService
             $dayRemoteHours = round($dayAttRemote + $dayApprovedRemote, 2);
             $dayTotalHours = $isOffDay ? $dayOffHours : round($dayRegHours + $dayOtHours + $dayRemoteHours, 2);
 
+            $holidayObj = $holidayMap[$dateStr] ?? null;
+            $isHolidayDay = $holidayObj !== null;
+
             if ($hasOffDayWork) {
                 $status = 'off_day_work';
-                $notes = ($att && $att->notes) ? $att->notes : 'Off-Day Work';
+                $notes = ($att && $att->notes) ? $att->notes : ($isHolidayDay ? "Holiday Work: {$holidayObj->name}" : 'Off-Day Work');
             } elseif ($isOffDay) {
-                $status = 'off_day';
-                $notes = in_array($dateStr, $holidayDateStrings) ? 'Holiday Off' : 'Weekend Off';
+                if ($isWeekend) {
+                    $status = 'off_day';
+                    $notes = $isHolidayDay ? "Weekend & Holiday: {$holidayObj->name}" : 'Weekend Off';
+                } else {
+                    $status = 'holiday';
+                    $notes = $holidayObj ? "Holiday: {$holidayObj->name}" : 'Holiday Off';
+                }
             } elseif ($att) {
                 $status = $att->status;
                 $notes = $att->notes;
@@ -592,6 +625,9 @@ class WorkTimeClassificationService
                 'day_name' => $curDate->format('D'),
                 'full_date' => $curDate->format('M d, Y'),
                 'is_weekend' => $isWeekend,
+                'is_holiday' => $isHolidayDay,
+                'holiday_name' => $holidayObj?->name,
+                'holiday_type' => $holidayObj?->type,
                 'is_off_day' => $isOffDay,
                 'is_off_day_work' => $hasOffDayWork,
                 'status' => $status,
@@ -673,6 +709,10 @@ class WorkTimeClassificationService
             'end_date' => $endDate,
             'working_days' => $workingDaysCount,
             'weekend_days' => $weekendDaysCount,
+            'total_holidays' => $holidayDaysCount,
+            'holiday_weekdays' => $holidayWeekdaysCount,
+            'holiday_dates' => $holidayDateStrings,
+            'holiday_map' => $holidayMap,
             'expected_hours' => $expectedHours,
             'days_worked' => $daysWorked,
             'regular_office_days' => $regularOfficeDays,
@@ -761,13 +801,24 @@ class WorkTimeClassificationService
         $endDate = $endDate->copy()->endOfDay();
         $parsedDate = $endDate->copy()->startOfMonth();
 
+        $holidayMap = Holiday::getActiveHolidayMapInRange($startDate, $endDate);
+        $holidayDateStrings = array_keys($holidayMap);
         $workingDaysCount = 0;
         $weekendDaysCount = 0;
+        $holidayDaysCount = 0;
+        $holidayWeekdaysCount = 0;
         $cur = $startDate->copy()->startOfDay();
         $endDay = $endDate->copy()->startOfDay();
         while ($cur->lte($endDay)) {
+            $dStr = $cur->toDateString();
+            $isHolidayDate = in_array($dStr, $holidayDateStrings, true);
+            if ($isHolidayDate) {
+                $holidayDaysCount++;
+            }
             if ($cur->isWeekend()) {
                 $weekendDaysCount++;
+            } elseif ($isHolidayDate) {
+                $holidayWeekdaysCount++;
             } else {
                 $workingDaysCount++;
             }
@@ -835,6 +886,12 @@ class WorkTimeClassificationService
             'total_weekend_days_in_month' => $weekendDaysCount,
             'totalWeekendDaysInMonth' => $weekendDaysCount,
             'weekend_days' => $weekendDaysCount,
+            'total_holidays' => $holidayDaysCount,
+            'totalHolidays' => $holidayDaysCount,
+            'holiday_weekdays' => $holidayWeekdaysCount,
+            'holidayWeekdays' => $holidayWeekdaysCount,
+            'holiday_dates' => $holidayDateStrings,
+            'holiday_map' => $holidayMap,
             'summary' => $summary,
             'total_workforce' => $totalWorkforce,
             'totalWorkforce' => $totalWorkforce,
@@ -954,6 +1011,8 @@ class WorkTimeClassificationService
             'next_month' => $parsedMonth->copy()->addMonth()->format('Y-m'),
             'working_days' => $monthWorkingDays,
             'weekend_days' => $wf['weekend_days'],
+            'total_holidays' => $wf['total_holidays'] ?? 0,
+            'holiday_weekdays' => $wf['holiday_weekdays'] ?? 0,
             'days_worked' => $monthDaysWorked,
             'office_hours' => $wf['total_regular_office_hours_all'],
             'regular_office_hours' => $wf['total_regular_office_hours_all'],
@@ -989,6 +1048,9 @@ class WorkTimeClassificationService
             'next_month' => $parsedMonth->copy()->addMonth()->format('Y-m'),
             'working_days' => $data['working_days'],
             'weekend_days' => $data['weekend_days'],
+            'total_holidays' => $data['total_holidays'] ?? 0,
+            'holiday_weekdays' => $data['holiday_weekdays'] ?? 0,
+            'holiday_dates' => $data['holiday_dates'] ?? [],
             'days_worked' => $data['days_worked'],
             'office_hours' => $data['regular_office_hours'],
             'regular_office_hours' => $data['regular_office_hours'],

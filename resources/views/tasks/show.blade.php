@@ -35,10 +35,19 @@
             @endcan
 
             @can('delete', $task)
-                <form action="{{ route('tasktracker.tasks.destroy', $task) }}" method="POST" onsubmit="return confirm('Delete this task permanently?')">
+                <form action="{{ route('tasktracker.tasks.destroy', $task) }}" method="POST">
                     @csrf
                     @method('DELETE')
-                    <button type="submit" class="p-2 rounded-xl bg-white/15 hover:bg-red-700/80 text-white text-xs font-bold backdrop-blur-md border border-white/25 transition-all cursor-pointer" title="Delete Task">
+                    <button type="button" 
+                            data-confirm-modal
+                            data-variant="danger"
+                            data-icon="trash-2"
+                            data-title="Delete this task?"
+                            data-message="Permanently delete task &quot;{{ addslashes($task->title) }}&quot;? This action cannot be undone."
+                            data-confirm-text="Delete Task"
+                            data-cancel-text="Cancel"
+                            class="p-2 rounded-xl bg-white/15 hover:bg-red-700/80 text-white text-xs font-bold backdrop-blur-md border border-white/25 transition-all cursor-pointer" 
+                            title="Delete Task">
                         <x-icon name="trash-2" class="w-4 h-4 text-white" />
                     </button>
                 </form>
@@ -361,11 +370,14 @@
     <!-- Quick Status Modal -->
     <div x-show="statusModalOpen" 
          x-cloak 
+         @keydown.escape.window="statusModalOpen = false"
+         @pointerdown="if ($event.target === $el) $el.dataset.bd = '1'; else delete $el.dataset.bd;"
+         @click.self="if ($el.dataset.bd === '1') { delete $el.dataset.bd; statusModalOpen = false; }"
          class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-        <div @click.away="statusModalOpen = false" class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-slate-200 space-y-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-slate-200 space-y-4">
             <div class="flex items-center justify-between border-b border-slate-100 pb-3">
                 <h3 class="text-base font-extrabold text-slate-900">Update Task Progress & Status</h3>
-                <button @click="statusModalOpen = false" class="text-slate-400 hover:text-slate-700 p-1">
+                <button type="button" @click="statusModalOpen = false" class="text-slate-400 hover:text-slate-700 p-1.5 min-h-[34px] min-w-[34px] inline-flex items-center justify-center cursor-pointer" aria-label="Close modal">
                     <x-icon name="x" class="w-5 h-5" />
                 </button>
             </div>
@@ -427,11 +439,14 @@
     <!-- Supervisor Review Modal -->
     <div x-show="reviewModalOpen" 
          x-cloak 
+         @keydown.escape.window="reviewModalOpen = false"
+         @pointerdown="if ($event.target === $el) $el.dataset.bd = '1'; else delete $el.dataset.bd;"
+         @click.self="if ($el.dataset.bd === '1') { delete $el.dataset.bd; reviewModalOpen = false; }"
          class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-        <div @click.away="reviewModalOpen = false" class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-slate-200 space-y-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-slate-200 space-y-4">
             <div class="flex items-center justify-between border-b border-slate-100 pb-3">
                 <h3 class="text-base font-extrabold text-slate-900">Review Task Submission</h3>
-                <button @click="reviewModalOpen = false" class="text-slate-400 hover:text-slate-700 p-1">
+                <button type="button" @click="reviewModalOpen = false" class="text-slate-400 hover:text-slate-700 p-1.5 min-h-[34px] min-w-[34px] inline-flex items-center justify-center cursor-pointer" aria-label="Close modal">
                     <x-icon name="x" class="w-5 h-5" />
                 </button>
             </div>

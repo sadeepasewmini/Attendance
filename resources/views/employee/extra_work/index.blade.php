@@ -17,106 +17,114 @@
     </x-page-banner>
 
     <!-- KPI QUICK METRICS STRIP (4 Pillars) -->
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3.5 lg:gap-3 xl:gap-4 w-full max-w-full mb-6">
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 w-full max-w-full mb-6">
         <!-- 1. Pending Submissions -->
-        <div class="bg-white p-3.5 sm:p-4 lg:p-3.5 xl:p-4 rounded-2xl sm:rounded-3xl border border-amber-200/90 shadow-2xs flex flex-col justify-between hover:shadow-md transition-all min-w-0">
-            <div class="flex items-center justify-between text-amber-600 gap-1.5 min-w-0">
-                <span class="text-[10px] sm:text-[11px] font-black uppercase tracking-tight sm:tracking-normal text-amber-800 whitespace-nowrap">Pending Review</span>
-                <span class="w-7 h-7 rounded-lg sm:rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center text-xs sm:text-sm font-bold shrink-0">⏳</span>
+        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-[#EADFD8] shadow-xs flex flex-col justify-between hover:shadow-md transition-shadow min-w-0">
+            <div class="flex items-center justify-between text-[#7A4A00] gap-1.5 min-w-0">
+                <span class="text-[10px] sm:text-[11px] font-black uppercase tracking-tight sm:tracking-normal text-[#55626B] whitespace-nowrap">Pending Review</span>
+                <span class="w-7 h-7 rounded-xl bg-[#FFF0D1] border border-[#FFE0A3] text-[#7A4A00] flex items-center justify-center text-xs sm:text-sm font-bold shrink-0">
+                    <x-icon name="clock" class="w-4 h-4 text-[#7A4A00]" />
+                </span>
             </div>
             <div class="mt-2.5 sm:mt-3 min-w-0">
-                <p class="text-xl sm:text-2xl lg:text-3xl font-black font-mono text-amber-700 tabular-nums whitespace-nowrap">{{ $stats['pending_count'] }}</p>
-                <span class="block text-[10px] sm:text-[11px] text-amber-600/90 font-bold mt-0.5 truncate">Awaiting Admin Action</span>
+                <p class="text-xl sm:text-2xl lg:text-3xl font-black font-mono text-[#7A4A00] tabular-nums whitespace-nowrap">{{ $stats['pending_count'] }}</p>
+                <span class="block text-[10px] sm:text-[11px] text-[#7A4A00] font-bold mt-0.5 truncate">Awaiting Admin Action</span>
             </div>
         </div>
 
         <!-- 2. Approved Remote Work -->
-        <div class="bg-white p-3.5 sm:p-4 lg:p-3.5 xl:p-4 rounded-2xl sm:rounded-3xl border border-sky-200/90 shadow-2xs flex flex-col justify-between hover:shadow-md transition-all min-w-0">
-            <div class="flex items-center justify-between text-sky-600 gap-1.5 min-w-0">
-                <span class="text-[10px] sm:text-[11px] font-black uppercase tracking-tight sm:tracking-normal text-sky-800 whitespace-nowrap">Remote Hours</span>
-                <span class="w-7 h-7 rounded-lg sm:rounded-xl bg-sky-50 text-sky-700 flex items-center justify-center text-xs sm:text-sm font-bold shrink-0">🏠</span>
+        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-[#EADFD8] shadow-xs flex flex-col justify-between hover:shadow-md transition-shadow min-w-0">
+            <div class="flex items-center justify-between text-[#032E42] gap-1.5 min-w-0">
+                <span class="text-[10px] sm:text-[11px] font-black uppercase tracking-tight sm:tracking-normal text-[#55626B] whitespace-nowrap">Remote Hours</span>
+                <span class="w-7 h-7 rounded-xl bg-[#FBF8F5] border border-[#EADFD8] text-[#032E42] flex items-center justify-center text-xs sm:text-sm font-bold shrink-0">
+                    <x-icon name="house" class="w-4 h-4 text-[#032E42]" />
+                </span>
             </div>
             <div class="mt-2.5 sm:mt-3 min-w-0">
-                <p class="text-xl sm:text-2xl lg:text-3xl font-black font-mono text-sky-700 tabular-nums whitespace-nowrap">+{{ number_format($stats['approved_remote_hours'], 1) }}h</p>
-                <span class="block text-[10px] sm:text-[11px] text-sky-600/90 font-bold mt-0.5 truncate">From Home/Remote</span>
+                <p class="text-xl sm:text-2xl lg:text-3xl font-black font-mono text-[#032E42] tabular-nums whitespace-nowrap">+{{ number_format($stats['approved_remote_hours'], 1) }}h</p>
+                <span class="block text-[10px] sm:text-[11px] text-[#55626B] font-bold mt-0.5 truncate">From Home/Remote</span>
             </div>
         </div>
 
         <!-- 3. Approved Overtime -->
-        <div class="bg-white p-3.5 sm:p-4 lg:p-3.5 xl:p-4 rounded-2xl sm:rounded-3xl border border-purple-200/90 shadow-2xs flex flex-col justify-between hover:shadow-md transition-all min-w-0">
-            <div class="flex items-center justify-between text-purple-600 gap-1.5 min-w-0">
-                <span class="text-[10px] sm:text-[11px] font-black uppercase tracking-tight sm:tracking-normal text-purple-800 whitespace-nowrap">Office OT</span>
-                <span class="w-7 h-7 rounded-lg sm:rounded-xl bg-purple-50 text-purple-700 flex items-center justify-center text-xs sm:text-sm font-bold shrink-0">⚡</span>
+        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-[#EADFD8] shadow-xs flex flex-col justify-between hover:shadow-md transition-shadow min-w-0">
+            <div class="flex items-center justify-between text-[#1E4E8C] gap-1.5 min-w-0">
+                <span class="text-[10px] sm:text-[11px] font-black uppercase tracking-tight sm:tracking-normal text-[#55626B] whitespace-nowrap">Office OT</span>
+                <span class="w-7 h-7 rounded-xl bg-[#E0ECFB] border border-[#C6DEF8] text-[#1E4E8C] flex items-center justify-center text-xs sm:text-sm font-bold shrink-0">
+                    <x-icon name="zap" class="w-4 h-4 text-[#1E4E8C]" />
+                </span>
             </div>
             <div class="mt-2.5 sm:mt-3 min-w-0">
-                <p class="text-xl sm:text-2xl lg:text-3xl font-black font-mono text-purple-700 tabular-nums whitespace-nowrap">+{{ number_format($stats['approved_overtime_hours'], 1) }}h</p>
-                <span class="block text-[10px] sm:text-[11px] text-purple-600/90 font-bold mt-0.5 truncate">Approved Overtime</span>
+                <p class="text-xl sm:text-2xl lg:text-3xl font-black font-mono text-[#1E4E8C] tabular-nums whitespace-nowrap">+{{ number_format($stats['approved_overtime_hours'], 1) }}h</p>
+                <span class="block text-[10px] sm:text-[11px] text-[#1E4E8C] font-bold mt-0.5 truncate">Approved Overtime</span>
             </div>
         </div>
 
         <!-- 4. Total Approved Extra Hours -->
-        <div class="bg-white p-3.5 sm:p-4 lg:p-3.5 xl:p-4 rounded-2xl sm:rounded-3xl border border-emerald-200/90 shadow-2xs flex flex-col justify-between hover:shadow-md transition-all min-w-0">
-            <div class="flex items-center justify-between text-emerald-600 gap-1.5 min-w-0">
-                <span class="text-[10px] sm:text-[11px] font-black uppercase tracking-tight sm:tracking-normal text-emerald-800 whitespace-nowrap">Total Extra</span>
-                <span class="w-7 h-7 rounded-lg sm:rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center text-xs sm:text-sm font-bold shrink-0">✅</span>
+        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-[#EADFD8] shadow-xs flex flex-col justify-between hover:shadow-md transition-shadow min-w-0">
+            <div class="flex items-center justify-between text-[#14683A] gap-1.5 min-w-0">
+                <span class="text-[10px] sm:text-[11px] font-black uppercase tracking-tight sm:tracking-normal text-[#55626B] whitespace-nowrap">Total Extra</span>
+                <span class="w-7 h-7 rounded-xl bg-[#DDF3E6] border border-[#C3EAD2] text-[#14683A] flex items-center justify-center text-xs sm:text-sm font-bold shrink-0">
+                    <x-icon name="check-circle" class="w-4 h-4 text-[#14683A]" />
+                </span>
             </div>
             <div class="mt-2.5 sm:mt-3 min-w-0">
-                <p class="text-xl sm:text-2xl lg:text-3xl font-black font-mono text-emerald-700 tabular-nums whitespace-nowrap">{{ number_format($stats['total_approved_hours'], 1) }}h</p>
-                <span class="block text-[10px] sm:text-[11px] text-emerald-600/90 font-bold mt-0.5 truncate">Approved All Categories</span>
+                <p class="text-xl sm:text-2xl lg:text-3xl font-black font-mono text-[#14683A] tabular-nums whitespace-nowrap">{{ number_format($stats['total_approved_hours'], 1) }}h</p>
+                <span class="block text-[10px] sm:text-[11px] text-[#14683A] font-bold mt-0.5 truncate">Approved All Categories</span>
             </div>
         </div>
     </div>
 
     <!-- MY WORK: TODAY'S COMPARISON CARD -->
-    <div class="bg-white rounded-2xl sm:rounded-3xl border border-slate-200/90 p-4 sm:p-6 md:p-7 shadow-sm mb-6 min-w-0">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-3 sm:pb-4 border-b border-slate-100 gap-1.5 sm:gap-2 mb-4 sm:mb-5 min-w-0">
+    <div class="bg-white rounded-2xl border border-[#EADFD8] p-4 sm:p-6 md:p-7 shadow-xs mb-6 min-w-0">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-3 sm:pb-4 border-b border-[#EADFD8] gap-1.5 sm:gap-2 mb-4 sm:mb-5 min-w-0">
             <div class="flex items-center gap-2 sm:gap-2.5 min-w-0">
-                <span class="w-2.5 h-2.5 rounded-full bg-[#E4262A] shrink-0"></span>
-                <h3 class="text-xs sm:text-sm font-black uppercase tracking-wider text-slate-900 font-display truncate">
+                <span class="w-2.5 h-2.5 rounded-full bg-[#C71D21] shrink-0"></span>
+                <h3 class="text-xs sm:text-sm font-black uppercase tracking-wider text-[#1F2A33] font-display truncate">
                     My Work &bull; Today's Dual Status
                 </h3>
             </div>
-            <span class="font-mono text-xs text-slate-400 font-semibold self-start sm:self-auto shrink-0">
+            <span class="font-mono text-xs text-[#55626B] font-semibold self-start sm:self-auto shrink-0">
                 {{ \Carbon\Carbon::today()->format('l, M d, Y') }}
             </span>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5 min-w-0">
             <!-- Normal Office Attendance Card -->
-            <div class="p-4 sm:p-5 rounded-2xl bg-slate-50/80 border border-slate-200/90 flex flex-col justify-between space-y-3 min-w-0">
+            <div class="p-4 sm:p-5 rounded-xl bg-[#FBF8F5] border border-[#EADFD8] flex flex-col justify-between space-y-3 min-w-0">
                 <div>
                     <div class="flex items-center justify-between gap-2 mb-3 min-w-0">
-                        <span class="flex items-center gap-1.5 text-xs font-black uppercase text-slate-700 tracking-wide truncate">
-                            <span class="text-base shrink-0">🏢</span>
+                        <span class="flex items-center gap-1.5 text-xs font-black uppercase text-[#1F2A33] tracking-wide truncate">
+                            <x-icon name="building" class="w-4 h-4 text-[#55626B] shrink-0" />
                             <span class="truncate">Office Attendance</span>
                         </span>
                         @if($todayAttendance)
-                            <span class="px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold shrink-0 {{ $todayAttendance->status === 'present' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-700' }}">
+                            <span class="px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold shrink-0 {{ $todayAttendance->status === 'present' ? 'bg-[#DDF3E6] text-[#14683A] border border-[#C3EAD2]' : 'bg-slate-200 text-slate-700' }}">
                                 {{ ucfirst($todayAttendance->status) }}
                             </span>
                         @else
-                            <span class="px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold bg-slate-200 text-slate-600 shrink-0">
+                            <span class="px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold bg-[#F1F5F6] text-[#55626B] border border-[#D5E0E3] shrink-0">
                                 Not Clocked In
                             </span>
                         @endif
                     </div>
 
                     <div class="grid grid-cols-3 gap-2 sm:gap-3 text-center my-3 sm:my-4">
-                        <div class="bg-white p-2 sm:p-3 rounded-xl border border-slate-200/80 min-w-0">
-                            <p class="text-[9px] sm:text-[10px] font-bold uppercase text-slate-400 truncate">Office In</p>
-                            <p class="font-mono font-black text-slate-900 text-xs sm:text-sm mt-0.5 truncate tabular-nums">
+                        <div class="bg-white p-2 sm:p-3 rounded-xl border border-[#EADFD8] min-w-0">
+                            <p class="text-[9px] sm:text-[10px] font-bold uppercase text-[#55626B] truncate">Office In</p>
+                            <p class="font-mono font-black text-[#1F2A33] text-xs sm:text-sm mt-0.5 truncate tabular-nums">
                                 {{ $todayAttendance && $todayAttendance->check_in ? \Carbon\Carbon::parse($todayAttendance->check_in)->format('h:i A') : '--:--' }}
                             </p>
                         </div>
-                        <div class="bg-white p-2 sm:p-3 rounded-xl border border-slate-200/80 min-w-0">
-                            <p class="text-[9px] sm:text-[10px] font-bold uppercase text-slate-400 truncate">Office Out</p>
-                            <p class="font-mono font-black text-slate-900 text-xs sm:text-sm mt-0.5 truncate tabular-nums">
+                        <div class="bg-white p-2 sm:p-3 rounded-xl border border-[#EADFD8] min-w-0">
+                            <p class="text-[9px] sm:text-[10px] font-bold uppercase text-[#55626B] truncate">Office Out</p>
+                            <p class="font-mono font-black text-[#1F2A33] text-xs sm:text-sm mt-0.5 truncate tabular-nums">
                                 {{ $todayAttendance && $todayAttendance->check_out ? \Carbon\Carbon::parse($todayAttendance->check_out)->format('h:i A') : '--:--' }}
                             </p>
                         </div>
-                        <div class="bg-white p-2 sm:p-3 rounded-xl border border-slate-200/80 min-w-0">
-                            <p class="text-[9px] sm:text-[10px] font-bold uppercase text-slate-400 truncate">Office Hours</p>
-                            <p class="font-mono font-black text-[#E4262A] text-xs sm:text-sm mt-0.5 truncate tabular-nums">
+                        <div class="bg-white p-2 sm:p-3 rounded-xl border border-[#EADFD8] min-w-0">
+                            <p class="text-[9px] sm:text-[10px] font-bold uppercase text-[#55626B] truncate">Office Hours</p>
+                            <p class="font-mono font-black text-[#C71D21] text-xs sm:text-sm mt-0.5 truncate tabular-nums">
                                 {{ $todayAttendance ? number_format($todayAttendance->working_hours, 1).'h' : '0.0h' }}
                             </p>
                         </div>

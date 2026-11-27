@@ -66,11 +66,12 @@ class WorkTimeClassificationTest extends TestCase
     }
 
     /**
-     * Scenario 3 — Late + Office OT
-     * Check-in: 9:30 AM
+     * Scenario 3 — Late + Office OT (Option B: 8-Hour Threshold Rule)
+     * Check-in: 9:30 AM (late by 30m)
      * Check-out: 6:30 PM (18:30)
      * Location: Office
-     * Result: Office Work = 7.5h (9:30 AM - 5:00 PM), Office OT = 1.5h (5:00 PM - 6:30 PM)
+     * Result: Under 8-hour threshold rule, employee completes 8 hours at 5:30 PM (making up for late arrival).
+     * Office Regular = 8.0h (9:30 AM - 5:30 PM), Office OT = 1.0h (5:30 PM - 6:30 PM)
      */
     public function test_scenario_3_late_plus_office_ot(): void
     {
@@ -80,13 +81,66 @@ class WorkTimeClassificationTest extends TestCase
 
         $res = $this->classifier->classifyInterval($date, $checkIn, $checkOut, 'office', $this->dayShift);
 
-        // Regular office window remains 9:00 AM - 5:00 PM, never extended to 5:30 PM
-        $this->assertEquals(7.5, $res['regular_hours']);
-        $this->assertEquals(1.5, $res['overtime_hours']);
+        $this->assertEquals(8.0, $res['regular_hours']);
+        $this->assertEquals(1.0, $res['overtime_hours']);
         $this->assertEquals(0.0, $res['night_hours']);
         $this->assertEquals(0.0, $res['remote_hours']);
         $this->assertEquals(9.0, $res['total_hours']);
         $this->assertEquals(30, $res['late_minutes']);
+    }
+
+    /**
+     * Option B Row 1 — Arrived 11:30 AM (+150m late), Check-out 11:30 PM
+     * Completes 8 full working hours at 07:30 PM -> OT from 7:30 PM to 11:30 PM = +4.00h OT
+     */
+    public function test_option_b_row_1_arrived_1130am_checkout_1130pm(): void
+    {
+        $date = Carbon::parse('2026-11-13');
+        $checkIn = $date->copy()->setTime(11, 30, 0);
+        $checkOut = $date->copy()->setTime(23, 30, 0);
+
+        $res = $this->classifier->classifyInterval($date, $checkIn, $checkOut, 'office', $this->dayShift);
+
+        $this->assertEquals(8.00, $res['regular_hours']);
+        $this->assertEquals(4.00, $res['overtime_hours']);
+        $this->assertEquals(12.00, $res['total_hours']);
+        $this->assertEquals(150, $res['late_minutes']);
+    }
+
+    /**
+     * Option B Row 2 — Arrived 10:45 AM (+105m late), Check-out 05:00 PM
+     * Total worked = 6h 15m (6.25h) < 8.00h -> Regular hours = 6.25h, OT = 0.00h
+     */
+    public function test_option_b_row_2_arrived_1045am_checkout_0500pm(): void
+    {
+        $date = Carbon::parse('2026-11-13');
+        $checkIn = $date->copy()->setTime(10, 45, 0);
+        $checkOut = $date->copy()->setTime(17, 0, 0);
+
+        $res = $this->classifier->classifyInterval($date, $checkIn, $checkOut, 'office', $this->dayShift);
+
+        $this->assertEquals(6.25, $res['regular_hours']);
+        $this->assertEquals(0.00, $res['overtime_hours']);
+        $this->assertEquals(6.25, $res['total_hours']);
+        $this->assertEquals(105, $res['late_minutes']);
+    }
+
+    /**
+     * Option B Row 3 — Arrived 10:30 AM (+90m late), Check-out 11:30 PM
+     * Completes 8 full working hours at 06:30 PM -> OT from 6:30 PM to 11:30 PM = +5.00h OT
+     */
+    public function test_option_b_row_3_arrived_1030am_checkout_1130pm(): void
+    {
+        $date = Carbon::parse('2026-11-13');
+        $checkIn = $date->copy()->setTime(10, 30, 0);
+        $checkOut = $date->copy()->setTime(23, 30, 0);
+
+        $res = $this->classifier->classifyInterval($date, $checkIn, $checkOut, 'office', $this->dayShift);
+
+        $this->assertEquals(8.00, $res['regular_hours']);
+        $this->assertEquals(5.00, $res['overtime_hours']);
+        $this->assertEquals(13.00, $res['total_hours']);
+        $this->assertEquals(90, $res['late_minutes']);
     }
 
     /**

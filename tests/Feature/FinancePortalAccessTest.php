@@ -141,12 +141,16 @@ class FinancePortalAccessTest extends TestCase
 
     public function test_sidebar_displays_finance_portal_only_for_super_admin(): void
     {
-        // Super Admin sees Finance Portal
+        // Super Admin sees Finance Portal link in Admin sidebar
         $superAdminResp = $this->actingAs($this->superAdmin)->get(route('admin.dashboard'));
         $superAdminResp->assertStatus(200);
         $superAdminResp->assertSee('Finance Portal');
-        $superAdminResp->assertSee('Monthly Payroll');
-        $superAdminResp->assertSee('EPF Management');
+
+        // Inside Finance portal, Super Admin sees Payroll and EPF navigation
+        $financeResp = $this->actingAs($this->superAdmin)->get(route('admin.finance.dashboard'));
+        $financeResp->assertStatus(200);
+        $financeResp->assertSee('Payroll');
+        $financeResp->assertSee('EPF');
 
         // System Admin does NOT see Finance Portal
         $systemAdminResp = $this->actingAs($this->systemAdmin)->get(route('admin.dashboard'));
@@ -482,6 +486,7 @@ class FinancePortalAccessTest extends TestCase
         $adjustment = SalaryAdjustment::where('employee_id', $employee->id)
             ->whereDate('payroll_month', '2026-11-01')
             ->where('component', 'bonus')
+            ->where('reason', 'Quarterly project delivery bonus')
             ->first();
         $this->assertNotNull($adjustment);
         $this->assertEquals(15000.00, (float) $adjustment->difference);

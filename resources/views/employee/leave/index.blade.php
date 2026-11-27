@@ -19,79 +19,87 @@
     </x-page-banner>
 
     <!-- LEAVE BALANCE CARDS (4 Responsive Metric Pillars) -->
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3.5 lg:gap-3 xl:gap-4 w-full max-w-full mb-6 sm:mb-8">
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 w-full max-w-full mb-6 sm:mb-8">
         
         <!-- 1. Total Allotted -->
-        <div class="bg-white p-3.5 sm:p-4 lg:p-3.5 xl:p-4 rounded-2xl sm:rounded-3xl border border-slate-200/90 shadow-2xs flex flex-col justify-between hover:shadow-md transition-all min-w-0">
-            <div class="flex items-center justify-between text-slate-600 gap-1.5 min-w-0">
-                <span class="text-[10px] sm:text-[11px] font-black uppercase tracking-tight sm:tracking-normal text-slate-800 whitespace-nowrap">Total Allotted</span>
-                <span class="w-7 h-7 rounded-lg sm:rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center text-xs sm:text-sm font-bold shrink-0">📅</span>
+        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-[#EADFD8] shadow-xs flex flex-col justify-between hover:shadow-md transition-shadow min-w-0">
+            <div class="flex items-center justify-between text-[#55626B] gap-1.5 min-w-0">
+                <span class="text-[10px] sm:text-[11px] font-black uppercase tracking-tight sm:tracking-normal text-[#55626B] whitespace-nowrap">Total Allotted</span>
+                <span class="w-7 h-7 rounded-xl bg-[#FBF8F5] border border-[#EADFD8] text-[#1F2A33] flex items-center justify-center text-xs sm:text-sm font-bold shrink-0">
+                    <x-icon name="calendar-days" class="w-4 h-4 text-[#C71D21]" />
+                </span>
             </div>
             <div class="mt-2.5 sm:mt-3 min-w-0">
-                <p class="text-xl sm:text-2xl lg:text-3xl font-black font-mono text-slate-900 tabular-nums whitespace-nowrap">
-                    {{ $employee->total_leave_quota }} <span class="text-xs sm:text-sm font-bold text-slate-500">Days</span>
+                <p class="text-xl sm:text-2xl lg:text-3xl font-black font-mono text-[#1F2A33] tabular-nums whitespace-nowrap">
+                    {{ $employee->total_leave_quota }} <span class="text-xs sm:text-sm font-bold text-[#55626B]">Days</span>
                 </p>
-                <span class="block text-[10px] sm:text-[11px] text-slate-500 font-semibold mt-0.5 truncate" title="Annual + Sick + Casual">Annual + Sick + Casual</span>
+                <span class="block text-[10px] sm:text-[11px] text-[#55626B] font-semibold mt-0.5 truncate" title="Annual + Sick + Casual">Annual + Sick + Casual</span>
             </div>
         </div>
 
         <!-- 2. Days Taken -->
-        <div class="bg-white p-3.5 sm:p-4 lg:p-3.5 xl:p-4 rounded-2xl sm:rounded-3xl border border-amber-200/90 shadow-2xs flex flex-col justify-between hover:shadow-md transition-all min-w-0">
-            <div class="flex items-center justify-between text-amber-600 gap-1.5 min-w-0">
-                <span class="text-[10px] sm:text-[11px] font-black uppercase tracking-tight sm:tracking-normal text-amber-800 whitespace-nowrap">Days Taken</span>
-                <span class="w-7 h-7 rounded-lg sm:rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center text-xs sm:text-sm font-bold shrink-0">🏖️</span>
+        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-[#EADFD8] shadow-xs flex flex-col justify-between hover:shadow-md transition-shadow min-w-0">
+            <div class="flex items-center justify-between text-[#7A4A00] gap-1.5 min-w-0">
+                <span class="text-[10px] sm:text-[11px] font-black uppercase tracking-tight sm:tracking-normal text-[#55626B] whitespace-nowrap">Days Taken</span>
+                <span class="w-7 h-7 rounded-xl bg-[#FFF0D1] border border-[#FFE0A3] text-[#7A4A00] flex items-center justify-center text-xs sm:text-sm font-bold shrink-0">
+                    <x-icon name="clock" class="w-4 h-4 text-[#7A4A00]" />
+                </span>
             </div>
             <div class="mt-2.5 sm:mt-3 min-w-0">
-                <p class="text-xl sm:text-2xl lg:text-3xl font-black font-mono text-amber-700 tabular-nums whitespace-nowrap">
-                    {{ $employee->used_leave_days }} <span class="text-xs sm:text-sm font-bold text-amber-600">Days</span>
+                <p class="text-xl sm:text-2xl lg:text-3xl font-black font-mono text-[#7A4A00] tabular-nums whitespace-nowrap">
+                    {{ $employee->used_leave_days }} <span class="text-xs sm:text-sm font-bold text-[#7A4A00]">Days</span>
                 </p>
-                <span class="block text-[10px] sm:text-[11px] text-amber-600/90 font-bold mt-0.5 truncate" title="Approved leaves this year">Approved this year</span>
+                <span class="block text-[10px] sm:text-[11px] text-[#7A4A00] font-bold mt-0.5 truncate" title="Approved leaves this year">Approved this year</span>
             </div>
         </div>
 
         <!-- 3. Available Balance -->
-        <div class="bg-white p-3.5 sm:p-4 lg:p-3.5 xl:p-4 rounded-2xl sm:rounded-3xl border border-emerald-200/90 shadow-2xs flex flex-col justify-between hover:shadow-md transition-all min-w-0">
-            <div class="flex items-center justify-between text-emerald-600 gap-1.5 min-w-0">
-                <span class="text-[10px] sm:text-[11px] font-black uppercase tracking-tight sm:tracking-normal text-emerald-800 whitespace-nowrap">Available Balance</span>
-                <span class="w-7 h-7 rounded-lg sm:rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center text-xs sm:text-sm font-bold shrink-0">✨</span>
+        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-[#EADFD8] shadow-xs flex flex-col justify-between hover:shadow-md transition-shadow min-w-0">
+            <div class="flex items-center justify-between text-[#14683A] gap-1.5 min-w-0">
+                <span class="text-[10px] sm:text-[11px] font-black uppercase tracking-tight sm:tracking-normal text-[#55626B] whitespace-nowrap">Available Balance</span>
+                <span class="w-7 h-7 rounded-xl bg-[#DDF3E6] border border-[#C3EAD2] text-[#14683A] flex items-center justify-center text-xs sm:text-sm font-bold shrink-0">
+                    <x-icon name="check-circle" class="w-4 h-4 text-[#14683A]" />
+                </span>
             </div>
             <div class="mt-2.5 sm:mt-3 min-w-0">
-                <p class="text-xl sm:text-2xl lg:text-3xl font-black font-mono text-emerald-700 tabular-nums whitespace-nowrap">
-                    {{ $employee->remaining_leave_days }} <span class="text-xs sm:text-sm font-bold text-emerald-600">Days</span>
+                <p class="text-xl sm:text-2xl lg:text-3xl font-black font-mono text-[#14683A] tabular-nums whitespace-nowrap">
+                    {{ $employee->remaining_leave_days }} <span class="text-xs sm:text-sm font-bold text-[#14683A]">Days</span>
                 </p>
-                <span class="block text-[10px] sm:text-[11px] text-emerald-600/90 font-bold mt-0.5 truncate" title="Remaining quota to use">Remaining quota</span>
+                <span class="block text-[10px] sm:text-[11px] text-[#14683A] font-bold mt-0.5 truncate" title="Remaining quota to use">Remaining quota</span>
             </div>
         </div>
 
         <!-- 4. Quotas Allocated (3-part Mini Grid) -->
-        <div class="bg-white p-3.5 sm:p-4 lg:p-3.5 xl:p-4 rounded-2xl sm:rounded-3xl border border-sky-200/90 shadow-2xs flex flex-col justify-between hover:shadow-md transition-all min-w-0">
-            <div class="flex items-center justify-between text-sky-600 gap-1.5 min-w-0">
-                <span class="text-[10px] sm:text-[11px] font-black uppercase tracking-tight sm:tracking-normal text-sky-800 whitespace-nowrap">Quota Breakdown</span>
-                <span class="w-7 h-7 rounded-lg sm:rounded-xl bg-sky-50 text-sky-700 flex items-center justify-center text-xs sm:text-sm font-bold shrink-0">📊</span>
+        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-[#EADFD8] shadow-xs flex flex-col justify-between hover:shadow-md transition-shadow min-w-0">
+            <div class="flex items-center justify-between text-[#1F2A33] gap-1.5 min-w-0">
+                <span class="text-[10px] sm:text-[11px] font-black uppercase tracking-tight sm:tracking-normal text-[#55626B] whitespace-nowrap">Quota Breakdown</span>
+                <span class="w-7 h-7 rounded-xl bg-[#FBF8F5] border border-[#EADFD8] text-[#1F2A33] flex items-center justify-center text-xs sm:text-sm font-bold shrink-0">
+                    <x-icon name="pie-chart" class="w-4 h-4 text-[#032E42]" />
+                </span>
             </div>
             <div class="mt-2.5 sm:mt-3 min-w-0">
                 <div class="grid grid-cols-3 gap-1 sm:gap-1.5 text-center font-mono">
-                    <div class="py-1 sm:py-1.5 px-0.5 sm:px-1 rounded-lg bg-sky-50/80 border border-sky-100 min-w-0 flex flex-col items-center justify-center">
-                        <span class="block text-[9px] sm:text-[10px] uppercase font-black text-sky-700 tracking-tight leading-none">Ann</span>
-                        <span class="text-xs sm:text-[13px] xl:text-sm font-black text-sky-900 block whitespace-nowrap tabular-nums tracking-tight mt-0.5 leading-tight">{{ $employee->annual_leave_quota }}<span class="text-[9px] sm:text-[10px] font-bold text-sky-700/80">d</span></span>
+                    <div class="py-1 sm:py-1.5 px-0.5 sm:px-1 rounded-lg bg-[#FBF8F5] border border-[#EADFD8] min-w-0 flex flex-col items-center justify-center">
+                        <span class="block text-[9px] sm:text-[10px] uppercase font-black text-[#55626B] tracking-tight leading-none">Ann</span>
+                        <span class="text-xs sm:text-[13px] xl:text-sm font-black text-[#1F2A33] block whitespace-nowrap tabular-nums tracking-tight mt-0.5 leading-tight">{{ $employee->annual_leave_quota }}<span class="text-[9px] sm:text-[10px] font-bold text-[#55626B]">d</span></span>
                     </div>
-                    <div class="py-1 sm:py-1.5 px-0.5 sm:px-1 rounded-lg bg-rose-50/80 border border-rose-100 min-w-0 flex flex-col items-center justify-center">
-                        <span class="block text-[9px] sm:text-[10px] uppercase font-black text-rose-700 tracking-tight leading-none">Sick</span>
-                        <span class="text-xs sm:text-[13px] xl:text-sm font-black text-rose-900 block whitespace-nowrap tabular-nums tracking-tight mt-0.5 leading-tight">{{ $employee->sick_leave_quota }}<span class="text-[9px] sm:text-[10px] font-bold text-rose-700/80">d</span></span>
+                    <div class="py-1 sm:py-1.5 px-0.5 sm:px-1 rounded-lg bg-[#FBF8F5] border border-[#EADFD8] min-w-0 flex flex-col items-center justify-center">
+                        <span class="block text-[9px] sm:text-[10px] uppercase font-black text-[#55626B] tracking-tight leading-none">Sick</span>
+                        <span class="text-xs sm:text-[13px] xl:text-sm font-black text-[#1F2A33] block whitespace-nowrap tabular-nums tracking-tight mt-0.5 leading-tight">{{ $employee->sick_leave_quota }}<span class="text-[9px] sm:text-[10px] font-bold text-[#55626B]">d</span></span>
                     </div>
-                    <div class="py-1 sm:py-1.5 px-0.5 sm:px-1 rounded-lg bg-emerald-50/80 border border-emerald-100 min-w-0 flex flex-col items-center justify-center">
-                        <span class="block text-[9px] sm:text-[10px] uppercase font-black text-emerald-700 tracking-tight leading-none">Cas</span>
-                        <span class="text-xs sm:text-[13px] xl:text-sm font-black text-emerald-900 block whitespace-nowrap tabular-nums tracking-tight mt-0.5 leading-tight">{{ $employee->casual_leave_quota }}<span class="text-[9px] sm:text-[10px] font-bold text-emerald-700/80">d</span></span>
+                    <div class="py-1 sm:py-1.5 px-0.5 sm:px-1 rounded-lg bg-[#FBF8F5] border border-[#EADFD8] min-w-0 flex flex-col items-center justify-center">
+                        <span class="block text-[9px] sm:text-[10px] uppercase font-black text-[#55626B] tracking-tight leading-none">Cas</span>
+                        <span class="text-xs sm:text-[13px] xl:text-sm font-black text-[#1F2A33] block whitespace-nowrap tabular-nums tracking-tight mt-0.5 leading-tight">{{ $employee->casual_leave_quota }}<span class="text-[9px] sm:text-[10px] font-bold text-[#55626B]">d</span></span>
                     </div>
                 </div>
-                <span class="block text-[10px] sm:text-[11px] text-slate-400 font-semibold mt-1 truncate">Annual &bull; Sick &bull; Casual</span>
+                <span class="block text-[10px] sm:text-[11px] text-[#55626B] font-semibold mt-1 truncate">Annual &bull; Sick &bull; Casual</span>
             </div>
         </div>
 
     </div>
 
     <!-- LEAVE REQUESTS HISTORY PANEL (With Alpine.js Cards vs Table View Switcher) -->
-    <div x-data="{ viewMode: 'cards' }" class="bg-white rounded-2xl sm:rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden mb-8 w-full max-w-full">
+    <div x-data="{ viewMode: 'cards' }" class="bg-white rounded-2xl border border-[#EADFD8] shadow-xs overflow-hidden mb-8 w-full max-w-full">
         
         <!-- Header with View Toggle -->
         <div class="p-4 sm:p-6 border-b border-slate-200 bg-gradient-to-r from-slate-50/90 via-white to-slate-50/90 flex flex-col sm:flex-row sm:items-center justify-between gap-3 min-w-0">
@@ -191,7 +199,23 @@
                         <!-- Footer Info -->
                         <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
                             <span>Requested: {{ $req->created_at->format('M d, Y') }}</span>
-                            @if($req->actioned_at)
+                            @if($req->status === 'pending')
+                                <form action="{{ route('employee.leave.destroy', $req) }}" method="POST">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="button" 
+                                            data-confirm-modal
+                                            data-variant="danger"
+                                            data-icon="trash-2"
+                                            data-title="Cancel leave request?"
+                                            data-message="Are you sure you want to cancel this pending leave request for {{ $req->days }} day(s) ({{ $req->start_date->format('M d') }} - {{ $req->end_date->format('M d, Y') }})?"
+                                            data-confirm-text="Cancel Request"
+                                            data-cancel-text="Keep Request"
+                                            class="text-rose-600 hover:text-rose-800 font-bold hover:underline cursor-pointer">
+                                        Cancel Request
+                                    </button>
+                                </form>
+                            @elseif($req->actioned_at)
                                 <span class="font-medium">Reviewed: {{ $req->actioned_at->format('M d, Y') }}</span>
                             @endif
                         </div>
@@ -234,6 +258,7 @@
                             <th class="px-4 sm:px-6 py-3.5 sm:py-4 text-left align-middle">Reason</th>
                             <th class="px-4 sm:px-6 py-3.5 sm:py-4 text-left align-middle">Admin Remarks</th>
                             <th class="px-4 sm:px-6 py-3.5 sm:py-4 text-center align-middle whitespace-nowrap">Status</th>
+                            <th class="px-4 sm:px-6 py-3.5 sm:py-4 text-right align-middle whitespace-nowrap">Action</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100">
@@ -275,10 +300,34 @@
                                         </span>
                                     @endif
                                 </td>
+                                <td class="px-4 sm:px-6 py-3.5 sm:py-4 text-right align-middle whitespace-nowrap">
+                                    @if($req->status === 'pending')
+                                        <form action="{{ route('employee.leave.destroy', $req) }}" method="POST">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="button" 
+                                                    data-confirm-modal
+                                                    data-variant="danger"
+                                                    data-icon="trash-2"
+                                                    data-title="Cancel leave request?"
+                                                    data-message="Are you sure you want to cancel this pending leave request for {{ $req->days }} day(s) ({{ $req->start_date->format('M d') }} - {{ $req->end_date->format('M d, Y') }})?"
+                                                    data-confirm-text="Cancel Request"
+                                                    data-cancel-text="Keep Request"
+                                                    class="text-rose-600 hover:text-rose-800 font-bold hover:underline cursor-pointer">
+                                                Cancel
+                                            </button>
+                                        </form>
+                                    @else
+                                        <span class="text-slate-400">—</span>
+                                    @endif
+                                </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="6" class="px-6 py-12 text-center text-slate-400">No leave requests found.</td>
+                                <td colspan="7" class="px-6 py-12 text-center text-slate-500">
+                                    <p class="font-bold text-slate-700">No leave requests yet</p>
+                                    <p class="text-xs text-slate-500 mt-1">Submit a leave request using the button above to request time-off.</p>
+                                </td>
                             </tr>
                         @endforelse
                     </tbody>

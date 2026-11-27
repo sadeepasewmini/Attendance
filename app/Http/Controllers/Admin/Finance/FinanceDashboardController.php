@@ -5,10 +5,10 @@ namespace App\Http\Controllers\Admin\Finance;
 use App\Http\Controllers\Controller;
 use App\Models\Finance\FinanceAuditLog;
 use App\Models\Finance\FinanceTransaction;
-use App\Models\Finance\MonthlyPlStatement;
 use App\Models\Finance\Payroll;
-use App\Models\Finance\TaxAssessment;
-use App\Services\Finance\MonthlyProfitAndLossService;
+use App\Models\Finance\TaxConfiguration;
+use App\Services\Finance\AnnualTaxService;
+use App\Services\Finance\FinanceSynchronizationService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -16,7 +16,7 @@ use Illuminate\View\View;
 class FinanceDashboardController extends Controller
 {
     public function __construct(
-        protected MonthlyProfitAndLossService $plService
+        protected FinanceSynchronizationService $syncService
     ) {}
 
     public function index(Request $request): View
@@ -27,8 +27,8 @@ class FinanceDashboardController extends Controller
         $selectedYear = (int) $request->input('year', $now->year);
         $selectedMonth = (int) $request->input('month', $now->month);
 
-        $statement = $this->plService->getOrInitializeStatement($selectedYear, $selectedMonth);
-        $ytd = $this->plService->getYtdSummary($selectedYear, $selectedMonth);
+        $statement = $this->syncService->getOrInitializeStatement($selectedYear, $selectedMonth);
+        $ytd = $this->syncService->getYtdSummary($selectedYear, $selectedMonth);
 
         $periodDate = Carbon::createFromDate($selectedYear, $selectedMonth, 1)->format('Y-m-d');
         $currentPayroll = Payroll::whereDate('payroll_month', $periodDate)->with('items')->first();
@@ -37,12 +37,19 @@ class FinanceDashboardController extends Controller
         $pendingPayrollsCount = Payroll::where('status', 'draft')->orWhere('status', 'under_review')->count();
         $pendingPayrollAmount = (float) Payroll::where('status', 'draft')->orWhere('status', 'under_review')->sum('total_net_salary');
 
-        // Employee EPF Payable (8% Employee EPF only)
+        // Employee EPF Payable (Employee EPF only)
         $employeeEpfPayable = (float) Payroll::where('status', '!=', 'paid')->sum('total_employee_epf');
 
-        // Estimated Tax Liability
-        $taxAssessment = TaxAssessment::where('period_month', $periodDate)->first();
-        $taxPayable = $taxAssessment ? (float) $taxAssessment->outstanding_tax : (float) $statement->tax_expense;
+        // Synchronized Annual Corporate Tax Liability for the selected Year of Assessment
+        $assessmentRange = TaxConfiguration::getAssessmentYearRange(
+            Carbon::createFromDate($selectedYear, $selectedMonth, 1)
+        );
+        $taxAssessment = app(AnnualTaxService::class)
+            ->syncAnnualAssessment($assessmentRange['label_short'], createIfMissing: false);
+        $taxPayable = $taxAssessment ? (float) $taxAssessment->outstanding_tax : 0.00;
+
+        $operatingMarginPercent = $statement->operating_margin;
+        $netProfitMarginPercent = $statement->net_profit_margin;
 
         // Recent 6 months trend for chart/metrics
         $trendMonths = [];
@@ -50,17 +57,7 @@ class FinanceDashboardController extends Controller
         $targetDate = Carbon::createFromDate($selectedYear, $selectedMonth, 1);
 
         while ($trendCurr->lessThanOrEqualTo($targetDate)) {
-            $st = MonthlyPlStatement::where('year', $trendCurr->year)
-                ->where('month', $trendCurr->month)
-                ->first();
-
-            $trendMonths[] = [
-                'label' => $trendCurr->format('M Y'),
-                'income' => $st ? (float) $st->total_income : 0.0,
-                'expenses' => $st ? (float) $st->total_expenses : 0.0,
-                'net_profit' => $st ? (float) $st->net_profit : 0.0,
-            ];
-
+            $trendMonths[] = $this->syncService->getTrendMetricsForMonth($trendCurr);
             $trendCurr->addMonth();
         }
 
@@ -86,6 +83,9 @@ class FinanceDashboardController extends Controller
             'pendingPayrollAmount',
             'employeeEpfPayable',
             'taxPayable',
+            'taxAssessment',
+            'operatingMarginPercent',
+            'netProfitMarginPercent',
             'trendMonths',
             'recentTransactions',
             'recentAuditLogs'

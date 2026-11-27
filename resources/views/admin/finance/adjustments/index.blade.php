@@ -11,8 +11,8 @@
         badge="SUPER ADMIN EXCLUSIVE"
         badgeIcon="shield-check">
         <x-slot:actions>
-            <button @click="addModal = true" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-slate-900 hover:bg-slate-50 transition-colors shadow-sm cursor-pointer">
-                <x-icon name="plus-circle" class="w-3.5 h-3.5 text-[#E4262A]" />
+            <button type="button" @click="addModal = true" data-theme-ignore class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-black bg-white dark:bg-white hover:bg-[#F4F6F8] dark:hover:bg-[#F4F6F8] text-[#C71D21] border border-white/80 transition-all shadow-md shadow-black/10 cursor-pointer">
+                <x-icon name="plus-circle" class="w-3.5 h-3.5 text-[#C71D21]" />
                 <span>New Adjustment</span>
             </button>
         </x-slot:actions>
@@ -42,9 +42,9 @@
                         <th class="py-3 px-4">Employee</th>
                         <th class="py-3 px-4">Month</th>
                         <th class="py-3 px-4">Component</th>
-                        <th class="py-3 px-4 text-right">Original (LKR)</th>
-                        <th class="py-3 px-4 text-right">Adjusted (LKR)</th>
-                        <th class="py-3 px-4 text-right">Difference (LKR)</th>
+                        <th class="py-3 px-4 text-right">Original ({{ finance_currency_code() }})</th>
+                        <th class="py-3 px-4 text-right">Adjusted ({{ finance_currency_code() }})</th>
+                        <th class="py-3 px-4 text-right">Difference ({{ finance_currency_code() }})</th>
                         <th class="py-3 px-4">Reason / Authorized By</th>
                         <th class="py-3 px-4 text-center">Actions</th>
                     </tr>
@@ -62,17 +62,33 @@
                                     {{ $adj->component }}
                                 </span>
                             </td>
-                            <td class="py-3 px-4 text-right font-medium text-slate-600">Rs. {{ number_format((float) $adj->original_amount, 2) }}</td>
-                            <td class="py-3 px-4 text-right font-black text-slate-900">Rs. {{ number_format((float) $adj->adjusted_amount, 2) }}</td>
+                            <td class="py-3 px-4 text-right font-medium text-slate-600">{{ finance_money($adj->original_amount) }}</td>
+                            <td class="py-3 px-4 text-right font-black text-slate-900">{{ finance_money($adj->adjusted_amount) }}</td>
                             <td class="py-3 px-4 text-right font-black {{ $adj->difference >= 0 ? 'text-emerald-700' : 'text-rose-700' }}">
-                                {{ $adj->difference >= 0 ? '+' : '' }}Rs. {{ number_format((float) $adj->difference, 2) }}
+                                {{ $adj->difference >= 0 ? '+' : '' }}{{ finance_money($adj->difference) }}
                             </td>
                             <td class="py-3 px-4">
                                 <p class="text-slate-800 font-medium">{{ $adj->reason }}</p>
                                 <span class="text-[10px] text-slate-400 font-semibold block">By {{ $adj->adjuster?->name ?? 'Super Admin' }} on {{ $adj->created_at->format('M d, Y') }}</span>
                             </td>
                             <td class="py-3 px-4 text-center">
-                                <form method="POST" action="{{ route('admin.finance.adjustments.destroy', $adj) }}" onsubmit="return confirm('Remove this adjustment?');">
+                                @php
+                                    $adjEmpName = $adj->employee?->full_name ?? 'this employee';
+                                    $deleteAdjConfirm = [
+                                        'title' => 'Remove salary adjustment?',
+                                        'message' => "Remove salary adjustment for {$adjEmpName}? This difference will no longer be applied to payroll.",
+                                        'variant' => 'danger',
+                                        'icon' => 'bin',
+                                        'confirmText' => 'Remove adjustment',
+                                        'submittingText' => 'Removing…',
+                                        'item' => [
+                                            'name' => $adjEmpName,
+                                            'subtitle' => $adj->reason ?: 'Salary Adjustment',
+                                            'amount' => ($adj->difference >= 0 ? '+' : '') . money($adj->difference),
+                                        ],
+                                    ];
+                                @endphp
+                                <form method="POST" action="{{ route('admin.finance.adjustments.destroy', $adj) }}" data-confirm='@json($deleteAdjConfirm)'>
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="p-1 rounded hover:bg-red-50 text-red-500 hover:text-red-700 cursor-pointer" title="Delete">
@@ -83,7 +99,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="8" class="py-6 text-center text-slate-400 font-medium">No salary adjustments recorded for this period.</td>
+                            <td colspan="8" class="py-6 text-center text-slate-500 font-medium">No salary adjustments recorded yet. Click Add Adjustment above to apply manual corrections before payroll approval.</td>
                         </tr>
                     @endforelse
                 </tbody>
@@ -96,8 +112,8 @@
     </div>
 
     <!-- MODAL: NEW SALARY ADJUSTMENT -->
-    <div x-show="addModal" class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4" x-cloak>
-        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4" @click.away="addModal = false">
+    <div x-show="addModal" @keydown.escape.window="addModal = false" @pointerdown="if ($event.target === $el) $el.dataset.bd = '1'; else delete $el.dataset.bd;" @click.self="if ($el.dataset.bd === '1') { delete $el.dataset.bd; addModal = false; }" class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4" x-cloak>
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
             <h3 class="text-base font-black text-slate-900">Record Salary Adjustment</h3>
             <form method="POST" action="{{ route('admin.finance.adjustments.store') }}" class="space-y-3">
                 @csrf
@@ -127,11 +143,11 @@
                 </div>
                 <div class="grid grid-cols-2 gap-2">
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Original Amount *</label>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Original Amount ({{ finance_currency_code() }}) *</label>
                         <input type="number" step="0.01" name="original_amount" value="0.00" required class="w-full text-xs font-semibold rounded-xl border-slate-200 bg-slate-50 p-2.5">
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Adjusted Amount *</label>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Adjusted Amount ({{ finance_currency_code() }}) *</label>
                         <input type="number" step="0.01" name="adjusted_amount" required placeholder="0.00" class="w-full text-xs font-semibold rounded-xl border-slate-200 bg-slate-50 p-2.5">
                     </div>
                 </div>

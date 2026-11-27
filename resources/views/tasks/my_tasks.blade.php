@@ -266,7 +266,7 @@
                             <div class="space-y-3 overflow-y-auto flex-1 pr-1 pb-1 flex flex-col">
                                 @forelse($column['tasks'] as $task)
                                     <div draggable="true"
-                                         @dragstart="handleDragStart($event, {{ $task->id }})"
+                                         @dragstart="if ($event.target.closest('a, button, input, select, textarea')) { $event.preventDefault(); return; } handleDragStart($event, {{ $task->id }})"
                                          @dragend="handleDragEnd($event)"
                                          class="bg-white p-3.5 rounded-xl border {{ $task->isOverdue() ? 'border-red-300 ring-1 ring-red-200 bg-red-50/20' : 'border-slate-200/90' }} shadow-2xs hover:shadow-md transition-all group shrink-0 cursor-grab active:cursor-grabbing">
                                         
@@ -453,42 +453,47 @@
                 </div>
             </div>
 
-            <!-- Calendar Days Header -->
-            <div class="grid grid-cols-7 border-b border-slate-200 bg-slate-50 text-center text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-slate-500 py-2 sm:py-2.5">
-                <div>Mon</div>
-                <div>Tue</div>
-                <div>Wed</div>
-                <div>Thu</div>
-                <div>Fri</div>
-                <div class="text-red-500">Sat</div>
-                <div class="text-red-500">Sun</div>
-            </div>
-
-            <!-- Calendar Days Grid -->
-            <div class="grid grid-cols-7 auto-rows-fr divide-x divide-y divide-slate-100">
-                @foreach($calendarDays as $day)
-                    <div class="min-h-[75px] sm:min-h-[110px] p-1 sm:p-2 {{ $day['isCurrentMonth'] ? 'bg-white' : 'bg-slate-50/50 text-slate-400' }} {{ $day['isToday'] ? 'ring-2 ring-inset ring-[#E4262A]/40' : '' }} flex flex-col justify-between min-w-0">
-                        <div class="flex items-center justify-between mb-1">
-                            <span class="text-[11px] sm:text-xs font-mono font-bold {{ $day['isToday'] ? 'w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-[#E4262A] text-white flex items-center justify-center font-bold text-[10px] sm:text-xs' : '' }}">
-                                {{ $day['date']->format('j') }}
-                            </span>
-                            @if($day['tasks']->isNotEmpty())
-                                <span class="text-[9px] sm:text-[10px] font-mono font-bold text-slate-400">{{ $day['tasks']->count() }}</span>
-                            @endif
-                        </div>
-
-                        <!-- Tasks Badges on this day -->
-                        <div class="space-y-1 overflow-y-auto max-h-14 sm:max-h-20">
-                            @foreach($day['tasks'] as $task)
-                                <a href="{{ route('tasktracker.tasks.show', $task) }}" 
-                                   title="{{ $task->title }} ({{ $task->task_code }})"
-                                   class="block px-1 sm:px-1.5 py-0.5 rounded text-[9px] sm:text-[10px] font-medium truncate {{ $task->status === 'completed' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : ($task->isOverdue() ? 'bg-red-50 text-red-700 border border-red-200' : 'bg-slate-100 text-slate-800 border border-slate-200') }} hover:opacity-80 transition-opacity">
-                                    <span class="font-mono font-bold">{{ $task->task_code }}</span><span class="hidden sm:inline">: {{ $task->title }}</span>
-                                </a>
-                            @endforeach
-                        </div>
+            <!-- Calendar Scroll Container for Mobile -->
+            <div class="overflow-x-auto">
+                <div class="min-w-[620px] md:min-w-0">
+                    <!-- Calendar Days Header -->
+                    <div class="grid grid-cols-7 border-b border-slate-200 bg-slate-50 text-center text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-slate-500 py-2 sm:py-2.5">
+                        <div>Mon</div>
+                        <div>Tue</div>
+                        <div>Wed</div>
+                        <div>Thu</div>
+                        <div>Fri</div>
+                        <div class="text-red-500">Sat</div>
+                        <div class="text-red-500">Sun</div>
                     </div>
-                @endforeach
+
+                    <!-- Calendar Days Grid -->
+                    <div class="grid grid-cols-7 auto-rows-fr divide-x divide-y divide-slate-100">
+                        @foreach($calendarDays as $day)
+                            <div class="min-h-[75px] sm:min-h-[110px] p-1 sm:p-2 {{ $day['isCurrentMonth'] ? 'bg-white' : 'bg-slate-50/50 text-slate-400' }} {{ $day['isToday'] ? 'ring-2 ring-inset ring-[#E4262A]/40' : '' }} flex flex-col justify-between min-w-0">
+                                <div class="flex items-center justify-between mb-1">
+                                    <span class="text-[11px] sm:text-xs font-mono font-bold {{ $day['isToday'] ? 'w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-[#E4262A] text-white flex items-center justify-center font-bold text-[10px] sm:text-xs' : '' }}">
+                                        {{ $day['date']->format('j') }}
+                                    </span>
+                                    @if($day['tasks']->isNotEmpty())
+                                        <span class="text-[9px] sm:text-[10px] font-mono font-bold text-slate-400">{{ $day['tasks']->count() }}</span>
+                                    @endif
+                                </div>
+
+                                <!-- Tasks Badges on this day -->
+                                <div class="space-y-1 overflow-y-auto max-h-14 sm:max-h-20">
+                                    @foreach($day['tasks'] as $task)
+                                        <a href="{{ route('tasktracker.tasks.show', $task) }}" 
+                                           title="{{ $task->title }} ({{ $task->task_code }})"
+                                           class="block px-1 sm:px-1.5 py-0.5 rounded text-[9px] sm:text-[10px] font-medium truncate {{ $task->status === 'completed' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : ($task->isOverdue() ? 'bg-red-50 text-red-700 border border-red-200' : 'bg-slate-100 text-slate-800 border border-slate-200') }} hover:opacity-80 transition-opacity">
+                                            <span class="font-mono font-bold">{{ $task->task_code }}</span><span class="hidden sm:inline">: {{ $task->title }}</span>
+                                        </a>
+                                    @endforeach
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -592,7 +597,7 @@
                     <!-- Project Group Header -->
                     <div class="p-4 sm:p-5 bg-gradient-to-r from-slate-50 via-white to-slate-50 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 sm:gap-4">
                         <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
-                            <button @click="open = !open" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors shrink-0" aria-label="Toggle project tasks">
+                            <button type="button" @click="open = !open" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors shrink-0" aria-label="Toggle project tasks">
                                 <x-icon name="chevron-down" class="w-4 h-4 transition-transform duration-200" ::class="{ '-rotate-90': !open }" />
                             </button>
                             <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-red-50 text-[#E4262A] flex items-center justify-center font-bold font-mono text-xs border border-red-100 shadow-xs shrink-0">
@@ -717,9 +722,12 @@
     <!-- QUICK STATUS & PROGRESS MODAL -->
     <div x-show="statusModalOpen" 
          x-cloak 
+         @keydown.escape.window="statusModalOpen = false"
+         @pointerdown="if ($event.target === $el) $el.dataset.bd = '1'; else delete $el.dataset.bd;"
+         @click.self="if ($el.dataset.bd === '1') { delete $el.dataset.bd; statusModalOpen = false; }"
          class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-3.5 sm:p-4">
         
-        <div @click.away="statusModalOpen = false" 
+        <div 
              x-transition:enter="transition ease-out duration-200"
              x-transition:enter-start="opacity-0 scale-95"
              x-transition:enter-end="opacity-100 scale-100"
@@ -733,7 +741,7 @@
                     <span class="text-[10px] font-mono font-black uppercase text-slate-400 block" x-text="selectedTask ? selectedTask.task_code : ''"></span>
                     <h3 class="text-sm sm:text-base font-extrabold text-slate-900 truncate max-w-xs sm:max-w-sm" x-text="selectedTask ? selectedTask.title : 'Update Task'"></h3>
                 </div>
-                <button @click="statusModalOpen = false" class="text-slate-400 hover:text-slate-700 p-1.5 rounded-lg shrink-0 min-h-[38px] min-w-[38px] flex items-center justify-center cursor-pointer" aria-label="Close modal">
+                <button type="button" @click="statusModalOpen = false" class="text-slate-400 hover:text-slate-700 p-1.5 rounded-lg shrink-0 min-h-[38px] min-w-[38px] flex items-center justify-center cursor-pointer" aria-label="Close modal">
                     <x-icon name="x" class="w-5 h-5" />
                 </button>
             </div>

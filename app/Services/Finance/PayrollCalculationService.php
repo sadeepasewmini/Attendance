@@ -12,7 +12,6 @@ use App\Models\Finance\Payroll;
 use App\Models\Finance\PayrollItem;
 use App\Models\Finance\SalaryAdjustment;
 use App\Models\Holiday;
-use App\Models\LeaveRequest;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 
@@ -21,12 +20,12 @@ class PayrollCalculationService
     /**
      * Calculate and generate payroll for a given month.
      */
-    public function calculateForMonth(Carbon|string $month): Payroll
+    public function calculateForMonth(Carbon|string $month, bool $force = false): Payroll
     {
         $date = $month instanceof Carbon ? $month->copy()->startOfMonth() : Carbon::parse($month)->startOfMonth();
         $periodKey = $date->format('Y-m');
 
-        return DB::transaction(function () use ($date) {
+        return DB::transaction(function () use ($date, $force) {
             $payroll = Payroll::firstOrCreate(
                 ['payroll_month' => $date->format('Y-m-d')],
                 [
@@ -34,6 +33,11 @@ class PayrollCalculationService
                     'status' => 'draft',
                 ]
             );
+
+            // Do not recalculate or modify finalized, paid, or approved payrolls unless forced (e.g. global settings change)
+            if (! $force && ! $payroll->wasRecentlyCreated && ($payroll->isLocked() || in_array($payroll->status, ['approved', 'paid'], true))) {
+                return $payroll;
+            }
 
             $employees = Employee::where('status', 'active')
                 ->where(function ($q) use ($date) {
@@ -67,12 +71,14 @@ class PayrollCalculationService
             $defaultNightRate = (float) FinanceSetting::get('default_overnight_hourly_rate', 750.00);
             $penaltyPercent = (float) FinanceSetting::get('office_reduction_penalty_percent', 50.00);
             $epfRate = (float) FinanceSetting::get('employee_epf_rate', 8.00);
+            $employerEpfRate = (float) FinanceSetting::get('employer_epf_rate', 12.00);
+            $employeeEtfRate = (float) FinanceSetting::get('employee_etf_rate', 0.00);
+            $employerEtfRate = (float) FinanceSetting::get('employer_etf_rate', 3.00);
 
-            $holidays = Holiday::whereYear('date', $date->year)
-                ->whereMonth('date', $date->month)
-                ->pluck('date')
-                ->map(fn ($d) => Carbon::parse($d)->format('Y-m-d'))
-                ->toArray();
+            $holidays = Holiday::getActiveHolidayDatesInRange(
+                $date->copy()->startOfMonth(),
+                $date->copy()->endOfMonth()
+            );
 
             foreach ($employees as $employee) {
                 /** @var EmployeeSalary $salary */
@@ -91,7 +97,7 @@ class PayrollCalculationService
                     ->whereYear('attendance_date', $date->year)
                     ->whereMonth('attendance_date', $date->month)
                     ->where(function ($q) {
-                        $q->whereNull('work_location')->orWhere('work_location', '!=', 'remote');
+                        $q->whereNull('work_location')->orWhereNotIn('work_location', ['remote', 'remote_work', 'wfh']);
                     });
 
                 if (DB::connection()->getDriverName() === 'sqlite') {
@@ -105,60 +111,115 @@ class PayrollCalculationService
                 $shortfallHours = max(0.0, round($requiredOfficeHours - $actualOfficeHours, 2));
 
                 // 3. Calculate Overtime (OT)
-                $otHours = (float) Attendance::where('employee_id', $employee->id)
+                $attOtHours = (float) Attendance::where('employee_id', $employee->id)
                     ->whereYear('attendance_date', $date->year)
                     ->whereMonth('attendance_date', $date->month)
                     ->sum('overtime_hours');
 
+                $extraOtHours = (float) ExtraWork::where('employee_id', $employee->id)
+                    ->whereYear('work_date', $date->year)
+                    ->whereMonth('work_date', $date->month)
+                    ->where('work_type', 'overtime')
+                    ->where('status', 'approved')
+                    ->whereNull('attendance_id')
+                    ->sum('duration_hours');
+
+                $otHours = round($attOtHours + $extraOtHours, 2);
                 $otRate = $salary->ot_hourly_rate ?: $defaultOtRate;
                 $calcOtAmount = round($otHours * $otRate, 2);
 
-                // 4. Calculate Weekend Work
-                $weekendAttendanceDays = Attendance::where('employee_id', $employee->id)
+                // 4. Calculate Weekend Work (strictly worked days, excluding off_day/absent/leave)
+                $weekendAttQuery = Attendance::where('employee_id', $employee->id)
                     ->whereYear('attendance_date', $date->year)
                     ->whereMonth('attendance_date', $date->month)
-                    ->whereIn(DB::raw('DAYOFWEEK(attendance_date)'), [1, 7]) // 1=Sunday, 7=Saturday
-                    ->count();
+                    ->whereIn('status', ['present', 'late', 'half_day'])
+                    ->where(function ($q) {
+                        $q->where('working_hours', '>', 0)
+                            ->orWhere('regular_hours', '>', 0)
+                            ->orWhereNotNull('check_in');
+                    });
 
-                $extraWeekendDays = ExtraWork::where('employee_id', $employee->id)
+                if (DB::connection()->getDriverName() === 'sqlite') {
+                    $weekendAttQuery->whereRaw("strftime('%w', attendance_date) IN ('0', '6')");
+                } else {
+                    $weekendAttQuery->whereIn(DB::raw('DAYOFWEEK(attendance_date)'), [1, 7]);
+                }
+
+                $weekendAttendanceDates = $weekendAttQuery->pluck('attendance_date')
+                    ->map(fn ($d) => Carbon::parse($d)->toDateString())
+                    ->toArray();
+
+                $extraWeekendDates = ExtraWork::where('employee_id', $employee->id)
                     ->whereYear('work_date', $date->year)
                     ->whereMonth('work_date', $date->month)
-                    ->where('work_type', 'weekend')
                     ->where('status', 'approved')
-                    ->count();
+                    ->where(function ($q) {
+                        $q->where('work_type', 'weekend')
+                            ->orWhere(function ($sub) {
+                                if (DB::connection()->getDriverName() === 'sqlite') {
+                                    $sub->whereRaw("strftime('%w', work_date) IN ('0', '6')");
+                                } else {
+                                    $sub->whereIn(DB::raw('DAYOFWEEK(work_date)'), [1, 7]);
+                                }
+                            });
+                    })
+                    ->pluck('work_date')
+                    ->map(fn ($d) => Carbon::parse($d)->toDateString())
+                    ->toArray();
 
-                $weekendDays = max($weekendAttendanceDays, $extraWeekendDays);
+                $weekendDays = (float) count(array_unique(array_merge($weekendAttendanceDates, $extraWeekendDates)));
                 $weekendRate = $salary->weekend_daily_rate ?: $defaultWeekendRate;
                 $calcWeekendAmount = round($weekendDays * $weekendRate, 2);
 
                 // 5. Calculate WFH (Remote) Days
-                $wfhAttendanceDays = Attendance::where('employee_id', $employee->id)
+                $wfhAttendanceDates = Attendance::where('employee_id', $employee->id)
                     ->whereYear('attendance_date', $date->year)
                     ->whereMonth('attendance_date', $date->month)
-                    ->where('work_location', 'remote')
-                    ->count();
+                    ->whereIn('work_location', ['remote', 'remote_work', 'wfh'])
+                    ->whereIn('status', ['present', 'late', 'half_day'])
+                    ->pluck('attendance_date')
+                    ->map(fn ($d) => Carbon::parse($d)->toDateString())
+                    ->toArray();
 
-                $extraWfhDays = ExtraWork::where('employee_id', $employee->id)
+                $extraWfhDates = ExtraWork::where('employee_id', $employee->id)
                     ->whereYear('work_date', $date->year)
                     ->whereMonth('work_date', $date->month)
-                    ->where('work_type', 'remote')
                     ->where('status', 'approved')
-                    ->count();
+                    ->where(function ($q) {
+                        $q->whereIn('work_type', ['remote_work', 'remote'])
+                            ->orWhereIn('work_location', ['remote', 'remote_work', 'wfh']);
+                    })
+                    ->pluck('work_date')
+                    ->map(fn ($d) => Carbon::parse($d)->toDateString())
+                    ->toArray();
 
-                $wfhDays = max($wfhAttendanceDays, $extraWfhDays);
+                $wfhDays = (float) count(array_unique(array_merge($wfhAttendanceDates, $extraWfhDates)));
                 $wfhRate = $salary->wfh_daily_allowance ?: $defaultWfhRate;
                 $calcWfhAllowance = round($wfhDays * $wfhRate, 2);
 
-                // 6. Calculate Night Work Days (strictly manually marked Night Shift records)
-                $nightDays = (float) Attendance::where('employee_id', $employee->id)
+                // 6. Calculate Night Work Days
+                $nightAttendanceDates = Attendance::where('employee_id', $employee->id)
                     ->whereYear('attendance_date', $date->year)
                     ->whereMonth('attendance_date', $date->month)
+                    ->whereIn('status', ['present', 'late', 'half_day'])
                     ->where(function ($q) {
                         $q->where('is_night_shift', 1)
                             ->orWhere('worked_night_shift', 1);
                     })
-                    ->count();
+                    ->pluck('attendance_date')
+                    ->map(fn ($d) => Carbon::parse($d)->toDateString())
+                    ->toArray();
 
+                $extraNightDates = ExtraWork::where('employee_id', $employee->id)
+                    ->whereYear('work_date', $date->year)
+                    ->whereMonth('work_date', $date->month)
+                    ->where('status', 'approved')
+                    ->where('work_type', 'night_work')
+                    ->pluck('work_date')
+                    ->map(fn ($d) => Carbon::parse($d)->toDateString())
+                    ->toArray();
+
+                $nightDays = (float) count(array_unique(array_merge($nightAttendanceDates, $extraNightDates)));
                 $nightRate = $salary->overnight_hourly_rate ?: $defaultNightRate;
                 $calcNightAmount = round($nightDays * $nightRate, 2);
 
@@ -211,16 +272,23 @@ class PayrollCalculationService
                 // Step 4: Gross Salary = Basic Salary + Adjusted Additional Pay
                 $grossSalary = round($basicSalary + $adjustedAdditionalPay + $bonusAdj, 2);
 
-                // Step 5: Employee EPF = Applicable EPF Salary Base * 8% (NO Employer EPF, NO ETF)
+                // Step 5: Employee EPF & Statutory Contributions
                 $epfCalcBase = $grossSalary;
                 $employeeEpfAmount = round($epfCalcBase * ($epfRate / 100.0), 2);
 
-                // Step 6: Net Salary = Gross Salary - Employee EPF - Other Authorized Deductions
+                // Statutory Employer Contributions (Sri Lanka):
+                // Employer EPF: 12% (paid by company, not deducted from pay)
+                // ETF: Employer 3% only (employees pay 0% / None)
+                $employerEpfAmount = round($epfCalcBase * ($employerEpfRate / 100.0), 2);
+                $employeeEtfAmount = round($epfCalcBase * ($employeeEtfRate / 100.0), 2);
+                $employerEtfAmount = round($epfCalcBase * ($employerEtfRate / 100.0), 2);
+
+                // Step 6: Net Salary = Gross Salary - Employee EPF - Other Authorized Deductions (No ETF deducted from employee pay)
                 $otherDeductions = max(0.0, round($manualDeductionAdj, 2));
                 $netSalary = round($grossSalary - $employeeEpfAmount - $otherDeductions, 2);
 
-                // Company Cost equals gross salary
-                $itemCompanyCost = $grossSalary;
+                // Company Cost = Gross salary + Employer EPF (12%) + Employer ETF (3%)
+                $itemCompanyCost = round($grossSalary + $employerEpfAmount + $employerEtfAmount, 2);
 
                 $payslipNumber = sprintf('PAY-%s-%s', $date->format('Ym'), $employee->employee_id);
 
@@ -285,6 +353,9 @@ class PayrollCalculationService
                 'total_company_cost' => $totalCompanyCost,
             ]);
 
+            $penaltyLabel = rtrim(rtrim(number_format($penaltyPercent, 2, '.', ''), '0'), '.');
+            $epfLabel = rtrim(rtrim(number_format($epfRate, 2, '.', ''), '0'), '.');
+
             FinanceAuditLog::log(
                 actionType: 'payroll_calculated',
                 module: 'payroll',
@@ -297,8 +368,10 @@ class PayrollCalculationService
                     'total_net' => $totalNet,
                     'total_employee_epf' => $totalEmployeeEpf,
                 ],
-                reason: 'Calculated monthly payroll with 50% office shortfall reduction and 8% employee EPF'
+                reason: "Calculated monthly payroll with {$penaltyLabel}% office shortfall reduction and {$epfLabel}% employee EPF"
             );
+
+            app(FinanceSynchronizationService::class)->syncPayrollForPeriod($date->year, $date->month);
 
             return $payroll->load('items.employee');
         });
@@ -318,67 +391,40 @@ class PayrollCalculationService
     }
 
     /**
-     * Calculate required office hours for an employee across any date range.
+     * Calculate centralized standard working hours for a date range based on the company standard schedule.
+     * Standard schedule: Monday to Friday (weekends excluded), public holidays excluded, 8.0 hours/day.
      */
-    public function calculateRequiredOfficeHoursForRange(Employee $employee, Carbon $startDate, Carbon $endDate, array $holidays): float
+    public function calculateCentralizedStandardWorkingHours(Carbon $startDate, Carbon $endDate, array $holidays = [], float $dailyHours = 8.00): float
     {
         $start = $startDate->copy()->startOfDay();
         $end = $endDate->copy()->endOfDay();
-
-        $joiningDate = $employee->joining_date ? Carbon::parse($employee->joining_date) : null;
-        $shift = $employee->shift;
-        $dailyHours = ($shift && $shift->expected_work_hours > 0) ? (float) $shift->expected_work_hours : 8.00;
-
-        $approvedLeaves = LeaveRequest::where('employee_id', $employee->id)
-            ->where('status', 'approved')
-            ->whereDate('start_date', '<=', $end)
-            ->whereDate('end_date', '>=', $start)
-            ->get();
-
-        $requiredHours = 0.0;
+        $workingDays = 0;
         $current = $start->copy();
 
         while ($current->lessThanOrEqualTo($end)) {
             $dateStr = $current->format('Y-m-d');
-
-            // Skip if employee hadn't joined yet
-            if ($joiningDate && $current->lessThan($joiningDate)) {
-                $current->addDay();
-
-                continue;
+            if (! $current->isWeekend() && ! in_array($dateStr, $holidays, true)) {
+                $workingDays++;
             }
-
-            // Skip weekends (Saturday=6, Sunday=0)
-            if ($current->isWeekend()) {
-                $current->addDay();
-
-                continue;
-            }
-
-            // Skip public holidays
-            if (in_array($dateStr, $holidays, true)) {
-                $current->addDay();
-
-                continue;
-            }
-
-            // Skip approved leaves
-            $isLeave = $approvedLeaves->contains(function ($lr) use ($dateStr) {
-                return $dateStr >= Carbon::parse($lr->start_date)->format('Y-m-d')
-                    && $dateStr <= Carbon::parse($lr->end_date)->format('Y-m-d');
-            });
-
-            if ($isLeave) {
-                $current->addDay();
-
-                continue;
-            }
-
-            $requiredHours += $dailyHours;
             $current->addDay();
         }
 
-        return round($requiredHours, 2);
+        return round($workingDays * $dailyHours, 2);
+    }
+
+    /**
+     * Calculate required office hours for an employee across any date range.
+     * Centralized Expected Hours Calculation:
+     * Guarantees that all employees following the same standard working schedule receive the identical Expected Hours.
+     * Expected Hours = Total Standard Working Days in Selected Period × 8 Hours
+     * (or shift expected work hours if an approved alternative shift schedule exists).
+     */
+    public function calculateRequiredOfficeHoursForRange(Employee $employee, Carbon $startDate, Carbon $endDate, array $holidays): float
+    {
+        $shift = $employee->shift;
+        $dailyHours = ($shift && (float) $shift->expected_work_hours > 0) ? (float) $shift->expected_work_hours : 8.00;
+
+        return $this->calculateCentralizedStandardWorkingHours($startDate, $endDate, $holidays, $dailyHours);
     }
 
     /**
@@ -394,6 +440,9 @@ class PayrollCalculationService
         $date = Carbon::parse($payroll->payroll_month);
         $penaltyPercent = (float) FinanceSetting::get('office_reduction_penalty_percent', 50.00);
         $epfRate = (float) FinanceSetting::get('employee_epf_rate', 8.00);
+        $employerEpfRate = (float) FinanceSetting::get('employer_epf_rate', 12.00);
+        $employeeEtfRate = (float) FinanceSetting::get('employee_etf_rate', 0.00);
+        $employerEtfRate = (float) FinanceSetting::get('employer_etf_rate', 3.00);
 
         $adjustments = SalaryAdjustment::where('employee_id', $item->employee_id)
             ->whereYear('payroll_month', $date->year)
@@ -437,8 +486,13 @@ class PayrollCalculationService
         $basicSalary = (float) $item->basic_salary;
         $grossSalary = round($basicSalary + $adjustedAdditional + $bonusAdj, 2);
         $employeeEpf = round($grossSalary * ($epfRate / 100.0), 2);
+        $employerEpf = round($grossSalary * ($employerEpfRate / 100.0), 2);
+        $employeeEtf = round($grossSalary * ($employeeEtfRate / 100.0), 2);
+        $employerEtf = round($grossSalary * ($employerEtfRate / 100.0), 2);
+        $itemCompanyCost = round($grossSalary + $employerEpf + $employerEtf, 2);
+
         $otherDeductions = max(0.0, round($manualDeductionAdj, 2));
-        $netSalary = round($grossSalary - $employeeEpf - $otherDeductions, 2);
+        $netSalary = round($grossSalary - $employeeEpf - $employeeEtf - $otherDeductions, 2);
 
         $item->update([
             'is_office_time_reduced' => $isOfficeReduced,
@@ -453,7 +507,7 @@ class PayrollCalculationService
             'employee_epf_amount' => $employeeEpf,
             'other_deductions' => $otherDeductions,
             'net_salary' => $netSalary,
-            'total_company_cost' => $grossSalary,
+            'total_company_cost' => $itemCompanyCost,
         ]);
 
         $this->recalculatePayrollTotals($payroll);

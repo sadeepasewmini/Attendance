@@ -110,10 +110,17 @@ class ProfileController extends Controller
 
     /**
      * Update Section B: Email Address.
+     * Only System Admin is authorized to change email addresses.
      */
     public function updateEmail(UpdateEmailRequest $request): RedirectResponse
     {
         $user = $request->user();
+
+        // Enforce backend restriction: Only System Admin can change email addresses
+        if ($user->role !== 'admin') {
+            abort(403, 'Your registered email address can only be changed by the System Admin. Please contact the System Admin if you need to update it.');
+        }
+
         $oldEmail = $user->email;
         $newEmail = $request->validated('email');
 
@@ -133,6 +140,14 @@ class ProfileController extends Controller
         if ($user->employee) {
             $user->employee->update(['email' => $newEmail]);
         }
+
+        // Synchronize with staff record if user has a staff record
+        if ($user->staff) {
+            $user->staff->update(['email' => $newEmail]);
+        }
+
+        // Record email change in audit log
+        Log::info("Audit log: System Admin [ID: {$user->id}, Name: {$user->name}] changed own email address from {$oldEmail} to {$newEmail}.");
 
         // In-App Security Notification
         SystemNotification::create([
@@ -188,6 +203,9 @@ class ProfileController extends Controller
 
         // Re-authenticate user in current session
         Auth::login($user);
+
+        // Audit log (without recording password values)
+        Log::info("Audit log: User [ID: {$user->id}, Role: {$user->role}, Email: {$user->email}] successfully changed their account password.");
 
         // In-App Security Notification
         SystemNotification::create([

@@ -6,7 +6,7 @@
     <!-- Page Banner -->
     <x-page-banner 
         title="Financial Reports & Statutory Exports" 
-        subtitle="Export executive P&L statements, monthly payroll breakdowns, 8% Employee EPF remittance schedules, and IRD tax filings."
+        subtitle="Export executive P&L statements, monthly payroll breakdowns, {{ (float) finance_setting('employee_epf_rate', 8) }}% Employee EPF remittance schedules, and IRD tax filings."
         icon="file-text"
         badge="SUPER ADMIN EXCLUSIVE"
         badgeIcon="shield-check" />
@@ -26,6 +26,32 @@
         </span>
     </div>
 
+    <!-- Synchronized Period Summary Strip -->
+    @if(isset($statement))
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+            <div class="bg-[#12202b] rounded-2xl p-4 border border-[rgba(255,255,255,0.08)] shadow-sm">
+                <span class="text-[10px] font-black uppercase text-[#9DB1BB] tracking-wider block">Total Income</span>
+                <span class="text-base font-black text-emerald-300 font-mono tabular-nums mt-1 block">{{ finance_money($statement->total_income) }}</span>
+            </div>
+            <div class="bg-[#12202b] rounded-2xl p-4 border border-[rgba(255,255,255,0.08)] shadow-sm">
+                <span class="text-[10px] font-black uppercase text-[#9DB1BB] tracking-wider block">Total Expenses</span>
+                <span class="text-base font-black text-rose-300 font-mono tabular-nums mt-1 block">{{ finance_money($statement->total_expenses) }}</span>
+            </div>
+            <div class="bg-[#12202b] rounded-2xl p-4 border border-[rgba(255,255,255,0.08)] shadow-sm">
+                <span class="text-[10px] font-black uppercase text-[#9DB1BB] tracking-wider block">Net Profit (Before Tax)</span>
+                <span class="text-base font-black {{ (float) $statement->net_profit >= 0 ? 'text-blue-300' : 'text-rose-300' }} font-mono tabular-nums mt-1 block">{{ finance_money($statement->net_profit) }}</span>
+            </div>
+            <div class="bg-[#12202b] rounded-2xl p-4 border border-[rgba(255,255,255,0.08)] shadow-sm">
+                <span class="text-[10px] font-black uppercase text-[#9DB1BB] tracking-wider block">Net Profit Margin</span>
+                <span class="text-base font-black text-emerald-300 font-mono tabular-nums mt-1 block">{{ number_format($netProfitMarginPercent ?? 0, 2) }}%</span>
+            </div>
+            <div class="bg-[#12202b] rounded-2xl p-4 border border-[rgba(255,255,255,0.08)] shadow-sm">
+                <span class="text-[10px] font-black uppercase text-[#9DB1BB] tracking-wider block">Tax Provision / Payable</span>
+                <span class="text-base font-black text-amber-300 font-mono tabular-nums mt-1 block">{{ finance_money($taxAssessment?->estimated_tax_payable ?? $statement->tax_expense) }}</span>
+            </div>
+        </div>
+    @endif
+
     <!-- Reports Grid (Cards) -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         <!-- Report 1: Monthly Payroll Summary -->
@@ -36,7 +62,7 @@
                 </div>
                 <h4 class="text-base font-black text-slate-900">Monthly Payroll Summary</h4>
                 <p class="text-xs text-slate-500 font-medium">
-                    Employee-wise breakdown of protected basic salary, actual office hours, 50% shortfall deduction, overtime, weekend work, remote allowance, gross, 8% employee EPF, and net salary.
+                    Employee-wise breakdown of protected basic salary, actual office hours, {{ (float) finance_setting('office_reduction_penalty_percent', 50) }}% shortfall deduction, overtime, weekend work, remote allowance, gross, {{ (float) finance_setting('employee_epf_rate', 8) }}% employee EPF, and net salary.
                 </p>
             </div>
             <div class="pt-2">
@@ -53,9 +79,9 @@
                 <div class="w-10 h-10 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center">
                     <x-icon name="shield-check" class="w-5 h-5" />
                 </div>
-                <h4 class="text-base font-black text-slate-900">Employee EPF Schedule (8% Only)</h4>
+                <h4 class="text-base font-black text-slate-900">Employee EPF Schedule ({{ (float) finance_setting('employee_epf_rate', 8) }}% Only)</h4>
                 <p class="text-xs text-slate-500 font-medium">
-                    Department of Labour Form C remittance schedule. Contains gross salary and 8% Employee EPF deductions only. No employer EPF or ETF.
+                    Department of Labour Form C remittance schedule. Contains gross salary and {{ (float) finance_setting('employee_epf_rate', 8) }}% Employee EPF deductions only. No employer EPF or ETF.
                 </p>
             </div>
             <div class="pt-2">
@@ -74,7 +100,7 @@
                 </div>
                 <h4 class="text-base font-black text-slate-900">Profit & Loss Statement (P&L)</h4>
                 <p class="text-xs text-slate-500 font-medium">
-                    Comprehensive P&L statement with category-level revenues, operational expense items, profit before tax, 30% tax provision, and net earnings.
+                    Comprehensive P&L statement with category-level revenues, operational expense items, profit before tax, {{ (float) finance_setting('corporate_tax_rate', 30) }}% tax provision, and net earnings.
                 </p>
             </div>
             <div class="pt-2">

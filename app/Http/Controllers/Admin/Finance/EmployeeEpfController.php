@@ -116,14 +116,15 @@ class EmployeeEpfController extends Controller
             'Content-Disposition' => "attachment; filename=\"{$csvFileName}\"",
         ];
 
+        $currencyCode = finance_currency_code();
         $handle = fopen('php://temp', 'r+');
         fputcsv($handle, [
             'Employee ID',
             'Full Name',
             'EPF Number / NIC',
-            'Gross Earnings (LKR)',
+            "Gross Earnings ({$currencyCode})",
             'Employee Contribution Rate',
-            'Employee EPF Deduction (8%) (LKR)',
+            "Employee EPF Deduction (8%) ({$currencyCode})",
         ]);
 
         foreach ($payroll->items as $item) {
@@ -131,9 +132,9 @@ class EmployeeEpfController extends Controller
                 $item->employee->employee_id ?? '',
                 $item->employee->full_name ?? '',
                 $item->employee->employee_id ?? '',
-                number_format((float) $item->gross_salary, 2, '.', ''),
+                finance_money_raw($item->gross_salary),
                 '8%',
-                number_format((float) $item->employee_epf_amount, 2, '.', ''),
+                finance_money_raw($item->employee_epf_amount),
             ]);
         }
 
@@ -142,9 +143,9 @@ class EmployeeEpfController extends Controller
             'TOTAL',
             '',
             '',
-            number_format((float) $payroll->total_gross_salary, 2, '.', ''),
+            finance_money_raw($payroll->total_gross_salary),
             '',
-            number_format((float) $payroll->total_employee_epf, 2, '.', ''),
+            finance_money_raw($payroll->total_employee_epf),
         ]);
 
         rewind($handle);

@@ -82,6 +82,9 @@ class User extends Authenticatable
 
     public function dashboardRoute(): string
     {
+        if ($this->isSuperAdmin()) {
+            return route('super_admin.dashboard');
+        }
         if ($this->isAdmin()) {
             return route('admin.dashboard');
         }
@@ -90,6 +93,16 @@ class User extends Authenticatable
         }
 
         return route('employee.dashboard');
+    }
+
+    public function getFirstNameAttribute(): string
+    {
+        $name = trim($this->name ?? '');
+        if ($name === '') {
+            return 'User';
+        }
+
+        return explode(' ', $name)[0];
     }
 
     public function getRoleLabelAttribute(): string

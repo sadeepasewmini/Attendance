@@ -9,14 +9,14 @@
             &larr; Back to Payroll Breakdown
         </a>
 
-        <button onclick="window.print()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-[#E4262A] text-white hover:bg-[#C91F23] transition-colors shadow-sm cursor-pointer">
+        <button type="button" onclick="window.print()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-[#E4262A] text-white hover:bg-[#C91F23] transition-colors shadow-sm cursor-pointer">
             <x-icon name="printer" class="w-4 h-4" />
             <span>Print Payslip</span>
         </button>
     </div>
 
     <!-- PRINTABLE PAYSLIP CONTAINER -->
-    <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-10 shadow-sm space-y-8 print:border-0 print:shadow-none print:p-0">
+    <div class="printable-slip bg-white rounded-2xl border border-slate-200 p-6 sm:p-10 shadow-sm space-y-8 print:border-0 print:shadow-none print:p-0 text-slate-800">
         <!-- Payslip Header -->
         <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b border-slate-200 pb-6">
             <div class="space-y-1">
@@ -86,7 +86,7 @@
                 @if($item->is_office_time_reduced)
                     <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-black bg-rose-100 text-rose-800 border border-rose-200">
                         <span class="w-1.5 h-1.5 rounded-full bg-rose-600"></span>
-                        Status: Office Hours Below Requirement &bull; Additional Pay Reduction: 50% &bull; Basic Salary: Unchanged
+                        Status: Office Hours Below Requirement &bull; Additional Pay Reduction: {{ (float) finance_setting('office_reduction_penalty_percent', 50) }}% &bull; Basic Salary: Unchanged
                     </span>
                 @else
                     <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-black bg-emerald-100 text-emerald-800 border border-emerald-200">
@@ -117,7 +117,7 @@
             <div class="space-y-3">
                 <h4 class="font-black uppercase text-slate-900 tracking-wider text-xs border-b border-slate-200 pb-2 flex items-center justify-between">
                     <span>Earnings</span>
-                    <span class="text-[10px] text-slate-400">Amount (LKR)</span>
+                    <span class="text-[10px] text-slate-400">Amount ({{ finance_currency_code() }})</span>
                 </h4>
                 <div class="space-y-2">
                     <div class="flex items-center justify-between py-1">
@@ -125,7 +125,7 @@
                             <span class="font-bold text-slate-800">Basic Salary</span>
                             <span class="text-[10px] text-emerald-600 block font-semibold">Fixed standard basic (Unchanged)</span>
                         </div>
-                        <span class="font-black text-slate-900">Rs. {{ number_format((float) $item->basic_salary, 2) }}</span>
+                        <span class="font-black text-slate-900">{{ finance_money($item->basic_salary) }}</span>
                     </div>
 
                     <div class="flex items-center justify-between py-1">
@@ -133,7 +133,7 @@
                             <span class="font-bold text-slate-800">Overtime (OT) Pay</span>
                             <span class="text-[10px] text-slate-400 block font-normal">{{ number_format((float) $item->ot_hours, 1) }} hrs</span>
                         </div>
-                        <span class="font-bold text-slate-800">Rs. {{ number_format((float) $item->calculated_ot_amount, 2) }}</span>
+                        <span class="font-bold text-slate-800">{{ finance_money($item->calculated_ot_amount) }}</span>
                     </div>
 
                     <div class="flex items-center justify-between py-1">
@@ -141,7 +141,7 @@
                             <span class="font-bold text-slate-800">Weekend Work Pay</span>
                             <span class="text-[10px] text-slate-400 block font-normal">{{ $item->weekend_days }} days</span>
                         </div>
-                        <span class="font-bold text-slate-800">Rs. {{ number_format((float) $item->calculated_weekend_amount, 2) }}</span>
+                        <span class="font-bold text-slate-800">{{ finance_money($item->calculated_weekend_amount) }}</span>
                     </div>
 
                     <div class="flex items-center justify-between py-1">
@@ -149,7 +149,7 @@
                             <span class="font-bold text-slate-800">Night Work Pay</span>
                             <span class="text-[10px] text-slate-400 block font-normal">{{ (int) $item->overnight_hours }} {{ (int) $item->overnight_hours === 1 ? 'day' : 'days' }}</span>
                         </div>
-                        <span class="font-bold text-slate-800">Rs. {{ number_format((float) $item->calculated_overnight_amount, 2) }}</span>
+                        <span class="font-bold text-slate-800">{{ finance_money($item->calculated_overnight_amount) }}</span>
                     </div>
 
                     <div class="flex items-center justify-between py-1">
@@ -157,28 +157,28 @@
                             <span class="font-bold text-slate-800">Work From Home (WFH) Pay</span>
                             <span class="text-[10px] text-slate-400 block font-normal">{{ $item->wfh_days }} days allowance</span>
                         </div>
-                        <span class="font-bold text-slate-800">Rs. {{ number_format((float) $item->calculated_wfh_allowance, 2) }}</span>
+                        <span class="font-bold text-slate-800">{{ finance_money($item->calculated_wfh_allowance) }}</span>
                     </div>
 
                     <!-- Step 1 & Step 3 Subtotal -->
                     <div class="py-1.5 px-2.5 rounded-lg bg-slate-50 border border-slate-200/80 space-y-1">
                         <div class="flex items-center justify-between text-slate-700 font-bold">
                             <span>Total Additional Pay (Step 1)</span>
-                            <span>Rs. {{ number_format((float) $item->total_additional_earnings, 2) }}</span>
+                            <span>{{ finance_money($item->total_additional_earnings) }}</span>
                         </div>
                         @if($item->is_office_time_reduced)
                             <div class="flex items-center justify-between text-rose-600 font-semibold text-[11px]">
-                                <span>&minus; 50% Shortfall Reduction (Step 3)</span>
-                                <span>&minus;Rs. {{ number_format((float) $item->office_time_deduction_amount, 2) }}</span>
+                                <span>&minus; {{ (float) finance_setting('office_reduction_penalty_percent', 50) }}% Shortfall Reduction (Step 3)</span>
+                                <span>&minus;{{ finance_money($item->office_time_deduction_amount) }}</span>
                             </div>
                             <div class="flex items-center justify-between text-slate-900 font-black border-t border-slate-200 pt-1">
                                 <span>Adjusted Additional Pay</span>
-                                <span>Rs. {{ number_format((float) ($item->total_additional_earnings - $item->office_time_deduction_amount), 2) }}</span>
+                                <span>{{ finance_money($item->total_additional_earnings - $item->office_time_deduction_amount) }}</span>
                             </div>
                         @else
                             <div class="flex items-center justify-between text-emerald-700 font-semibold text-[11px]">
                                 <span>100% Additional Pay Paid (No Shortfall)</span>
-                                <span>Rs. {{ number_format((float) $item->total_additional_earnings, 2) }}</span>
+                                <span>{{ finance_money($item->total_additional_earnings) }}</span>
                             </div>
                         @endif
                     </div>
@@ -188,7 +188,7 @@
                             <span class="uppercase text-slate-900 block">Gross Salary (Step 4)</span>
                             <span class="text-[10px] text-slate-400 font-normal">Basic Salary + Adjusted Additional Pay</span>
                         </div>
-                        <span class="text-sm text-slate-900">Rs. {{ number_format((float) $item->gross_salary, 2) }}</span>
+                        <span class="text-sm text-slate-900">{{ finance_money($item->gross_salary) }}</span>
                     </div>
                 </div>
             </div>
@@ -197,17 +197,17 @@
             <div class="space-y-3">
                 <h4 class="font-black uppercase text-slate-900 tracking-wider text-xs border-b border-slate-200 pb-2 flex items-center justify-between">
                     <span>Authorized Deductions</span>
-                    <span class="text-[10px] text-slate-400">Amount (LKR)</span>
+                    <span class="text-[10px] text-slate-400">Amount ({{ finance_currency_code() }})</span>
                 </h4>
                 <div class="space-y-2">
-                    <!-- Employee EPF Only (8%) -->
+                    <!-- Employee EPF Only -->
                     <div class="flex items-center justify-between py-1">
                         <div>
-                            <span class="font-bold text-teal-800">Employee EPF (8% Only) (Step 5)</span>
-                            <span class="text-[10px] text-slate-400 block font-normal">8% of Gross Salary (No Employer EPF, No ETF)</span>
+                            <span class="font-bold text-teal-800">Employee EPF ({{ (float) finance_setting('employee_epf_rate', 8) }}% Only) (Step 5)</span>
+                            <span class="text-[10px] text-slate-400 block font-normal">{{ (float) finance_setting('employee_epf_rate', 8) }}% of Gross Salary (No Employer EPF, No ETF)</span>
                         </div>
                         <span class="font-black text-teal-700">
-                            &minus;Rs. {{ number_format((float) $item->employee_epf_amount, 2) }}
+                            &minus;{{ finance_money($item->employee_epf_amount) }}
                         </span>
                     </div>
 
@@ -217,19 +217,19 @@
                                 <span class="font-bold text-slate-800">Other Authorized Deductions</span>
                                 <span class="text-[10px] text-slate-400 block font-normal">{{ $item->other_deductions_notes ?: 'Manual deduction' }}</span>
                             </div>
-                            <span class="font-bold text-slate-800">&minus;Rs. {{ number_format((float) $item->other_deductions, 2) }}</span>
+                            <span class="font-bold text-slate-800">&minus;{{ finance_money($item->other_deductions) }}</span>
                         </div>
                     @else
                         <div class="flex items-center justify-between py-1 text-slate-400">
                             <span>Other Authorized Deductions</span>
-                            <span>Rs. 0.00</span>
+                            <span>{{ finance_money(0) }}</span>
                         </div>
                     @endif
 
                     <div class="pt-3 border-t border-slate-200 flex items-center justify-between font-black">
                         <span class="uppercase text-slate-900">Total Deductions</span>
                         <span class="text-sm text-teal-800">
-                            &minus;Rs. {{ number_format((float) ($item->employee_epf_amount + $item->other_deductions), 2) }}
+                            &minus;{{ finance_money($item->employee_epf_amount + $item->other_deductions) }}
                         </span>
                     </div>
                 </div>
@@ -240,13 +240,13 @@
         <div class="bg-slate-900 text-white rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
                 <span class="text-xs uppercase tracking-widest text-slate-400 font-bold block">NET SALARY PAYABLE (Step 6)</span>
-                <p class="text-xs text-slate-300 mt-0.5">Gross Salary &minus; Employee EPF (8%) &minus; Authorized Deductions</p>
+                <p class="text-xs text-slate-300 mt-0.5">Gross Salary &minus; Employee EPF ({{ (float) finance_setting('employee_epf_rate', 8) }}%) &minus; Authorized Deductions</p>
             </div>
                 <span class="text-xs text-slate-400">Transferred to registered bank account</span>
             </div>
             <div class="text-right">
                 <span class="text-3xl font-black text-emerald-400 tracking-tight">
-                    Rs. {{ number_format((float) $item->net_salary, 2) }}
+                    {{ finance_money($item->net_salary) }}
                 </span>
             </div>
         </div>

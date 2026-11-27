@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Attendance;
 use App\Models\Employee;
+use App\Models\Holiday;
 use App\Models\LeaveRequest;
 use App\Models\Overtime;
 use App\Models\Shift;
@@ -377,13 +378,13 @@ class AttendanceService
     }
 
     /**
-     * Check if a given date is a working day (Monday - Friday).
+     * Check if a given date is a working day (Monday - Friday and not an active holiday).
      */
     public function isWorkingDay(Carbon|string $date): bool
     {
         $dateObj = is_string($date) ? Carbon::parse($date) : $date;
 
-        return ! $dateObj->isWeekend();
+        return ! $dateObj->isWeekend() && ! Holiday::isHoliday($dateObj);
     }
 
     /**
@@ -401,6 +402,7 @@ class AttendanceService
      * If an employee doesn't have an attendance record for this date yet:
      * - If they have an approved leave request on this date, record is created with status 'leave'.
      * - If the date falls on Saturday or Sunday, record is created with status 'off_day' (Weekend Off).
+     * - If the date is an active holiday, do NOT mark employees absent and do NOT create fake attendance records.
      * - Otherwise (working weekday), record is created with status 'absent' (awaiting clock-in).
      */
     public function ensureDailyAttendanceRecords(Carbon|string $date): void
@@ -408,6 +410,7 @@ class AttendanceService
         $dateObj = is_string($date) ? Carbon::parse($date) : $date->copy();
         $dateStr = $dateObj->toDateString();
         $isWeekend = $dateObj->isWeekend();
+        $isHoliday = Holiday::isHoliday($dateStr);
 
         // Heal any previous weekend records that were mistakenly recorded as absent without check-in
         if ($isWeekend) {
@@ -418,6 +421,11 @@ class AttendanceService
                     'status' => 'off_day',
                     'notes' => 'Weekend (Saturday/Sunday) - Non-working day',
                 ]);
+        }
+
+        // Do not mark employees absent or create fake records on active holidays
+        if ($isHoliday && ! $isWeekend) {
+            return;
         }
 
         $activeEmployees = Employee::where('status', 'active')
@@ -442,17 +450,18 @@ class AttendanceService
             }
 
             // Check if employee has approved leave on this date
-            $hasApprovedLeave = LeaveRequest::where('employee_id', $employee->id)
+            $approvedLeave = LeaveRequest::with('leaveType')
+                ->where('employee_id', $employee->id)
                 ->where('status', 'approved')
                 ->whereDate('start_date', '<=', $dateStr)
                 ->whereDate('end_date', '>=', $dateStr)
-                ->exists();
+                ->first();
 
             $shiftId = $employee->assigned_shift_id ?? ($defaultShift ? $defaultShift->id : null);
 
-            $status = $hasApprovedLeave ? 'leave' : ($isWeekend ? 'off_day' : 'absent');
-            $notes = $hasApprovedLeave
-                ? 'On approved leave'
+            $status = $approvedLeave ? 'leave' : ($isWeekend ? 'off_day' : 'absent');
+            $notes = $approvedLeave
+                ? 'Approved Leave: '.($approvedLeave->leaveType?->name ?? 'Leave')
                 : ($isWeekend ? 'Weekend (Saturday/Sunday) - Non-working day' : null);
 
             $isNightType = $employee->shift?->type === 'night';

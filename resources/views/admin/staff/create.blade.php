@@ -18,43 +18,43 @@
             </x-slot:actions>
         </x-page-banner>
 
-        <form action="{{ route('admin.staff.store') }}" method="POST" enctype="multipart/form-data" class="bg-white p-8 rounded-3xl border border-slate-200 shadow-sm space-y-5">
+        <form action="{{ route('admin.staff.store') }}" method="POST" enctype="multipart/form-data" class="bg-white p-8 rounded-2xl border border-[#DDE4E9] shadow-sm space-y-5">
             @csrf
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1.5">Staff Code *</label>
-                    <input type="text" name="staff_code" value="{{ old('staff_code', 'STF-' . rand(105, 999)) }}" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono">
+                    <input type="text" name="staff_code" value="{{ old('staff_code', 'STF-' . rand(105, 999)) }}" required class="w-full px-3.5 py-2.5 bg-[#F4F6F8] border border-slate-300 rounded-xl text-xs font-mono">
                 </div>
 
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1.5">Designation *</label>
-                    <input type="text" name="designation" value="{{ old('designation', 'Operations Supervisor') }}" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs">
+                    <input type="text" name="designation" value="{{ old('designation', 'Operations Supervisor') }}" required class="w-full px-3.5 py-2.5 bg-[#F4F6F8] border border-slate-300 rounded-xl text-xs">
                 </div>
 
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1.5">Full Name *</label>
-                    <input type="text" name="name" value="{{ old('name') }}" required placeholder="e.g. Rachel Adams" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs">
+                    <input type="text" name="name" value="{{ old('name') }}" required placeholder="e.g. Rachel Adams" class="w-full px-3.5 py-2.5 bg-[#F4F6F8] border border-slate-300 rounded-xl text-xs">
                 </div>
 
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1.5">Email Address (Login) *</label>
-                    <input type="email" name="email" value="{{ old('email') }}" required placeholder="rachel@company.com" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs">
+                    <input type="email" name="email" value="{{ old('email') }}" required placeholder="rachel@company.com" class="w-full px-3.5 py-2.5 bg-[#F4F6F8] border border-slate-300 rounded-xl text-xs">
                 </div>
 
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1.5">Password *</label>
-                    <input type="password" name="password" value="password" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs">
+                    <input type="password" name="password" value="password" required class="w-full px-3.5 py-2.5 bg-[#F4F6F8] border border-slate-300 rounded-xl text-xs">
                 </div>
 
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1.5">Phone Number</label>
-                    <input type="text" name="phone" value="{{ old('phone') }}" placeholder="+1 (555) 000-0000" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs">
+                    <input type="text" name="phone" value="{{ old('phone') }}" placeholder="+1 (555) 000-0000" class="w-full px-3.5 py-2.5 bg-[#F4F6F8] border border-slate-300 rounded-xl text-xs">
                 </div>
 
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1.5">Account Status *</label>
-                    <select name="status" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs">
+                    <select name="status" required class="w-full px-3.5 py-2.5 bg-[#F4F6F8] border border-slate-300 rounded-xl text-xs">
                         <option value="active" {{ old('status') === 'active' ? 'selected' : '' }}>Active</option>
                         <option value="inactive" {{ old('status') === 'inactive' ? 'selected' : '' }}>Inactive</option>
                         <option value="suspended" {{ old('status') === 'suspended' ? 'selected' : '' }}>Suspended</option>
@@ -67,9 +67,9 @@
                 </div>
             </div>
 
-            <div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
+            <div class="pt-4 border-t border-[#DDE4E9] flex items-center justify-end gap-3">
                 <a href="{{ route('admin.staff.index') }}" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-all">Cancel</a>
-                <button type="submit" class="px-6 py-2.5 rounded-xl bg-[#E4262A] hover:bg-[#c91f23] text-white text-xs font-bold shadow-md shadow-[#E4262A]/20 transition-all">Create Staff Account</button>
+                <button type="submit" class="px-6 py-2.5 rounded-xl bg-[#C71D21] hover:bg-[#9F1619] text-white text-xs font-bold shadow-md shadow-[#C71D21]/20 transition-all">Create Staff Account</button>
             </div>
         </form>
     </div>

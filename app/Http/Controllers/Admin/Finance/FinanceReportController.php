@@ -7,7 +7,9 @@ use App\Models\Finance\FinanceCategory;
 use App\Models\Finance\MonthlyPlStatement;
 use App\Models\Finance\Payroll;
 use App\Models\Finance\TaxAssessment;
-use App\Services\Finance\MonthlyProfitAndLossService;
+use App\Models\Finance\TaxConfiguration;
+use App\Services\Finance\AnnualTaxService;
+use App\Services\Finance\FinanceSynchronizationService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -16,7 +18,7 @@ use Illuminate\View\View;
 class FinanceReportController extends Controller
 {
     public function __construct(
-        protected MonthlyProfitAndLossService $plService
+        protected FinanceSynchronizationService $syncService
     ) {}
 
     public function index(Request $request): View
@@ -26,6 +28,13 @@ class FinanceReportController extends Controller
         $selectedMonth = $request->input('month', Carbon::now()->format('Y-m'));
         $date = Carbon::parse($selectedMonth.'-01');
 
+        $statement = $this->syncService->getOrInitializeStatement($date->year, $date->month);
+        $assessmentRange = TaxConfiguration::getAssessmentYearRange($date);
+        $taxAssessment = app(AnnualTaxService::class)
+            ->syncAnnualAssessment($assessmentRange['label_short'], createIfMissing: false);
+
+        $netProfitMarginPercent = $statement->net_profit_margin;
+
         $availableMonths = Payroll::orderByDesc('payroll_month')->pluck('payroll_month')->map(function ($d) {
             return Carbon::parse($d)->format('Y-m');
         })->unique();
@@ -34,7 +43,13 @@ class FinanceReportController extends Controller
             $availableMonths = collect([$selectedMonth]);
         }
 
-        return view('admin.finance.reports.index', compact('selectedMonth', 'availableMonths'));
+        return view('admin.finance.reports.index', compact(
+            'selectedMonth',
+            'availableMonths',
+            'statement',
+            'taxAssessment',
+            'netProfitMarginPercent'
+        ));
     }
 
     public function export(Request $request, string $type): Response
@@ -58,6 +73,9 @@ class FinanceReportController extends Controller
     {
         $payroll = Payroll::whereDate('payroll_month', $date->toDateString())->with('items.employee')->firstOrFail();
         $fileName = 'Payroll_Summary_'.$date->format('Y_m').'.csv';
+        $curr = finance_currency_code();
+        $epfRate = (float) finance_setting('employee_epf_rate', 8.00);
+        $penaltyPct = (float) finance_setting('office_reduction_penalty_percent', 50.00);
 
         $headers = [
             'Content-Type' => 'text/csv; charset=UTF-8',
@@ -68,34 +86,34 @@ class FinanceReportController extends Controller
         fputcsv($handle, ['INSCRIPT (PVT) LTD - Monthly Payroll Summary']);
         fputcsv($handle, ['Month:', $date->format('F Y')]);
         fputcsv($handle, []);
-        fputcsv($handle, ['EMP ID', 'Name', 'Basic Salary (LKR)', 'Office Shortfall', '50% Reduction', 'Additional Earnings (LKR)', 'Gross (LKR)', 'Employee EPF 8% (LKR)', 'Other Deductions (LKR)', 'Net Salary (LKR)']);
+        fputcsv($handle, ['EMP ID', 'Name', "Basic Salary ({$curr})", 'Office Shortfall', "{$penaltyPct}% Reduction", "Additional Earnings ({$curr})", "Gross ({$curr})", "Employee EPF {$epfRate}% ({$curr})", "Other Deductions ({$curr})", "Net Salary ({$curr})"]);
 
         foreach ($payroll->items as $item) {
             fputcsv($handle, [
                 $item->employee->employee_id ?? '',
                 $item->employee->full_name ?? '',
-                number_format((float) $item->basic_salary, 2, '.', ''),
+                finance_money_raw($item->basic_salary),
                 number_format((float) $item->shortfall_hours, 2, '.', '').' hrs',
-                $item->is_office_time_reduced ? 'YES (50%)' : 'NO',
-                number_format((float) $item->total_additional_earnings, 2, '.', ''),
-                number_format((float) $item->gross_salary, 2, '.', ''),
-                number_format((float) $item->employee_epf_amount, 2, '.', ''),
-                number_format((float) $item->other_deductions, 2, '.', ''),
-                number_format((float) $item->net_salary, 2, '.', ''),
+                $item->is_office_time_reduced ? "YES ({$penaltyPct}%)" : 'NO',
+                finance_money_raw($item->total_additional_earnings),
+                finance_money_raw($item->gross_salary),
+                finance_money_raw($item->employee_epf_amount),
+                finance_money_raw($item->other_deductions),
+                finance_money_raw($item->net_salary),
             ]);
         }
 
         fputcsv($handle, [
             'TOTAL',
             '',
-            number_format((float) $payroll->total_basic_salary, 2, '.', ''),
+            finance_money_raw($payroll->total_basic_salary),
             '',
             '',
-            number_format((float) $payroll->total_additional_earnings, 2, '.', ''),
-            number_format((float) $payroll->total_gross_salary, 2, '.', ''),
-            number_format((float) $payroll->total_employee_epf, 2, '.', ''),
-            number_format((float) $payroll->total_other_deductions, 2, '.', ''),
-            number_format((float) $payroll->total_net_salary, 2, '.', ''),
+            finance_money_raw($payroll->total_additional_earnings),
+            finance_money_raw($payroll->total_gross_salary),
+            finance_money_raw($payroll->total_employee_epf),
+            finance_money_raw($payroll->total_other_deductions),
+            finance_money_raw($payroll->total_net_salary),
         ]);
 
         rewind($handle);
@@ -109,6 +127,8 @@ class FinanceReportController extends Controller
     {
         $payroll = Payroll::whereDate('payroll_month', $date->toDateString())->with('items.employee')->firstOrFail();
         $fileName = 'Employee_EPF_Schedule_'.$date->format('Y_m').'.csv';
+        $curr = finance_currency_code();
+        $epfRate = (float) finance_setting('employee_epf_rate', 8.00);
 
         $headers = [
             'Content-Type' => 'text/csv; charset=UTF-8',
@@ -116,27 +136,27 @@ class FinanceReportController extends Controller
         ];
 
         $handle = fopen('php://temp', 'r+');
-        fputcsv($handle, ['INSCRIPT (PVT) LTD - Employee EPF (8% Only) Remittance Schedule']);
+        fputcsv($handle, ["INSCRIPT (PVT) LTD - Employee EPF ({$epfRate}% Only) Remittance Schedule"]);
         fputcsv($handle, ['Month:', $date->format('F Y')]);
         fputcsv($handle, []);
-        fputcsv($handle, ['EMP ID', 'Employee Name', 'Gross Salary (LKR)', 'Employee EPF Rate', 'Employee EPF Deducted (LKR)']);
+        fputcsv($handle, ['EMP ID', 'Employee Name', "Gross Salary ({$curr})", 'Employee EPF Rate', "Employee EPF Deducted ({$curr})"]);
 
         foreach ($payroll->items as $item) {
             fputcsv($handle, [
                 $item->employee->employee_id ?? '',
                 $item->employee->full_name ?? '',
-                number_format((float) $item->gross_salary, 2, '.', ''),
-                '8.00%',
-                number_format((float) $item->employee_epf_amount, 2, '.', ''),
+                finance_money_raw($item->gross_salary),
+                number_format($epfRate, 2).'%',
+                finance_money_raw($item->employee_epf_amount),
             ]);
         }
 
         fputcsv($handle, [
             'TOTAL',
             '',
-            number_format((float) $payroll->total_gross_salary, 2, '.', ''),
+            finance_money_raw($payroll->total_gross_salary),
             '',
-            number_format((float) $payroll->total_employee_epf, 2, '.', ''),
+            finance_money_raw($payroll->total_employee_epf),
         ]);
 
         rewind($handle);
@@ -153,6 +173,7 @@ class FinanceReportController extends Controller
         }])->get();
 
         $fileName = ucfirst($type).'_Report_'.$date->format('Y_m').'.csv';
+        $curr = finance_currency_code();
 
         $headers = [
             'Content-Type' => 'text/csv; charset=UTF-8',
@@ -163,7 +184,7 @@ class FinanceReportController extends Controller
         fputcsv($handle, ["INSCRIPT (PVT) LTD - Monthly {$type} by Category"]);
         fputcsv($handle, ['Month:', $date->format('F Y')]);
         fputcsv($handle, []);
-        fputcsv($handle, ['Category Code', 'Category Name', 'Transaction Count', 'Total Amount (LKR)']);
+        fputcsv($handle, ['Category Code', 'Category Name', 'Transaction Count', "Total Amount ({$curr})"]);
 
         $grandTotal = 0;
         foreach ($categories as $cat) {
@@ -173,11 +194,11 @@ class FinanceReportController extends Controller
                 $cat->code ?? '',
                 $cat->name,
                 $cat->transactions->count(),
-                number_format($catTotal, 2, '.', ''),
+                finance_money_raw($catTotal),
             ]);
         }
 
-        fputcsv($handle, ['TOTAL', '', '', number_format($grandTotal, 2, '.', '')]);
+        fputcsv($handle, ['TOTAL', '', '', finance_money_raw($grandTotal)]);
 
         rewind($handle);
         $content = stream_get_contents($handle);
@@ -189,9 +210,21 @@ class FinanceReportController extends Controller
     protected function exportTaxSummary(Carbon $date): Response
     {
         $statement = MonthlyPlStatement::where('year', $date->year)->where('month', $date->month)->first();
-        $assessment = TaxAssessment::where('period_month', $date->toDateString())->first();
+        $assessment = TaxAssessment::with(['adjustments', 'payments'])
+            ->where('period_month', $date->toDateString())
+            ->first();
+
+        if ($statement && $assessment) {
+            $assessment = $this->syncService->reconcileDraftAssessmentWithStatement($assessment, $statement);
+        }
 
         $fileName = 'Tax_Summary_'.$date->format('Y_m').'.csv';
+        $curr = finance_currency_code();
+        $taxRate = (float) ($assessment?->applicable_tax_rate ?? $statement?->tax_rate_percent ?? $this->syncService->resolveTaxRate($date));
+
+        $profitBeforeTax = (float) ($statement?->net_profit ?? $assessment?->accounting_profit_before_tax ?? 0);
+        $taxableProfit = (float) ($assessment?->taxable_profit ?? $profitBeforeTax);
+        $taxProvision = (float) ($assessment?->estimated_tax_payable ?? $statement?->tax_expense ?? 0);
 
         $headers = [
             'Content-Type' => 'text/csv; charset=UTF-8',
@@ -202,12 +235,17 @@ class FinanceReportController extends Controller
         fputcsv($handle, ['INSCRIPT (PVT) LTD - Monthly Tax Provision & Assessment']);
         fputcsv($handle, ['Month:', $date->format('F Y')]);
         fputcsv($handle, []);
-        fputcsv($handle, ['Metric', 'Amount (LKR)']);
-        fputcsv($handle, ['Accounting Profit Before Tax', number_format((float) ($statement->net_profit ?? 0), 2, '.', '')]);
-        fputcsv($handle, ['Applicable Tax Rate', ($statement->tax_rate_percent ?? 30).'%']);
-        fputcsv($handle, ['Tax Provision / Liability', number_format((float) ($statement->tax_expense ?? 0), 2, '.', '')]);
-        fputcsv($handle, ['Tax Payments Made', number_format((float) ($assessment->tax_payments ?? 0), 2, '.', '')]);
-        fputcsv($handle, ['Outstanding Tax Balance', number_format((float) ($assessment->outstanding_tax ?? ($statement->tax_expense ?? 0)), 2, '.', '')]);
+        fputcsv($handle, ['Metric', "Amount ({$curr})"]);
+        fputcsv($handle, ['Total Income', finance_money_raw($statement?->total_income ?? 0)]);
+        fputcsv($handle, ['Total Operating Expenses', finance_money_raw($statement?->total_expenses ?? 0)]);
+        fputcsv($handle, ['Accounting Profit Before Tax', finance_money_raw($profitBeforeTax)]);
+        fputcsv($handle, ['Net Tax Adjustments', finance_money_raw($assessment?->net_tax_adjustments ?? 0)]);
+        fputcsv($handle, ['Taxable Profit', finance_money_raw($taxableProfit)]);
+        fputcsv($handle, ['Applicable Tax Rate', number_format($taxRate, 2).'%']);
+        fputcsv($handle, ['Tax Provision / Liability', finance_money_raw($taxProvision)]);
+        fputcsv($handle, ['Tax Payments Made', finance_money_raw($assessment?->tax_payments ?? 0)]);
+        fputcsv($handle, ['Outstanding Tax Balance', finance_money_raw($assessment?->outstanding_tax ?? $taxProvision)]);
+        fputcsv($handle, ['Net Profit Margin', number_format($statement?->net_profit_margin ?? 0.0, 2).'%']);
 
         rewind($handle);
         $content = stream_get_contents($handle);

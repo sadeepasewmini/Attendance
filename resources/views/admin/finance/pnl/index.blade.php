@@ -13,27 +13,42 @@
         <x-slot:actions>
             <div class="flex flex-wrap items-center gap-2">
                 @if($statement->isLocked())
-                    <button @click="reopenModal = true" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-600 text-white transition-colors shadow-sm cursor-pointer">
-                        <x-icon name="lock" class="w-3.5 h-3.5" />
+                    <button type="button" @click="reopenModal = true" data-theme-ignore class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-black bg-amber-400 hover:bg-amber-300 text-[#1A1200] transition-colors shadow-md cursor-pointer">
+                        <x-icon name="lock" class="w-3.5 h-3.5 text-[#1A1200]" />
                         <span>Reopen Period</span>
                     </button>
                 @else
-                    <form method="POST" action="{{ route('admin.finance.pnl.lock', $statement) }}" onsubmit="return confirm('Are you sure you want to lock and finalize this P&L period? Editing will be disabled until reopened.');">
+                    @php
+                        $pnlPeriodLabel = \Carbon\Carbon::createFromDate($selectedYear, $selectedMonth, 1)->format('F Y');
+                        $lockConfirm = [
+                            'title' => "Lock {$pnlPeriodLabel}?",
+                            'message' => "Lock P&L statement for {$pnlPeriodLabel}? Financial figures will be locked from further edits until it is reopened.",
+                            'variant' => 'warning',
+                            'icon' => 'lock',
+                            'confirmText' => 'Lock P&L period',
+                            'submittingText' => 'Locking…',
+                            'note' => [
+                                'type' => 'warning',
+                                'text' => 'Once locked, adding, editing, or deleting line items is blocked until an authorized user reopens the period.',
+                            ],
+                        ];
+                    @endphp
+                    <form method="POST" action="{{ route('admin.finance.pnl.lock', $statement) }}" data-confirm='@json($lockConfirm)'>
                         @csrf
-                        <button type="submit" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-slate-900 hover:bg-slate-50 transition-colors shadow-sm cursor-pointer">
-                            <x-icon name="lock" class="w-3.5 h-3.5 text-amber-600" />
-                            <span>Finalize & Lock Period</span>
+                        <button type="submit" data-theme-ignore class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-black bg-white dark:bg-white hover:bg-[#F4F6F8] dark:hover:bg-[#F4F6F8] text-[#C71D21] border border-white/80 transition-all shadow-md shadow-black/10 cursor-pointer">
+                            <x-icon name="lock" class="w-3.5 h-3.5 text-[#C71D21]" />
+                            <span>Lock P&L period</span>
                         </button>
                     </form>
                 @endif
 
-                <a href="{{ route('admin.finance.categories.index') }}" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-white/20 hover:bg-white/30 text-white border border-white/25 transition-colors">
-                    <x-icon name="tag" class="w-3.5 h-3.5" />
+                <a href="{{ route('admin.finance.categories.index') }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-white/15 hover:bg-white/25 text-white border border-white/25 backdrop-blur-md transition-all">
+                    <x-icon name="tag" class="w-3.5 h-3.5 text-white" />
                     <span>Manage Categories</span>
                 </a>
 
-                <a href="{{ route('admin.finance.pnl.export', $statement) }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900/40 text-white hover:bg-slate-900/60 border border-white/20 transition-colors">
-                    <x-icon name="download" class="w-3.5 h-3.5" />
+                <a href="{{ route('admin.finance.pnl.export', $statement) }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-white/15 hover:bg-white/25 text-white border border-white/25 backdrop-blur-md transition-all">
+                    <x-icon name="download" class="w-3.5 h-3.5 text-white" />
                     <span>Export CSV</span>
                 </a>
             </div>
@@ -41,28 +56,28 @@
     </x-page-banner>
 
     <!-- Filter & Action Bar (Clean Flexbox - NO Overlapping Elements) -->
-    <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-sm flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+    <div class="bg-[#12202b] rounded-2xl p-4 sm:p-5 border border-[rgba(255,255,255,0.08)] shadow-sm flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <!-- Left: Month Navigation & Period Selector Form -->
         <form method="GET" action="{{ route('admin.finance.pnl.index') }}" class="flex flex-wrap items-center gap-2">
             <input type="hidden" name="view" value="{{ $viewMode }}">
 
             <a href="{{ route('admin.finance.pnl.index', ['year' => $prevMonthDate->year, 'month' => $prevMonthDate->month, 'view' => $viewMode]) }}" 
-               class="px-2.5 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold transition-colors inline-flex items-center gap-1"
+               class="px-2.5 py-1.5 rounded-xl border border-[rgba(255,255,255,0.12)] bg-[#0f1b24] hover:bg-white/10 text-white text-xs font-bold transition-colors inline-flex items-center gap-1"
                title="Jump to {{ $prevMonthDate->format('F Y') }}">
                 &larr; <span>Prev</span>
             </a>
 
-            <select name="month" class="text-xs font-bold rounded-xl border-slate-200 bg-slate-50 py-1.5 px-3 focus:ring-2 focus:ring-[#E4262A]/20 focus:border-[#E4262A]">
+            <select name="month" class="text-xs font-bold rounded-xl border-[rgba(255,255,255,0.12)] bg-[#0f1b24] text-white py-1.5 px-3 focus:ring-2 focus:ring-[#E4262A]/20 focus:border-[#E4262A]">
                 @foreach(range(1, 12) as $m)
-                    <option value="{{ $m }}" {{ $selectedMonth == $m ? 'selected' : '' }}>
+                    <option value="{{ $m }}" {{ $selectedMonth == $m ? 'selected' : '' }} class="bg-[#0f1b24] text-white">
                         {{ Carbon\Carbon::create(null, $m, 1)->format('F') }}
                     </option>
                 @endforeach
             </select>
 
-            <select name="year" class="text-xs font-bold rounded-xl border-slate-200 bg-slate-50 py-1.5 px-3 focus:ring-2 focus:ring-[#E4262A]/20 focus:border-[#E4262A]">
+            <select name="year" class="text-xs font-bold rounded-xl border-[rgba(255,255,255,0.12)] bg-[#0f1b24] text-white py-1.5 px-3 focus:ring-2 focus:ring-[#E4262A]/20 focus:border-[#E4262A]">
                 @foreach(range(2020, Carbon\Carbon::now()->year + 1) as $y)
-                    <option value="{{ $y }}" {{ $selectedYear == $y ? 'selected' : '' }}>{{ $y }}</option>
+                    <option value="{{ $y }}" {{ $selectedYear == $y ? 'selected' : '' }} class="bg-[#0f1b24] text-white">{{ $y }}</option>
                 @endforeach
             </select>
 
@@ -71,7 +86,7 @@
             </button>
 
             <a href="{{ route('admin.finance.pnl.index', ['year' => $nextMonthDate->year, 'month' => $nextMonthDate->month, 'view' => $viewMode]) }}" 
-               class="px-2.5 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold transition-colors inline-flex items-center gap-1"
+               class="px-2.5 py-1.5 rounded-xl border border-[rgba(255,255,255,0.12)] bg-[#0f1b24] hover:bg-white/10 text-white text-xs font-bold transition-colors inline-flex items-center gap-1"
                title="Jump to {{ $nextMonthDate->format('F Y') }}">
                 <span>Next</span> &rarr;
             </a>
@@ -79,20 +94,25 @@
 
         <!-- Right: View Mode Toggle (Monthly P&L vs YTD Summary) & Export -->
         <div class="flex flex-wrap items-center gap-3">
-            <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200/80 shrink-0">
+            <div class="inline-flex rounded-xl bg-[#0f1b24] p-1 border border-[rgba(255,255,255,0.08)] shrink-0">
                 <a href="{{ route('admin.finance.pnl.index', ['year' => $selectedYear, 'month' => $selectedMonth, 'view' => 'monthly']) }}"
-                   class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all {{ $viewMode === 'monthly' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900' }}">
+                   class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all {{ $viewMode === 'monthly' ? 'bg-white/15 text-white shadow-xs' : 'text-[#94a3b8] hover:text-white' }}">
                     Monthly View
                 </a>
                 <a href="{{ route('admin.finance.pnl.index', ['year' => $selectedYear, 'month' => $selectedMonth, 'view' => 'ytd']) }}"
-                   class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all {{ $viewMode === 'ytd' ? 'bg-indigo-600 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900' }}">
+                   class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all {{ $viewMode === 'ytd' ? 'bg-indigo-600 text-white shadow-xs' : 'text-[#94a3b8] hover:text-white' }}">
                     YTD Summary
                 </a>
             </div>
 
-            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold {{ $statement->isLocked() ? 'bg-amber-50 text-amber-700 border border-amber-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200' }}">
-                <span class="w-1.5 h-1.5 rounded-full {{ $statement->isLocked() ? 'bg-amber-500' : 'bg-emerald-500 animate-pulse' }}"></span>
-                {{ $statement->isLocked() ? 'LOCKED' : 'OPEN (EDITABLE)' }}
+            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold {{ $statement->isLocked() ? 'bg-amber-500/15 text-amber-300 border border-amber-400/30' : 'bg-emerald-500/15 text-emerald-300 border border-emerald-400/30' }}">
+                @if($statement->isLocked())
+                    <x-icon name="lock" class="w-3.5 h-3.5 text-amber-400" />
+                    <span>Locked</span>
+                @else
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span>OPEN (EDITABLE)</span>
+                @endif
             </span>
         </div>
     </div>
@@ -102,59 +122,63 @@
         <div class="space-y-6">
             <!-- YTD Financial KPI Cards -->
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-sm">
-                    <span class="text-xs font-black uppercase text-slate-400 tracking-wider">YTD Revenue</span>
-                    <h3 class="text-2xl font-black text-emerald-700 mt-2">Rs. {{ number_format($ytd['ytd_income'], 2) }}</h3>
-                    <p class="text-xs text-slate-500 font-semibold mt-1">Aggregated across {{ $ytd['months_count'] }} months</p>
+                <!-- Card 1: Total Revenue -->
+                <div class="bg-[#12202b] rounded-2xl p-5 border border-[rgba(255,255,255,0.08)] shadow-sm">
+                    <span class="text-xs font-black uppercase text-[#94a3b8] tracking-wider">YTD Revenue</span>
+                    <h3 class="text-2xl font-black text-[#34d399] mt-2 font-mono tabular-nums">{{ finance_money($ytd['ytd_income']) }}</h3>
+                    <p class="text-xs text-[#94a3b8] font-semibold mt-1">Aggregated across {{ $ytd['months_count'] }} months</p>
                 </div>
-                <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-sm">
-                    <span class="text-xs font-black uppercase text-slate-400 tracking-wider">YTD Operating Expenses</span>
-                    <h3 class="text-2xl font-black text-rose-700 mt-2">Rs. {{ number_format($ytd['ytd_expenses'], 2) }}</h3>
-                    <p class="text-xs text-slate-500 font-semibold mt-1">YOA {{ $ytd['assessment_year'] ?? $ytd['fy_label'] }} ({{ $ytd['period_description'] ?? '1 April to 31 March' }})</p>
+                <div class="bg-[#12202b] rounded-2xl p-5 border border-[rgba(255,255,255,0.08)] shadow-sm">
+                    <span class="text-xs font-black uppercase text-[#94a3b8] tracking-wider">YTD Operating Expenses</span>
+                    <h3 class="text-2xl font-black text-[#fb7185] mt-2 font-mono tabular-nums">{{ finance_money($ytd['ytd_expenses']) }}</h3>
+                    <p class="text-xs text-[#94a3b8] font-semibold mt-1">YOA {{ $ytd['assessment_year'] ?? $ytd['fy_label'] }} ({{ $ytd['period_description'] ?? '1 April to 31 March' }})</p>
                 </div>
-                <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-sm">
-                    <span class="text-xs font-black uppercase text-slate-400 tracking-wider">YTD Operating Profit</span>
-                    <h3 class="text-2xl font-black {{ $ytd['ytd_net_profit'] >= 0 ? 'text-blue-700' : 'text-red-700' }} mt-2">
-                        Rs. {{ number_format($ytd['ytd_net_profit'], 2) }}
+                <div class="bg-[#12202b] rounded-2xl p-5 border border-[rgba(255,255,255,0.08)] shadow-sm">
+                    <span class="text-xs font-black uppercase text-[#94a3b8] tracking-wider">YTD Operating Profit</span>
+                    <h3 class="text-2xl font-black {{ $ytd['ytd_net_profit'] >= 0 ? 'text-[#93c5fd]' : 'text-[#f87171]' }} mt-2 font-mono tabular-nums">
+                        {{ finance_money($ytd['ytd_net_profit']) }}
                     </h3>
-                    <p class="text-xs text-slate-500 font-semibold mt-1">Operating profit before taxes</p>
+                    <p class="text-xs text-[#94a3b8] font-semibold mt-1">Operating profit before taxes</p>
                 </div>
-                <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-sm">
-                    <span class="text-xs font-black uppercase text-slate-400 tracking-wider">YTD Net Earnings</span>
-                    <h3 class="text-2xl font-black text-slate-900 mt-2">Rs. {{ number_format($ytd['ytd_net_earnings'], 2) }}</h3>
-                    <p class="text-xs text-slate-500 font-semibold mt-1">After 30% Tax Provision (Rs. {{ number_format($ytd['ytd_tax'], 2) }})</p>
+                <div class="bg-[#12202b] rounded-2xl p-5 border border-[rgba(255,255,255,0.08)] shadow-sm">
+                    <span class="text-xs font-black uppercase text-[#94a3b8] tracking-wider">YTD Net Earnings</span>
+                    <h3 class="text-2xl font-black text-white mt-2 font-mono tabular-nums">{{ finance_money($ytd['ytd_net_earnings']) }}</h3>
+                    <p class="text-xs text-[#94a3b8] font-semibold mt-1">
+                        After {{ number_format((float) finance_setting('corporate_tax_rate', 30.0), 0) }}% Tax Provision ({{ finance_money($ytd['ytd_tax']) }})
+                        &bull; Margin: <strong class="text-[#34d399]">{{ number_format((float) ($ytd['ytd_net_profit_margin_percent'] ?? 0), 2) }}%</strong>
+                    </p>
                 </div>
             </div>
 
             <!-- YTD Category Breakdown Tables -->
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <!-- Revenue Breakdown -->
-                <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-sm space-y-4">
-                    <h4 class="text-sm font-black text-slate-900 uppercase tracking-tight flex items-center gap-2">
-                        <x-icon name="trending-up" class="w-4 h-4 text-emerald-600" />
+                <div class="bg-[#12202b] rounded-2xl p-5 border border-[rgba(255,255,255,0.08)] shadow-sm space-y-4">
+                    <h4 class="text-sm font-black text-white uppercase tracking-tight flex items-center gap-2">
+                        <x-icon name="trending-up" class="w-4 h-4 text-[#34d399]" />
                         <span>YTD Revenue by Category</span>
                     </h4>
-                    <div class="divide-y divide-slate-100">
+                    <div class="divide-y divide-[rgba(255,255,255,0.06)]">
                         @foreach($ytd['income_breakdown'] as $cat => $amt)
                             <div class="py-2.5 flex items-center justify-between text-xs">
-                                <span class="font-bold text-slate-700">{{ $cat }}</span>
-                                <span class="font-black text-emerald-700">Rs. {{ number_format((float) $amt, 2) }}</span>
+                                <span class="font-bold text-[#A9C4D5]">{{ $cat }}</span>
+                                <span class="font-black font-mono tabular-nums text-[#34d399]">{{ finance_money($amt) }}</span>
                             </div>
                         @endforeach
                     </div>
                 </div>
 
                 <!-- Expense Breakdown -->
-                <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-sm space-y-4">
-                    <h4 class="text-sm font-black text-slate-900 uppercase tracking-tight flex items-center gap-2">
-                        <x-icon name="trending-down" class="w-4 h-4 text-rose-600" />
+                <div class="bg-[#12202b] rounded-2xl p-5 border border-[rgba(255,255,255,0.08)] shadow-sm space-y-4">
+                    <h4 class="text-sm font-black text-white uppercase tracking-tight flex items-center gap-2">
+                        <x-icon name="trending-down" class="w-4 h-4 text-[#fb7185]" />
                         <span>YTD Operating Expenses by Category</span>
                     </h4>
-                    <div class="divide-y divide-slate-100">
+                    <div class="divide-y divide-[rgba(255,255,255,0.06)]">
                         @foreach($ytd['expense_breakdown'] as $cat => $amt)
                             <div class="py-2.5 flex items-center justify-between text-xs">
-                                <span class="font-bold text-slate-700">{{ $cat }}</span>
-                                <span class="font-black text-rose-700">Rs. {{ number_format((float) $amt, 2) }}</span>
+                                <span class="font-bold text-[#A9C4D5]">{{ $cat }}</span>
+                                <span class="font-black font-mono tabular-nums text-[#fb7185]">{{ finance_money($amt) }}</span>
                             </div>
                         @endforeach
                     </div>
@@ -164,20 +188,20 @@
 
     @else
         <!-- MONTHLY P&L STATEMENT VIEW -->
-        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+        <div class="bg-[#12202b] rounded-2xl border border-[rgba(255,255,255,0.08)] shadow-sm overflow-hidden">
             <!-- Statement Header -->
-            <div class="p-5 sm:p-6 bg-slate-50/70 border-b border-slate-200/90 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="p-5 sm:p-6 bg-[#0f1b24] border-b border-[rgba(255,255,255,0.08)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                    <h2 class="text-lg font-black text-slate-900 tracking-tight">
+                    <h2 class="text-lg font-black text-white tracking-tight">
                         Statement of Profit or Loss & Other Comprehensive Income
                     </h2>
-                    <p class="text-xs text-slate-500 font-semibold mt-0.5">
-                        For the month of <strong class="text-slate-800">{{ Carbon\Carbon::createFromDate($selectedYear, $selectedMonth, 1)->format('F Y') }}</strong> &bull; Currency: <strong>{{ $statement->currency_code }}</strong>
+                    <p class="text-xs text-[#94a3b8] font-semibold mt-0.5">
+                        For the month of <strong class="text-white">{{ Carbon\Carbon::createFromDate($selectedYear, $selectedMonth, 1)->format('F Y') }}</strong> &bull; Currency: <strong class="text-[#93c5fd]">{{ finance_currency_code() }}</strong>
                     </p>
                 </div>
                 <div>
                     @if(!$statement->isLocked())
-                        <button @click="addLineModal = true" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-[#E4262A] text-white hover:bg-[#C91F23] transition-colors shadow-xs cursor-pointer">
+                        <button type="button" @click="addLineModal = true" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#E4262A] text-white hover:bg-[#C91F23] transition-colors shadow-xs cursor-pointer">
                             <x-icon name="plus" class="w-3.5 h-3.5" />
                             <span>Add Custom Line</span>
                         </button>
@@ -189,145 +213,229 @@
             <div class="overflow-x-auto">
                 <table class="w-full text-left text-xs">
                     <thead>
-                        <tr class="border-b border-slate-200 bg-slate-100/70 text-slate-600 text-[11px] font-black uppercase tracking-wider">
+                        <tr class="border-b border-[rgba(255,255,255,0.08)] bg-[#0f1b24] text-[#94a3b8] text-[11px] font-black uppercase tracking-wider">
                             <th class="py-3 px-4 sm:px-6">Description / Category</th>
                             <th class="py-3 px-4">Source / Link</th>
-                            <th class="py-3 px-4 text-right">Amount (LKR)</th>
+                            <th class="py-3 px-4 text-right">Amount ({{ finance_currency_code() }})</th>
                             <th class="py-3 px-4 text-center w-28">Actions</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-slate-100">
+                    <tbody class="divide-y divide-[rgba(255,255,255,0.06)]">
                         <!-- SECTION 1: REVENUE -->
-                        <tr class="bg-slate-50/90 font-black text-slate-800">
-                            <td colspan="4" class="py-2.5 px-4 sm:px-6 uppercase tracking-wider text-[11px] text-emerald-800 flex items-center gap-2">
-                                <x-icon name="trending-up" class="w-4 h-4" />
-                                <span>1. Revenue & Operating Income</span>
+                        <tr class="bg-[rgba(16,185,129,0.10)] border-l-[3px] border-l-[#10b981] border-b border-[rgba(255,255,255,0.06)] font-black">
+                            <td colspan="4" class="py-2.5 px-4 sm:px-6 uppercase tracking-wider text-[11px] text-[#34d399]">
+                                <div class="flex items-center gap-2">
+                                    <x-icon name="trending-up" class="w-4 h-4 text-[#10b981]" />
+                                    <span>1. Revenue &amp; Operating Income</span>
+                                </div>
                             </td>
                         </tr>
-                        @foreach($statement->lines->where('section', 'income') as $line)
-                            <tr class="hover:bg-slate-50/80 transition-colors">
-                                <td class="py-3 px-4 sm:px-6 font-bold text-slate-800">
+                        @forelse($statement->lines->where('section', 'income') as $line)
+                            <tr class="border-b border-[rgba(255,255,255,0.06)] hover:bg-[#203E4D] transition-colors">
+                                <td class="py-3 px-4 sm:px-6 font-bold text-white">
                                     {{ $line->label }}
                                     @if($line->note)
-                                        <span class="block text-[11px] font-normal text-slate-500">{{ $line->note }}</span>
+                                        <span class="block text-[11px] font-normal text-[#94a3b8]">{{ $line->note }}</span>
                                     @endif
                                 </td>
-                                <td class="py-3 px-4 text-slate-500">
-                                    {{ $line->is_standard ? 'Standard Category' : 'Custom Entry' }}
-                                </td>
-                                <td class="py-3 px-4 text-right font-black text-emerald-700">
-                                    Rs. {{ number_format((float) $line->amount, 2) }}
-                                </td>
-                                <td class="py-3 px-4 text-center">
-                                    @if(!$statement->isLocked())
-                                        <div class="flex items-center justify-center gap-1.5">
-                                            <button @click="currentLine = {{ json_encode($line) }}; editLineModal = true" class="p-1 rounded hover:bg-slate-200 text-slate-600 hover:text-slate-900 cursor-pointer" title="Edit Line Item">
-                                                <x-icon name="edit" class="w-3.5 h-3.5" />
-                                            </button>
-                                            <form method="POST" action="{{ route('admin.finance.pnl.destroyLine', [$statement, $line]) }}" onsubmit="return confirm('Delete line item \'{{ $line->label }}\'?');" class="inline">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button type="submit" class="p-1 rounded hover:bg-red-100 text-red-500 hover:text-red-700 cursor-pointer" title="Delete">
-                                                    <x-icon name="trash" class="w-3.5 h-3.5" />
-                                                </button>
-                                            </form>
-                                        </div>
-                                    @else
-                                        <span class="text-[10px] text-slate-400 font-bold uppercase">Locked</span>
-                                    @endif
-                                </td>
-                            </tr>
-                        @endforeach
-                        <tr class="bg-emerald-50/50 font-black text-emerald-900 border-t border-b border-emerald-200">
-                            <td class="py-3 px-4 sm:px-6 uppercase">Total Revenue</td>
-                            <td></td>
-                            <td class="py-3 px-4 text-right font-black text-sm text-emerald-800">
-                                Rs. {{ number_format((float) $statement->total_income, 2) }}
-                            </td>
-                            <td></td>
-                        </tr>
-
-                        <!-- SECTION 2: OPERATING EXPENSES -->
-                        <tr class="bg-slate-50/90 font-black text-slate-800">
-                            <td colspan="4" class="py-2.5 px-4 sm:px-6 uppercase tracking-wider text-[11px] text-rose-800 flex items-center gap-2">
-                                <x-icon name="trending-down" class="w-4 h-4" />
-                                <span>2. Operating & Administrative Expenses</span>
-                            </td>
-                        </tr>
-                        @foreach($statement->lines->where('section', 'expense') as $line)
-                            <tr class="hover:bg-slate-50/80 transition-colors">
-                                <td class="py-3 px-4 sm:px-6 font-bold text-slate-800">
-                                    {{ $line->label }}
-                                    @if($line->note)
-                                        <span class="block text-[11px] font-normal text-slate-500">{{ $line->note }}</span>
-                                    @endif
-                                </td>
-                                <td class="py-3 px-4 text-slate-500">
+                                <td class="py-3 px-4 text-[#94a3b8]">
                                     @if($line->is_linked)
-                                        <span class="inline-flex items-center gap-1 text-[11px] font-bold text-purple-700 bg-purple-50 px-2 py-0.5 rounded">
+                                        <span class="inline-flex items-center gap-1 text-[11px] font-bold text-[#c084fc] bg-[#c084fc]/15 border border-[#c084fc]/30 px-2 py-0.5 rounded">
                                             <x-icon name="link" class="w-3 h-3" />
                                             {{ $line->link_source }}
                                         </span>
                                     @else
-                                        <span class="text-slate-400">{{ $line->is_standard ? 'Standard Category' : 'Custom Entry' }}</span>
+                                        <span class="text-[#94a3b8] text-[11px]">{{ $line->is_standard ? 'Standard Category' : 'Custom Entry' }}</span>
                                     @endif
                                 </td>
-                                <td class="py-3 px-4 text-right font-black text-rose-700">
-                                    Rs. {{ number_format((float) $line->amount, 2) }}
+                                <td class="py-3 px-4 text-right font-black font-mono tabular-nums text-xs sm:text-sm {{ (float)$line->amount == 0 ? 'text-[#64748b]' : 'text-[#34d399]' }}">
+                                    {{ finance_money($line->amount) }}
                                 </td>
                                 <td class="py-3 px-4 text-center">
                                     @if(!$statement->isLocked())
                                         <div class="flex items-center justify-center gap-1.5">
-                                            <button @click="currentLine = {{ json_encode($line) }}; editLineModal = true" class="p-1 rounded hover:bg-slate-200 text-slate-600 hover:text-slate-900 cursor-pointer" title="Edit Line Item">
+                                            <button type="button" @click="currentLine = {{ json_encode($line, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) }}; editLineModal = true" class="p-1.5 rounded-lg hover:bg-white/10 text-[#94a3b8] hover:text-white cursor-pointer transition-colors" title="Edit Line Item">
                                                 <x-icon name="edit" class="w-3.5 h-3.5" />
                                             </button>
-                                            <form method="POST" action="{{ route('admin.finance.pnl.destroyLine', [$statement, $line]) }}" onsubmit="return confirm('Delete line item \'{{ $line->label }}\'?');" class="inline">
+                                            @php
+                                                $pnlPeriodLabel = \Carbon\Carbon::createFromDate($selectedYear, $selectedMonth, 1)->format('F Y');
+                                                $oldIncome = (float) $statement->total_income;
+                                                $newIncome = $oldIncome - (float) $line->amount;
+                                                $oldOperatingProfit = (float) $statement->total_income - (float) $statement->total_expenses;
+                                                $newOperatingProfit = $newIncome - (float) $statement->total_expenses;
+                                                $deleteIncomeLineConfirm = [
+                                                    'title' => 'Delete line item?',
+                                                    'message' => "You're about to remove this line from the {$pnlPeriodLabel} statement. This can't be undone.",
+                                                    'variant' => 'danger',
+                                                    'icon' => 'bin',
+                                                    'confirmText' => 'Delete line item',
+                                                    'submittingText' => 'Deleting…',
+                                                    'item' => [
+                                                        'name' => $line->label,
+                                                        'subtitle' => 'Revenue & Operating Income',
+                                                        'amount' => money($line->amount),
+                                                    ],
+                                                    'impact' => [
+                                                        [
+                                                            'label' => 'Total revenue',
+                                                            'oldValue' => money($oldIncome),
+                                                            'newValue' => money($newIncome),
+                                                            'trend' => (float) $line->amount > 0 ? 'down' : 'neutral',
+                                                        ],
+                                                        [
+                                                            'label' => 'Operating profit before tax',
+                                                            'oldValue' => money($oldOperatingProfit),
+                                                            'newValue' => money($newOperatingProfit),
+                                                            'trend' => (float) $line->amount > 0 ? 'down' : 'neutral',
+                                                        ],
+                                                    ],
+                                                    'note' => $statement->isLocked()
+                                                        ? ['type' => 'danger', 'text' => 'This period is locked. Reopen the period first before deleting line items.']
+                                                        : ['type' => 'warning', 'text' => 'The period is open, so totals recalculate immediately. The deletion is saved in the audit log.'],
+                                                ];
+                                            @endphp
+                                            <form method="POST" action="{{ route('admin.finance.pnl.destroyLine', [$statement, $line]) }}" data-confirm='@json($deleteIncomeLineConfirm)' class="inline">
                                                 @csrf
                                                 @method('DELETE')
-                                                <button type="submit" class="p-1 rounded hover:bg-red-100 text-red-500 hover:text-red-700 cursor-pointer" title="Delete">
+                                                <button type="submit" class="p-1.5 rounded-lg hover:bg-rose-500/20 text-rose-400 hover:text-rose-300 cursor-pointer transition-colors" title="Delete">
                                                     <x-icon name="trash" class="w-3.5 h-3.5" />
                                                 </button>
                                             </form>
                                         </div>
                                     @else
-                                        <span class="text-[10px] text-slate-400 font-bold uppercase">Locked</span>
+                                        <span class="text-[10px] text-[#94a3b8] font-bold uppercase">Locked</span>
                                     @endif
                                 </td>
                             </tr>
-                        @endforeach
-                        <tr class="bg-rose-50/50 font-black text-rose-900 border-t border-b border-rose-200">
-                            <td class="py-3 px-4 sm:px-6 uppercase">Total Operating Expenses</td>
-                            <td></td>
-                            <td class="py-3 px-4 text-right font-black text-sm text-rose-800">
-                                Rs. {{ number_format((float) $statement->total_expenses, 2) }}
+                        @empty
+                            <tr class="border-b border-[rgba(255,255,255,0.06)]">
+                                <td colspan="4" class="py-4 px-6 text-center text-xs text-[#94a3b8] italic">
+                                    No income lines recorded. Click "+ Add Custom Line" above to add an entry.
+                                </td>
+                            </tr>
+                        @endforelse
+                        <tr class="bg-[rgba(16,185,129,0.10)] font-black border-t border-[rgba(16,185,129,0.30)] border-b border-[rgba(255,255,255,0.06)]">
+                            <td class="py-3 px-4 sm:px-6 uppercase tracking-wider text-xs text-[#34d399]">Total Revenue</td>
+                            <td class="py-3 px-4 text-center text-[#64748b] text-[11px]">&mdash;</td>
+                            <td class="py-3 px-4 text-right font-black font-mono tabular-nums text-sm sm:text-base text-[#34d399]">
+                                {{ finance_money($statement->total_income) }}
                             </td>
-                            <td></td>
+                            <td class="py-3 px-4 text-center text-[#64748b] text-[11px]">&mdash;</td>
+                        </tr>
+
+                        <!-- SECTION 2: OPERATING EXPENSES -->
+                        <tr class="bg-[rgba(244,63,94,0.10)] border-l-[3px] border-l-[#f43f5e] border-b border-[rgba(255,255,255,0.06)] font-black">
+                            <td colspan="4" class="py-2.5 px-4 sm:px-6 uppercase tracking-wider text-[11px] text-[#fb7185]">
+                                <div class="flex items-center gap-2">
+                                    <x-icon name="trending-down" class="w-4 h-4 text-[#f43f5e]" />
+                                    <span>2. Operating &amp; Administrative Expenses</span>
+                                </div>
+                            </td>
+                        </tr>
+                        @forelse($statement->lines->where('section', 'expense') as $line)
+                            <tr class="border-b border-[rgba(255,255,255,0.06)] hover:bg-[#203E4D] transition-colors">
+                                <td class="py-3 px-4 sm:px-6 font-bold text-white">
+                                    {{ $line->label }}
+                                    @if($line->note)
+                                        <span class="block text-[11px] font-normal text-[#94a3b8]">{{ $line->note }}</span>
+                                    @endif
+                                </td>
+                                <td class="py-3 px-4 text-[#94a3b8]">
+                                    @if($line->is_linked)
+                                        <span class="inline-flex items-center gap-1 text-[11px] font-bold text-[#c084fc] bg-[#c084fc]/15 border border-[#c084fc]/30 px-2 py-0.5 rounded">
+                                            <x-icon name="link" class="w-3 h-3" />
+                                            {{ $line->link_source }}
+                                        </span>
+                                    @else
+                                        <span class="text-[#94a3b8] text-[11px]">{{ $line->is_standard ? 'Standard Category' : 'Custom Entry' }}</span>
+                                    @endif
+                                </td>
+                                <td class="py-3 px-4 text-right font-black font-mono tabular-nums text-xs sm:text-sm {{ (float)$line->amount == 0 ? 'text-[#64748b]' : 'text-[#fb7185]' }}">
+                                    {{ finance_money($line->amount) }}
+                                </td>
+                                <td class="py-3 px-4 text-center">
+                                    @if(!$statement->isLocked())
+                                        <div class="flex items-center justify-center gap-1.5">
+                                            <button type="button" @click="currentLine = {{ json_encode($line, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) }}; editLineModal = true" class="p-1.5 rounded-lg hover:bg-white/10 text-[#94a3b8] hover:text-white cursor-pointer transition-colors" title="Edit Line Item">
+                                                <x-icon name="edit" class="w-3.5 h-3.5" />
+                                            </button>
+                                            @php
+                                                $pnlPeriodLabel = \Carbon\Carbon::createFromDate($selectedYear, $selectedMonth, 1)->format('F Y');
+                                                $oldExpenses = (float) $statement->total_expenses;
+                                                $newExpenses = $oldExpenses - (float) $line->amount;
+                                                $oldOperatingProfit = (float) $statement->total_income - $oldExpenses;
+                                                $newOperatingProfit = (float) $statement->total_income - $newExpenses;
+                                                $deleteExpenseLineConfirm = [
+                                                    'title' => 'Delete line item?',
+                                                    'message' => "You're about to remove this line from the {$pnlPeriodLabel} statement. This can't be undone.",
+                                                    'variant' => 'danger',
+                                                    'icon' => 'bin',
+                                                    'confirmText' => 'Delete line item',
+                                                    'submittingText' => 'Deleting…',
+                                                    'item' => [
+                                                        'name' => $line->label,
+                                                        'subtitle' => 'Operating & Administrative Expenses',
+                                                        'amount' => money($line->amount),
+                                                    ],
+                                                    'impact' => [
+                                                        [
+                                                            'label' => 'Total operating expenses',
+                                                            'oldValue' => money($oldExpenses),
+                                                            'newValue' => money($newExpenses),
+                                                            'trend' => 'neutral',
+                                                        ],
+                                                        [
+                                                            'label' => 'Operating profit before tax',
+                                                            'oldValue' => money($oldOperatingProfit),
+                                                            'newValue' => money($newOperatingProfit),
+                                                            'trend' => (float) $line->amount > 0 ? 'up' : 'neutral',
+                                                        ],
+                                                    ],
+                                                    'note' => $statement->isLocked()
+                                                        ? ['type' => 'danger', 'text' => 'This period is locked. Reopen the period first before deleting line items.']
+                                                        : ['type' => 'warning', 'text' => 'The period is open, so totals recalculate immediately. The deletion is saved in the audit log.'],
+                                                ];
+                                            @endphp
+                                            <form method="POST" action="{{ route('admin.finance.pnl.destroyLine', [$statement, $line]) }}" data-confirm='@json($deleteExpenseLineConfirm)' class="inline">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="p-1.5 rounded-lg hover:bg-rose-500/20 text-rose-400 hover:text-rose-300 cursor-pointer transition-colors" title="Delete">
+                                                    <x-icon name="trash" class="w-3.5 h-3.5" />
+                                                </button>
+                                            </form>
+                                        </div>
+                                    @else
+                                        <span class="text-[10px] text-[#94a3b8] font-bold uppercase">Locked</span>
+                                    @endif
+                                </td>
+                            </tr>
+                        @empty
+                            <tr class="border-b border-[rgba(255,255,255,0.06)]">
+                                <td colspan="4" class="py-4 px-6 text-center text-xs text-[#94a3b8] italic">
+                                    No operating expense lines recorded. Click "+ Add Custom Line" above to add an entry.
+                                </td>
+                            </tr>
+                        @endforelse
+                        <tr class="bg-[rgba(244,63,94,0.10)] font-black border-t border-[rgba(244,63,94,0.30)] border-b border-[rgba(255,255,255,0.06)]">
+                            <td class="py-3 px-4 sm:px-6 uppercase tracking-wider text-xs text-[#fb7185]">Total Operating Expenses</td>
+                            <td class="py-3 px-4 text-center text-[#64748b] text-[11px]">&mdash;</td>
+                            <td class="py-3 px-4 text-right font-black font-mono tabular-nums text-sm sm:text-base text-[#fb7185]">
+                                {{ finance_money($statement->total_expenses) }}
+                            </td>
+                            <td class="py-3 px-4 text-center text-[#64748b] text-[11px]">&mdash;</td>
                         </tr>
 
                         <!-- SECTION 3: PROFIT & TAX TOTALS -->
-                        <tr class="bg-blue-50/70 font-black text-blue-900 text-sm">
-                            <td class="py-3.5 px-4 sm:px-6 uppercase">Operating Profit / (Loss) Before Tax</td>
-                            <td></td>
-                            <td class="py-3.5 px-4 text-right font-black text-base {{ $statement->net_profit >= 0 ? 'text-blue-900' : 'text-red-600' }}">
-                                Rs. {{ number_format((float) $statement->net_profit, 2) }}
+                        <!-- Net Profit -->
+                        <tr class="bg-[rgba(59,130,246,0.12)] font-black border-t border-[rgba(59,130,246,0.30)] border-b border-[rgba(255,255,255,0.06)]">
+                            <td class="py-3.5 px-4 sm:px-6 uppercase tracking-wider text-xs sm:text-sm text-[#93c5fd]">
+                                Net Profit
                             </td>
-                            <td></td>
-                        </tr>
-                        <tr class="bg-slate-50 font-bold text-slate-700">
-                            <td class="py-3 px-4 sm:px-6">Corporate Income Tax Provision ({{ $statement->tax_rate_percent }}%)</td>
-                            <td></td>
-                            <td class="py-3 px-4 text-right font-black text-slate-800">
-                                Rs. {{ number_format((float) $statement->tax_expense, 2) }}
+                            <td class="py-3.5 px-4 text-center text-[#64748b] text-[11px]">&mdash;</td>
+                            <td class="py-3.5 px-4 text-right font-black font-mono tabular-nums text-base sm:text-lg {{ $statement->net_profit >= 0 ? 'text-[#93c5fd]' : 'text-[#f87171]' }}">
+                                {{ finance_money($statement->net_profit) }}
                             </td>
-                            <td></td>
-                        </tr>
-                        <tr class="bg-slate-900 text-white font-black text-base">
-                            <td class="py-4 px-4 sm:px-6 uppercase tracking-wider">Net Profit / (Loss) After Tax</td>
-                            <td></td>
-                            <td class="py-4 px-4 text-right font-black text-lg {{ $statement->net_earnings >= 0 ? 'text-emerald-400' : 'text-rose-400' }}">
-                                Rs. {{ number_format((float) $statement->net_earnings, 2) }}
-                            </td>
-                            <td></td>
+                            <td class="py-3.5 px-4 text-center text-[#64748b] text-[11px]">&mdash;</td>
                         </tr>
                     </tbody>
                 </table>
@@ -336,89 +444,89 @@
     @endif
 
     <!-- MODAL: ADD CUSTOM LINE ITEM -->
-    <div x-show="addLineModal" class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4" x-cloak>
-        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4" @click.away="addLineModal = false">
-            <h3 class="text-base font-black text-slate-900">Add Custom P&L Line Item</h3>
+    <div x-show="addLineModal" @keydown.escape.window="addLineModal = false" @pointerdown="if ($event.target === $el) $el.dataset.bd = '1'; else delete $el.dataset.bd;" @click.self="if ($el.dataset.bd === '1') { delete $el.dataset.bd; addLineModal = false; }" class="fixed inset-0 z-50 overflow-y-auto bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-4" x-cloak>
+        <div class="bg-[#12202b] text-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-[rgba(255,255,255,0.12)] space-y-4">
+            <h3 class="text-base font-black text-white">Add Custom P&amp;L Line Item</h3>
             <form method="POST" action="{{ route('admin.finance.pnl.storeLine', $statement) }}" class="space-y-3">
                 @csrf
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Section</label>
-                    <select name="section" required class="w-full text-xs font-semibold rounded-xl border-slate-200 bg-slate-50 p-2.5">
-                        <option value="income">Revenue / Income</option>
-                        <option value="expense">Operating Expense</option>
+                    <label class="block text-xs font-bold text-[#A9C4D5] mb-1">Section</label>
+                    <select name="section" required class="w-full text-xs font-semibold rounded-xl border-[rgba(255,255,255,0.12)] bg-[#0f1b24] text-white p-2.5">
+                        <option value="income" class="bg-[#0f1b24] text-white">Revenue / Income</option>
+                        <option value="expense" class="bg-[#0f1b24] text-white">Operating Expense</option>
                     </select>
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Label / Description</label>
-                    <input type="text" name="label" required placeholder="e.g. Software License Royalty" class="w-full text-xs font-semibold rounded-xl border-slate-200 bg-slate-50 p-2.5">
+                    <label class="block text-xs font-bold text-[#A9C4D5] mb-1">Label / Description</label>
+                    <input type="text" name="label" required placeholder="e.g. Software License Royalty" class="w-full text-xs font-semibold rounded-xl border-[rgba(255,255,255,0.12)] bg-[#0f1b24] text-white placeholder-[#64748b] p-2.5">
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Amount (LKR)</label>
-                    <input type="number" step="0.01" name="amount" required placeholder="0.00" class="w-full text-xs font-semibold rounded-xl border-slate-200 bg-slate-50 p-2.5">
+                    <label class="block text-xs font-bold text-[#A9C4D5] mb-1">Amount ({{ finance_currency_code() }})</label>
+                    <input type="number" step="0.01" name="amount" required placeholder="0.00" class="w-full text-xs font-semibold rounded-xl border-[rgba(255,255,255,0.12)] bg-[#0f1b24] text-white placeholder-[#64748b] p-2.5">
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Note (Optional)</label>
-                    <textarea name="note" rows="2" class="w-full text-xs font-semibold rounded-xl border-slate-200 bg-slate-50 p-2.5" placeholder="Context or accounting memo"></textarea>
+                    <label class="block text-xs font-bold text-[#A9C4D5] mb-1">Note (Optional)</label>
+                    <textarea name="note" rows="2" class="w-full text-xs font-semibold rounded-xl border-[rgba(255,255,255,0.12)] bg-[#0f1b24] text-white placeholder-[#64748b] p-2.5" placeholder="Context or accounting memo"></textarea>
                 </div>
                 <div class="flex items-center justify-end gap-2 pt-2">
-                    <button type="button" @click="addLineModal = false" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100">Cancel</button>
-                    <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-[#E4262A] text-white hover:bg-[#C91F23]">Add Line</button>
+                    <button type="button" @click="addLineModal = false" class="px-4 py-2 rounded-xl text-xs font-bold text-[#94a3b8] hover:text-white hover:bg-white/10 transition-colors">Cancel</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-[#E4262A] text-white hover:bg-[#C91F23] transition-colors shadow-xs">Add Line</button>
                 </div>
             </form>
         </div>
     </div>
 
     <!-- MODAL: EDIT LINE ITEM -->
-    <div x-show="editLineModal" class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4" x-cloak>
-        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4" @click.away="editLineModal = false">
-            <h3 class="text-base font-black text-slate-900">Edit Line Item</h3>
-            <p class="text-xs text-slate-500" x-text="'Item: ' + (currentLine.label || '')"></p>
+    <div x-show="editLineModal" @keydown.escape.window="editLineModal = false" @pointerdown="if ($event.target === $el) $el.dataset.bd = '1'; else delete $el.dataset.bd;" @click.self="if ($el.dataset.bd === '1') { delete $el.dataset.bd; editLineModal = false; }" class="fixed inset-0 z-50 overflow-y-auto bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-4" x-cloak>
+        <div class="bg-[#12202b] text-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-[rgba(255,255,255,0.12)] space-y-4">
+            <h3 class="text-base font-black text-white">Edit Line Item</h3>
+            <p class="text-xs text-[#94a3b8]" x-text="'Item: ' + (currentLine.label || '')"></p>
             <form :action="'{{ url('admin/finance/pnl/' . $statement->id . '/lines') }}/' + currentLine.id" method="POST" class="space-y-3">
                 @csrf
                 @method('PUT')
+                    <div>
+                        <label class="block text-xs font-bold text-[#A9C4D5] mb-1">Line Name / Category *</label>
+                        <input type="text" name="label" x-model="currentLine.label" required class="w-full text-xs font-semibold rounded-xl border-[rgba(255,255,255,0.12)] bg-[#0f1b24] text-white p-2.5">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-[#A9C4D5] mb-1">Amount ({{ finance_currency_code() }}) *</label>
+                        <input type="number" step="0.01" name="amount" x-model="currentLine.amount" required class="w-full text-xs font-semibold rounded-xl border-[rgba(255,255,255,0.12)] bg-[#0f1b24] text-white p-2.5">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-[#A9C4D5] mb-1">Note (Optional)</label>
+                        <textarea name="note" rows="2" x-model="currentLine.note" class="w-full text-xs font-semibold rounded-xl border-[rgba(255,255,255,0.12)] bg-[#0f1b24] text-white p-2.5" placeholder="Context or accounting memo"></textarea>
+                    </div>
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Line Name / Category *</label>
-                    <input type="text" name="label" :value="currentLine.label" required class="w-full text-xs font-semibold rounded-xl border-slate-200 bg-slate-50 p-2.5">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Amount (LKR) *</label>
-                    <input type="number" step="0.01" name="amount" :value="currentLine.amount" required class="w-full text-xs font-semibold rounded-xl border-slate-200 bg-slate-50 p-2.5">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Note (Optional)</label>
-                    <textarea name="note" rows="2" :value="currentLine.note" class="w-full text-xs font-semibold rounded-xl border-slate-200 bg-slate-50 p-2.5" placeholder="Context or accounting memo"></textarea>
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Reason for Modification</label>
-                    <input type="text" name="override_reason" placeholder="e.g. Audit reconciliation or category update" class="w-full text-xs font-semibold rounded-xl border-slate-200 bg-slate-50 p-2.5">
+                    <label class="block text-xs font-bold text-[#A9C4D5] mb-1">Reason for Modification</label>
+                    <input type="text" name="override_reason" placeholder="e.g. Audit reconciliation or category update" class="w-full text-xs font-semibold rounded-xl border-[rgba(255,255,255,0.12)] bg-[#0f1b24] text-white placeholder-[#64748b] p-2.5">
                 </div>
                 <div class="flex items-center justify-end gap-2 pt-2">
-                    <button type="button" @click="editLineModal = false" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100">Cancel</button>
-                    <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-[#E4262A] text-white hover:bg-[#C91F23]">Save Changes</button>
+                    <button type="button" @click="editLineModal = false" class="px-4 py-2 rounded-xl text-xs font-bold text-[#94a3b8] hover:text-white hover:bg-white/10 transition-colors">Cancel</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-[#E4262A] text-white hover:bg-[#C91F23] transition-colors shadow-xs">Save Changes</button>
                 </div>
             </form>
         </div>
     </div>
 
     <!-- MODAL: REOPEN PERIOD (Requires Mandatory Reason) -->
-    <div x-show="reopenModal" class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4" x-cloak>
-        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4" @click.away="reopenModal = false">
-            <div class="flex items-center gap-2 text-amber-600">
+    <div x-show="reopenModal" @keydown.escape.window="reopenModal = false" @pointerdown="if ($event.target === $el) $el.dataset.bd = '1'; else delete $el.dataset.bd;" @click.self="if ($el.dataset.bd === '1') { delete $el.dataset.bd; reopenModal = false; }" class="fixed inset-0 z-50 overflow-y-auto bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-4" x-cloak>
+        <div class="bg-[#12202b] text-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-[rgba(255,255,255,0.12)] space-y-4">
+            <div class="flex items-center gap-2 text-amber-400">
                 <x-icon name="alert-triangle" class="w-5 h-5" />
-                <h3 class="text-base font-black text-slate-900">Reopen Accounting Period</h3>
+                <h3 class="text-base font-black text-white">Reopen Accounting Period</h3>
             </div>
-            <p class="text-xs text-slate-600">
-                You are about to reopen the finalized accounting period for <strong>{{ Carbon\Carbon::createFromDate($selectedYear, $selectedMonth, 1)->format('F Y') }}</strong>. A mandatory reason is required and will be permanently recorded in the financial audit log.
+            <p class="text-xs text-[#A9C4D5]">
+                You are about to reopen the finalized accounting period for <strong class="text-white">{{ Carbon\Carbon::createFromDate($selectedYear, $selectedMonth, 1)->format('F Y') }}</strong>. A mandatory reason is required and will be permanently recorded in the financial audit log.
             </p>
             <form method="POST" action="{{ route('admin.finance.pnl.reopen', $statement) }}" class="space-y-3">
                 @csrf
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Reason for Reopening *</label>
-                    <textarea name="reason" rows="3" required placeholder="e.g. Received revised electricity bill from utility board" class="w-full text-xs font-semibold rounded-xl border-slate-200 bg-slate-50 p-2.5"></textarea>
+                    <label class="block text-xs font-bold text-[#A9C4D5] mb-1">Reason for Reopening *</label>
+                    <textarea name="reason" rows="3" required placeholder="e.g. Received revised electricity bill from utility board" class="w-full text-xs font-semibold rounded-xl border-[rgba(255,255,255,0.12)] bg-[#0f1b24] text-white placeholder-[#64748b] p-2.5"></textarea>
                 </div>
                 <div class="flex items-center justify-end gap-2 pt-2">
-                    <button type="button" @click="reopenModal = false" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100">Cancel</button>
-                    <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-amber-600 text-white hover:bg-amber-700">Confirm Reopen</button>
+                    <button type="button" @click="reopenModal = false" class="px-4 py-2 rounded-xl text-xs font-bold text-[#94a3b8] hover:text-white hover:bg-white/10 transition-colors">Cancel</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-amber-500 text-[#1A1200] hover:bg-amber-400 font-black transition-colors shadow-xs">Confirm Reopen</button>
                 </div>
             </form>
         </div>

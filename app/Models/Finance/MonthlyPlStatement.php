@@ -79,4 +79,24 @@ class MonthlyPlStatement extends Model
 
         return AccountingPeriod::isPeriodLocked($this->year, $this->month);
     }
+
+    public function getOperatingMarginAttribute(): float
+    {
+        $income = (float) $this->total_income;
+        if ($income <= 0.0) {
+            return 0.0;
+        }
+
+        return round(((float) $this->net_profit / $income) * 100.0, 2);
+    }
+
+    public function getNetProfitMarginAttribute(): float
+    {
+        $income = (float) $this->total_income;
+        if ($income <= 0.0) {
+            return 0.0;
+        }
+
+        return round(((float) $this->net_earnings / $income) * 100.0, 2);
+    }
 }

@@ -5,9 +5,11 @@ namespace App\Http\Controllers\Employee;
 use App\Http\Controllers\Controller;
 use App\Models\Attendance;
 use App\Models\ExtraWork;
+use App\Models\Holiday;
 use App\Models\Overtime;
 use App\Models\Setting;
 use App\Services\AttendanceService;
+use App\Services\HolidayService;
 use App\Services\WorkTimeClassificationService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -16,7 +18,8 @@ class DashboardController extends Controller
 {
     public function __construct(
         protected AttendanceService $attendanceService,
-        protected WorkTimeClassificationService $classificationService
+        protected WorkTimeClassificationService $classificationService,
+        protected HolidayService $holidayService
     ) {}
 
     public function index(Request $request)
@@ -122,6 +125,13 @@ class DashboardController extends Controller
             'completed' => $employee->tasks()->has('project')->where('status', 'completed')->count(),
         ];
 
+        // Holiday Calendar Integration
+        $upcomingHolidays = $this->holidayService->getUpcomingHolidays(5);
+        $todayHoliday = Holiday::getHolidayForDate($todayStr);
+        $weekStartStr = $today->copy()->startOfWeek()->toDateString();
+        $weekEndStr = $today->copy()->endOfWeek()->toDateString();
+        $weekHolidayMap = Holiday::getActiveHolidayMapInRange($weekStartStr, $weekEndStr);
+
         return view('employee.dashboard', compact(
             'employee',
             'todayAttendance',
@@ -140,7 +150,10 @@ class DashboardController extends Controller
             'employeeMonthlySummary',
             'assignedTasks',
             'assignedProjects',
-            'taskStats'
+            'taskStats',
+            'upcomingHolidays',
+            'todayHoliday',
+            'weekHolidayMap'
         ));
     }
 
