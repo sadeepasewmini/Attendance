@@ -8,6 +8,7 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class StaffController extends Controller
 {
@@ -45,14 +46,14 @@ class StaffController extends Controller
             'staff_code' => 'required|string|max:50|unique:staff,staff_code',
             'designation' => 'required|string|max:100',
             'status' => 'required|in:active,inactive,suspended',
-            'avatar' => 'nullable|image|max:2048',
+            'avatar' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
         ]);
 
         DB::transaction(function () use ($validated, $request) {
             $photoPath = null;
             if ($request->hasFile('avatar')) {
                 $file = $request->file('avatar');
-                $filename = time().'_'.$file->getClientOriginalName();
+                $filename = time().'_'.Str::random(12).'.'.$file->extension();
                 $file->move(public_path('uploads'), $filename);
                 $photoPath = $filename;
             }
@@ -116,7 +117,7 @@ class StaffController extends Controller
                     @unlink(public_path('uploads/'.$photoPath));
                 }
                 $file = $request->file('avatar');
-                $filename = time().'_'.$file->getClientOriginalName();
+                $filename = time().'_'.Str::random(12).'.'.$file->extension();
                 $file->move(public_path('uploads'), $filename);
                 $photoPath = $filename;
             }

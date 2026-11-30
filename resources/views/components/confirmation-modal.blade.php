@@ -504,7 +504,11 @@ function confirmationModalHandler() {
             this.message = detail.message || '';
             this.confirmText = detail.confirmText || (this.variant === 'warning' ? 'Undo punch-out' : 'Confirm');
             this.cancelText = detail.cancelText || (this.variant === 'warning' ? 'Keep punched out' : 'Cancel');
-            this.employee = detail.employee || { name: '', code: '', title: '', avatarUrl: '', initials: '' };
+            const emp = detail.employee || { name: '', code: '', title: '', avatarUrl: '', initials: '' };
+            if (!emp.initials && emp.name) {
+                emp.initials = emp.name.trim().split(/\s+/).filter(Boolean).slice(0, 2).map(p => p.charAt(0).toUpperCase()).join('');
+            }
+            this.employee = emp;
             this.targetForm = detail.form || null;
             this.onConfirmCallback = detail.onConfirm || null;
             this.successToastMsg = detail.successToastMsg || '';

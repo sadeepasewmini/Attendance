@@ -223,4 +223,20 @@ class ThemeManagementTest extends TestCase
             ->assertSee('col-final-salary bg-emerald-50/70 dark:bg-emerald-950/25', false)
             ->assertSee('text-emerald-700 dark:text-emerald-300', false);
     }
+
+    public function test_immediate_theme_switching_uses_valid_css_selectors_user_scoped_storage_and_smooth_transitions(): void
+    {
+        $themeTokens = file_get_contents(resource_path('views/layouts/partials/theme-tokens.blade.php'));
+        $guestHead = file_get_contents(resource_path('views/layouts/partials/guest-theme-head.blade.php'));
+        $appLayout = file_get_contents(resource_path('views/layouts/app.blade.php'));
+
+        $this->assertDoesNotMatchRegularExpression('/\[class\*="[^"]*\\\\\[/', $themeTokens);
+        $this->assertDoesNotMatchRegularExpression('/\[class\*="[^"]*\\\\\[/', $guestHead);
+
+        $this->assertStringContainsString('html.theme-transitioning', $themeTokens);
+        $this->assertStringContainsString('html.theme-transitioning', $guestHead);
+        $this->assertStringContainsString('inscript_theme_preference_user_', $appLayout);
+        $this->assertStringContainsString("root.classList.add('theme-transitioning')", $appLayout);
+        $this->assertStringContainsString("window.addEventListener('inscript:theme-changed'", $appLayout);
+    }
 }

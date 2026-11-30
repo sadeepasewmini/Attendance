@@ -5,6 +5,7 @@ use App\Http\Middleware\EnsureSuperAdmin;
 use App\Http\Middleware\ReadOnlyStaffMiddleware;
 use App\Http\Middleware\ReadOnlySuperAdminMiddleware;
 use App\Http\Middleware\RoleMiddleware;
+use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Auth\Middleware\Authorize;
 use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
 use Illuminate\Contracts\Session\Middleware\AuthenticatesSessions;
@@ -25,22 +26,11 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->append(SecurityHeaders::class);
+
         $middleware->web(append: [
             EnsureAccountIsActive::class,
             ReadOnlySuperAdminMiddleware::class,
-        ]);
-
-        $middleware->priority([
-            EncryptCookies::class,
-            StartSession::class,
-            ShareErrorsFromSession::class,
-            AuthenticatesRequests::class,
-            ThrottleRequests::class,
-            AuthenticatesSessions::class,
-            EnsureAccountIsActive::class,
-            ReadOnlySuperAdminMiddleware::class,
-            SubstituteBindings::class,
-            Authorize::class,
         ]);
 
         $middleware->priority([

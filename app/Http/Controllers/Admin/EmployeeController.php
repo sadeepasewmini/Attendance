@@ -12,6 +12,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class EmployeeController extends Controller
 {
@@ -66,14 +67,14 @@ class EmployeeController extends Controller
             'annual_leave_quota' => 'required|integer|min:0',
             'sick_leave_quota' => 'required|integer|min:0',
             'casual_leave_quota' => 'required|integer|min:0',
-            'profile_photo' => 'nullable|image|max:2048',
+            'profile_photo' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
         ]);
 
         DB::transaction(function () use ($validated, $request) {
             $photoPath = null;
             if ($request->hasFile('profile_photo')) {
                 $file = $request->file('profile_photo');
-                $filename = time().'_'.$file->getClientOriginalName();
+                $filename = time().'_'.Str::random(12).'.'.$file->extension();
                 $file->move(public_path('uploads'), $filename);
                 $photoPath = $filename;
             }
@@ -166,7 +167,7 @@ class EmployeeController extends Controller
                     @unlink(public_path('uploads/'.$photoPath));
                 }
                 $file = $request->file('profile_photo');
-                $filename = time().'_'.$file->getClientOriginalName();
+                $filename = time().'_'.Str::random(12).'.'.$file->extension();
                 $file->move(public_path('uploads'), $filename);
                 $photoPath = $filename;
             }

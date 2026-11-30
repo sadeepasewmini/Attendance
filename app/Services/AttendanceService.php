@@ -444,19 +444,25 @@ class AttendanceService
             ->flip()
             ->all();
 
-        foreach ($activeEmployees as $employee) {
-            if (isset($existingEmployeeIds[$employee->id])) {
-                continue;
-            }
+        $missingEmployees = $activeEmployees->reject(fn ($employee) => isset($existingEmployeeIds[$employee->id]));
+        if ($missingEmployees->isEmpty()) {
+            return;
+        }
 
-            // Check if employee has approved leave on this date
-            $approvedLeave = LeaveRequest::with('leaveType')
-                ->where('employee_id', $employee->id)
-                ->where('status', 'approved')
-                ->whereDate('start_date', '<=', $dateStr)
-                ->whereDate('end_date', '>=', $dateStr)
-                ->first();
+        // Batch-load approved leaves for missing employees in a single query instead of per-employee queries
+        $approvedLeavesByEmployee = LeaveRequest::with('leaveType')
+            ->whereIn('employee_id', $missingEmployees->pluck('id')->all())
+            ->where('status', 'approved')
+            ->whereDate('start_date', '<=', $dateStr)
+            ->whereDate('end_date', '>=', $dateStr)
+            ->get()
+            ->keyBy('employee_id');
 
+        $now = now();
+        $rowsToInsert = [];
+
+        foreach ($missingEmployees as $employee) {
+            $approvedLeave = $approvedLeavesByEmployee->get($employee->id);
             $shiftId = $employee->assigned_shift_id ?? ($defaultShift ? $defaultShift->id : null);
 
             $status = $approvedLeave ? 'leave' : ($isWeekend ? 'off_day' : 'absent');
@@ -466,7 +472,7 @@ class AttendanceService
 
             $isNightType = $employee->shift?->type === 'night';
 
-            Attendance::create([
+            $rowsToInsert[] = [
                 'employee_id' => $employee->id,
                 'shift_id' => $shiftId,
                 'worked_day_shift' => ! $isNightType,
@@ -482,7 +488,13 @@ class AttendanceService
                 'early_departure_minutes' => 0,
                 'notes' => $notes,
                 'created_by' => null,
-            ]);
+                'created_at' => $now,
+                'updated_at' => $now,
+            ];
+        }
+
+        if (! empty($rowsToInsert)) {
+            Attendance::insert($rowsToInsert);
         }
     }
 }

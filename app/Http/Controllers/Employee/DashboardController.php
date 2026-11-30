@@ -70,16 +70,18 @@ class DashboardController extends Controller
             ->take(5)
             ->get();
 
-        // Overtime stats
-        $totalOvertime = (float) Overtime::where('employee_id', $employee->id)
+        // Overtime stats (single conditional aggregate query)
+        $overtimeAgg = Overtime::query()
+            ->where('employee_id', $employee->id)
             ->where('status', 'approved')
-            ->sum('overtime_hours');
-
-        $monthlyOvertime = (float) Overtime::where('employee_id', $employee->id)
-            ->where('status', 'approved')
-            ->whereYear('date', $today->year)
-            ->whereMonth('date', $today->month)
-            ->sum('overtime_hours');
+            ->selectRaw(
+                'COALESCE(SUM(overtime_hours), 0) as total_ot,
+                COALESCE(SUM(CASE WHEN YEAR(date) = ? AND MONTH(date) = ? THEN overtime_hours ELSE 0 END), 0) as monthly_ot',
+                [$today->year, $today->month]
+            )
+            ->first();
+        $totalOvertime = (float) ($overtimeAgg->total_ot ?? 0);
+        $monthlyOvertime = (float) ($overtimeAgg->monthly_ot ?? 0);
 
         $recentOvertimes = Overtime::with('shift')
             ->where('employee_id', $employee->id)

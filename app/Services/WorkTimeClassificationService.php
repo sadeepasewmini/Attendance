@@ -10,6 +10,7 @@ use App\Models\LeaveRequest;
 use App\Models\Overtime;
 use App\Models\Shift;
 use Carbon\Carbon;
+use Illuminate\Support\Collection;
 
 class WorkTimeClassificationService
 {
@@ -225,8 +226,16 @@ class WorkTimeClassificationService
 
     /**
      * Compute comprehensive Work Summary for an employee across an arbitrary date range.
+     *
+     * @param  array{
+     *     holiday_map?: array<string, mixed>,
+     *     attendances?: Collection,
+     *     extra_works?: Collection,
+     *     manual_overtimes?: Collection,
+     *     leave_requests?: Collection
+     * }|null  $preloaded
      */
-    public function getSummaryForEmployeeDateRange(Employee $employee, Carbon $startDate, Carbon $endDate): array
+    public function getSummaryForEmployeeDateRange(Employee $employee, Carbon $startDate, Carbon $endDate, ?array $preloaded = null): array
     {
         $startDate = $startDate->copy()->startOfDay();
         $endDate = $endDate->copy()->endOfDay();
@@ -238,7 +247,7 @@ class WorkTimeClassificationService
         // Calculate working days, weekend days & scheduled off days (excluding active holidays)
         $workingDaysCount = 0;
         $weekendDaysCount = 0;
-        $holidayMap = Holiday::getActiveHolidayMapInRange($startStr, $endStr);
+        $holidayMap = $preloaded['holiday_map'] ?? Holiday::getActiveHolidayMapInRange($startStr, $endStr);
         $holidayDateStrings = array_keys($holidayMap);
         $holidayDaysCount = 0;
         $holidayWeekdaysCount = 0;
@@ -272,39 +281,49 @@ class WorkTimeClassificationService
         }
         $expectedHours = round($workingDaysCount * $expectedDailyHours, 1);
 
-        // Query attendance records for this period
-        $attendances = Attendance::with(['shift', 'lateReasonRecordedByUser', 'lateReviewedByUser'])
-            ->where('employee_id', $employee->id)
-            ->whereBetween('attendance_date', [$startStr, $endStr])
-            ->orderBy('attendance_date', 'asc')
-            ->get();
+        // Query attendance records for this period (use batch-preloaded collections when available)
+        $attendances = isset($preloaded['attendances'])
+            ? ($preloaded['attendances']->get($employee->id) ?? collect())
+            : Attendance::with(['shift', 'lateReasonRecordedByUser', 'lateReviewedByUser'])
+                ->where('employee_id', $employee->id)
+                ->whereBetween('attendance_date', [$startStr, $endStr])
+                ->orderBy('attendance_date', 'asc')
+                ->get();
 
         // Query extra works for this period
-        $extraWorks = ExtraWork::where('employee_id', $employee->id)
-            ->whereBetween('work_date', [$startStr, $endStr])
-            ->orderBy('work_date', 'asc')
-            ->orderBy('start_time', 'asc')
-            ->get();
+        $extraWorks = isset($preloaded['extra_works'])
+            ? ($preloaded['extra_works']->get($employee->id) ?? collect())
+            : ExtraWork::where('employee_id', $employee->id)
+                ->whereBetween('work_date', [$startStr, $endStr])
+                ->orderBy('work_date', 'asc')
+                ->orderBy('start_time', 'asc')
+                ->get();
 
         // Query approved manual overtime records without attendance_id to avoid missing manual approvals
-        $manualOvertimes = Overtime::where('employee_id', $employee->id)
-            ->whereNull('attendance_id')
-            ->where('status', 'approved')
-            ->whereBetween('date', [$startStr, $endStr])
-            ->get();
+        $manualOvertimes = isset($preloaded['manual_overtimes'])
+            ? ($preloaded['manual_overtimes']->get($employee->id) ?? collect())
+            : Overtime::where('employee_id', $employee->id)
+                ->whereNull('attendance_id')
+                ->where('status', 'approved')
+                ->whereBetween('date', [$startStr, $endStr])
+                ->get();
 
         // Query approved leave requests
-        $leaveRequests = LeaveRequest::where('employee_id', $employee->id)
-            ->where('status', 'approved')
-            ->where(function ($q) use ($startStr, $endStr) {
-                $q->whereBetween('start_date', [$startStr, $endStr])
-                    ->orWhereBetween('end_date', [$startStr, $endStr])
-                    ->orWhere(function ($sub) use ($startStr, $endStr) {
-                        $sub->where('start_date', '<=', $startStr)
-                            ->where('end_date', '>=', $endStr);
-                    });
-            })
-            ->get();
+        if (isset($preloaded['leave_requests'])) {
+            $leaveRequests = $preloaded['leave_requests']->get($employee->id) ?? collect();
+        } else {
+            $leaveRequests = LeaveRequest::where('employee_id', $employee->id)
+                ->where('status', 'approved')
+                ->where(function ($q) use ($startStr, $endStr) {
+                    $q->whereBetween('start_date', [$startStr, $endStr])
+                        ->orWhereBetween('end_date', [$startStr, $endStr])
+                        ->orWhere(function ($sub) use ($startStr, $endStr) {
+                            $sub->where('start_date', '<=', $startStr)
+                                ->where('end_date', '>=', $endStr);
+                        });
+                })
+                ->get();
+        }
 
         // Scheduled Days Worked (regular attendance on scheduled working days only)
         $scheduledAttendances = $attendances->filter(function ($a) use ($holidayDateStrings) {
@@ -836,9 +855,48 @@ class WorkTimeClassificationService
             $query->where('assigned_shift_id', $shiftId);
         }
         $employees = $query->orderBy('full_name')->get();
+        $employeeIds = $employees->pluck('id')->all();
 
-        $summary = $employees->map(function ($emp) use ($startDate, $endDate) {
-            return $this->getSummaryForEmployeeDateRange($emp, $startDate, $endDate);
+        $startStr = $startDate->toDateString();
+        $endStr = $endDate->toDateString();
+
+        // Batch preload all period records in 4 queries instead of 4 * N queries inside the employee loop
+        $preloaded = [
+            'holiday_map' => $holidayMap,
+            'attendances' => empty($employeeIds) ? collect() : Attendance::with(['shift', 'lateReasonRecordedByUser', 'lateReviewedByUser'])
+                ->whereIn('employee_id', $employeeIds)
+                ->whereBetween('attendance_date', [$startStr, $endStr])
+                ->orderBy('attendance_date', 'asc')
+                ->get()
+                ->groupBy('employee_id'),
+            'extra_works' => empty($employeeIds) ? collect() : ExtraWork::whereIn('employee_id', $employeeIds)
+                ->whereBetween('work_date', [$startStr, $endStr])
+                ->orderBy('work_date', 'asc')
+                ->orderBy('start_time', 'asc')
+                ->get()
+                ->groupBy('employee_id'),
+            'manual_overtimes' => empty($employeeIds) ? collect() : Overtime::whereIn('employee_id', $employeeIds)
+                ->whereNull('attendance_id')
+                ->where('status', 'approved')
+                ->whereBetween('date', [$startStr, $endStr])
+                ->get()
+                ->groupBy('employee_id'),
+            'leave_requests' => empty($employeeIds) ? collect() : LeaveRequest::whereIn('employee_id', $employeeIds)
+                ->where('status', 'approved')
+                ->where(function ($q) use ($startStr, $endStr) {
+                    $q->whereBetween('start_date', [$startStr, $endStr])
+                        ->orWhereBetween('end_date', [$startStr, $endStr])
+                        ->orWhere(function ($sub) use ($startStr, $endStr) {
+                            $sub->where('start_date', '<=', $startStr)
+                                ->where('end_date', '>=', $endStr);
+                        });
+                })
+                ->get()
+                ->groupBy('employee_id'),
+        ];
+
+        $summary = $employees->map(function ($emp) use ($startDate, $endDate, $preloaded) {
+            return $this->getSummaryForEmployeeDateRange($emp, $startDate, $endDate, $preloaded);
         });
 
         $totalWorkforce = $employees->count();

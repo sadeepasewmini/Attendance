@@ -14,6 +14,7 @@
             const root = document.documentElement;
             root.dataset.themePref = resolved;
             root.dataset.theme = resolved;
+            root.style.colorScheme = resolved;
             root.classList.toggle('dark', resolved === 'dark');
             window.dispatchEvent(new CustomEvent('inscript:theme-changed', {
                 detail: { preference: resolved, resolved: resolved }
@@ -22,13 +23,20 @@
 
         applyTheme(pref);
 
+        let transitionTimer = null;
         window.InscriptTheme = {
             getPreference: function () { return document.documentElement.dataset.themePref || pref; },
             getResolved: function () { return document.documentElement.dataset.theme || pref; },
             setPreference: function (mode) {
                 const next = mode === 'dark' ? 'dark' : 'light';
+                const root = document.documentElement;
                 pref = next;
                 try { localStorage.setItem(STORAGE_KEY, next); } catch (e) {}
+                root.classList.add('theme-transitioning');
+                clearTimeout(transitionTimer);
+                transitionTimer = setTimeout(function () {
+                    root.classList.remove('theme-transitioning');
+                }, 220);
                 applyTheme(next);
             }
         };
@@ -73,7 +81,7 @@
         border-color: var(--border) !important;
         color: var(--ink) !important;
     }
-    html[data-theme="light"] .text-white:not([class*="bg-gradient-"]):not([class*="bg-\[\#E4262A\]"]):not(button[type="submit"]),
+    html[data-theme="light"] .text-white:not([class*="bg-gradient-"]):not([class*="bg-[#E4262A]"]):not(button[type="submit"]),
     html[data-theme="light"] .text-slate-100,
     html[data-theme="light"] .text-slate-200 {
         color: var(--ink) !important;
@@ -97,5 +105,22 @@
         background-color: var(--input-bg) !important;
         border-color: var(--border) !important;
         color: var(--ink) !important;
+    }
+    html.theme-transitioning body,
+    html.theme-transitioning div,
+    html.theme-transitioning button,
+    html.theme-transitioning a,
+    html.theme-transitioning input,
+    html.theme-transitioning select,
+    html.theme-transitioning textarea,
+    html.theme-transitioning svg {
+        transition-property: background-color, border-color, color, fill, stroke !important;
+        transition-duration: 200ms !important;
+        transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1) !important;
+    }
+    @media (prefers-reduced-motion: reduce) {
+        html.theme-transitioning * {
+            transition: none !important;
+        }
     }
 </style>

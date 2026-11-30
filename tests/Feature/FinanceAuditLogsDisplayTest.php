@@ -67,18 +67,17 @@ class FinanceAuditLogsDisplayTest extends TestCase
         $response->assertSee('¥ 57,236');
         $response->assertDontSee('Rs. 658,212.53');
 
-        // High-contrast dark-mode classes for modal and diff chips
-        $response->assertSee('text-emerald-300 font-bold bg-emerald-500/15', false);
-        $response->assertSee('text-rose-300 bg-rose-500/15', false);
-        $response->assertSee('bg-amber-500/10 border border-amber-400/30', false);
-        $response->assertSee('bg-emerald-500/20 text-emerald-300 border-emerald-400/30', false);
+        // High-contrast light & dark classes for modal and diff chips
+        $response->assertSee('text-emerald-800 dark:text-emerald-300 font-bold bg-emerald-50 dark:bg-emerald-500/15', false);
+        $response->assertSee('text-rose-800 dark:text-rose-300 bg-rose-50 dark:bg-rose-500/15', false);
+        $response->assertSee('bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-400/30', false);
+        $response->assertSee('bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300', false);
 
         // Ensure broken low-contrast light-tint modal classes were removed
         $response->assertDontSee('text-emerald-800 font-bold bg-emerald-50/30', false);
         $response->assertDontSee('bg-emerald-50/30', false);
         $response->assertDontSee('text-rose-700 bg-rose-50/30', false);
         $response->assertDontSee('bg-amber-50/60', false);
-        $response->assertDontSee('text-amber-950', false);
     }
 
     public function test_audit_log_formats_percentage_rates_without_currency_symbol_and_money_with_active_currency(): void

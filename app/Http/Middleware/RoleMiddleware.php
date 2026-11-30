@@ -31,6 +31,8 @@ class RoleMiddleware
 
         if ($user->status !== 'active') {
             auth()->logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
 
             return redirect()->route('login')->withErrors(['email' => 'Your account is '.$user->status.'. Please contact the administrator.']);
         }

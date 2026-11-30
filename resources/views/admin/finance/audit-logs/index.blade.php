@@ -102,13 +102,13 @@
                                 @elseif($diff['type'] === 'create')
                                     <div class="flex flex-wrap items-center gap-1">
                                         @foreach(array_slice($diff['changes'], 0, 3) as $c)
-                                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-emerald-500/15 border border-emerald-400/30 text-emerald-300">
-                                                <span class="font-bold text-emerald-200">{{ $c['label'] }}:</span>
+                                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-400/30 text-emerald-900 dark:text-emerald-200">
+                                                <span class="font-bold text-emerald-800 dark:text-emerald-300">{{ $c['label'] }}:</span>
                                                 <span>{{ $c['new'] }}</span>
                                             </span>
                                         @endforeach
                                         @if(count($diff['changes']) > 3)
-                                            <span class="px-1.5 py-0.5 rounded text-[9px] font-black bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+                                            <span class="px-1.5 py-0.5 rounded text-[9px] font-black bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-400/30">
                                                 +{{ count($diff['changes']) - 3 }} more
                                             </span>
                                         @endif
@@ -116,7 +116,7 @@
                                 @elseif($diff['type'] === 'delete')
                                     <div class="flex flex-wrap items-center gap-1">
                                         @foreach(array_slice($diff['changes'], 0, 2) as $c)
-                                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-rose-500/15 border border-rose-400/30 text-rose-300 line-through">
+                                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-400/30 text-rose-800 dark:text-rose-300 line-through">
                                                 <span>{{ $c['label'] }}: {{ $c['old'] }}</span>
                                             </span>
                                         @endforeach
@@ -198,9 +198,9 @@
                 </div>
 
                 <!-- Reason / Memo -->
-                <div class="bg-amber-500/10 border border-amber-400/30 rounded-xl p-3">
-                    <span class="block text-[10px] font-black uppercase tracking-wider text-amber-300 mb-1">Reason / Memo</span>
-                    <p class="text-xs text-amber-100 font-medium" x-text="selectedLog?.reason"></p>
+                <div class="bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-400/30 rounded-xl p-3">
+                    <span class="block text-[10px] font-black uppercase tracking-wider text-amber-800 dark:text-amber-300 mb-1">Reason / Memo</span>
+                    <p class="text-xs text-amber-950 dark:text-amber-100 font-medium" x-text="selectedLog?.reason"></p>
                 </div>
 
                 <!-- Attribute Comparison Table -->
@@ -220,10 +220,10 @@
                                 <template x-for="c in (selectedLog?.changes || [])" :key="c.key || c.label">
                                     <tr class="hover:bg-[#203E4D]/60 transition-colors">
                                         <td class="py-2.5 px-3 font-bold text-[#E8EEF1] whitespace-nowrap" x-text="c.label"></td>
-                                        <td class="py-2.5 px-3 font-mono text-[11px] text-rose-300 bg-rose-500/15" x-show="selectedLog?.type === 'update'">
+                                        <td class="py-2.5 px-3 font-mono text-[11px] text-rose-800 dark:text-rose-300 bg-rose-50 dark:bg-rose-500/15" x-show="selectedLog?.type === 'update'">
                                             <span class="line-through" x-text="c.old"></span>
                                         </td>
-                                        <td class="py-2.5 px-3 font-mono text-[11px]" :class="selectedLog?.type === 'delete' ? 'text-rose-300 bg-rose-500/15 line-through' : 'text-emerald-300 font-bold bg-emerald-500/15'">
+                                        <td class="py-2.5 px-3 font-mono text-[11px]" :class="selectedLog?.type === 'delete' ? 'text-rose-800 dark:text-rose-300 bg-rose-50 dark:bg-rose-500/15 line-through' : 'text-emerald-800 dark:text-emerald-300 font-bold bg-emerald-50 dark:bg-emerald-500/15'">
                                             <span x-text="c.new || c.old"></span>
                                         </td>
                                     </tr>

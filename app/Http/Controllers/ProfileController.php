@@ -51,7 +51,7 @@ class ProfileController extends Controller
             }
 
             $file = $request->file('avatar');
-            $filename = time().'_'.Str::random(8).'.'.$file->getClientOriginalExtension();
+            $filename = time().'_'.Str::random(12).'.'.$file->extension();
             $file->move(public_path('uploads'), $filename);
 
             $user->avatar = $filename;

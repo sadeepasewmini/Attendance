@@ -238,6 +238,8 @@
                                                     data-employee-name="{{ $work->employee?->full_name }}"
                                                     data-employee-code="{{ $work->employee?->employee_id }}"
                                                     data-employee-title="{{ $work->employee?->job_position }}"
+                                                    data-employee-avatar="{{ $work->employee?->avatar_url }}"
+                                                    data-employee-initials="{{ $work->employee ? mb_strtoupper(mb_substr($work->employee->full_name, 0, 1)) : '?' }}"
                                                     class="min-h-[44px] px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition-colors cursor-pointer inline-flex items-center justify-center" 
                                                     title="Approve Record">
                                                 Approve
@@ -402,6 +404,8 @@
                                         data-employee-name="{{ $work->employee?->full_name }}"
                                         data-employee-code="{{ $work->employee?->employee_id }}"
                                         data-employee-title="{{ $work->employee?->job_position }}"
+                                        data-employee-avatar="{{ $work->employee?->avatar_url }}"
+                                        data-employee-initials="{{ $work->employee ? mb_strtoupper(mb_substr($work->employee->full_name, 0, 1)) : '?' }}"
                                         class="w-full min-h-[44px] py-1.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition-colors cursor-pointer text-center">
                                     Approve
                                 </button>

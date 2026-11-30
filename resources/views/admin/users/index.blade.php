@@ -177,7 +177,7 @@
                                     <!-- User Account -->
                                     <td class="py-3.5 px-4 sm:px-6">
                                         <div class="flex items-center gap-3">
-                                            <img src="{{ $user->avatar_url }}" alt="{{ $user->name }}" class="w-9 h-9 rounded-xl object-cover ring-2 ring-slate-100 shrink-0">
+                                            <img src="{{ $user->avatar_url }}" alt="{{ $user->name }}" loading="lazy" decoding="async" class="w-9 h-9 rounded-xl object-cover ring-2 ring-slate-100 shrink-0">
                                             <div>
                                                 <div class="font-bold text-slate-900 flex items-center gap-1.5">
                                                     <span>{{ $user->name }}</span>

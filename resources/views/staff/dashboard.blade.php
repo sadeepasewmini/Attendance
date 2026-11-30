@@ -718,10 +718,12 @@
     @push('scripts')
     <script>
         document.addEventListener('DOMContentLoaded', function () {
+            const isDark = () => document.documentElement.classList.contains('dark');
             // CHART 1: Staff Status Distribution (Doughnut)
             const staffStatusCtx = document.getElementById('staffStatusChart');
+            let staffStatusChart = null;
             if (staffStatusCtx) {
-                new Chart(staffStatusCtx, {
+                staffStatusChart = new Chart(staffStatusCtx, {
                     type: 'doughnut',
                     data: {
                         labels: ['Present', 'Late', 'Absent'],
@@ -733,7 +735,7 @@
                             ],
                             backgroundColor: ['#10b981', '#f59e0b', '#f43f5e'],
                             borderWidth: 3,
-                            borderColor: '#ffffff',
+                            borderColor: isDark() ? '#142832' : '#ffffff',
                             hoverOffset: 4
                         }]
                     },
@@ -758,8 +760,9 @@
 
             // CHART 2: Staff Shift Deployment Balance (Bar)
             const staffShiftCtx = document.getElementById('staffShiftChart');
+            let staffShiftChart = null;
             if (staffShiftCtx) {
-                new Chart(staffShiftCtx, {
+                staffShiftChart = new Chart(staffShiftCtx, {
                     type: 'bar',
                     data: {
                         labels: ['Day Shift (09:00 - 18:00)', 'Night Shift (20:00 - 05:00)'],
@@ -779,7 +782,7 @@
                             y: {
                                 beginAtZero: true,
                                 ticks: { precision: 0, font: { family: 'Inter', weight: '500', size: 10 } },
-                                grid: { color: 'rgba(213, 224, 227, 0.6)' }
+                                grid: { color: isDark() ? 'rgba(255, 255, 255, 0.08)' : 'rgba(213, 224, 227, 0.6)' }
                             },
                             x: {
                                 ticks: { font: { family: 'Inter', weight: '600', size: 10 } },
@@ -789,6 +792,18 @@
                     }
                 });
             }
+
+            window.addEventListener('inscript:theme-changed', function () {
+                const darkNow = isDark();
+                if (staffStatusChart) {
+                    staffStatusChart.data.datasets[0].borderColor = darkNow ? '#142832' : '#ffffff';
+                    staffStatusChart.update('none');
+                }
+                if (staffShiftChart) {
+                    staffShiftChart.options.scales.y.grid.color = darkNow ? 'rgba(255, 255, 255, 0.08)' : 'rgba(213, 224, 227, 0.6)';
+                    staffShiftChart.update('none');
+                }
+            });
         });
     </script>
     @endpush

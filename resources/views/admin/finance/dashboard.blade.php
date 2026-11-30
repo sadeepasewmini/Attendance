@@ -663,7 +663,7 @@
                 }
             });
 
-            new MutationObserver(() => {
+            const syncFinanceChartTheme = () => {
                 const next = getChartPalette();
                 financeBarChart.data.datasets[0].backgroundColor = next.incomeBg;
                 financeBarChart.data.datasets[0].borderColor = next.incomeBorder;
@@ -675,7 +675,10 @@
                 financeBarChart.options.scales.y.ticks.color = next.tick;
                 financeBarChart.options.scales.y.grid.color = next.grid;
                 financeBarChart.update('none');
-            }).observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-theme'] });
+            };
+
+            window.addEventListener('inscript:theme-changed', syncFinanceChartTheme);
+            new MutationObserver(syncFinanceChartTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-theme'] });
         });
     </script>
 </x-app-layout>
