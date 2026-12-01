@@ -275,28 +275,28 @@
         <div class="overflow-x-auto">
             <table class="w-full text-left text-xs">
                 <thead>
-                    <tr class="border-b border-slate-200 dark:border-[rgba(255,255,255,0.12)] bg-slate-100 dark:bg-[#1a3040] text-slate-700 dark:text-[#C8DCE8] text-[11px] font-black uppercase tracking-wider">
+                    <tr class="border-b-2 border-sky-200 dark:border-sky-500/30 bg-sky-100 dark:bg-[#1a3447] text-slate-800 dark:text-sky-100 text-[11px] font-black uppercase tracking-wider">
                         <th class="py-3 px-4">Employee</th>
                         <th class="py-3 px-4 text-right">Basic Salary (<span class="font-mono text-slate-900 dark:text-white">{{ finance_currency_code() }}</span>)</th>
                         <th class="py-3 px-4 text-center">
                             <div>OFFICE HOURS</div>
-                            <div class="text-[9px] font-bold text-slate-500 dark:text-[#8CA6B8] normal-case tracking-normal">Mon–Fri 9:00 AM – 5:00 PM (REQ / ACT / SHORT)</div>
+                            <div class="text-[9px] font-bold text-slate-600 dark:text-sky-300/80 normal-case tracking-normal">Mon–Fri 9:00 AM – 5:00 PM (REQ / ACT / SHORT)</div>
                         </th>
                         <th class="py-3 px-4 text-right">
                             <div>OT Rate (hr)</div>
-                            <div class="text-[9px] font-bold text-slate-500 dark:text-[#8CA6B8] normal-case tracking-normal">Rate &bull; Worked Count &bull; Earning</div>
+                            <div class="text-[9px] font-bold text-slate-600 dark:text-sky-300/80 normal-case tracking-normal">Rate &bull; Worked Count &bull; Earning</div>
                         </th>
                         <th class="py-3 px-4 text-right">
                             <div>Weekend (day)</div>
-                            <div class="text-[9px] font-bold text-slate-500 dark:text-[#8CA6B8] normal-case tracking-normal">Rate &bull; Worked Count &bull; Earning</div>
+                            <div class="text-[9px] font-bold text-slate-600 dark:text-sky-300/80 normal-case tracking-normal">Rate &bull; Worked Count &bull; Earning</div>
                         </th>
                         <th class="py-3 px-4 text-right">
                             <div>WFH (day)</div>
-                            <div class="text-[9px] font-bold text-slate-500 dark:text-[#8CA6B8] normal-case tracking-normal">Rate &bull; Worked Count &bull; Earning</div>
+                            <div class="text-[9px] font-bold text-slate-600 dark:text-sky-300/80 normal-case tracking-normal">Rate &bull; Worked Count &bull; Earning</div>
                         </th>
                         <th class="py-3 px-4 text-right">
                             <div>Night (day)</div>
-                            <div class="text-[9px] font-bold text-slate-500 dark:text-[#8CA6B8] normal-case tracking-normal">Rate &bull; Worked Count &bull; Earning</div>
+                            <div class="text-[9px] font-bold text-slate-600 dark:text-sky-300/80 normal-case tracking-normal">Rate &bull; Worked Count &bull; Earning</div>
                         </th>
                         <th class="py-3 px-4 text-right bg-emerald-100/80 dark:bg-emerald-950/60 text-emerald-900 dark:text-emerald-300 font-black border-l border-r border-emerald-200 dark:border-emerald-500/25">
                             <div>Final Total Salary (<span class="font-mono text-emerald-900 dark:text-emerald-300">{{ finance_currency_code() }}</span>)</div>
