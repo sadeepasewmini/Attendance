@@ -379,14 +379,14 @@ class FinanceCalculationTest extends TestCase
 
         $response = $this->actingAs($superAdmin)->get(route('admin.finance.salaries.index', ['month' => '2026-10']));
         $response->assertOk();
-        $response->assertSee('OFFICE HOURS');
-        $response->assertSee('(REQ / ACT / SHORT)');
-        $response->assertSee('OT Rate (hr)');
-        $response->assertSee('Weekend (day)');
-        $response->assertSee('WFH (day)');
-        $response->assertSee('Night (day)');
-        $response->assertSee('Rate &bull; Worked Count', false);
-        $response->assertSee('Final Total Salary');
+        $response->assertSee('Office hours');
+        $response->assertSee('Actual of required');
+        $response->assertSee('Additional earnings');
+        $response->assertSee('Overtime');
+        $response->assertSee('Weekend');
+        $response->assertSee('WFH');
+        $response->assertSee('Night');
+        $response->assertSee('Net salary');
         $response->assertSee(finance_setting('currency', 'LKR'));
 
         // Verify CSV export includes office hours and counts

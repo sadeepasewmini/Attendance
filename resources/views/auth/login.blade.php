@@ -1427,7 +1427,6 @@
                             clockStage.style.transform = '';
                         }
 
-                        const isMobile = w < 960;
                         const linkDistSq = isMobile ? 7200 : 9000;
                         const repelDistSq = isMobile ? 12100 : 14400;
                         const repelRadius = isMobile ? 110 : 120;
