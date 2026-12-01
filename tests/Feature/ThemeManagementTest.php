@@ -140,7 +140,8 @@ class ThemeManagementTest extends TestCase
     {
         $adminRes = $this->actingAs($this->admin)->get(route('admin.dashboard'));
         $adminRes->assertOk();
-        $adminRes->assertSee("darkMode: 'class'", false);
+        $adminRes->assertSee('build/assets/app-', false);
+        $adminRes->assertDontSee('cdn.tailwindcss.com', false);
         $adminRes->assertSee('aria-label="Application theme switcher"', false);
         $adminRes->assertSee('Switch to Light Mode', false);
         $adminRes->assertSee('Switch to Dark Mode', false);

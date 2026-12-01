@@ -5,7 +5,16 @@
     <link rel="apple-touch-icon" href="{{ asset('images/inscript-favicon.png') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link id="auth-gfont-pjs" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print">
+    <script nonce="{{ $cspNonce ?? '' }}">
+        (function () {
+            var l = document.getElementById('auth-gfont-pjs');
+            if (!l) return;
+            if (l.sheet) { l.media = 'all'; return; }
+            l.addEventListener('load', function () { l.media = 'all'; });
+        })();
+    </script>
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
     <style nonce="{{ $cspNonce ?? '' }}">
         :root {
             --bg-top: #241519;
