@@ -176,6 +176,7 @@
                     <option value="in_progress" {{ request('status') === 'in_progress' ? 'selected' : '' }}>In Progress</option>
                     <option value="blocked" {{ request('status') === 'blocked' ? 'selected' : '' }}>Blocked</option>
                     <option value="in_review" {{ request('status') === 'in_review' ? 'selected' : '' }}>In Review</option>
+                    <option value="revision_required" {{ request('status') === 'revision_required' ? 'selected' : '' }}>Revision Required</option>
                     <option value="completed" {{ request('status') === 'completed' ? 'selected' : '' }}>Completed</option>
                 </select>
             </div>
@@ -220,7 +221,7 @@
                             @click="activeCol = '{{ $statusKey }}'; scrollKanbanTo('{{ $statusKey }}')"
                             :class="activeCol === '{{ $statusKey }}' ? 'bg-[#E4262A] text-white font-black shadow-xs' : 'bg-white text-slate-600 border border-slate-200 font-bold'"
                             class="px-3 py-1.5 rounded-xl text-xs whitespace-nowrap shrink-0 transition-all min-h-[36px] flex items-center gap-1.5 cursor-pointer">
-                        <span class="w-2 h-2 rounded-full {{ $statusKey === 'completed' ? 'bg-emerald-400' : ($statusKey === 'blocked' ? 'bg-red-400' : ($statusKey === 'in_progress' ? 'bg-blue-400' : ($statusKey === 'in_review' ? 'bg-amber-400' : ($statusKey === 'to_do' ? 'bg-indigo-400' : 'bg-slate-400')))) }}"></span>
+                        <span class="w-2 h-2 rounded-full {{ $statusKey === 'completed' ? 'bg-emerald-400' : ($statusKey === 'blocked' ? 'bg-red-400' : ($statusKey === 'in_progress' ? 'bg-blue-400' : ($statusKey === 'in_review' ? 'bg-amber-400' : ($statusKey === 'revision_required' ? 'bg-orange-400' : ($statusKey === 'to_do' ? 'bg-indigo-400' : 'bg-slate-400'))))) }}"></span>
                         <span>{{ $column['title'] }}</span>
                         <span :class="activeCol === '{{ $statusKey }}' ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500'"
                               class="px-1.5 py-0.5 rounded-full text-[10px] font-mono">
@@ -254,7 +255,7 @@
                             <!-- Column Header -->
                             <div class="flex items-center justify-between px-2.5 py-1.5 mb-3 bg-white/90 rounded-xl border border-slate-200/70 shadow-2xs shrink-0">
                                 <div class="flex items-center gap-2 min-w-0">
-                                    <span class="w-2.5 h-2.5 rounded-full shrink-0 {{ $statusKey === 'completed' ? 'bg-emerald-500' : ($statusKey === 'blocked' ? 'bg-red-500' : ($statusKey === 'in_progress' ? 'bg-blue-500 animate-pulse' : ($statusKey === 'in_review' ? 'bg-amber-500' : ($statusKey === 'to_do' ? 'bg-indigo-500' : 'bg-slate-400')))) }}"></span>
+                                    <span class="w-2.5 h-2.5 rounded-full shrink-0 {{ $statusKey === 'completed' ? 'bg-emerald-500' : ($statusKey === 'blocked' ? 'bg-red-500' : ($statusKey === 'in_progress' ? 'bg-blue-500 animate-pulse' : ($statusKey === 'in_review' ? 'bg-amber-500' : ($statusKey === 'revision_required' ? 'bg-orange-500' : ($statusKey === 'to_do' ? 'bg-indigo-500' : 'bg-slate-400'))))) }}"></span>
                                     <h3 class="text-xs font-black uppercase tracking-wider text-slate-800 truncate">{{ $column['title'] }}</h3>
                                 </div>
                                 <span class="px-2 py-0.5 rounded-full text-[10px] font-black font-mono shrink-0 {{ $column['tasks']->count() > 0 ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-500' }}">

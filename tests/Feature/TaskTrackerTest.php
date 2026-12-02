@@ -180,6 +180,30 @@ class TaskTrackerTest extends TestCase
     }
 
     /**
+     * Test create page pre-fills the next sequential PRJ code and store auto-generates it when omitted.
+     */
+    public function test_project_create_prefills_and_store_autogenerates_project_code(): void
+    {
+        $expectedCode = Project::generateNextCode();
+
+        $createResponse = $this->actingAs($this->adminUser)->get(route('tasktracker.projects.create'));
+        $createResponse->assertOk();
+        $createResponse->assertSee('value="'.$expectedCode.'"', false);
+
+        $storeResponse = $this->actingAs($this->adminUser)->post(route('tasktracker.projects.store'), [
+            'name' => 'Auto Code Project',
+            'priority' => 'medium',
+            'status' => 'planning',
+        ]);
+
+        $storeResponse->assertRedirect();
+        $this->assertDatabaseHas('projects', [
+            'name' => 'Auto Code Project',
+            'code' => $expectedCode,
+        ]);
+    }
+
+    /**
      * Test employee cannot create a project (Server-side 403 authorization).
      */
     public function test_regular_employee_cannot_create_project(): void

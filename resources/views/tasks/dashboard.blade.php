@@ -285,10 +285,26 @@
                                     <div class="bg-[#E4262A] h-full rounded-full transition-all duration-300" style="width: {{ $project->progress_percent }}%"></div>
                                 </div>
 
-                                <div class="mt-2.5 flex flex-col xs:flex-row xs:items-center justify-between gap-1.5 text-[11px] text-slate-500 min-w-0">
-                                    <div class="flex items-center gap-1.5 min-w-0">
-                                        <span class="text-slate-400 shrink-0">Leader:</span>
-                                        <span class="font-semibold text-slate-700 truncate" title="{{ $project->leader?->full_name ?? 'Unassigned' }}">{{ $project->leader?->full_name ?? 'Unassigned' }}</span>
+                                <div class="mt-2.5 flex flex-col xs:flex-row xs:items-center justify-between gap-2 text-[11px] text-slate-500 min-w-0">
+                                    <div class="flex flex-wrap items-center gap-x-3 gap-y-1 min-w-0">
+                                        <div class="flex items-center gap-1.5 min-w-0">
+                                            <span class="text-slate-400 shrink-0">Leader:</span>
+                                            <span class="font-semibold text-slate-700 truncate" title="{{ $project->leader?->full_name ?? 'Unassigned' }}">{{ $project->leader?->full_name ?? 'Unassigned' }}</span>
+                                        </div>
+                                        <div class="flex items-center gap-1.5 min-w-0" title="{{ $project->members->pluck('full_name')->implode(', ') ?: 'No assigned members' }}">
+                                            <span class="text-slate-400 shrink-0">Members ({{ $project->members->count() }}):</span>
+                                            @if($project->members->isEmpty())
+                                                <span class="text-slate-400 italic">None</span>
+                                            @else
+                                                <div class="flex items-center gap-1 flex-wrap min-w-0">
+                                                    @foreach($project->members as $member)
+                                                        <span class="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-slate-200/70 text-slate-700 truncate max-w-[110px]">
+                                                            {{ $member->full_name }}
+                                                        </span>
+                                                    @endforeach
+                                                </div>
+                                            @endif
+                                        </div>
                                     </div>
                                     <div class="flex items-center gap-2 sm:gap-3 font-mono shrink-0 text-[10px] sm:text-[11px]">
                                         <span>{{ $project->tasks->count() }} tasks</span>

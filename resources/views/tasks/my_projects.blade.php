@@ -234,19 +234,34 @@
                         </div>
                     </div>
 
-                    <!-- Meta: Deadline & Team Size -->
-                    <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] text-slate-500 font-mono">
-                        <div class="flex items-center gap-1.5 {{ $project->isOverdue() ? 'text-red-600 font-bold' : '' }}">
-                            <x-icon name="calendar" class="w-3.5 h-3.5 shrink-0" />
-                            <span>Deadline: {{ $project->deadline ? $project->deadline->format('M d, Y') : 'No target date' }}</span>
-                            @if($project->isOverdue())
-                                <span class="px-1.5 py-0.2 rounded text-[9px] font-black uppercase bg-red-100 text-red-700">Overdue</span>
-                            @endif
+                    <!-- Meta: Deadline & Team Members -->
+                    <div class="space-y-2 pt-1 text-[11px] text-slate-500">
+                        <div class="flex items-center justify-between gap-2 font-mono">
+                            <div class="flex items-center gap-1.5 {{ $project->isOverdue() ? 'text-red-600 font-bold' : '' }}">
+                                <x-icon name="calendar" class="w-3.5 h-3.5 shrink-0" />
+                                <span>Deadline: {{ $project->deadline ? $project->deadline->format('M d, Y') : 'No target date' }}</span>
+                                @if($project->isOverdue())
+                                    <span class="px-1.5 py-0.2 rounded text-[9px] font-black uppercase bg-red-100 text-red-700">Overdue</span>
+                                @endif
+                            </div>
+
+                            <div class="flex items-center gap-1 text-slate-600 font-sans font-medium shrink-0">
+                                <x-icon name="users" class="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                                <span>{{ $project->members->count() }} {{ \Illuminate\Support\Str::plural('member', $project->members->count()) }}</span>
+                            </div>
                         </div>
 
-                        <div class="flex items-center gap-1 text-slate-600 font-sans font-medium">
-                            <x-icon name="users" class="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                            <span>{{ $project->members->count() }} {{ \Illuminate\Support\Str::plural('member', $project->members->count()) }}</span>
+                        <div class="flex flex-wrap items-center gap-1.5" title="{{ $project->members->pluck('full_name')->implode(', ') ?: 'No assigned members' }}">
+                            <span class="text-slate-400 text-[10px] uppercase font-bold shrink-0">Members:</span>
+                            @if($project->members->isEmpty())
+                                <span class="text-slate-400 italic">None</span>
+                            @else
+                                @foreach($project->members as $member)
+                                    <span class="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-slate-100 text-slate-700 border border-slate-200/80 truncate max-w-[115px]">
+                                        {{ $member->full_name }}
+                                    </span>
+                                @endforeach
+                            @endif
                         </div>
                     </div>
                 </div>
