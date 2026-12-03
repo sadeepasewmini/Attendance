@@ -34,14 +34,14 @@
                       return this.isLate() || this.hasExistingReason;
                   }
               }"
-              class="bg-white p-8 rounded-3xl border border-slate-200 shadow-sm space-y-5">
+              class="bg-white p-8 rounded-2xl border border-[#DDE4E9] shadow-sm space-y-5">
             @csrf
             @method('PUT')
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Shift *</label>
-                    <select name="shift_id" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs text-slate-900">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-[#16232B] mb-1.5">Shift *</label>
+                    <select name="shift_id" required class="w-full px-3.5 py-2.5 bg-[#F4F6F8] border border-[#DDE4E9] rounded-xl text-xs text-[#16232B]">
                         @foreach($shifts as $s)
                             <option value="{{ $s->id }}" {{ old('shift_id', $attendance->shift_id) == $s->id ? 'selected' : '' }}>
                                 {{ $s->type === 'night' ? '🌙' : '🌞' }} {{ $s->name }} ({{ $s->formatted_start_time }}-{{ $s->formatted_end_time }})
@@ -51,8 +51,8 @@
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Status *</label>
-                    <select name="status" x-model="status" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs text-slate-900">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-[#16232B] mb-1.5">Status *</label>
+                    <select name="status" x-model="status" required class="w-full px-3.5 py-2.5 bg-[#F4F6F8] border border-[#DDE4E9] rounded-xl text-xs text-[#16232B]">
                         <option value="present">🟢 Present</option>
                         <option value="late">🟠 Late</option>
                         <option value="absent">🔴 Absent</option>
@@ -64,30 +64,30 @@
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Check-In Timestamp</label>
-                    <input type="datetime-local" name="check_in" x-model="checkIn" value="{{ old('check_in', $attendance->check_in ? $attendance->check_in->format('Y-m-d\TH:i') : '') }}" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-[#16232B] mb-1.5">Check-In Timestamp</label>
+                    <input type="datetime-local" name="check_in" x-model="checkIn" value="{{ old('check_in', $attendance->check_in ? $attendance->check_in->format('Y-m-d\TH:i') : '') }}" class="w-full px-3.5 py-2.5 bg-[#F4F6F8] border border-[#DDE4E9] rounded-xl text-xs font-mono">
                 </div>
 
                 <div>
                     <div class="flex items-center justify-between mb-1.5">
-                        <label class="block text-xs font-bold text-slate-700">Check-Out Timestamp</label>
+                        <label class="block text-xs font-bold text-[#16232B]">Check-Out Timestamp</label>
                         <button type="button" onclick="document.querySelector('input[name=check_out]').value=''; document.querySelector('select[name=status]').value='present';" class="text-[11px] text-amber-600 hover:text-amber-800 font-semibold underline" title="Clear to mark shift as currently active / in progress">
                             Clear (Undo Checkout)
                         </button>
                     </div>
-                    <input type="datetime-local" name="check_out" value="{{ old('check_out', $attendance->check_out ? $attendance->check_out->format('Y-m-d\TH:i') : '') }}" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono">
+                    <input type="datetime-local" name="check_out" value="{{ old('check_out', $attendance->check_out ? $attendance->check_out->format('Y-m-d\TH:i') : '') }}" class="w-full px-3.5 py-2.5 bg-[#F4F6F8] border border-[#DDE4E9] rounded-xl text-xs font-mono">
                     <p class="text-[10px] text-slate-400 mt-1">Leave empty or click "Clear" if punched out by mistake to resume shift.</p>
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Break Duration (Minutes)</label>
-                    <input type="number" name="break_duration" value="{{ old('break_duration', $attendance->break_duration) }}" min="0" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-[#16232B] mb-1.5">Break Duration (Minutes)</label>
+                    <input type="number" name="break_duration" value="{{ old('break_duration', $attendance->break_duration) }}" min="0" class="w-full px-3.5 py-2.5 bg-[#F4F6F8] border border-[#DDE4E9] rounded-xl text-xs font-mono">
                 </div>
 
                 <div class="flex items-center pt-6">
                     <label class="flex items-center gap-2 cursor-pointer">
-                        <input type="checkbox" name="recalculate" value="1" checked class="w-4 h-4 rounded text-brand-600">
-                        <span class="text-xs font-bold text-slate-700">Auto-recalculate metrics (Late, Hours, Overtime)</span>
+                        <input type="checkbox" name="recalculate" value="1" checked class="w-4 h-4 rounded text-[#C71D21]">
+                        <span class="text-xs font-bold text-[#16232B]">Auto-recalculate metrics (Late, Hours, Overtime)</span>
                     </label>
                 </div>
             </div>
@@ -116,14 +116,14 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                         <div class="p-3 bg-white rounded-xl border border-amber-200/80 shadow-2xs">
                             <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Selected Reason</span>
-                            <span class="font-extrabold text-slate-900 text-sm mt-0.5 block flex items-center gap-1.5">
+                            <span class="font-extrabold text-[#16232B] text-sm mt-0.5 block flex items-center gap-1.5">
                                 <span>⚠️</span>
                                 <span>{{ $attendance->late_reason }}</span>
                             </span>
                         </div>
                         <div class="p-3 bg-white rounded-xl border border-amber-200/80 shadow-2xs">
                             <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Explanation / Notes</span>
-                            <span class="text-slate-700 italic mt-0.5 block">{{ $attendance->late_reason_notes ?: 'No additional notes provided' }}</span>
+                            <span class="text-[#16232B] italic mt-0.5 block">{{ $attendance->late_reason_notes ?: 'No additional notes provided' }}</span>
                         </div>
                     </div>
                     @if($attendance->late_reason_recorded_by)
@@ -148,30 +148,30 @@
             </div>
 
             <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1.5">Supervisor Notes</label>
-                <textarea name="notes" rows="2" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs">{{ old('notes', $attendance->notes) }}</textarea>
+                <label class="block text-xs font-bold uppercase tracking-wider text-[#16232B] mb-1.5">Supervisor Notes</label>
+                <textarea name="notes" rows="2" class="w-full px-3.5 py-2.5 bg-[#F4F6F8] border border-[#DDE4E9] rounded-xl text-xs">{{ old('notes', $attendance->notes) }}</textarea>
             </div>
 
-            <div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
-                <a href="{{ route('admin.attendance.index') }}" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Cancel</a>
-                <button type="submit" class="px-6 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-bold shadow-md shadow-brand-500/20">Update Record</button>
+            <div class="pt-4 border-t border-[#DDE4E9] flex items-center justify-end gap-3">
+                <a href="{{ route('admin.attendance.index') }}" class="px-5 py-2.5 rounded-xl bg-[#F4F6F8] hover:bg-slate-200 text-[#16232B] text-xs font-bold">Cancel</a>
+                <button type="submit" class="px-6 py-2.5 rounded-xl bg-[#C71D21] hover:bg-brand-500 text-white text-xs font-bold shadow-md shadow-brand-500/20">Update Record</button>
             </div>
         </form>
 
         <!-- Audit Trail History Table -->
-        <div class="mt-8 bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-sm space-y-4">
-            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div class="mt-8 bg-white p-6 sm:p-8 rounded-2xl border border-[#DDE4E9] shadow-sm space-y-4">
+            <div class="flex items-center justify-between pb-3 border-b border-[#DDE4E9]">
                 <div class="flex items-center gap-2">
                     <span class="text-base">📜</span>
-                    <h3 class="text-sm font-extrabold text-slate-900 uppercase tracking-wider">Late Arrival Reason Audit History</h3>
+                    <h3 class="text-sm font-extrabold text-[#16232B] uppercase tracking-wider">Late Arrival Reason Audit History</h3>
                 </div>
-                <span class="text-[11px] font-bold text-slate-500">{{ $attendance->lateArrivalHistories->count() }} Change {{ Str::plural('Record', $attendance->lateArrivalHistories->count()) }}</span>
+                <span class="text-[11px] font-bold text-[#4B5C66]">{{ $attendance->lateArrivalHistories->count() }} Change {{ Str::plural('Record', $attendance->lateArrivalHistories->count()) }}</span>
             </div>
 
             @if($attendance->lateArrivalHistories->isNotEmpty())
                 <div class="overflow-x-auto">
-                    <table class="w-full text-left text-xs">
-                        <thead class="bg-slate-50 text-slate-600 font-bold uppercase text-[10px] tracking-wider border-y border-slate-200">
+                    <table class="w-full text-left text-sm font-medium text-[#16232B]">
+                        <thead class="bg-[#F4F6F8] text-slate-600 font-bold uppercase text-[10px] tracking-wider border-y border-[#DDE4E9]">
                             <tr>
                                 <th class="px-3 py-2.5">Date &amp; Time</th>
                                 <th class="px-3 py-2.5">Action</th>
@@ -180,26 +180,26 @@
                                 <th class="px-3 py-2.5">Review Status</th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y divide-slate-100">
+                        <tbody class="divide-y divide-[#DDE4E9]">
                             @foreach($attendance->lateArrivalHistories->sortByDesc('created_at') as $history)
-                                <tr class="hover:bg-slate-50/60">
-                                    <td class="px-3 py-2.5 font-mono text-[11px] text-slate-700 whitespace-nowrap">
+                                <tr class="hover:bg-[#F4F6F8]">
+                                    <td class="px-3 py-2.5 font-mono text-[11px] text-[#16232B] whitespace-nowrap">
                                         {{ $history->created_at->format('M d, Y h:i A') }}
                                     </td>
                                     <td class="px-3 py-2.5 whitespace-nowrap">
-                                        <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 text-slate-800 border border-slate-200">
+                                        <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-[#F4F6F8] text-[#16232B] border border-[#DDE4E9]">
                                             {{ ucwords(str_replace('_', ' ', $history->action)) }}
                                         </span>
                                     </td>
-                                    <td class="px-3 py-2.5 font-bold text-slate-900 whitespace-nowrap">
+                                    <td class="px-3 py-2.5 font-bold text-[#16232B] whitespace-nowrap">
                                         {{ $history->changedByUser?->name ?? 'System' }}
                                     </td>
                                     <td class="px-3 py-2.5 text-slate-600 max-w-xs">
                                         @if($history->late_reason)
-                                            <span class="font-bold text-slate-800">{{ $history->late_reason }}</span>
+                                            <span class="font-bold text-[#16232B]">{{ $history->late_reason }}</span>
                                         @endif
                                         @if($history->late_reason_notes)
-                                            <span class="block text-[11px] text-slate-500 italic mt-0.5">{{ $history->late_reason_notes }}</span>
+                                            <span class="block text-[11px] text-[#4B5C66] italic mt-0.5">{{ $history->late_reason_notes }}</span>
                                         @endif
                                         @if($history->review_notes && !str_contains($history->review_notes, 'Reason:'))
                                             <span class="block text-[10px] text-amber-700 font-mono mt-0.5">{{ $history->review_notes }}</span>
@@ -221,7 +221,7 @@
                     </table>
                 </div>
             @else
-                <div class="p-6 text-center text-slate-400 text-xs bg-slate-50 rounded-2xl border border-dashed border-slate-200">
+                <div class="p-6 text-center text-slate-400 text-xs bg-[#F4F6F8] rounded-2xl border border-dashed border-[#DDE4E9]">
                     No reason changes or audit entries recorded yet for this attendance record.
                 </div>
             @endif

@@ -24,7 +24,11 @@ class MyTasksController extends Controller
                 $taskQuery->where('assigned_to', $request->input('employee_id'));
             }
         } else {
-            $taskQuery->where('assigned_to', $employee?->id ?? 0);
+            $employeeId = $employee?->id ?? 0;
+            $taskQuery->where(function ($q) use ($employeeId) {
+                $q->where('assigned_to', $employeeId)
+                    ->orWhereHas('project', fn ($pq) => $pq->where('leader_id', $employeeId));
+            });
         }
 
         // Filters
@@ -99,6 +103,11 @@ class MyTasksController extends Controller
                 'color' => 'amber',
                 'tasks' => $allTasks->where('status', 'in_review'),
             ],
+            'revision_required' => [
+                'title' => 'Revision Required',
+                'color' => 'orange',
+                'tasks' => $allTasks->where('status', 'revision_required'),
+            ],
             'completed' => [
                 'title' => 'Completed',
                 'color' => 'emerald',
@@ -131,7 +140,13 @@ class MyTasksController extends Controller
 
         // Projects for filter dropdown
         $myProjects = $employee
-            ? $employee->projects()->active()->orderBy('name')->get()
+            ? Project::active()
+                ->where(function ($q) use ($employee) {
+                    $q->where('leader_id', $employee->id)
+                        ->orWhereHas('members', fn ($m) => $m->where('employees.id', $employee->id));
+                })
+                ->orderBy('name')
+                ->get()
             : Project::active()->orderBy('name')->get();
 
         $tasksByProject = $allTasks->groupBy('project_id');
@@ -153,24 +168,83 @@ class MyTasksController extends Controller
         $employee = $user->employee;
 
         if ($user->isAdmin()) {
-            $projects = Project::with(['leader', 'members', 'tasks'])
-                ->active()
-                ->latest()
-                ->paginate(12);
+            $query = Project::with(['leader', 'members', 'tasks'])
+                ->active();
         } else {
             $employeeId = $employee?->id ?? 0;
-            $projects = Project::with(['leader', 'members', 'tasks'])
+            $query = Project::with(['leader', 'members', 'tasks'])
                 ->where(function ($q) use ($employeeId) {
                     $q->where('leader_id', $employeeId)
                         ->orWhereHas('members', fn ($m) => $m->where('employees.id', $employeeId));
                 })
-                ->active()
-                ->latest()
-                ->paginate(12);
+                ->active();
         }
+
+        // Search Filter
+        if ($request->filled('search')) {
+            $search = $request->input('search');
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                    ->orWhere('code', 'like', "%{$search}%")
+                    ->orWhere('description', 'like', "%{$search}%");
+            });
+        }
+
+        // Status Filter
+        if ($request->filled('status')) {
+            $query->where('status', $request->input('status'));
+        }
+
+        // Role Filter (Leader vs Member)
+        if ($request->filled('role') && $employee) {
+            $roleFilter = $request->input('role');
+            if ($roleFilter === 'leader') {
+                $query->where('leader_id', $employee->id);
+            } elseif ($roleFilter === 'member') {
+                $query->where('leader_id', '!=', $employee->id)
+                    ->whereHas('members', fn ($m) => $m->where('employees.id', $employee->id));
+            }
+        }
+
+        // Sorting
+        $sort = $request->input('sort', 'recent');
+        if ($sort === 'progress') {
+            $query->orderByDesc('progress_percent');
+        } elseif ($sort === 'deadline') {
+            $query->orderByRaw('deadline IS NULL, deadline ASC');
+        } elseif ($sort === 'name') {
+            $query->orderBy('name');
+        } else {
+            $query->latest();
+        }
+
+        // Summary KPI statistics (before pagination)
+        $baseProjectQuery = $user->isAdmin()
+            ? Project::active()
+            : Project::active()->where(function ($q) use ($employee) {
+                $empId = $employee?->id ?? 0;
+                $q->where('leader_id', $empId)
+                    ->orWhereHas('members', fn ($m) => $m->where('employees.id', $empId));
+            });
+
+        $totalProjectsCount = (clone $baseProjectQuery)->count();
+        $ledProjectsCount = $employee ? (clone $baseProjectQuery)->where('leader_id', $employee->id)->count() : 0;
+        $memberProjectsCount = $employee ? (clone $baseProjectQuery)->where('leader_id', '!=', $employee->id)->count() : 0;
+
+        $myAssignedTasksCount = $employee
+            ? Task::where('assigned_to', $employee->id)
+                ->whereHas('project', fn ($p) => $p->active())
+                ->count()
+            : 0;
+
+        $projects = $query->paginate(12)->withQueryString();
 
         return view('tasks.my_projects', [
             'projects' => $projects,
+            'totalProjectsCount' => $totalProjectsCount,
+            'ledProjectsCount' => $ledProjectsCount,
+            'memberProjectsCount' => $memberProjectsCount,
+            'myAssignedTasksCount' => $myAssignedTasksCount,
         ]);
     }
 }

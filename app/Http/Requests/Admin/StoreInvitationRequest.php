@@ -13,10 +13,14 @@ class StoreInvitationRequest extends FormRequest
 
     public function rules(): array
     {
+        $allowedRoles = $this->user()?->isSuperAdmin()
+            ? 'super_admin,admin,staff,employee'
+            : 'admin,staff,employee';
+
         return [
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
-            'role' => ['required', 'in:admin,staff,employee'],
+            'role' => ['required', "in:{$allowedRoles}"],
             'employee_id' => ['nullable', 'exists:employees,id'],
             'expires_in_days' => ['nullable', 'integer', 'min:1', 'max:30'],
         ];
@@ -26,7 +30,9 @@ class StoreInvitationRequest extends FormRequest
     {
         return [
             'email.unique' => 'A user account with this email address already exists in the system.',
-            'role.in' => 'Please select a valid role (Admin, Staff, or Employee).',
+            'role.in' => $this->user()?->isSuperAdmin()
+                ? 'Please select a valid role (Super Admin, Admin, Staff, or Employee).'
+                : 'Unauthorized role selection: Only Super Admins can invite Super Admin accounts.',
             'expires_in_days.min' => 'Invitation validity must be at least 1 day.',
             'expires_in_days.max' => 'Invitation validity cannot exceed 30 days.',
         ];

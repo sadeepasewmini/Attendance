@@ -39,9 +39,9 @@
             <!-- Project Code -->
             <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Project Code *</label>
-                <input type="text" name="code" value="{{ old('code') }}" required placeholder="e.g. PRJ-001" 
+                <input type="text" name="code" value="{{ old('code', $suggestedCode ?? '') }}" required placeholder="e.g. PRJ-001" 
                        class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs font-mono uppercase focus:ring-2 focus:ring-[#E4262A] outline-none">
-                <p class="text-[11px] text-slate-400 mt-1">Unique short identifier used for task IDs (e.g. PRJ-001-T01).</p>
+                <p class="text-[11px] text-slate-400 mt-1">Auto-generated sequential ID used for task IDs (e.g. PRJ-001-T01). Editable if needed.</p>
             </div>
 
             <!-- Project Leader -->

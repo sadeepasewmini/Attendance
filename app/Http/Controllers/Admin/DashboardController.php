@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Attendance;
 use App\Models\Employee;
 use App\Models\ExtraWork;
+use App\Models\Holiday;
 use App\Models\LeaveRequest;
 use App\Models\Overtime;
 use App\Models\Shift;
@@ -50,24 +51,22 @@ class DashboardController extends Controller
         $leaveToday = $todayAttendances->where('status', 'leave')->count();
         $offDayToday = $todayAttendances->where('status', 'off_day')->count();
         $isWeekend = $today->isWeekend();
+        $todayHoliday = Holiday::getHolidayForDate($todayDateStr);
 
-        // Day vs Night shift employees
-        $dayShiftEmployees = Employee::whereHas('shift', function ($q) {
-            $q->where('type', 'day');
-        })->where('status', 'active')->count();
+        // Day vs Night shift employees (single grouped query)
+        $shiftEmployeeCounts = Employee::query()
+            ->join('shifts', 'employees.assigned_shift_id', '=', 'shifts.id')
+            ->where('employees.status', 'active')
+            ->selectRaw('shifts.type, COUNT(*) as cnt')
+            ->groupBy('shifts.type')
+            ->pluck('cnt', 'type');
+        $dayShiftEmployees = (int) $shiftEmployeeCounts->get('day', 0);
+        $nightShiftEmployees = (int) $shiftEmployeeCounts->get('night', 0);
 
-        $nightShiftEmployees = Employee::whereHas('shift', function ($q) {
-            $q->where('type', 'night');
-        })->where('status', 'active')->count();
-
-        // Employees currently working (checked in, not checked out yet)
-        $currentlyWorking = Attendance::whereHas('employee', function ($q) {
-            $q->where('status', 'active');
-        })
-            ->where('attendance_date', $todayDateStr)
-            ->whereNotNull('check_in')
-            ->whereNull('check_out')
-            ->count();
+        // Employees currently working (derived from $todayAttendances active collection)
+        $currentlyWorking = $todayAttendances->filter(
+            fn ($att) => ! is_null($att->check_in) && is_null($att->check_out)
+        )->count();
 
         // Total working hours & overtime today
         $totalWorkingHours = (float) $todayAttendances->sum('working_hours');
@@ -76,39 +75,46 @@ class DashboardController extends Controller
         // Pending leaves
         $pendingLeaves = LeaveRequest::where('status', 'pending')->count();
 
-        // Attendance Percentage - on weekends, expected workday workforce is 0, capped at 100%
-        $totalExpectedToday = $isWeekend ? 0 : $dayShiftEmployees; // Night shift employees start tonight
+        // Attendance Percentage - on weekends or active holidays, expected workday workforce is 0, capped at 100%
+        $totalExpectedToday = ($isWeekend || $todayHoliday) ? 0 : $dayShiftEmployees; // Night shift employees start tonight
         $attendancePercentage = $totalExpectedToday > 0
             ? min(100.0, round((($presentToday + $lateToday + $halfDayToday) / $totalExpectedToday) * 100, 1))
             : 0;
 
-        // Chart 1: 7-Day Attendance Trend
+        // Chart 1: 7-Day Attendance Trend (single grouped query instead of 7 full model collections)
+        $sevenDaysStartStr = $today->copy()->subDays(6)->toDateString();
+        $trendGrouped = Attendance::query()
+            ->selectRaw('DATE(attendance_date) as att_date, status, COUNT(*) as cnt')
+            ->whereBetween('attendance_date', [$sevenDaysStartStr, $todayDateStr])
+            ->groupBy('att_date', 'status')
+            ->get()
+            ->groupBy('att_date');
+
         $trendLabels = [];
         $trendPresent = [];
         $trendLate = [];
-        $trendAbsent = [];
+        $trendLeave = [];
 
         for ($i = 6; $i >= 0; $i--) {
             $d = $today->copy()->subDays($i);
             $dStr = $d->toDateString();
+            $dayMap = ($trendGrouped->get($dStr) ?? collect())->pluck('cnt', 'status');
             $trendLabels[] = $d->format('D (M d)');
-
-            $dayRecords = Attendance::where('attendance_date', $dStr)->get();
-            $trendPresent[] = $dayRecords->where('status', 'present')->count();
-            $trendLate[] = $dayRecords->where('status', 'late')->count();
-            $trendAbsent[] = $dayRecords->where('status', 'absent')->count();
+            $trendPresent[] = (int) $dayMap->get('present', 0);
+            $trendLate[] = (int) $dayMap->get('late', 0);
+            $trendLeave[] = (int) $dayMap->get('leave', 0);
         }
 
-        // Chart 2: Day vs Night Shift Attendance (Past 7 days)
-        $dayAttendanceCount = Attendance::filterByShift('day')
-            ->whereBetween('attendance_date', [$today->copy()->subDays(6)->toDateString(), $todayDateStr])
-            ->whereIn('status', ['present', 'late', 'half_day'])
-            ->count();
-
-        $nightAttendanceCount = Attendance::filterByShift('night')
-            ->whereBetween('attendance_date', [$today->copy()->subDays(6)->toDateString(), $todayDateStr])
-            ->whereIn('status', ['present', 'late', 'half_day'])
-            ->count();
+        // Chart 2: Day vs Night Shift Attendance (Past 7 days, single grouped query)
+        $shiftAttendanceCounts = Attendance::query()
+            ->join('shifts', 'attendance.shift_id', '=', 'shifts.id')
+            ->whereBetween('attendance.attendance_date', [$sevenDaysStartStr, $todayDateStr])
+            ->whereIn('attendance.status', ['present', 'late', 'half_day'])
+            ->selectRaw('shifts.type, COUNT(*) as cnt')
+            ->groupBy('shifts.type')
+            ->pluck('cnt', 'type');
+        $dayAttendanceCount = (int) $shiftAttendanceCounts->get('day', 0);
+        $nightAttendanceCount = (int) $shiftAttendanceCounts->get('night', 0);
 
         // Chart 3: Attendance Status distribution today
         $statusDistribution = [
@@ -120,15 +126,20 @@ class DashboardController extends Controller
             'off_day' => $offDayToday,
         ];
 
-        // Chart 4: Overtime Trend (last 7 days)
+        // Chart 4: Overtime Trend (last 7 days, single grouped query)
+        $otGrouped = Overtime::query()
+            ->selectRaw('DATE(date) as ot_date, COALESCE(SUM(overtime_hours), 0) as total_hours')
+            ->whereBetween('date', [$sevenDaysStartStr, $todayDateStr])
+            ->where('status', 'approved')
+            ->groupBy('ot_date')
+            ->pluck('total_hours', 'ot_date');
+
         $otTrendLabels = [];
         $otTrendHours = [];
         for ($i = 6; $i >= 0; $i--) {
             $d = $today->copy()->subDays($i);
             $otTrendLabels[] = $d->format('D (M d)');
-            $otTrendHours[] = (float) Overtime::where('date', $d->toDateString())
-                ->where('status', 'approved')
-                ->sum('overtime_hours');
+            $otTrendHours[] = (float) ($otGrouped->get($d->toDateString()) ?? 0);
         }
 
         // Recent Today's Attendance Table (Filtered if needed)
@@ -161,6 +172,7 @@ class DashboardController extends Controller
 
         // Integrated Task Tracker metrics for Admin Overview widget
         $taskMetrics = $this->taskAnalyticsService->getSummaryMetrics();
+        $todayAttendancesByEmployee = $todayAttendances->keyBy('employee_id');
 
         return view('admin.dashboard', compact(
             'totalEmployees',
@@ -171,6 +183,7 @@ class DashboardController extends Controller
             'leaveToday',
             'offDayToday',
             'isWeekend',
+            'todayHoliday',
             'dayShiftEmployees',
             'nightShiftEmployees',
             'currentlyWorking',
@@ -181,7 +194,7 @@ class DashboardController extends Controller
             'trendLabels',
             'trendPresent',
             'trendLate',
-            'trendAbsent',
+            'trendLeave',
             'dayAttendanceCount',
             'nightAttendanceCount',
             'statusDistribution',
@@ -191,6 +204,7 @@ class DashboardController extends Controller
             'shifts',
             'employees',
             'todayDateStr',
+            'todayAttendancesByEmployee',
             'todayExtraWorks',
             'pendingExtraWorksCount',
             'dashboardMonthlySummary',

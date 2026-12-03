@@ -20,6 +20,9 @@ class Attendance extends Model
         'work_location',
         'worked_day_shift',
         'worked_night_shift',
+        'is_night_shift',
+        'night_shift_marked_by',
+        'night_shift_marked_at',
         'attendance_date',
         'check_in',
         'check_out',
@@ -74,6 +77,8 @@ class Attendance extends Model
     protected $casts = [
         'worked_day_shift' => 'boolean',
         'worked_night_shift' => 'boolean',
+        'is_night_shift' => 'boolean',
+        'night_shift_marked_at' => 'datetime',
         'attendance_date' => 'date',
         'check_in' => 'datetime',
         'check_out' => 'datetime',
@@ -106,6 +111,35 @@ class Attendance extends Model
     public function extraWorks(): HasMany
     {
         return $this->hasMany(ExtraWork::class);
+    }
+
+    public function nightShiftMarkedByUser(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'night_shift_marked_by');
+    }
+
+    public function nightShiftAuditLogs(): HasMany
+    {
+        return $this->hasMany(NightShiftAuditLog::class)->orderBy('action_date_time', 'desc');
+    }
+
+    /**
+     * Record an audit log entry for manual night shift activation/deactivation.
+     */
+    public function recordNightShiftAudit(bool $previousStatus, bool $newStatus, ?int $userId = null, ?string $notes = null): NightShiftAuditLog
+    {
+        return NightShiftAuditLog::create([
+            'attendance_id' => $this->id,
+            'employee_id' => $this->employee_id,
+            'attendance_date' => $this->attendance_date,
+            'previous_status' => $previousStatus,
+            'new_status' => $newStatus,
+            'action' => $newStatus ? 'activated' : 'deactivated',
+            'user_id' => $userId ?? auth()->id(),
+            'action_date_time' => now(),
+            'ip_address' => request()?->ip(),
+            'notes' => $notes,
+        ]);
     }
 
     public function lateReasonRecordedByUser(): BelongsTo
@@ -198,9 +232,9 @@ class Attendance extends Model
             return 0;
         }
 
-        $otEnd = \Carbon\Carbon::parse($this->attendance_date)->setTime(19, 0, 0);
-
-        return \Carbon\Carbon::parse($this->check_out)->greaterThan($otEnd) ? 1 : 0;
+        // Night Work is strictly an explicitly authorized, manually confirmed classification.
+        // It is only recognized when is_night_shift is manually activated by an Admin/Super Admin.
+        return $this->is_night_shift ? 1 : 0;
     }
 
     public function getIsNightDayAttribute(): bool
@@ -236,13 +270,27 @@ class Attendance extends Model
         return $this->shift?->type === 'day';
     }
 
+    /**
+     * Determine if the Day shift attendance icon should display in its active yellow state.
+     * The Day icon remains in its neutral/inactive color until the employee
+     * successfully records BOTH a valid Punch In and Punch Out for this attendance entry.
+     */
+    public function getIsDayActiveAttribute(): bool
+    {
+        return (bool) ($this->is_day_shift && ! empty($this->check_in) && ! empty($this->check_out));
+    }
+
+    /**
+     * Alias for is_day_active.
+     */
+    public function getIsDayIconActiveAttribute(): bool
+    {
+        return $this->is_day_active;
+    }
+
     public function getIsNightShiftAttribute(): bool
     {
-        if ($this->worked_night_shift !== null) {
-            return (bool) $this->worked_night_shift;
-        }
-
-        return $this->shift?->type === 'night';
+        return (bool) (($this->attributes['is_night_shift'] ?? false) || ($this->attributes['worked_night_shift'] ?? false));
     }
 
     public function getIsBothShiftsAttribute(): bool
@@ -267,7 +315,8 @@ class Attendance extends Model
 
         if ($shift->type === 'night') {
             return $query->where(function ($q) use ($shift) {
-                $q->where('worked_night_shift', true)
+                $q->where('is_night_shift', true)
+                    ->orWhere('worked_night_shift', true)
                     ->orWhere('shift_id', $shift->id)
                     ->orWhereHas('shift', fn ($sq) => $sq->where('type', 'night'))
                     ->orWhereHas('employee', fn ($eq) => $eq->where('assigned_shift_id', $shift->id));

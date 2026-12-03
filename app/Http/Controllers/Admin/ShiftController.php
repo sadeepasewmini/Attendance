@@ -43,6 +43,11 @@ class ShiftController extends Controller
         return redirect()->route('admin.shifts.index')->with('success', 'Shift created successfully.');
     }
 
+    public function show(Shift $shift)
+    {
+        return redirect()->route('admin.shifts.edit', $shift);
+    }
+
     public function edit(Shift $shift)
     {
         return view('admin.shifts.edit', compact('shift'));

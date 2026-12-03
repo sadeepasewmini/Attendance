@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Employee;
 
 use App\Http\Controllers\Controller;
 use App\Models\Attendance;
+use App\Models\Holiday;
 use App\Services\WorkTimeClassificationService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -28,8 +29,22 @@ class AttendanceController extends Controller
                 ->whereMonth('attendance_date', $date->month);
         }
 
+        if ($request->filled('date')) {
+            $query->whereDate('attendance_date', $request->date);
+        }
+
         if ($request->filled('status')) {
             $query->where('status', $request->status);
+        }
+
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function ($q) use ($search) {
+                $q->whereHas('shift', function ($sq) use ($search) {
+                    $sq->where('name', 'like', "%{$search}%");
+                })->orWhere('late_reason', 'like', "%{$search}%")
+                    ->orWhere('late_reason_notes', 'like', "%{$search}%");
+            });
         }
 
         $attendances = $query->paginate(15)->withQueryString();
@@ -41,7 +56,12 @@ class AttendanceController extends Controller
             'total_hours' => (float) Attendance::where('employee_id', $employee->id)->sum('working_hours'),
         ];
 
-        return view('employee.attendance.index', compact('attendances', 'stats'));
+        $datesOnPage = $attendances->getCollection()->pluck('attendance_date')->filter()->map(fn ($d) => Carbon::parse($d)->toDateString());
+        $minDate = $datesOnPage->min() ?? Carbon::today()->toDateString();
+        $maxDate = $datesOnPage->max() ?? Carbon::today()->toDateString();
+        $holidayMap = Holiday::getActiveHolidayMapInRange($minDate, $maxDate);
+
+        return view('employee.attendance.index', compact('attendances', 'stats', 'holidayMap'));
     }
 
     /**

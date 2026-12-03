@@ -5,11 +5,17 @@ namespace App\Http\Controllers\Employee;
 use App\Http\Controllers\Controller;
 use App\Models\LeaveRequest;
 use App\Models\LeaveType;
-use Carbon\Carbon;
+use App\Services\LeaveAttendanceSynchronizationService;
+use App\Services\LeaveNotificationService;
 use Illuminate\Http\Request;
 
 class LeaveController extends Controller
 {
+    public function __construct(
+        protected LeaveAttendanceSynchronizationService $syncService,
+        protected LeaveNotificationService $notificationService
+    ) {}
+
     public function index()
     {
         $employee = auth()->user()->employee;
@@ -41,27 +47,28 @@ class LeaveController extends Controller
             'reason' => 'required|string|max:500',
         ]);
 
-        $start = Carbon::parse($validated['start_date']);
-        $end = Carbon::parse($validated['end_date']);
-
-        $days = 0;
-        $curr = $start->copy();
-        while ($curr->lte($end)) {
-            if (! $curr->isWeekend()) {
-                $days++;
-            }
-            $curr->addDay();
+        // Prevent duplicate / overlapping active leave requests
+        if ($this->syncService->hasOverlappingLeave($employee->id, $validated['start_date'], $validated['end_date'])) {
+            return back()->withErrors([
+                'start_date' => 'You already have an active (pending or approved) leave request covering these dates.',
+            ])->withInput();
         }
 
+        $days = $this->syncService->calculateWorkingDays($validated['start_date'], $validated['end_date']);
+
         if ($days === 0) {
-            return back()->withErrors(['leave' => 'Selected dates fall entirely on non-working weekend days (Saturday/Sunday). Leave is only needed for working days (Mon – Fri).'])->withInput();
+            return back()->withErrors([
+                'leave' => 'Selected dates fall entirely on non-working weekend days (Saturday/Sunday). Leave is only needed for working days (Mon – Fri).',
+            ])->withInput();
         }
 
         if ($days > $employee->remaining_leave_days) {
-            return back()->withErrors(['leave' => 'Requested leave duration ('.$days.' working days) exceeds your remaining leave quota ('.$employee->remaining_leave_days.' days).'])->withInput();
+            return back()->withErrors([
+                'leave' => 'Requested leave duration ('.$days.' working days) exceeds your remaining leave quota ('.$employee->remaining_leave_days.' days).',
+            ])->withInput();
         }
 
-        LeaveRequest::create([
+        $leave = LeaveRequest::create([
             'employee_id' => $employee->id,
             'leave_type_id' => $validated['leave_type_id'],
             'start_date' => $validated['start_date'],
@@ -71,6 +78,29 @@ class LeaveController extends Controller
             'status' => 'pending',
         ]);
 
+        $this->notificationService->notifyLeaveSubmitted(
+            $leave,
+            "Submitted by: {$employee->full_name} (Self)"
+        );
+
         return redirect()->route('employee.leave.index')->with('success', 'Leave request submitted successfully. Awaiting administrator review.');
+    }
+
+    public function destroy(LeaveRequest $leave)
+    {
+        $employee = auth()->user()->employee;
+        if (! $employee || $leave->employee_id !== $employee->id) {
+            abort(403);
+        }
+
+        if ($leave->status !== 'pending') {
+            return back()->withErrors([
+                'leave' => 'Only pending leave requests can be cancelled directly. Please contact an administrator for approved leaves.',
+            ]);
+        }
+
+        $leave->delete();
+
+        return redirect()->route('employee.leave.index')->with('success', 'Pending leave request cancelled successfully.');
     }
 }

@@ -75,6 +75,7 @@ class ProjectController extends Controller
 
         return view('tasks.projects.create', [
             'employees' => $employees,
+            'suggestedCode' => Project::generateNextCode(),
         ]);
     }
 
@@ -85,9 +86,13 @@ class ProjectController extends Controller
         $validated = $request->validated();
 
         $project = DB::transaction(function () use ($validated, $request) {
+            $projectCode = ! empty($validated['code'])
+                ? strtoupper(trim($validated['code']))
+                : Project::generateNextCode();
+
             $project = Project::create([
                 'name' => $validated['name'],
-                'code' => strtoupper($validated['code']),
+                'code' => $projectCode,
                 'description' => $validated['description'] ?? null,
                 'leader_id' => $validated['leader_id'] ?? null,
                 'created_by' => $request->user()->id,

@@ -3,7 +3,11 @@
 namespace App\Providers;
 
 use App\Models\Employee;
+use App\Models\Holiday;
 use App\Models\User;
+use App\Policies\HolidayPolicy;
+use App\Services\Finance\FinanceSettings;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\ServiceProvider;
@@ -15,7 +19,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->singleton(FinanceSettings::class, fn () => new FinanceSettings);
+
+        require_once app_path('Helpers/FinanceHelper.php');
     }
 
     /**
@@ -24,6 +30,11 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Schema::defaultStringLength(191);
+
+        // Blade money formatting directive
+        Blade::directive('money', function ($expression) {
+            return "<?php echo money({$expression}); ?>";
+        });
 
         // Define authorization gates
         Gate::define('admin-only', fn (User $user) => $user->isAdmin());
@@ -34,6 +45,14 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('manage-leave', fn (User $user) => $user->isAdmin());
         Gate::define('manage-overtime', fn (User $user) => $user->isAdmin());
         Gate::define('manage-settings', fn (User $user) => $user->isAdmin());
+        Gate::define('manage-holidays', fn (User $user) => $user->role === 'admin');
+        Gate::define('view-holidays', fn (User $user) => in_array($user->role, ['admin', 'super_admin', 'staff', 'employee'], true));
+
+        Gate::policy(Holiday::class, HolidayPolicy::class);
+
+        // Finance Portal Gate - Exclusively for Super Admin
+        Gate::define('viewFinance', fn (User $user) => $user->isSuperAdmin());
+        Gate::define('manageFinance', fn (User $user) => $user->isSuperAdmin());
 
         Gate::define('view-monitoring', fn (User $user) => $user->isAdmin() || $user->isStaff());
         Gate::define('view-reports', fn (User $user) => $user->isAdmin() || $user->isStaff());
