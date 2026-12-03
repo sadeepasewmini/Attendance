@@ -629,7 +629,7 @@
                             <!-- Employee Column -->
                             <td class="px-4 sm:px-6 py-3.5 align-middle">
                                 @if($att->employee)
-                                <div class="flex items-center gap-3">
+                                <div class="flex items-center gap-2.5 sm:gap-3">
                                     <div class="relative shrink-0">
                                         <img src="{{ $att->employee->avatar_url }}" alt="{{ $att->employee->full_name }}" loading="lazy" decoding="async" class="w-9 h-9 rounded-full object-cover border border-[#DDE4E9]">
                                         <span class="w-2.5 h-2.5 rounded-full absolute -bottom-0.5 -right-0.5 {{ $att->check_in && !$att->check_out ? 'bg-emerald-500 animate-pulse' : ($att->check_out ? 'bg-indigo-500' : 'bg-slate-400') }}"></span>

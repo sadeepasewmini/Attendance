@@ -589,15 +589,15 @@
             <table class="w-full text-left text-sm font-medium text-[#16232B] min-w-[960px]">
                 <thead class="bg-[#F4F6F8]/90 text-slate-600 font-extrabold uppercase tracking-wider border-b border-[#DDE4E9] select-none text-[11px]">
                     <tr>
-                        <th class="w-[110px] px-5 py-3.5 text-left align-middle whitespace-nowrap">Date</th>
-                        <th class="min-w-[200px] px-5 py-3.5 text-left align-middle whitespace-nowrap">Employee</th>
-                        <th class="min-w-[125px] px-5 py-3.5 text-left align-middle whitespace-nowrap">In Time</th>
-                        <th class="min-w-[125px] px-5 py-3.5 text-left align-middle whitespace-nowrap">Out Time</th>
-                        <th class="w-16 px-3 py-3.5 text-center align-middle whitespace-nowrap"><span class="inline-flex items-center justify-center gap-1"><span>🌞</span><span>Day</span></span></th>
-                        <th class="w-16 px-3 py-3.5 text-center align-middle whitespace-nowrap"><span class="inline-flex items-center justify-center gap-1"><span>🌙</span><span>Night</span></span></th>
-                        <th class="min-w-[110px] px-5 py-3.5 text-center align-middle whitespace-nowrap">Duration</th>
-                        <th class="min-w-[130px] px-5 py-3.5 text-center align-middle whitespace-nowrap">Status</th>
-                        <th class="min-w-[160px] px-5 py-3.5 text-right align-middle whitespace-nowrap">Actions</th>
+                        <th class="px-6 py-4 text-left align-middle">Date</th>
+                        <th class="px-6 py-4 text-left align-middle">Name</th>
+                        <th class="px-6 py-4 text-left align-middle">In Time</th>
+                        <th class="px-6 py-4 text-left align-middle">Out Time</th>
+                        <th class="px-4 py-4 text-center align-middle"><span class="inline-flex items-center justify-center gap-1"><span>🌞</span><span>Day</span></span></th>
+                        <th class="px-4 py-4 text-center align-middle"><span class="inline-flex items-center justify-center gap-1"><span>🌙</span><span>Night</span></span></th>
+                        <th class="px-6 py-4 text-center align-middle">Duration</th>
+                        <th class="px-6 py-4 text-center align-middle">Status</th>
+                        <th class="px-6 py-4 text-right align-middle">Actions</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-[#DDE4E9]">
@@ -621,9 +621,7 @@
                                     </span>
                                 @endif
                             </td>
-
-                            <!-- Name Column -->
-                            <td class="min-w-[200px] px-5 py-3.5 align-middle">
+                            <td class="px-6 py-4 align-middle">
                                 @if($att->employee)
                                 <div class="flex items-center gap-3">
                                     <img src="{{ $att->employee->avatar_url }}" alt="" class="w-8 h-8 rounded-xl object-cover ring-2 ring-slate-100 group-hover:ring-red-200 shadow-2xs transition-all shrink-0">
@@ -638,9 +636,7 @@
                                 <span class="text-xs text-slate-400 italic">Unknown Employee</span>
                                 @endif
                             </td>
-
-                            <!-- In Time Column -->
-                            <td class="min-w-[125px] px-5 py-3.5 font-mono align-middle whitespace-nowrap">
+                            <td class="px-6 py-4 font-mono align-middle">
                                 @if($att->check_in)
                                     <span class="font-black text-slate-900 text-xs">{{ $att->formatted_check_in }}</span>
                                     @if($att->late_minutes > 0)
@@ -649,16 +645,14 @@
                                         </span>
                                     @endif
                                 @else
-                                    <span class="text-slate-400 italic text-[11px]">No check-in</span>
+                                    <span class="text-slate-400 italic">No check-in</span>
                                 @endif
                             </td>
-
-                            <!-- Out Time Column -->
-                            <td class="min-w-[125px] px-5 py-3.5 font-mono align-middle whitespace-nowrap">
+                            <td class="px-6 py-4 font-mono align-middle">
                                 @if($att->check_out)
                                     <span class="font-black text-slate-900 text-xs">{{ $att->formatted_check_out }}</span>
                                     @if($att->early_departure_minutes > 0)
-                                        <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-extrabold bg-rose-50 text-rose-700 border border-rose-200 mt-0.5 block w-max">
+                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-rose-50 text-rose-700 border border-rose-200 mt-0.5 block w-max">
                                             -{{ $att->early_departure_minutes }}m early
                                         </span>
                                     @endif
@@ -785,9 +779,7 @@
                                     @endif
                                 @endif
                             </td>
-
-                            <!-- Duration Column -->
-                            <td class="min-w-[110px] px-5 py-3.5 font-mono text-center align-middle whitespace-nowrap">
+                            <td class="px-6 py-4 font-mono text-center align-middle">
                                 <span class="font-black text-slate-900 text-xs">{{ $att->formatted_duration }}</span>
                                 @if($att->overtime_hours > 0)
                                     @php
@@ -816,9 +808,7 @@
                                     @endif
                                 </div>
                             </td>
-
-                            <!-- Actions Column -->
-                            <td class="min-w-[160px] px-5 py-3.5 text-right align-middle whitespace-nowrap">
+                            <td class="px-6 py-4 text-right align-middle">
                                 <div class="flex items-center justify-end gap-1.5">
                                     @if($att->check_in && !$att->check_out)
                                         <form action="{{ route('admin.attendance.quickClock') }}" method="POST" class="inline">
@@ -957,7 +947,6 @@
             </table>
         </div>
 
-        <!-- Pagination Section -->
         @if($attendances->hasPages())
             <div class="p-3.5 sm:p-4 border-t border-[#DDE4E9] bg-[#F4F6F8] overflow-x-auto">
                 <div class="min-w-0">
@@ -981,7 +970,7 @@
                     <x-icon name="x" class="w-4 h-4" />
                 </button>
             </div>
-            <p class="text-xs text-slate-500 mb-5 leading-relaxed">Instantly record check-in or check-out for an employee. Automatically factors night shift cross-midnight rules.</p>
+            <p class="text-xs text-slate-500 mb-6">Instantly record check-in or check-out for an employee. Automatically factors night shift cross-midnight rules.</p>
 
             <form action="{{ route('admin.attendance.quickClock') }}" method="POST" class="space-y-4">
                 @csrf

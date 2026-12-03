@@ -4,6 +4,7 @@
     <!-- Top Action Header -->
     <x-page-banner
         title="Shift Schedules & Midnight Crossing Rules"
+        subtitle="Day Shifts (e.g. 08:00 AM - 05:00 PM) & Night Shifts (e.g. 08:00 PM - 05:00 AM crossing midnight)"
         icon="clock"
         badge="Shift Scheduling"
     >
@@ -316,8 +317,11 @@
                     </tbody>
                 </table>
             </div>
-        </div>
-
+        @empty
+            <div class="col-span-3 p-12 text-center text-slate-500 bg-white rounded-3xl border border-slate-200">
+                No shifts found. Create your first shift schedule.
+            </div>
+        @endforelse
     </div>
 
     <!-- SHIFT ASSIGNMENT / ROTATION MODAL -->
@@ -334,7 +338,7 @@
                     <x-icon name="x" class="w-4 h-4" />
                 </button>
             </div>
-            <p class="text-xs text-slate-500 mb-5 leading-relaxed">Assign an employee to a new Day or Night shift. Shift rotation history will automatically record the transition.</p>
+            <p class="text-xs text-slate-500 mb-6">Assign an employee to a new Day or Night shift. Shift rotation history will automatically record the transition.</p>
 
             <form action="{{ route('admin.shifts.assign') }}" method="POST" class="space-y-4">
                 @csrf
