@@ -66,11 +66,12 @@ class WorkTimeClassificationTest extends TestCase
     }
 
     /**
-     * Scenario 3 — Late + Office OT
-     * Check-in: 9:30 AM
+     * Scenario 3 — Late + Office OT (Option B: 8-Hour Threshold Rule)
+     * Check-in: 9:30 AM (late by 30m)
      * Check-out: 6:30 PM (18:30)
      * Location: Office
-     * Result: Office Work = 7.5h (9:30 AM - 5:00 PM), Office OT = 1.5h (5:00 PM - 6:30 PM)
+     * Result: Under 8-hour threshold rule, employee completes 8 hours at 5:30 PM (making up for late arrival).
+     * Office Regular = 8.0h (9:30 AM - 5:30 PM), Office OT = 1.0h (5:30 PM - 6:30 PM)
      */
     public function test_scenario_3_late_plus_office_ot(): void
     {
@@ -80,13 +81,66 @@ class WorkTimeClassificationTest extends TestCase
 
         $res = $this->classifier->classifyInterval($date, $checkIn, $checkOut, 'office', $this->dayShift);
 
-        // Regular office window remains 9:00 AM - 5:00 PM, never extended to 5:30 PM
-        $this->assertEquals(7.5, $res['regular_hours']);
-        $this->assertEquals(1.5, $res['overtime_hours']);
+        $this->assertEquals(8.0, $res['regular_hours']);
+        $this->assertEquals(1.0, $res['overtime_hours']);
         $this->assertEquals(0.0, $res['night_hours']);
         $this->assertEquals(0.0, $res['remote_hours']);
         $this->assertEquals(9.0, $res['total_hours']);
         $this->assertEquals(30, $res['late_minutes']);
+    }
+
+    /**
+     * Option B Row 1 — Arrived 11:30 AM (+150m late), Check-out 11:30 PM
+     * Completes 8 full working hours at 07:30 PM -> OT from 7:30 PM to 11:30 PM = +4.00h OT
+     */
+    public function test_option_b_row_1_arrived_1130am_checkout_1130pm(): void
+    {
+        $date = Carbon::parse('2026-11-13');
+        $checkIn = $date->copy()->setTime(11, 30, 0);
+        $checkOut = $date->copy()->setTime(23, 30, 0);
+
+        $res = $this->classifier->classifyInterval($date, $checkIn, $checkOut, 'office', $this->dayShift);
+
+        $this->assertEquals(8.00, $res['regular_hours']);
+        $this->assertEquals(4.00, $res['overtime_hours']);
+        $this->assertEquals(12.00, $res['total_hours']);
+        $this->assertEquals(150, $res['late_minutes']);
+    }
+
+    /**
+     * Option B Row 2 — Arrived 10:45 AM (+105m late), Check-out 05:00 PM
+     * Total worked = 6h 15m (6.25h) < 8.00h -> Regular hours = 6.25h, OT = 0.00h
+     */
+    public function test_option_b_row_2_arrived_1045am_checkout_0500pm(): void
+    {
+        $date = Carbon::parse('2026-11-13');
+        $checkIn = $date->copy()->setTime(10, 45, 0);
+        $checkOut = $date->copy()->setTime(17, 0, 0);
+
+        $res = $this->classifier->classifyInterval($date, $checkIn, $checkOut, 'office', $this->dayShift);
+
+        $this->assertEquals(6.25, $res['regular_hours']);
+        $this->assertEquals(0.00, $res['overtime_hours']);
+        $this->assertEquals(6.25, $res['total_hours']);
+        $this->assertEquals(105, $res['late_minutes']);
+    }
+
+    /**
+     * Option B Row 3 — Arrived 10:30 AM (+90m late), Check-out 11:30 PM
+     * Completes 8 full working hours at 06:30 PM -> OT from 6:30 PM to 11:30 PM = +5.00h OT
+     */
+    public function test_option_b_row_3_arrived_1030am_checkout_1130pm(): void
+    {
+        $date = Carbon::parse('2026-11-13');
+        $checkIn = $date->copy()->setTime(10, 30, 0);
+        $checkOut = $date->copy()->setTime(23, 30, 0);
+
+        $res = $this->classifier->classifyInterval($date, $checkIn, $checkOut, 'office', $this->dayShift);
+
+        $this->assertEquals(8.00, $res['regular_hours']);
+        $this->assertEquals(5.00, $res['overtime_hours']);
+        $this->assertEquals(13.00, $res['total_hours']);
+        $this->assertEquals(90, $res['late_minutes']);
     }
 
     /**
@@ -111,15 +165,15 @@ class WorkTimeClassificationTest extends TestCase
     }
 
     /**
-     * Scenario 5 & 7 — Office Night Work (Night Work Days Rule)
+     * Scenario 5 & 7 — Office Night Work (Night Work Days Rule + Full Overtime)
      * 9:00 AM → 9:00 PM (21:00)
      * Location: Office
      * Result:
      * Regular Office Work = 8h (9:00 AM - 5:00 PM)
-     * Overtime = 2h (5:00 PM - 7:00 PM)
+     * Overtime = 4h (5:00 PM - 9:00 PM)
      * Night Work Hours = 0h (Night Work Hours must NOT be calculated or displayed)
      * Night Work Days = 1 (Counted when an employee performs work at the office after 7:00 PM)
-     * Productive Total = 10h (8h + 2h)
+     * Productive Total = 12h (8h + 4h)
      */
     public function test_scenario_5_and_7_office_night_work_no_double_counting(): void
     {
@@ -127,45 +181,45 @@ class WorkTimeClassificationTest extends TestCase
         $checkIn = $date->copy()->setTime(9, 0, 0);
         $checkOut = $date->copy()->setTime(21, 0, 0);
 
-        $res = $this->classifier->classifyInterval($date, $checkIn, $checkOut, 'office', $this->dayShift);
+        $res = $this->classifier->classifyInterval($date, $checkIn, $checkOut, 'office', $this->dayShift, null, true);
 
         $this->assertEquals(8.0, $res['regular_hours']);
-        $this->assertEquals(2.0, $res['overtime_hours']);
+        $this->assertEquals(4.0, $res['overtime_hours']);
         $this->assertEquals(0.0, $res['night_hours'], 'Night Work Hours must NOT be calculated or displayed');
         $this->assertEquals(1, $res['night_days']);
         $this->assertTrue($res['is_night_day']);
         $this->assertEquals(0.0, $res['remote_hours']);
-        $this->assertEquals(10.0, $res['total_hours']);
+        $this->assertEquals(12.0, $res['total_hours']);
     }
 
     /**
      * Regardless of whether the employee works 30 minutes, 2 hours, or 5 hours after 7:00 PM,
-     * it counts as 1 Night Work Day, with 0 Night Work Hours.
+     * it counts as 1 Night Work Day, with 0 Night Work Hours when manually activated.
      */
     public function test_night_work_days_30_minutes_or_5_hours_after_7pm(): void
     {
         $date = Carbon::parse('2026-10-15');
 
-        // Case A: 30 minutes after 7:00 PM (Check-out at 7:30 PM)
+        // Case A: 30 minutes after 7:00 PM (Check-out at 7:30 PM, manually activated)
         $inA = $date->copy()->setTime(9, 0, 0);
         $outA = $date->copy()->setTime(19, 30, 0);
-        $resA = $this->classifier->classifyInterval($date, $inA, $outA, 'office', $this->dayShift);
+        $resA = $this->classifier->classifyInterval($date, $inA, $outA, 'office', $this->dayShift, null, true);
 
         $this->assertEquals(1, $resA['night_days']);
         $this->assertEquals(0.0, $resA['night_hours']);
 
-        // Case B: 5 hours after 7:00 PM (Check-out at 12:00 AM midnight)
+        // Case B: 5 hours after 7:00 PM (Check-out at 12:00 AM midnight, manually activated)
         $inB = $date->copy()->setTime(9, 0, 0);
         $outB = $date->copy()->setTime(24, 0, 0);
-        $resB = $this->classifier->classifyInterval($date, $inB, $outB, 'office', $this->dayShift);
+        $resB = $this->classifier->classifyInterval($date, $inB, $outB, 'office', $this->dayShift, null, true);
 
         $this->assertEquals(1, $resB['night_days']);
         $this->assertEquals(0.0, $resB['night_hours']);
 
-        // Case C: Check-out exactly at 7:00 PM (19:00:00) -> 0 Night Work Days
+        // Case C: Check-out exactly at 7:00 PM (19:00:00, not activated) -> 0 Night Work Days
         $inC = $date->copy()->setTime(9, 0, 0);
         $outC = $date->copy()->setTime(19, 0, 0);
-        $resC = $this->classifier->classifyInterval($date, $inC, $outC, 'office', $this->dayShift);
+        $resC = $this->classifier->classifyInterval($date, $inC, $outC, 'office', $this->dayShift, null, false);
 
         $this->assertEquals(0, $resC['night_days']);
         $this->assertEquals(0.0, $resC['night_hours']);
@@ -214,13 +268,13 @@ class WorkTimeClassificationTest extends TestCase
         $start = $date->copy()->setTime(9, 15, 0);
         $end = $date->copy()->setTime(22, 45, 0);
 
-        $resOffice = $this->classifier->classifyInterval($date, $start, $end, 'office', $this->dayShift);
+        $resOffice = $this->classifier->classifyInterval($date, $start, $end, 'office', $this->dayShift, null, true);
         $sumOffice = $resOffice['regular_hours'] + $resOffice['overtime_hours'] + $resOffice['remote_hours'];
         $this->assertEquals($sumOffice, $resOffice['total_hours']);
         $this->assertEquals(0.0, $resOffice['night_hours']);
         $this->assertEquals(1, $resOffice['night_days']);
 
-        $resRemote = $this->classifier->classifyInterval($date, $start, $end, 'remote', $this->dayShift);
+        $resRemote = $this->classifier->classifyInterval($date, $start, $end, 'remote', $this->dayShift, null, true);
         $sumRemote = $resRemote['regular_hours'] + $resRemote['overtime_hours'] + $resRemote['remote_hours'];
         $this->assertEquals($sumRemote, $resRemote['total_hours']);
         $this->assertEquals(0.0, $resRemote['night_hours']);
@@ -230,8 +284,8 @@ class WorkTimeClassificationTest extends TestCase
     /**
      * Example 1: Employee works at the office from 9:00 AM to 9:00 PM.
      * - Regular Office Work: 8 hours
-     * - OT: 2 hours (5:00 PM–7:00 PM)
-     * - Night Work: 1 day
+     * - OT: 4 hours (5:00 PM–9:00 PM)
+     * - Night Work: 1 day (when manually confirmed)
      * - Night Work Hours: Not calculated
      */
     public function test_example_1_works_office_9am_to_9pm(): void
@@ -240,41 +294,61 @@ class WorkTimeClassificationTest extends TestCase
         $checkIn = $date->copy()->setTime(9, 0, 0);
         $checkOut = $date->copy()->setTime(21, 0, 0);
 
-        $res = $this->classifier->classifyInterval($date, $checkIn, $checkOut, 'office', $this->dayShift);
+        $res = $this->classifier->classifyInterval($date, $checkIn, $checkOut, 'office', $this->dayShift, null, true);
 
         $this->assertEquals(8.0, $res['regular_hours']);
-        $this->assertEquals(2.0, $res['overtime_hours']);
+        $this->assertEquals(4.0, $res['overtime_hours']);
         $this->assertEquals(1, $res['night_days']);
         $this->assertEquals(0.0, $res['night_hours']);
-        $this->assertEquals(10.0, $res['total_hours']);
+        $this->assertEquals(12.0, $res['total_hours']);
     }
 
     /**
      * Example 2: Employee works at the office from 9:00 AM to 11:00 PM.
      * - Regular Office Work: 8 hours
-     * - OT: 2 hours (5:00 PM–7:00 PM)
-     * - Night Work: 1 day
-     * - The 7:00 PM–11:00 PM period must NOT be added to OT hours.
+     * - OT: 6 hours (5:00 PM–11:00 PM)
+     * - Night Work: 1 day (when manually confirmed)
      */
-    public function test_example_2_works_office_9am_to_11pm_no_night_work_in_ot(): void
+    public function test_example_2_works_office_9am_to_11pm_includes_full_overtime_and_night_day(): void
     {
         $date = Carbon::parse('2026-10-15');
         $checkIn = $date->copy()->setTime(9, 0, 0);
         $checkOut = $date->copy()->setTime(23, 0, 0);
 
-        $res = $this->classifier->classifyInterval($date, $checkIn, $checkOut, 'office', $this->dayShift);
+        $res = $this->classifier->classifyInterval($date, $checkIn, $checkOut, 'office', $this->dayShift, null, true);
 
         $this->assertEquals(8.0, $res['regular_hours']);
-        $this->assertEquals(2.0, $res['overtime_hours'], '7:00 PM - 11:00 PM period must NOT be added to OT hours');
+        $this->assertEquals(6.0, $res['overtime_hours'], 'Full 5:00 PM - 11:00 PM overtime must be credited');
         $this->assertEquals(1, $res['night_days']);
         $this->assertEquals(0.0, $res['night_hours']);
-        $this->assertEquals(10.0, $res['total_hours']);
+        $this->assertEquals(14.0, $res['total_hours']);
+    }
+
+    /**
+     * User Reported Case: 8:58 AM to 11:02 PM
+     * - Regular Office Work: 8.00 hours (9:00 AM - 5:00 PM)
+     * - Overtime: 6.03 hours (5:00 PM - 11:02 PM, 362 minutes)
+     * - Night Work: 1 day (when manually confirmed)
+     */
+    public function test_user_case_8_58_am_to_11_02_pm(): void
+    {
+        $date = Carbon::parse('2026-11-30');
+        $checkIn = $date->copy()->setTime(8, 58, 0);
+        $checkOut = $date->copy()->setTime(23, 2, 0);
+
+        $res = $this->classifier->classifyInterval($date, $checkIn, $checkOut, 'office', $this->dayShift, null, true);
+
+        $this->assertEquals(8.0, $res['regular_hours']);
+        $this->assertEquals(6.03, $res['overtime_hours']);
+        $this->assertEquals(1, $res['night_days']);
+        $this->assertEquals(0.0, $res['night_hours']);
+        $this->assertEquals(14.03, $res['total_hours']);
     }
 
     /**
      * Example 3: Employee works at the office from 7:30 PM to 10:00 PM.
      * - OT: 0 hours for this interval
-     * - Night Work: 1 day
+     * - Night Work: 1 day (when manually confirmed)
      * - Night Work Hours: Not calculated
      */
     public function test_example_3_works_office_730pm_to_10pm(): void
@@ -283,7 +357,7 @@ class WorkTimeClassificationTest extends TestCase
         $checkIn = $date->copy()->setTime(19, 30, 0);
         $checkOut = $date->copy()->setTime(22, 0, 0);
 
-        $res = $this->classifier->classifyInterval($date, $checkIn, $checkOut, 'office', $this->dayShift);
+        $res = $this->classifier->classifyInterval($date, $checkIn, $checkOut, 'office', $this->dayShift, null, true);
 
         $this->assertEquals(0.0, $res['regular_hours']);
         $this->assertEquals(0.0, $res['overtime_hours'], 'OT must be 0 hours for 7:30 PM - 10:00 PM interval');

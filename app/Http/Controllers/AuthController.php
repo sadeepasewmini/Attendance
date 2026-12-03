@@ -90,6 +90,10 @@ class AuthController extends Controller
      */
     public function redirectBasedOnRole($user): RedirectResponse
     {
+        if ($user->isSuperAdmin()) {
+            return redirect()->intended(route('super_admin.dashboard'));
+        }
+
         if ($user->isAdmin()) {
             return redirect()->intended(route('admin.dashboard'));
         }

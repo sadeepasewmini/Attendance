@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Staff;
 use App\Http\Controllers\Controller;
 use App\Models\Attendance;
 use App\Models\Employee;
+use App\Models\Holiday;
 use App\Models\Shift;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 
 class AttendanceController extends Controller
@@ -45,7 +47,9 @@ class AttendanceController extends Controller
         $shifts = Shift::where('status', 'active')->get();
         $title = 'All Attendance Monitoring';
 
-        return view('staff.attendance.index', compact('attendances', 'employees', 'shifts', 'title'));
+        $holidayData = $this->resolveHolidaysForCollection($attendances, $request->date);
+
+        return view('staff.attendance.index', array_merge(compact('attendances', 'employees', 'shifts', 'title'), $holidayData));
     }
 
     public function dayShift(Request $request)
@@ -76,7 +80,9 @@ class AttendanceController extends Controller
         $shifts = Shift::where('type', 'day')->get();
         $title = 'Day Shift Attendance Monitoring';
 
-        return view('staff.attendance.index', compact('attendances', 'employees', 'shifts', 'title'));
+        $holidayData = $this->resolveHolidaysForCollection($attendances, $request->date);
+
+        return view('staff.attendance.index', array_merge(compact('attendances', 'employees', 'shifts', 'title'), $holidayData));
     }
 
     public function nightShift(Request $request)
@@ -107,7 +113,23 @@ class AttendanceController extends Controller
         $shifts = Shift::where('type', 'night')->get();
         $title = 'Night Shift Attendance Monitoring (Midnight Crossings)';
 
-        return view('staff.attendance.index', compact('attendances', 'employees', 'shifts', 'title'));
+        $holidayData = $this->resolveHolidaysForCollection($attendances, $request->date);
+
+        return view('staff.attendance.index', array_merge(compact('attendances', 'employees', 'shifts', 'title'), $holidayData));
+    }
+
+    protected function resolveHolidaysForCollection($attendances, ?string $filterDate = null): array
+    {
+        $dates = $attendances->getCollection()->pluck('attendance_date')->filter()->map(fn ($d) => Carbon::parse($d)->toDateString());
+        $min = $filterDate ? Carbon::parse($filterDate)->toDateString() : ($dates->min() ?? Carbon::today()->toDateString());
+        $max = $filterDate ? Carbon::parse($filterDate)->toDateString() : ($dates->max() ?? Carbon::today()->toDateString());
+
+        $holidayMap = Holiday::getActiveHolidayMapInRange($min, $max);
+        $activeFilterHoliday = $filterDate
+            ? ($holidayMap[Carbon::parse($filterDate)->toDateString()] ?? null)
+            : Holiday::getHolidayForDate(Carbon::today()->toDateString());
+
+        return compact('holidayMap', 'activeFilterHoliday');
     }
 
     public function show(Attendance $attendance)

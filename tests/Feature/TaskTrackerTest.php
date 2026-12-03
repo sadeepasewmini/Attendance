@@ -10,12 +10,15 @@ use App\Models\TaskAttachment;
 use App\Models\User;
 use App\Services\ProjectProgressService;
 use Carbon\Carbon;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class TaskTrackerTest extends TestCase
 {
+    use DatabaseTransactions;
+
     protected User $adminUser;
 
     protected User $leaderUser;
@@ -36,7 +39,22 @@ class TaskTrackerTest extends TestCase
 
         $this->adminUser = User::where('role', 'admin')->first();
 
-        // Get employees from seeded database
+        // Ensure at least 3 employees exist for testing
+        while (Employee::count() < 3) {
+            $idx = Employee::count() + 1;
+            $u = User::factory()->create(['role' => 'employee']);
+            Employee::create([
+                'user_id' => $u->id,
+                'employee_id' => 'EMP-TT-'.$idx,
+                'full_name' => 'TaskTracker Employee '.$idx,
+                'email' => $u->email,
+                'job_position' => 'Developer',
+                'joining_date' => '2026-01-01',
+                'status' => 'active',
+            ]);
+        }
+
+        // Get employees from database
         $employees = Employee::with('user')->get();
         $this->leaderEmployee = $employees[0];
         $this->leaderUser = $employees[0]->user ?? User::factory()->create(['role' => 'employee']);
@@ -46,6 +64,43 @@ class TaskTrackerTest extends TestCase
 
         $this->otherEmployee = $employees[2];
         $this->otherEmployeeUser = $employees[2]->user ?? User::factory()->create(['role' => 'employee']);
+
+        $project = Project::firstOrCreate(
+            ['code' => 'TST-PRJ'],
+            [
+                'name' => 'Default Test Project',
+                'leader_id' => $this->leaderEmployee->id,
+                'created_by' => $this->adminUser->id,
+                'status' => 'active',
+            ]
+        );
+        $project->members()->syncWithoutDetaching([$this->leaderEmployee->id, $this->regularEmployee->id, $this->otherEmployee->id]);
+
+        Task::firstOrCreate(
+            ['task_code' => 'TST-001'],
+            [
+                'project_id' => $project->id,
+                'title' => 'Task for Regular Employee',
+                'assigned_to' => $this->regularEmployee->id,
+                'created_by' => $this->adminUser->id,
+                'status' => 'to_do',
+                'priority' => 'medium',
+                'weight' => 1,
+            ]
+        );
+
+        Task::firstOrCreate(
+            ['task_code' => 'TST-002'],
+            [
+                'project_id' => $project->id,
+                'title' => 'Task for Other Employee',
+                'assigned_to' => $this->otherEmployee->id,
+                'created_by' => $this->adminUser->id,
+                'status' => 'in_progress',
+                'priority' => 'high',
+                'weight' => 2,
+            ]
+        );
     }
 
     protected function tearDown(): void
@@ -194,6 +249,7 @@ class TaskTrackerTest extends TestCase
     {
         $task = Task::where('assigned_to', $this->regularEmployee->id)->first();
         $this->assertNotNull($task, 'Seeded task for regular employee should exist');
+        $task->update(['status' => 'todo', 'progress_percent' => 0]);
 
         $response = $this->actingAs($this->employeeUser)->patch(
             route('tasktracker.tasks.updateStatus', $task),
@@ -446,6 +502,14 @@ class TaskTrackerTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('Capacity Threshold Standards');
         $response->assertSee('Optimal');
+        $response->assertSee('Team Size', false);
+        $response->assertSee('Optimal Load', false);
+        $response->assertSee('High Load', false);
+        $response->assertSee('Overloaded', false);
+        $response->assertSee('workloadCapacityChart', false);
+        $response->assertSee('workloadEffortChart', false);
+        $response->assertSee('Swipe table horizontally', false);
+        $response->assertSee('min-h-[42px]', false);
     }
 
     /**
@@ -510,5 +574,167 @@ class TaskTrackerTest extends TestCase
         $response = $this->actingAs($this->employeeUser)->get(route('tasktracker.my-tasks', ['view' => 'project']));
         $response->assertStatus(200);
         $response->assertSee('By Project');
+    }
+
+    /**
+     * Test task tracker dashboard renders responsive elements and controls.
+     */
+    public function test_task_tracker_dashboard_renders_responsive_elements(): void
+    {
+        // Test employee dashboard responsive rendering
+        $empResponse = $this->actingAs($this->employeeUser)->get(route('tasktracker.dashboard'));
+        $empResponse->assertStatus(200);
+        $empResponse->assertSee('grid-cols-2 md:grid-cols-4 2xl:grid-cols-8', false);
+        $empResponse->assertSee('tasksStatusChart', false);
+        $empResponse->assertSee('tasksPriorityChart', false);
+        $empResponse->assertSee('min-h-[42px]', false);
+        $empResponse->assertSee('View All Tasks', false);
+        $empResponse->assertSee('My Kanban Board', false);
+
+        // Test admin dashboard responsive rendering
+        $adminResponse = $this->actingAs($this->adminUser)->get(route('tasktracker.dashboard'));
+        $adminResponse->assertStatus(200);
+        $adminResponse->assertSee('New Task', false);
+        $adminResponse->assertSee('New Project', false);
+        $adminResponse->assertSee('min-h-[42px]', false);
+    }
+
+    /**
+     * Test My Tasks renders mobile responsive elements across view modes.
+     */
+    public function test_my_tasks_renders_mobile_responsive_elements(): void
+    {
+        // 1. Kanban View
+        $kanbanResp = $this->actingAs($this->employeeUser)->get(route('tasktracker.my-tasks', ['view' => 'kanban']));
+        $kanbanResp->assertStatus(200);
+        $kanbanResp->assertSee('kanbanScrollContainer', false);
+        $kanbanResp->assertSee('scrollKanbanTo', false);
+        $kanbanResp->assertSee('snap-x snap-mandatory', false);
+        $kanbanResp->assertSee('draggable="true"', false);
+        $kanbanResp->assertSee('min-h-[42px]', false);
+        $kanbanResp->assertSee('openStatusModal', false);
+
+        // 2. List View
+        $listResp = $this->actingAs($this->employeeUser)->get(route('tasktracker.my-tasks', ['view' => 'list']));
+        $listResp->assertStatus(200);
+        $listResp->assertSee('min-h-[38px]', false);
+
+        // 3. Calendar View
+        $calResp = $this->actingAs($this->employeeUser)->get(route('tasktracker.my-tasks', ['view' => 'calendar']));
+        $calResp->assertStatus(200);
+        $calResp->assertSee('grid grid-cols-7', false);
+        $calResp->assertSee('Today', false);
+
+        // 4. Table View
+        $tableResp = $this->actingAs($this->employeeUser)->get(route('tasktracker.my-tasks', ['view' => 'table']));
+        $tableResp->assertStatus(200);
+        $tableResp->assertSee('Swipe table horizontally', false);
+        $tableResp->assertSee('min-w-[760px]', false);
+
+        // 5. Project View
+        $projResp = $this->actingAs($this->employeeUser)->get(route('tasktracker.my-tasks', ['view' => 'project']));
+        $projResp->assertStatus(200);
+        $projResp->assertSee('Swipe tasks table horizontally', false);
+    }
+
+    /**
+     * Test My Projects renders responsive KPI cards, filters, and touch controls.
+     */
+    public function test_my_projects_renders_mobile_responsive_elements(): void
+    {
+        $response = $this->actingAs($this->employeeUser)->get(route('tasktracker.my-projects'));
+        $response->assertStatus(200);
+
+        // Banner & Actions
+        $response->assertSee('My Active Projects', false);
+        $response->assertSee('Go to My Tasks Board', false);
+
+        // 4 KPI Summary Cards
+        $response->assertSee('Active Projects', false);
+        $response->assertSee('Projects Led', false);
+        $response->assertSee('Team Member', false);
+        $response->assertSee('Assigned Tasks', false);
+
+        // Responsive Grid & View Toggle
+        $response->assertSee('grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3', false);
+        $response->assertSee("viewMode: 'grid'", false);
+        $response->assertSee('Cards', false);
+        $response->assertSee('List', false);
+
+        // Search & Touch Targets
+        $response->assertSee('min-h-[42px]', false);
+        $response->assertSee('Search project name or code', false);
+        $response->assertSee('Overall Delivery', false);
+    }
+
+    /**
+     * Test Project Tasks page renders mobile responsive elements.
+     */
+    public function test_project_tasks_index_renders_mobile_responsive_elements(): void
+    {
+        $response = $this->actingAs($this->employeeUser)->get(route('tasktracker.tasks.index'));
+        $response->assertStatus(200);
+
+        // Banner & Responsive Toolbar
+        $response->assertSee('Project Tasks Management', false);
+        $response->assertSee('My Kanban Board', false);
+        $response->assertSee('min-h-[42px]', false);
+
+        // View Mode Switcher
+        $response->assertSee("viewMode: 'table'", false);
+        $response->assertSee('Cards', false);
+        $response->assertSee('Table', false);
+
+        // Responsive Cards & Table Containers
+        $response->assertSee('grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3', false);
+        $response->assertSee('Swipe table horizontally', false);
+        $response->assertSee('min-w-[850px]', false);
+
+        // Touch Targets
+        $response->assertSee('min-h-[38px]', false);
+        $response->assertSee('min-h-[34px]', false);
+    }
+
+    /**
+     * Test Task Reports page renders mobile responsive elements.
+     */
+    public function test_task_reports_renders_mobile_responsive_elements(): void
+    {
+        $response = $this->actingAs($this->employeeUser)->get(route('tasktracker.reports'));
+        $response->assertStatus(200);
+
+        // Header Actions & Banner
+        $response->assertSee('Task & Project Analytics', false);
+        $response->assertSee('Export CSV Report', false);
+        $response->assertSee('Monthly Summary', false);
+        $response->assertSee('Print', false);
+
+        // 6 Responsive Metric Pillars
+        $response->assertSee('grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6', false);
+        $response->assertSee('Total Tasks', false);
+        $response->assertSee('Completed', false);
+        $response->assertSee('In Progress', false);
+        $response->assertSee('Overdue', false);
+        $response->assertSee('In Review', false);
+        $response->assertSee('Completion', false);
+
+        // Responsive Filters Bar
+        $response->assertSee('grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6', false);
+        $response->assertSee('min-h-[42px]', false);
+
+        // Responsive Charts Containers
+        $response->assertSee('reportStatusChart', false);
+        $response->assertSee('reportPriorityChart', false);
+        $response->assertSee('h-56 sm:h-64', false);
+
+        // View Mode Switcher
+        $response->assertSee("viewMode: 'table'", false);
+        $response->assertSee('Cards', false);
+        $response->assertSee('Table', false);
+
+        // Table Contained Scrolling & Mobile Cards
+        $response->assertSee('Swipe report table horizontally', false);
+        $response->assertSee('min-w-[820px]', false);
+        $response->assertSee('grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3', false);
     }
 }

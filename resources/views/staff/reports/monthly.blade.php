@@ -24,15 +24,15 @@
     <!-- 1. STANDARDIZED PAGE BANNER -->
     <x-page-banner class="no-print"
         title="Monthly Work Summary"
-        subtitle="Period: {{ $dateRangeFormatted }} ({{ $rangeLabel }}) &bull; {{ $totalWorkingDaysInMonth ?? 22 }} Working Days (Mon&ndash;Fri) &bull; {{ $totalWeekendDaysInMonth ?? 8 }} Weekend Off"
+        subtitle="Period: {{ $dateRangeFormatted }} ({{ $rangeLabel }}) &bull; {{ $totalWorkingDaysInMonth ?? 22 }} Working Days (Mon&ndash;Fri) &bull; {{ $totalWeekendDaysInMonth ?? 8 }} Weekend Off{{ ($totalHolidayWeekdaysInMonth ?? 0) > 0 ? ' • ' . $totalHolidayWeekdaysInMonth . ' Holiday Off' : '' }}"
         icon="clipboard-list"
         badge="Supervisory View &bull; Read-Only"
         badge-icon="eye"
     >
         <x-slot:actions>
             <button onclick="window.print()" type="button" 
-                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white text-[#E4262A] hover:bg-white/90 text-xs font-black shadow-lg shadow-black/10 transition-all duration-200 hover:scale-105 active:scale-95 border border-white/80 cursor-pointer">
-                <svg class="w-4 h-4 text-[#E4262A]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white text-[#0F766E] hover:bg-white/90 text-xs font-black shadow-lg shadow-black/10 transition-all duration-200 hover:scale-105 active:scale-95 border border-white/80 cursor-pointer">
+                <svg class="w-4 h-4 text-[#0F766E]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
                 <span>Print Sheet</span>
             </button>
         </x-slot:actions>
@@ -56,14 +56,14 @@
             </div>
         </div>
 
-        <div class="grid grid-cols-6 gap-3 mt-6 pt-4 border-t border-slate-200 text-xs">
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mt-6 pt-4 border-t border-slate-200 text-xs">
             <div>
                 <span class="text-[10px] text-slate-500 uppercase font-bold block">Supervised Staff</span>
                 <span class="font-bold text-slate-900 tabular-nums">{{ $totalWorkforce }} Employees</span>
             </div>
             <div>
                 <span class="text-[10px] text-slate-500 uppercase font-bold block">Monthly Schedule</span>
-                <span class="font-bold text-slate-900 tabular-nums">{{ $totalWorkingDaysInMonth ?? 22 }} Working Days ({{ $totalWeekendDaysInMonth ?? 8 }} Off)</span>
+                <span class="font-bold text-slate-900 tabular-nums">{{ $totalWorkingDaysInMonth ?? 22 }} Working Days ({{ $totalWeekendDaysInMonth ?? 8 }} Weekend{{ ($totalHolidayWeekdaysInMonth ?? 0) > 0 ? ', ' . $totalHolidayWeekdaysInMonth . ' Holiday' : '' }} Off)</span>
             </div>
             <div>
                 <span class="text-[10px] text-slate-500 uppercase font-bold block">Expected Hours</span>
@@ -87,7 +87,7 @@
     <!-- Display Only Notice Banner with READ-ONLY Tag -->
     <div class="no-print p-4 sm:p-5 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-950 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs backdrop-blur-md">
         <div class="flex items-center gap-3">
-            <div class="w-9 h-9 rounded-xl bg-[#E4262A] text-white flex items-center justify-center font-bold shadow-md shadow-red-500/30 shrink-0">
+            <div class="w-9 h-9 rounded-xl bg-[#0F766E] text-white flex items-center justify-center font-bold shadow-md shadow-red-500/30 shrink-0">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
             </div>
             <div>
@@ -95,7 +95,7 @@
                 <p class="text-slate-600 text-xs mt-0.5">Real-time supervisory visibility into all staff monthly attendance, working days, and logged hours in one sheet. Administrative modifications are restricted.</p>
             </div>
         </div>
-        <span class="px-3.5 py-1.5 rounded-full bg-[#E4262A] text-white font-black uppercase text-[11px] tracking-wider shadow-sm self-start sm:self-auto shrink-0">
+        <span class="px-3.5 py-1.5 rounded-full bg-[#0F766E] text-white font-black uppercase text-[11px] tracking-wider shadow-sm self-start sm:self-auto shrink-0">
             READ-ONLY
         </span>
     </div>
@@ -299,11 +299,17 @@
 
     <!-- 2. ONE MAIN SUMMARY SHEET CONTAINER WITH CLIENT CONTROLS, SORTING, FILTERING & MODAL -->
     <div x-data="{
-        viewMode: 'table',
+        viewMode: (window.innerWidth < 768 ? 'grid' : 'table'),
         searchQuery: '{{ addslashes(request('search', '')) }}',
         shiftFilter: '{{ request('shift_id', 'all') }}',
         statusFilter: 'all',
         selectedEmployee: null,
+
+        init() {
+            if (window.innerWidth < 768) {
+                this.viewMode = 'grid';
+            }
+        },
 
         // Late Reasons Modal State & Methods
         lateReasonsModalOpen: false,
@@ -374,7 +380,7 @@
                 </div>
                 <div class="mt-auto">
                     <span class="text-2xl sm:text-3xl font-extrabold text-sky-700 tracking-tight tabular-nums block truncate">{{ $totalWorkingDaysInMonth ?? 22 }}</span>
-                    <span class="block text-[10px] sm:text-[11px] text-sky-600/90 font-bold mt-0.5 truncate" title="{{ $totalWeekendDaysInMonth ?? 8 }} Weekend Off">{{ $totalWeekendDaysInMonth ?? 8 }} Weekend Off</span>
+                    <span class="block text-[10px] sm:text-[11px] text-sky-600/90 font-bold mt-0.5 truncate" title="{{ $totalWeekendDaysInMonth ?? 8 }} Weekend Off{{ ($totalHolidayWeekdaysInMonth ?? 0) > 0 ? ' · ' . $totalHolidayWeekdaysInMonth . ' Holiday Off' : '' }}">{{ $totalWeekendDaysInMonth ?? 8 }} Weekend Off{{ ($totalHolidayWeekdaysInMonth ?? 0) > 0 ? ' · ' . $totalHolidayWeekdaysInMonth . ' Holiday Off' : '' }}</span>
                 </div>
             </div>
 
@@ -392,7 +398,10 @@
             </div>
 
             <!-- Card 4: Off-Day Work (Clickable Filter) -->
-            <div @click="statusFilter = (statusFilter === 'off_day_work' ? 'all' : 'off_day_work')"
+            <div role="button" tabindex="0"
+                 @click="statusFilter = (statusFilter === 'off_day_work' ? 'all' : 'off_day_work')"
+                 @keydown.enter.prevent="statusFilter = (statusFilter === 'off_day_work' ? 'all' : 'off_day_work')"
+                 @keydown.space.prevent="statusFilter = (statusFilter === 'off_day_work' ? 'all' : 'off_day_work')"
                  :class="statusFilter === 'off_day_work' ? 'ring-2 ring-amber-500 bg-amber-50/60 shadow-md' : 'bg-white hover:shadow-lg hover:shadow-amber-500/10'"
                  class="px-3.5 py-3 pt-4 sm:px-4 sm:py-3.5 sm:pt-5 rounded-2xl border border-amber-200/90 shadow-2xs hover:-translate-y-0.5 transition-all duration-300 relative overflow-hidden group flex flex-col justify-between min-h-[105px] cursor-pointer"
                  title="Click to filter employees who worked on Off Days">
@@ -430,14 +439,14 @@
                     <button @click="viewMode = 'table'" 
                             :class="viewMode === 'table' ? 'bg-white text-slate-900 shadow-2xs font-black' : 'text-slate-500 hover:text-slate-800 font-semibold'"
                             type="button" 
-                            class="flex-1 sm:flex-initial justify-center flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs transition-all cursor-pointer">
+                            class="flex-1 sm:flex-initial justify-center flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs transition-all cursor-pointer min-h-[38px]">
                         <span>📋</span>
                         <span class="whitespace-nowrap">Roster Table</span>
                     </button>
                     <button @click="viewMode = 'grid'" 
                             :class="viewMode === 'grid' ? 'bg-white text-slate-900 shadow-2xs font-black' : 'text-slate-500 hover:text-slate-800 font-semibold'"
                             type="button" 
-                            class="flex-1 sm:flex-initial justify-center flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs transition-all cursor-pointer">
+                            class="flex-1 sm:flex-initial justify-center flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs transition-all cursor-pointer min-h-[38px]">
                         <span>🗂️</span>
                         <span class="whitespace-nowrap">Card Grid</span>
                     </button>
@@ -452,44 +461,44 @@
                         <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider shrink-0 mr-1 select-none">Status:</span>
                         
                         <button @click="statusFilter = 'all'" 
-                                :class="statusFilter === 'all' ? 'bg-[#E4262A] text-white shadow-md shadow-[#E4262A]/20 font-black' : 'bg-slate-100 text-slate-600 hover:bg-slate-200 font-semibold'"
+                                :class="statusFilter === 'all' ? 'bg-[#0F766E] text-white shadow-md shadow-[#0F766E]/20 font-black' : 'bg-slate-100 text-slate-600 hover:bg-slate-200 font-semibold'"
                                 type="button"
-                                class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl transition-all cursor-pointer">
+                                class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl transition-all cursor-pointer min-h-[36px] flex items-center justify-center">
                             All ({{ $summary->count() }})
                         </button>
 
                         <button @click="statusFilter = 'present'" 
                                 :class="statusFilter === 'present' ? 'bg-emerald-600 text-white shadow-2xs font-black' : 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100 font-semibold'"
                                 type="button"
-                                class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl transition-all cursor-pointer">
+                                class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl transition-all cursor-pointer min-h-[36px] flex items-center justify-center">
                             🟢 Present
                         </button>
 
                         <button @click="statusFilter = 'late'" 
                                 :class="statusFilter === 'late' ? 'bg-amber-600 text-white shadow-2xs font-black' : 'bg-amber-50 text-amber-800 hover:bg-amber-100 font-semibold'"
                                 type="button"
-                                class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl transition-all cursor-pointer">
+                                class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl transition-all cursor-pointer min-h-[36px] flex items-center justify-center">
                             🟠 Late
                         </button>
 
                         <button @click="statusFilter = 'absent'" 
                                 :class="statusFilter === 'absent' ? 'bg-rose-600 text-white shadow-2xs font-black' : 'bg-rose-50 text-rose-800 hover:bg-rose-100 font-semibold'"
                                 type="button"
-                                class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl transition-all cursor-pointer">
+                                class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl transition-all cursor-pointer min-h-[36px] flex items-center justify-center">
                             🔴 Absent
                         </button>
 
                         <button @click="statusFilter = 'leave'" 
                                 :class="statusFilter === 'leave' ? 'bg-blue-600 text-white shadow-2xs font-black' : 'bg-blue-50 text-blue-800 hover:bg-blue-100 font-semibold'"
                                 type="button"
-                                class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl transition-all cursor-pointer">
+                                class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl transition-all cursor-pointer min-h-[36px] flex items-center justify-center">
                             🔵 Leave
                         </button>
 
                         <button @click="statusFilter = 'off_day_work'" 
                                 :class="statusFilter === 'off_day_work' ? 'bg-amber-600 text-white shadow-2xs font-black' : 'bg-amber-50 text-amber-800 hover:bg-amber-100 font-semibold'"
                                 type="button"
-                                class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl transition-all cursor-pointer"
+                                class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl transition-all cursor-pointer min-h-[36px] flex items-center justify-center"
                                 title="Filter employees who worked on Off Days">
                             🗓️ Worked Off Days ({{ $employeesWithOffDayWork ?? 0 }})
                         </button>
@@ -497,7 +506,7 @@
                         <button @click="statusFilter = 'no_off_day_work'" 
                                 :class="statusFilter === 'no_off_day_work' ? 'bg-slate-700 text-white shadow-2xs font-black' : 'bg-slate-100 text-slate-700 hover:bg-slate-200 font-semibold'"
                                 type="button"
-                                class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl transition-all cursor-pointer"
+                                class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl transition-all cursor-pointer min-h-[36px] flex items-center justify-center"
                                 title="Filter employees who did not work on Off Days">
                             Did Not Work Off Days
                         </button>
@@ -505,7 +514,7 @@
                         <!-- Open Full Late Reasons Modal Action -->
                         <button @click="openLateReasonsModal('all')" 
                                 type="button"
-                                class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 font-extrabold transition-all flex items-center gap-1.5 shadow-2xs cursor-pointer"
+                                class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 font-extrabold transition-all flex items-center gap-1.5 shadow-2xs cursor-pointer min-h-[36px]"
                                 title="Open Late Arrival Reasons Panel">
                             <span>📋</span>
                             <span>Late Reasons</span>
@@ -524,15 +533,15 @@
                     <input type="text" 
                            x-model="searchQuery"
                            placeholder="Search Employee (Name, ID)..." 
-                           class="w-full px-3.5 py-2 pl-9 pr-8 bg-slate-50 hover:bg-white focus:bg-white border border-slate-300 rounded-xl text-xs font-bold focus:ring-2 focus:ring-[#E4262A] shadow-2xs transition-all">
-                    <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-                    <button x-show="searchQuery" @click="searchQuery = ''" type="button" class="absolute right-2.5 top-2.5 text-slate-400 hover:text-slate-600 text-xs">✕</button>
+                           class="w-full px-3.5 py-2.5 pl-9 pr-8 bg-slate-50 hover:bg-white focus:bg-white border border-slate-300 rounded-xl text-xs font-bold focus:ring-2 focus:ring-[#0F766E] shadow-2xs transition-all min-h-[42px]">
+                    <svg class="w-4 h-4 text-slate-400 absolute left-3 top-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                    <button x-show="searchQuery" @click="searchQuery = ''" type="button" class="absolute right-2.5 top-3 text-slate-400 hover:text-slate-600 text-xs">✕</button>
                 </div>
 
                 <!-- Shift Filter & Reset Button Group -->
                 <div class="flex items-center gap-2 w-full sm:w-auto">
                     <!-- Shift Filter -->
-                    <select x-model="shiftFilter" class="flex-1 sm:flex-initial w-full sm:w-auto px-3 py-2 bg-slate-50 hover:bg-white border border-slate-300 rounded-xl text-xs font-bold text-slate-700 shadow-2xs focus:ring-2 focus:ring-[#E4262A]">
+                    <select x-model="shiftFilter" class="flex-1 sm:flex-initial w-full sm:w-auto px-3 py-2.5 bg-slate-50 hover:bg-white border border-slate-300 rounded-xl text-xs font-bold text-slate-700 shadow-2xs focus:ring-2 focus:ring-[#0F766E] min-h-[42px]">
                         <option value="all">All Shifts</option>
                         <option value="day">🌞 Day Shift</option>
                         <option value="night">🌙 Night Shift</option>
@@ -546,7 +555,7 @@
                     <button x-show="searchQuery || shiftFilter !== 'all' || statusFilter !== 'all'" 
                             @click="searchQuery = ''; shiftFilter = 'all'; statusFilter = 'all'" 
                             type="button"
-                            class="shrink-0 px-3 py-2 text-xs font-bold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-xl shadow-2xs transition-colors whitespace-nowrap">
+                            class="shrink-0 px-3.5 py-2.5 text-xs font-bold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-xl shadow-2xs transition-colors whitespace-nowrap min-h-[42px] flex items-center justify-center">
                         ✕ Reset
                     </button>
                 </div>
@@ -558,13 +567,14 @@
         <div x-show="viewMode === 'table'" class="bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden">
             
             <!-- Table Usability Notification & Freeze Panes Bar -->
-            <div class="px-6 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between text-xs text-slate-500 font-semibold gap-2">
+            <div class="px-4 sm:px-6 py-3 sm:py-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between text-xs text-slate-500 font-semibold gap-2">
                 <div class="flex items-center gap-2">
                     <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
                     <span>All Employees displayed together in <strong>One Single Sheet</strong> ({{ $summary->count() }} staff members)</span>
                 </div>
                 <div class="flex items-center gap-3 text-[11px] text-slate-400 font-medium">
                     <span>💡 Sticky Header &amp; Employee column enabled &bull; Horizontal scroll on desktop</span>
+                    <span class="md:hidden text-indigo-600 font-bold flex items-center gap-1">👉 Swipe left/right to view all columns</span>
                 </div>
             </div>
 
@@ -732,9 +742,9 @@
                                 <!-- Column 1: Employee (Sticky Left Column) -->
                                 <td class="sticky left-0 z-10 bg-white group-hover:bg-[#fff7f7] px-5 py-3.5 align-middle shadow-[2px_0_5px_-2px_rgba(0,0,0,0.06)]">
                                     <div class="flex items-center gap-3">
-                                        <img src="{{ $emp->avatar_url }}" alt="{{ $emp->full_name }}" class="w-9 h-9 rounded-2xl object-cover ring-2 ring-slate-100 group-hover:ring-[#E4262A]/40 transition-all shadow-2xs shrink-0">
+                                        <img src="{{ $emp->avatar_url }}" alt="{{ $emp->full_name }}" class="w-9 h-9 rounded-2xl object-cover ring-2 ring-slate-100 group-hover:ring-[#0F766E]/40 transition-all shadow-2xs shrink-0">
                                         <div class="min-w-0">
-                                            <a href="{{ route('staff.employees.show', $emp) }}" class="font-black text-slate-900 hover:text-[#E4262A] block text-xs tracking-tight truncate">
+                                            <a href="{{ route('staff.employees.show', $emp) }}" class="font-black text-slate-900 hover:text-[#0F766E] block text-xs tracking-tight truncate">
                                                 {{ $emp->full_name }}
                                             </a>
                                             <div class="flex items-center gap-1.5 mt-0.5">
@@ -928,7 +938,7 @@
                                 <td class="no-print px-4 py-3.5 text-center align-middle">
                                     <button @click="openDetails({{ Js::from($rowJson) }})" 
                                             type="button" 
-                                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-[#E4262A] text-slate-700 hover:text-white font-bold text-xs shadow-2xs hover:shadow-md transition-all cursor-pointer">
+                                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-[#0F766E] text-slate-700 hover:text-white font-bold text-xs shadow-2xs hover:shadow-md transition-all cursor-pointer">
                                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
                                         <span>View Details</span>
                                     </button>
@@ -997,15 +1007,15 @@
                             && (searchQuery === '' || {{ json_encode(strtolower($emp->full_name . ' ' . $emp->employee_id)) }}.includes(searchQuery.toLowerCase()))"
                      class="bg-white rounded-3xl p-5 border border-slate-200/90 shadow-2xs hover:shadow-xl hover:-translate-y-1 transition-all duration-300 relative overflow-hidden flex flex-col justify-between group">
                     
-                    <div class="absolute top-0 inset-x-0 h-1.5 {{ $row['days_worked'] >= $row['working_days'] ? 'bg-gradient-to-r from-emerald-500 to-teal-400' : 'bg-gradient-to-r from-amber-400 to-[#E4262A]' }}"></div>
+                    <div class="absolute top-0 inset-x-0 h-1.5 {{ $row['days_worked'] >= $row['working_days'] ? 'bg-gradient-to-r from-emerald-500 to-teal-400' : 'bg-gradient-to-r from-amber-400 to-[#0F766E]' }}"></div>
 
                     <div>
                         <!-- Header: Avatar, Name, Shift -->
                         <div class="flex items-start justify-between gap-3 mb-4">
                             <div class="flex items-center gap-3">
-                                <img src="{{ $emp->avatar_url }}" alt="{{ $emp->full_name }}" class="w-12 h-12 rounded-2xl object-cover ring-2 ring-slate-100 group-hover:ring-[#E4262A]/40 transition-all shadow-2xs">
+                                <img src="{{ $emp->avatar_url }}" alt="{{ $emp->full_name }}" class="w-12 h-12 rounded-2xl object-cover ring-2 ring-slate-100 group-hover:ring-[#0F766E]/40 transition-all shadow-2xs">
                                 <div>
-                                    <h3 class="font-black text-slate-900 group-hover:text-[#E4262A] text-sm tracking-tight transition-colors">
+                                    <h3 class="font-black text-slate-900 group-hover:text-[#0F766E] text-sm tracking-tight transition-colors">
                                         {{ $emp->full_name }}
                                     </h3>
                                     <div class="flex items-center gap-1.5 text-[11px] text-slate-500 font-semibold mt-0.5">
@@ -1096,7 +1106,7 @@
                         </span>
                         <button @click="openDetails({{ Js::from($rowJson) }})" 
                                 type="button" 
-                                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-[#E4262A] text-slate-700 hover:text-white font-bold text-xs transition-colors cursor-pointer">
+                                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-[#0F766E] text-slate-700 hover:text-white font-bold text-xs transition-colors cursor-pointer">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
                             <span>View Details</span>
                         </button>
@@ -1343,7 +1353,7 @@
                             <!-- Modal Footer -->
                             <div class="p-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between">
                                 <a :href="'/staff/attendance?search=' + encodeURIComponent(selectedEmployee.name) + '&month={{ $month }}'" 
-                                   class="text-xs font-bold text-[#E4262A] hover:underline flex items-center gap-1">
+                                   class="text-xs font-bold text-[#0F766E] hover:underline flex items-center gap-1">
                                     <span>Open Monitoring Ledger</span>
                                     <span>&rarr;</span>
                                 </a>

@@ -25,38 +25,46 @@ class TaskAnalyticsService
      */
     public function getSummaryMetrics(?User $user = null, array $filters = []): array
     {
-        $taskQuery = $this->buildTaskQuery($user, $filters);
-        $projectQuery = $this->buildProjectQuery($user, $filters);
+        $todayStr = Carbon::today()->toDateString();
 
-        $totalTasks = (clone $taskQuery)->count();
-        $completedTasks = (clone $taskQuery)->where('status', 'completed')->count();
-        $inProgressTasks = (clone $taskQuery)->where('status', 'in_progress')->count();
-        $dueTodayTasks = (clone $taskQuery)->whereNotIn('status', ['completed', 'cancelled'])
-            ->whereDate('due_date', Carbon::today())
-            ->count();
-        $overdueTasks = (clone $taskQuery)->whereNotIn('status', ['completed', 'cancelled'])
-            ->whereNotNull('due_date')
-            ->where('due_date', '<', Carbon::today())
-            ->count();
-        $inReviewTasks = (clone $taskQuery)->where('status', 'in_review')->count();
-        $blockedTasks = (clone $taskQuery)->where('status', 'blocked')->count();
+        $taskAgg = $this->buildTaskQuery($user, $filters)
+            ->setEagerLoads([])
+            ->toBase()
+            ->selectRaw(
+                "COUNT(*) as total_tasks,
+                COALESCE(SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END), 0) as completed_tasks,
+                COALESCE(SUM(CASE WHEN status = 'in_progress' THEN 1 ELSE 0 END), 0) as in_progress_tasks,
+                COALESCE(SUM(CASE WHEN status NOT IN ('completed', 'cancelled') AND DATE(due_date) = ? THEN 1 ELSE 0 END), 0) as due_today_tasks,
+                COALESCE(SUM(CASE WHEN status NOT IN ('completed', 'cancelled') AND due_date IS NOT NULL AND due_date < ? THEN 1 ELSE 0 END), 0) as overdue_tasks,
+                COALESCE(SUM(CASE WHEN status = 'in_review' THEN 1 ELSE 0 END), 0) as in_review_tasks,
+                COALESCE(SUM(CASE WHEN status = 'blocked' THEN 1 ELSE 0 END), 0) as blocked_tasks",
+                [$todayStr, $todayStr]
+            )
+            ->first();
 
-        $activeProjects = (clone $projectQuery)->where('is_archived', false)
-            ->whereNotIn('status', ['completed', 'cancelled'])
-            ->count();
+        $projectAgg = $this->buildProjectQuery($user, $filters)
+            ->setEagerLoads([])
+            ->toBase()
+            ->selectRaw(
+                "COUNT(*) as total_projects,
+                COALESCE(SUM(CASE WHEN is_archived = 0 AND status NOT IN ('completed', 'cancelled') THEN 1 ELSE 0 END), 0) as active_projects"
+            )
+            ->first();
 
+        $totalTasks = (int) ($taskAgg->total_tasks ?? 0);
+        $completedTasks = (int) ($taskAgg->completed_tasks ?? 0);
         $completionRate = $totalTasks > 0 ? (int) round(($completedTasks / $totalTasks) * 100) : 0;
 
         return [
-            'total_projects' => (clone $projectQuery)->count(),
-            'active_projects' => $activeProjects,
+            'total_projects' => (int) ($projectAgg->total_projects ?? 0),
+            'active_projects' => (int) ($projectAgg->active_projects ?? 0),
             'total_tasks' => $totalTasks,
             'completed_tasks' => $completedTasks,
-            'in_progress_tasks' => $inProgressTasks,
-            'due_today_tasks' => $dueTodayTasks,
-            'overdue_tasks' => $overdueTasks,
-            'in_review_tasks' => $inReviewTasks,
-            'blocked_tasks' => $blockedTasks,
+            'in_progress_tasks' => (int) ($taskAgg->in_progress_tasks ?? 0),
+            'due_today_tasks' => (int) ($taskAgg->due_today_tasks ?? 0),
+            'overdue_tasks' => (int) ($taskAgg->overdue_tasks ?? 0),
+            'in_review_tasks' => (int) ($taskAgg->in_review_tasks ?? 0),
+            'blocked_tasks' => (int) ($taskAgg->blocked_tasks ?? 0),
             'completion_rate' => $completionRate,
         ];
     }

@@ -278,6 +278,9 @@ class ReportController extends Controller
             'parsedDate' => $rangeInfo['parsedDate'],
             'totalWorkingDaysInMonth' => $data['working_days'],
             'totalWeekendDaysInMonth' => $data['weekend_days'],
+            'totalHolidaysInMonth' => $data['total_holidays'] ?? 0,
+            'totalHolidayWeekdaysInMonth' => $data['holiday_weekdays'] ?? 0,
+            'holidayMap' => $data['holiday_map'] ?? [],
             'totalRegularOfficeHoursAll' => $data['total_regular_office_hours_all'],
             'totalOvertimeAll' => $data['total_overtime_all'],
             'totalNightHoursAll' => 0.00,
@@ -338,6 +341,7 @@ class ReportController extends Controller
                 'Employee Name',
                 'Shift',
                 'Working Days',
+                'Total Holidays',
                 'Expected Hours',
                 'Regular Office Days',
                 'Regular Office Hours',
@@ -353,7 +357,6 @@ class ReportController extends Controller
                 'Combined Productive Hours',
                 'Leave Days',
                 'Late Days',
-                'Absent Days',
                 'Attendance %',
             ]);
 
@@ -364,6 +367,7 @@ class ReportController extends Controller
                     $emp->full_name,
                     $row['shift_name'],
                     $row['working_days'],
+                    $row['total_holidays'] ?? 0,
                     number_format($row['expected_hours'], 1),
                     $row['regular_office_days'] ?? $row['days_worked'],
                     number_format($row['regular_office_hours'], 2),
@@ -379,7 +383,6 @@ class ReportController extends Controller
                     number_format($row['combined_total_hours'], 2),
                     $row['days_leave'],
                     $row['days_late'],
-                    $row['days_absent'],
                     number_format($row['attendance_percentage'] ?? 0, 1).'%',
                 ]);
             }

@@ -11,7 +11,7 @@ class UpdateUserRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user() && $this->user()->isAdmin();
+        return $this->user() && $this->user()->role === 'admin';
     }
 
     public function rules(): array
@@ -20,10 +20,12 @@ class UpdateUserRequest extends FormRequest
             ? $this->route('user')->id
             : $this->route('user');
 
+        $allowedRoles = 'super_admin,admin,staff,employee';
+
         return [
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users')->ignore($userId)],
-            'role' => ['required', 'in:admin,staff,employee'],
+            'role' => ['required', "in:{$allowedRoles}"],
             'password' => ['nullable', 'string', Password::min(12)->letters()->numbers(), 'confirmed'],
             'phone' => ['nullable', 'string', 'max:50'],
             'status' => ['required', 'in:active,inactive,suspended'],
@@ -39,7 +41,9 @@ class UpdateUserRequest extends FormRequest
             'password.letters' => 'User password must include at least one letter.',
             'password.numbers' => 'User password must include at least one number.',
             'password.confirmed' => 'The password confirmation does not match.',
-            'role.in' => 'Please select a valid role (Admin, Staff, or Employee).',
+            'role.in' => $this->user()?->isSuperAdmin()
+                ? 'Please select a valid role (Super Admin, Admin, Staff, or Employee).'
+                : 'Unauthorized role selection: Only Super Admins can manage Super Admin roles.',
         ];
     }
 }
