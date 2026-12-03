@@ -127,49 +127,19 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
-
-    <!-- Tailwind CSS CDN with full features -->
-    <script src="https://cdn.tailwindcss.com"></script>
+    <link id="inscript-gfont-inter" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" media="print">
     <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    screens: {
-                        '2xs': '360px',
-                        'xs': '400px',
-                    },
-                    fontFamily: {
-                        sans: ['"Inter"', 'ui-sans-serif', 'system-ui', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', 'Helvetica', 'Arial', 'sans-serif'],
-                        display: ['"Inter"', 'ui-sans-serif', 'system-ui', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', 'Helvetica', 'Arial', 'sans-serif'],
-                        mono: ['"Inter"', 'ui-sans-serif', 'system-ui', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', 'Helvetica', 'Arial', 'sans-serif'],
-                    },
-                    colors: {
-                        brand: {
-                            50: '#fff1f2',
-                            100: '#ffe4e6',
-                            200: '#fecdd3',
-                            300: '#fda4af',
-                            400: '#fb7185',
-                            500: '#f43f5e',
-                            600: '#E4262A',
-                            700: '#c71d21',
-                            800: '#9f1619',
-                            900: '#801518',
-                            950: '#46080a',
-                        },
-                        inscript: {
-                            red: '#E4262A',
-                            redDark: '#c71d21',
-                            redLight: '#fee2e2',
-                            redSoft: '#fff5f5',
-                        }
-                    }
-                }
-            }
-        }
+        (function () {
+            var l = document.getElementById('inscript-gfont-inter');
+            if (!l) return;
+            if (l.sheet) { l.media = 'all'; return; }
+            l.addEventListener('load', function () { l.media = 'all'; });
+        })();
     </script>
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"></noscript>
+
+    <!-- Precompiled Tailwind CSS (Vite) -->
+    @vite(['resources/css/app.css'])
 
     <!-- Lucide Icons (deferred to avoid render-blocking) -->
     <script defer src="{{ asset('js/lucide.min.js') }}"></script>
@@ -177,27 +147,6 @@
     <!-- Alpine.js & Collapse Plugin -->
     <script defer src="https://cdn.jsdelivr.net/npm/@alpinejs/collapse@3.14.3/dist/cdn.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.3/dist/cdn.min.js"></script>
-
-    @if(request()->routeIs([
-        'admin.dashboard',
-        'admin.finance.dashboard',
-        'admin.reports.analytics',
-        'admin.reports.monthly',
-        'staff.dashboard',
-        'staff.reports.monthly',
-        'super_admin.dashboard',
-        'tasktracker.dashboard',
-        'tasktracker.workload',
-        'tasktracker.reports',
-    ]))
-        <!-- Chart.js (loaded only on dashboard & analytics chart views) -->
-        <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
-        <script>
-            if (window.Chart) {
-                Chart.defaults.font.family = "'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
-            }
-        </script>
-    @endif
 
     <style>
         [x-cloak] { display: none !important; }
@@ -897,6 +846,27 @@
             });
         })();
     </script>
+
+    @if(request()->routeIs([
+        'admin.dashboard',
+        'admin.finance.dashboard',
+        'admin.reports.analytics',
+        'admin.reports.monthly',
+        'staff.dashboard',
+        'staff.reports.monthly',
+        'super_admin.dashboard',
+        'tasktracker.dashboard',
+        'tasktracker.workload',
+        'tasktracker.reports',
+    ]))
+        <!-- Chart.js (loaded only on dashboard & analytics chart views, non-head-blocking) -->
+        <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+        <script>
+            if (window.Chart) {
+                Chart.defaults.font.family = "'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
+            }
+        </script>
+    @endif
 
     @stack('scripts')
 </body>

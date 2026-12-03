@@ -81,7 +81,7 @@
             <!-- ITEM CARD -->
             <div
                 x-show="item && item.name"
-                class="mt-4 rounded-xl border border-[var(--border,#DDE4E9)] bg-slate-50/70 dark:bg-[#0D1B24]/70 px-3.5 py-3 flex items-center justify-between gap-3 confirm-item-box"
+                class="mt-4 rounded-xl border border-[var(--border,#DDE4E9)] bg-[var(--surface-secondary,#F8FAFC)] px-3.5 py-3 flex items-center justify-between gap-3 confirm-item-box"
             >
                 <div class="flex items-center gap-3 min-w-0">
                     <div
@@ -103,7 +103,7 @@
             <!-- IMPACT BOX -->
             <div
                 x-show="Array.isArray(impact) && impact.length > 0"
-                class="mt-3 rounded-xl border border-[var(--border,#DDE4E9)] bg-slate-50/60 dark:bg-[#0D1B24]/60 px-3.5 py-2.5 space-y-2 confirm-impact-box"
+                class="mt-3 rounded-xl border border-[var(--border,#DDE4E9)] bg-[var(--surface-secondary,#F8FAFC)] px-3.5 py-2.5 space-y-2 confirm-impact-box"
             >
                 <template x-for="(row, idx) in impact" :key="idx">
                     <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 text-[11px] sm:text-xs">
@@ -123,7 +123,7 @@
             <!-- DETAILS LIST (Optional) -->
             <div
                 x-show="Array.isArray(details) && details.length > 0"
-                class="mt-3 rounded-xl border border-[var(--border,#DDE4E9)] bg-slate-50/60 dark:bg-[#0D1B24]/60 px-3.5 py-2.5 space-y-1.5 confirm-details-box"
+                class="mt-3 rounded-xl border border-[var(--border,#DDE4E9)] bg-[var(--surface-secondary,#F8FAFC)] px-3.5 py-2.5 space-y-1.5 confirm-details-box"
             >
                 <template x-for="(detail, idx) in details" :key="idx">
                     <div class="flex items-center justify-between gap-2 text-xs">

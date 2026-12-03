@@ -3,13 +3,23 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Sign in to the INSCRIPT (Private) Limited Attendance & Shift Management System.">
     <title>Sign in | INSCRIPT (PRIVATE) LIMITED</title>
     <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
     <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('images/inscript-favicon.png') }}">
     <link rel="apple-touch-icon" href="{{ asset('images/inscript-favicon.png') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link id="auth-gfont-pjs" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" media="print">
+    <script nonce="{{ $cspNonce ?? '' }}">
+        (function () {
+            var l = document.getElementById('auth-gfont-pjs');
+            if (!l) return;
+            if (l.sheet) { l.media = 'all'; return; }
+            l.addEventListener('load', function () { l.media = 'all'; });
+        })();
+    </script>
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"></noscript>
 
     <style nonce="{{ $cspNonce ?? '' }}">
         @property --angle {
@@ -1385,6 +1395,7 @@
                         particles.length = 0;
                         for (let i = 0; i < count; i++) {
                             const isRed = i % 3 === 0;
+                            const alpha = isRed ? 0.35 + Math.random() * 0.35 : 0.16 + Math.random() * 0.24;
                             particles.push({
                                 x: Math.random() * w,
                                 y: Math.random() * h,
@@ -1392,13 +1403,20 @@
                                 vy: -(0.18 + Math.random() * 0.35),
                                 r: isRed ? 1.8 + Math.random() * 1.4 : 1.1 + Math.random() * 1.2,
                                 isRed: isRed,
-                                alpha: isRed ? 0.35 + Math.random() * 0.35 : 0.16 + Math.random() * 0.24
+                                fill: isRed ? `rgba(228, 38, 42, ${alpha})` : `rgba(255, 255, 255, ${alpha})`
                             });
                         }
                     }
 
-                    function tick() {
+                    let lastFrameTime = 0;
+                    function tick(now) {
                         if (document.hidden) return;
+                        const isMobile = w < 960;
+                        if (isMobile && now && (now - lastFrameTime) < 32) {
+                            rafId = requestAnimationFrame(tick);
+                            return;
+                        }
+                        lastFrameTime = now || 0;
                         ctx.clearRect(0, 0, w, h);
 
                         if (clockStage && finePointer && window.innerWidth >= 960) {
@@ -1436,9 +1454,7 @@
 
                             ctx.beginPath();
                             ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-                            ctx.fillStyle = p.isRed
-                                ? `rgba(228, 38, 42, ${p.alpha})`
-                                : `rgba(255, 255, 255, ${p.alpha})`;
+                            ctx.fillStyle = p.fill;
                             ctx.fill();
 
                             for (let j = i + 1; j < particles.length; j++) {
@@ -1469,9 +1485,17 @@
                         rafId = requestAnimationFrame(tick);
                     }
 
-                    resize();
-                    initParticles();
-                    rafId = requestAnimationFrame(tick);
+                    function startParticles() {
+                        resize();
+                        initParticles();
+                        if (!rafId) rafId = requestAnimationFrame(tick);
+                    }
+
+                    if ('requestIdleCallback' in window) {
+                        requestIdleCallback(startParticles, { timeout: 500 });
+                    } else {
+                        setTimeout(startParticles, 250);
+                    }
 
                     let lastIsMobile = window.innerWidth < 960;
                     window.addEventListener('resize', function () {

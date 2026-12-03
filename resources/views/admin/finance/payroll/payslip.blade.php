@@ -28,7 +28,7 @@
                 <p class="text-xs text-slate-500 font-medium">Email: info@inscript.lk &bull; Tel: +94 70 7000 101</p>
             </div>
             <div class="text-left sm:text-right space-y-1">
-                <span class="px-3 py-1 rounded-full text-xs font-black bg-rose-50 text-rose-700 uppercase tracking-wider inline-block">
+                <span class="px-3 py-1 rounded-full text-xs font-black bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-200/80 dark:border-rose-500/30 uppercase tracking-wider inline-block">
                     CONFIDENTIAL PAYSLIP
                 </span>
                 <p class="text-xs font-bold text-slate-800">Payslip No: <code class="text-slate-900">{{ $item->payslip_number }}</code></p>
@@ -84,13 +84,13 @@
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <span class="font-black uppercase tracking-wider text-[11px] text-slate-700">Office Working Hours Audit</span>
                 @if($item->is_office_time_reduced)
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-black bg-rose-100 text-rose-800 border border-rose-200">
-                        <span class="w-1.5 h-1.5 rounded-full bg-rose-600"></span>
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-black bg-rose-100 dark:bg-rose-500/15 text-rose-800 dark:text-rose-300 border border-rose-200 dark:border-rose-500/30">
+                        <span class="w-1.5 h-1.5 rounded-full bg-rose-600 dark:bg-rose-400"></span>
                         Status: Office Hours Below Requirement &bull; Additional Pay Reduction: {{ (float) finance_setting('office_reduction_penalty_percent', 50) }}% &bull; Basic Salary: Unchanged
                     </span>
                 @else
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-black bg-emerald-100 text-emerald-800 border border-emerald-200">
-                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-black bg-emerald-100 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400"></span>
                         Status: Requirement Met &bull; Additional Pay: 100% Paid &bull; Basic Salary: Unchanged
                     </span>
                 @endif
@@ -104,7 +104,7 @@
                     <span class="text-[10px] text-slate-400 font-bold block">Actual Office Hours</span>
                     <span class="font-black text-slate-800 text-sm">{{ number_format((float) $item->actual_office_hours, 1) }} hrs</span>
                 </div>
-                <div class="p-2 rounded-lg {{ $item->shortfall_hours > 0 ? 'bg-rose-50 text-rose-700' : 'bg-emerald-50 text-emerald-700' }}">
+                <div class="p-2 rounded-lg border {{ $item->shortfall_hours > 0 ? 'bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border-rose-200/80 dark:border-rose-500/30' : 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-emerald-200/80 dark:border-emerald-500/30' }}">
                     <span class="text-[10px] font-bold block">Office Hours Difference</span>
                     <span class="font-black text-sm">{{ (float) $item->actual_office_hours < (float) $item->required_office_hours ? '-' : '+' }}{{ number_format(abs((float) $item->actual_office_hours - (float) $item->required_office_hours), 1) }} hrs</span>
                 </div>

@@ -221,22 +221,22 @@
                     @csrf
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">Category Type *</label>
-                        <select name="type" required class="w-full text-xs font-semibold rounded-xl border-slate-200 bg-slate-50 p-2.5">
+                        <select name="type" required class="w-full text-xs font-semibold rounded-xl border border-slate-300 dark:border-[#24404D] bg-slate-50 dark:bg-[#0D1B24] text-slate-900 dark:text-white p-2.5 focus:outline-none focus:ring-2 focus:ring-[#E4262A]/25 focus:border-[#E4262A]">
                             <option value="expense">Operating Expense</option>
                             <option value="income">Revenue & Income</option>
                         </select>
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">Category Name *</label>
-                        <input type="text" name="name" required placeholder="e.g. Office Snacks or Cloud Hosting" class="w-full text-xs font-semibold rounded-xl border-slate-200 bg-slate-50 p-2.5">
+                        <input type="text" name="name" required placeholder="e.g. Office Snacks or Cloud Hosting" class="w-full text-xs font-semibold rounded-xl border border-slate-300 dark:border-[#24404D] bg-slate-50 dark:bg-[#0D1B24] text-slate-900 dark:text-white p-2.5 focus:outline-none focus:ring-2 focus:ring-[#E4262A]/25 focus:border-[#E4262A]">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">Code (Optional, auto-generated if blank)</label>
-                        <input type="text" name="code" placeholder="e.g. EXP-SNCK" class="w-full text-xs font-semibold rounded-xl border-slate-200 bg-slate-50 p-2.5 font-mono uppercase">
+                        <input type="text" name="code" placeholder="e.g. EXP-SNCK" class="w-full text-xs font-semibold rounded-xl border border-slate-300 dark:border-[#24404D] bg-slate-50 dark:bg-[#0D1B24] text-slate-900 dark:text-white p-2.5 font-mono uppercase focus:outline-none focus:ring-2 focus:ring-[#E4262A]/25 focus:border-[#E4262A]">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">Description (Optional)</label>
-                        <textarea name="description" rows="2" placeholder="Brief accounting description..." class="w-full text-xs font-semibold rounded-xl border-slate-200 bg-slate-50 p-2.5"></textarea>
+                        <textarea name="description" rows="2" placeholder="Brief accounting description..." class="w-full text-xs font-semibold rounded-xl border border-slate-300 dark:border-[#24404D] bg-slate-50 dark:bg-[#0D1B24] text-slate-900 dark:text-white p-2.5 focus:outline-none focus:ring-2 focus:ring-[#E4262A]/25 focus:border-[#E4262A]"></textarea>
                     </div>
                     <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
                         <button type="button" @click="addModal = false" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100">Cancel</button>
@@ -258,15 +258,15 @@
                     @method('PUT')
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">Category Name *</label>
-                        <input type="text" name="name" :value="currentCategory.name" required class="w-full text-xs font-semibold rounded-xl border-slate-200 bg-slate-50 p-2.5">
+                        <input type="text" name="name" :value="currentCategory.name" required class="w-full text-xs font-semibold rounded-xl border border-slate-300 dark:border-[#24404D] bg-slate-50 dark:bg-[#0D1B24] text-slate-900 dark:text-white p-2.5 focus:outline-none focus:ring-2 focus:ring-[#E4262A]/25 focus:border-[#E4262A]">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">Code</label>
-                        <input type="text" name="code" :value="currentCategory.code" class="w-full text-xs font-semibold rounded-xl border-slate-200 bg-slate-50 p-2.5 font-mono uppercase">
+                        <input type="text" name="code" :value="currentCategory.code" class="w-full text-xs font-semibold rounded-xl border border-slate-300 dark:border-[#24404D] bg-slate-50 dark:bg-[#0D1B24] text-slate-900 dark:text-white p-2.5 font-mono uppercase focus:outline-none focus:ring-2 focus:ring-[#E4262A]/25 focus:border-[#E4262A]">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">Description</label>
-                        <textarea name="description" rows="2" x-model="currentCategory.description" class="w-full text-xs font-semibold rounded-xl border-slate-200 bg-slate-50 p-2.5"></textarea>
+                        <textarea name="description" rows="2" x-model="currentCategory.description" class="w-full text-xs font-semibold rounded-xl border border-slate-300 dark:border-[#24404D] bg-slate-50 dark:bg-[#0D1B24] text-slate-900 dark:text-white p-2.5 focus:outline-none focus:ring-2 focus:ring-[#E4262A]/25 focus:border-[#E4262A]"></textarea>
                     </div>
                     <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
                         <button type="button" @click="editModal = false" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100">Cancel</button>

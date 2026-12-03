@@ -140,7 +140,8 @@ class ThemeManagementTest extends TestCase
     {
         $adminRes = $this->actingAs($this->admin)->get(route('admin.dashboard'));
         $adminRes->assertOk();
-        $adminRes->assertSee("darkMode: 'class'", false);
+        $adminRes->assertSee('build/assets/app-', false);
+        $adminRes->assertDontSee('cdn.tailwindcss.com', false);
         $adminRes->assertSee('aria-label="Application theme switcher"', false);
         $adminRes->assertSee('Switch to Light Mode', false);
         $adminRes->assertSee('Switch to Dark Mode', false);
@@ -219,7 +220,7 @@ class ThemeManagementTest extends TestCase
             ->assertOk()
             ->assertSee('html[data-theme="light"][data-role="super_admin"] .text-emerald-300', false)
             ->assertDontSee('html[data-theme="light"] [data-role="super_admin"] .text-emerald-300', false)
-            ->assertSee('bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300', false)
+            ->assertSee('bg-emerald-100/80 dark:bg-emerald-950/60 text-emerald-900 dark:text-emerald-300', false)
             ->assertSee('col-final-salary bg-emerald-50/70 dark:bg-emerald-950/25', false)
             ->assertSee('text-emerald-700 dark:text-emerald-300', false);
     }

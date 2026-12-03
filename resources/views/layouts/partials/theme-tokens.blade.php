@@ -288,7 +288,7 @@
         color: var(--accent-ink) !important;
     }
 
-    html.dark .bg-white:not(.printable-slip):not([data-theme-ignore]),
+    html.dark .bg-white:not([data-theme-ignore]),
     html.dark .glass-card:not(.printable-slip):not([data-theme-ignore]),
     html.dark [class*="bg-white/9"]:not(.printable-slip):not([data-theme-ignore]),
     html.dark [class*="bg-white/8"]:not(.printable-slip):not([data-theme-ignore]),
