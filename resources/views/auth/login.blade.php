@@ -984,7 +984,7 @@
             <div class="brand-top stagger step-0">
                 <div class="logo-glow-wrap">
                     <span class="logo-glow" aria-hidden="true"></span>
-                    <img src="{{ asset('images/inscript-logo-white.svg') }}" alt="INSCRIPT" class="brand-logo">
+                    <img src="{{ asset('images/inscript-logo-white.svg') }}" alt="INSCRIPT" class="brand-logo" width="180" height="37" fetchpriority="high" decoding="async">
                 </div>
 
                 <div class="mobile-clock" aria-live="off">
@@ -1456,18 +1456,20 @@
                             ctx.fillStyle = p.fill;
                             ctx.fill();
 
-                            for (let j = i + 1; j < particles.length; j++) {
-                                const q = particles[j];
-                                const lx = p.x - q.x;
-                                const ly = p.y - q.y;
-                                const ld = lx * lx + ly * ly;
-                                if (ld < linkDistSq) {
-                                    ctx.beginPath();
-                                    ctx.moveTo(p.x, p.y);
-                                    ctx.lineTo(q.x, q.y);
-                                    ctx.strokeStyle = `rgba(255, 255, 255, ${(1 - ld / linkDistSq) * 0.07})`;
-                                    ctx.lineWidth = 0.8;
-                                    ctx.stroke();
+                            if (!isMobile) {
+                                for (let j = i + 1; j < particles.length; j++) {
+                                    const q = particles[j];
+                                    const lx = p.x - q.x;
+                                    const ly = p.y - q.y;
+                                    const ld = lx * lx + ly * ly;
+                                    if (ld < linkDistSq) {
+                                        ctx.beginPath();
+                                        ctx.moveTo(p.x, p.y);
+                                        ctx.lineTo(q.x, q.y);
+                                        ctx.strokeStyle = `rgba(255, 255, 255, ${(1 - ld / linkDistSq) * 0.07})`;
+                                        ctx.lineWidth = 0.8;
+                                        ctx.stroke();
+                                    }
                                 }
                             }
 
@@ -1484,17 +1486,19 @@
                         rafId = requestAnimationFrame(tick);
                     }
 
+                    let particlesStarted = false;
                     function startParticles() {
+                        if (particlesStarted) return;
+                        particlesStarted = true;
                         resize();
                         initParticles();
                         if (!rafId) rafId = requestAnimationFrame(tick);
                     }
 
-                    if ('requestIdleCallback' in window) {
-                        requestIdleCallback(startParticles, { timeout: 500 });
-                    } else {
-                        setTimeout(startParticles, 250);
-                    }
+                    window.addEventListener('pointerdown', startParticles, { once: true, passive: true });
+                    window.addEventListener('load', function () {
+                        setTimeout(startParticles, 1200);
+                    }, { once: true });
 
                     let lastIsMobile = window.innerWidth < 960;
                     window.addEventListener('resize', function () {

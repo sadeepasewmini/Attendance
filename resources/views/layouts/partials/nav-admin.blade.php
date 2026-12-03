@@ -1,7 +1,7 @@
 @php
-    $waitingLeaveCount = \App\Models\LeaveRequest::where('status', 'pending')->count();
-    $waitingOvertimeCount = \App\Models\Overtime::where('status', 'pending')->count();
-    $waitingExtraWorkCount = \App\Models\ExtraWork::where('status', 'pending')->count();
+    $waitingLeaveCount = $pendingLeaves ?? \App\Models\LeaveRequest::where('status', 'pending')->count();
+    $waitingOvertimeCount = $pendingOvertimeCount ?? \App\Models\Overtime::where('status', 'pending')->count();
+    $waitingExtraWorkCount = $pendingExtraWorksCount ?? \App\Models\ExtraWork::where('status', 'pending')->count();
     $totalWaitingCount = $waitingLeaveCount + $waitingOvertimeCount + $waitingExtraWorkCount;
     $isSuperAdmin = auth()->check() && auth()->user()->isSuperAdmin();
 @endphp

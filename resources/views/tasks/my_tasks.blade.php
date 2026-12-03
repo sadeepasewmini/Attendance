@@ -102,7 +102,7 @@
         badge="Personal Workspace • MY TASKS ACROSS PROJECTS"
     >
         <x-slot:actions>
-            <div class="flex items-center gap-1 bg-white/15 backdrop-blur-md p-1 rounded-xl border border-white/25 overflow-x-auto scrollbar-none max-w-full">
+            <div class="flex flex-wrap items-center gap-1 bg-white/15 backdrop-blur-md p-1 rounded-xl border border-white/25 max-w-full">
                 <a href="{{ request()->fullUrlWithQuery(['view' => 'kanban']) }}" 
                    class="px-2.5 sm:px-3 py-1.5 sm:py-1 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all whitespace-nowrap min-h-[36px] sm:min-h-0 {{ $viewMode === 'kanban' ? 'bg-white text-[#E4262A] shadow-xs font-black' : 'text-white/80 hover:text-white hover:bg-white/10' }}">
                     <x-icon name="kanban" class="w-3.5 h-3.5 shrink-0" />
