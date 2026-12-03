@@ -60,7 +60,7 @@ class ProfileController extends Controller
                 @unlink(public_path('uploads/'.$employee->profile_photo));
             }
             $file = $request->file('profile_photo');
-            $filename = time().'_'.$file->getClientOriginalName();
+            $filename = time().'_'.Str::random(12).'.'.$file->extension();
             $file->move(public_path('uploads'), $filename);
             $employee->update(['profile_photo' => $filename]);
             $user->update(['avatar' => $filename]);

@@ -274,7 +274,7 @@
 
                 <!-- Monthly Calendar Grid (Scrollable gently only if <360px, fits mobile/tablet/desktop) -->
                 <div class="w-full overflow-x-auto">
-                    <div class="min-w-[300px]">
+                    <div class="min-w-[300px] p-1">
                         <!-- Weekday Headers -->
                         <div class="grid grid-cols-7 gap-1 sm:gap-1.5 mb-1.5 text-center text-[10px] sm:text-xs font-black uppercase tracking-wider text-slate-500">
                             <div class="py-1.5 rounded-lg bg-[#F4F6F8] dark:bg-slate-900">Mon</div>

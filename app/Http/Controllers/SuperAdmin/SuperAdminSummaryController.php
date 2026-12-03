@@ -37,32 +37,51 @@ class SuperAdminSummaryController extends Controller
     {
         $today = Carbon::today();
         $todayDateStr = $today->toDateString();
+        $sevenDaysStartStr = $today->copy()->subDays(6)->toDateString();
 
-        // 11 Core KPI Figures
+        // 11 Core KPI Figures (consolidated conditional aggregates)
         $totalEmployees = Employee::count();
         $totalStaff = Staff::count();
-        $presentToday = Attendance::whereDate('attendance_date', $todayDateStr)
-            ->whereIn('status', ['present', 'late', 'half_day'])
-            ->count();
-        $absentToday = Attendance::whereDate('attendance_date', $todayDateStr)
-            ->where('status', 'absent')
-            ->count();
-        $leaveToday = Attendance::whereDate('attendance_date', $todayDateStr)
-            ->where('status', 'leave')
-            ->count();
+
+        $attendanceRangeCounts = Attendance::query()
+            ->selectRaw('DATE(attendance_date) as att_date, status, COUNT(*) as cnt')
+            ->whereBetween('attendance_date', [$sevenDaysStartStr, $todayDateStr])
+            ->groupBy('att_date', 'status')
+            ->get()
+            ->groupBy('att_date');
+
+        $todayStatusMap = ($attendanceRangeCounts->get($todayDateStr) ?? collect())->pluck('cnt', 'status');
+        $presentToday = (int) $todayStatusMap->get('present', 0)
+            + (int) $todayStatusMap->get('late', 0)
+            + (int) $todayStatusMap->get('half_day', 0);
+        $absentToday = (int) $todayStatusMap->get('absent', 0);
+        $leaveToday = (int) $todayStatusMap->get('leave', 0);
+
         $pendingLeaveRequests = LeaveRequest::where('status', 'pending')->count();
         $pendingExtraWorkRequests = ExtraWork::where('status', 'pending')->count();
-        $activeProjects = Project::whereIn('status', ['active', 'in_progress'])->count();
-        $totalTasks = Task::count();
-        $completedTasks = Task::where('status', 'completed')->count();
-        $pendingTasks = Task::whereIn('status', ['pending', 'todo', 'in_progress', 'review'])->count();
 
-        // Additional supporting metrics for overview cards
-        $totalProjects = Project::count();
-        $overdueTasks = Task::where('due_date', '<', now())->where('status', '!=', 'completed')->count();
+        $projectAgg = Project::query()
+            ->selectRaw("COUNT(*) as total_projects, SUM(CASE WHEN status IN ('active', 'in_progress') THEN 1 ELSE 0 END) as active_projects")
+            ->first();
+        $totalProjects = (int) ($projectAgg->total_projects ?? 0);
+        $activeProjects = (int) ($projectAgg->active_projects ?? 0);
+
+        $taskAgg = Task::query()
+            ->selectRaw(
+                "COUNT(*) as total_tasks,
+                SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END) as completed_tasks,
+                SUM(CASE WHEN status IN ('pending', 'todo', 'in_progress', 'review') THEN 1 ELSE 0 END) as pending_tasks,
+                SUM(CASE WHEN due_date < ? AND status != 'completed' THEN 1 ELSE 0 END) as overdue_tasks",
+                [now()]
+            )
+            ->first();
+        $totalTasks = (int) ($taskAgg->total_tasks ?? 0);
+        $completedTasks = (int) ($taskAgg->completed_tasks ?? 0);
+        $pendingTasks = (int) ($taskAgg->pending_tasks ?? 0);
+        $overdueTasks = (int) ($taskAgg->overdue_tasks ?? 0);
         $taskProgress = $totalTasks > 0 ? round(($completedTasks / $totalTasks) * 100, 1) : 0;
 
-        // 7-Day Attendance Trend
+        // 7-Day Attendance Trend (derived from the single grouped query above)
         $trendLabels = [];
         $trendPresent = [];
         $trendLate = [];
@@ -71,11 +90,12 @@ class SuperAdminSummaryController extends Controller
         for ($i = 6; $i >= 0; $i--) {
             $d = $today->copy()->subDays($i);
             $dStr = $d->toDateString();
+            $dayMap = ($attendanceRangeCounts->get($dStr) ?? collect())->pluck('cnt', 'status');
             $trendLabels[] = $d->format('D (M d)');
-            $trendPresent[] = Attendance::whereDate('attendance_date', $dStr)->where('status', 'present')->count();
-            $trendLate[] = Attendance::whereDate('attendance_date', $dStr)->where('status', 'late')->count();
-            $trendAbsent[] = Attendance::whereDate('attendance_date', $dStr)->where('status', 'absent')->count();
-            $trendLeave[] = Attendance::whereDate('attendance_date', $dStr)->where('status', 'leave')->count();
+            $trendPresent[] = (int) $dayMap->get('present', 0);
+            $trendLate[] = (int) $dayMap->get('late', 0);
+            $trendAbsent[] = (int) $dayMap->get('absent', 0);
+            $trendLeave[] = (int) $dayMap->get('leave', 0);
         }
 
         // Shift distribution

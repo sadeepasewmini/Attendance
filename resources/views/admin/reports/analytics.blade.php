@@ -855,6 +855,21 @@
                         }
                     }
                 });
+
+                window.addEventListener('inscript:theme-changed', () => {
+                    if (!this.chartInstance) return;
+                    const darkNow = document.documentElement.classList.contains('dark');
+                    const ds = this.chartInstance.data.datasets[0];
+                    if (isAllZero) {
+                        ds.backgroundColor = [darkNow ? '#24414D' : '#e2e8f0'];
+                        ds.hoverBackgroundColor = [darkNow ? '#2E5261' : '#cbd5e1'];
+                    }
+                    ds.borderColor = darkNow ? '#142832' : '#ffffff';
+                    this.chartInstance.options.plugins.tooltip.backgroundColor = darkNow ? '#0B1920' : '#0f172a';
+                    this.chartInstance.options.plugins.tooltip.borderColor = darkNow ? '#24414D' : 'transparent';
+                    this.chartInstance.options.plugins.tooltip.borderWidth = darkNow ? 1 : 0;
+                    this.chartInstance.update('none');
+                });
             }
         };
     }

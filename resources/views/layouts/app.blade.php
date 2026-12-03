@@ -27,9 +27,10 @@
     <!-- Pre-Render Theme Initialization (Prevents FOUC) -->
     <script>
         (function () {
-            const STORAGE_KEY = 'inscript_theme_preference';
-            const VALID = ['light', 'dark'];
             const isAuth = @json(auth()->check());
+            const authUserId = @json(auth()->id());
+            const STORAGE_KEY = isAuth && authUserId ? 'inscript_theme_preference_user_' + authUserId : 'inscript_theme_preference';
+            const VALID = ['light', 'dark'];
             const hasExplicit = @json($hasExplicitTheme);
             const serverPref = @json($initialThemePreference);
             const saveUrl = @json(auth()->check() ? route('theme.update') : null);
@@ -63,6 +64,7 @@
                 const root = document.documentElement;
                 root.dataset.themePref = resolved;
                 root.dataset.theme = resolved;
+                root.style.colorScheme = resolved;
                 root.classList.toggle('dark', resolved === 'dark');
                 window.dispatchEvent(new CustomEvent('inscript:theme-changed', {
                     detail: { preference: resolved, resolved: resolved }
@@ -92,6 +94,8 @@
                 });
             }
 
+            let transitionTimer = null;
+
             window.InscriptTheme = {
                 getPreference: function () {
                     return document.documentElement.dataset.themePref || pref;
@@ -101,8 +105,14 @@
                 },
                 setPreference: function (mode) {
                     const next = mode === 'dark' ? 'dark' : 'light';
+                    const root = document.documentElement;
                     pref = next;
                     try { localStorage.setItem(STORAGE_KEY, next); } catch (e) {}
+                    root.classList.add('theme-transitioning');
+                    clearTimeout(transitionTimer);
+                    transitionTimer = setTimeout(function () {
+                        root.classList.remove('theme-transitioning');
+                    }, 220);
                     applyTheme(next);
                     persistToServer(next);
                 }
@@ -113,9 +123,10 @@
     <!-- Role Design Tokens & Chip Styles -->
     @include('layouts.partials.theme-tokens')
 
-    <!-- Google Fonts: Inter -->
+    <!-- Preconnect critical origins -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
 
     <!-- Tailwind CSS CDN with full features -->
@@ -160,20 +171,33 @@
         }
     </script>
 
-    <!-- Lucide Icons -->
-    <script src="{{ asset('js/lucide.min.js') }}"></script>
+    <!-- Lucide Icons (deferred to avoid render-blocking) -->
+    <script defer src="{{ asset('js/lucide.min.js') }}"></script>
 
     <!-- Alpine.js & Collapse Plugin -->
     <script defer src="https://cdn.jsdelivr.net/npm/@alpinejs/collapse@3.14.3/dist/cdn.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.3/dist/cdn.min.js"></script>
 
-    <!-- Chart.js -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
-    <script>
-        if (window.Chart) {
-            Chart.defaults.font.family = "'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
-        }
-    </script>
+    @if(request()->routeIs([
+        'admin.dashboard',
+        'admin.finance.dashboard',
+        'admin.reports.analytics',
+        'admin.reports.monthly',
+        'staff.dashboard',
+        'staff.reports.monthly',
+        'super_admin.dashboard',
+        'tasktracker.dashboard',
+        'tasktracker.workload',
+        'tasktracker.reports',
+    ]))
+        <!-- Chart.js (loaded only on dashboard & analytics chart views) -->
+        <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+        <script>
+            if (window.Chart) {
+                Chart.defaults.font.family = "'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
+            }
+        </script>
+    @endif
 
     <style>
         [x-cloak] { display: none !important; }
@@ -438,7 +462,7 @@
             <!-- Inscript branding line (Expanded only) -->
             <div x-show="!sidebarCollapsed" class="pt-2 px-3 {{ $isFinancePortal ? 'border-t border-[#24404D] text-[#9DB1BB]' : ($isAdminUser ? 'border-t border-white/10 text-[#D3E1E8]/60' : 'border-t border-slate-200/60 text-slate-400') }} flex items-center justify-between text-[10px]">
                 <span class="font-bold {{ $isFinancePortal ? 'text-[#E8EEF1]' : ($isAdminUser ? 'text-[#D3E1E8]' : 'text-slate-600') }}">INSCRIPT (PVT) LTD</span>
-                <a href="https://inscript.lk" target="_blank" class="{{ $isFinancePortal ? 'hover:text-[#F2B84B]' : ($isAdminUser ? 'hover:text-white' : 'hover:text-[#E4262A]') }} transition-colors font-mono">
+                <a href="https://inscript.lk" target="_blank" rel="noopener noreferrer" class="{{ $isFinancePortal ? 'hover:text-[#F2B84B]' : ($isAdminUser ? 'hover:text-white' : 'hover:text-[#E4262A]') }} transition-colors font-mono">
                     inscript.lk &nearr;
                 </a>
             </div>
@@ -770,7 +794,11 @@
                 clearTimeout(lucideDebounce);
                 lucideDebounce = setTimeout(renderLucideIcons, 25);
             });
-            lucideObserver.observe(document.documentElement, { childList: true, subtree: true });
+            document.addEventListener('DOMContentLoaded', function () {
+                if (document.body) {
+                    lucideObserver.observe(document.body, { childList: true, subtree: true });
+                }
+            });
         }
 
         // Safe backdrop click & Escape dismissal for vanilla [id$="Modal"] overlays
@@ -829,6 +857,13 @@
                 if (Chart.instances) {
                     Object.values(Chart.instances).forEach(function (chart) {
                         if (!chart || !chart.options) return;
+                        if (chart.config && (chart.config.type === 'doughnut' || chart.config.type === 'pie')) {
+                            (chart.data.datasets || []).forEach(function (ds) {
+                                if (typeof ds.borderColor === 'string' && ['#ffffff', '#fff', '#142832'].includes(ds.borderColor.toLowerCase())) {
+                                    ds.borderColor = isDark ? '#142832' : '#FFFFFF';
+                                }
+                            });
+                        }
                         if (chart.options.plugins && chart.options.plugins.legend && chart.options.plugins.legend.labels) {
                             chart.options.plugins.legend.labels.color = textColor;
                         }
@@ -843,9 +878,11 @@
                             Object.values(chart.options.scales).forEach(function (scale) {
                                 if (scale.ticks) scale.ticks.color = textColor;
                                 if (scale.grid) scale.grid.color = gridColor;
+                                if (scale.title) scale.title.color = textColor;
+                                if (scale.pointLabels) scale.pointLabels.color = textColor;
                             });
                         }
-                        chart.update('none');
+                        chart.update();
                     });
                 }
             }

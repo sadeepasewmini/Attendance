@@ -395,9 +395,7 @@
                 @foreach($todayExtraWorks->groupBy('employee_id') as $empId => $works)
                     @php
                         $emp = $works->first()->employee;
-                        $officeAtt = \App\Models\Attendance::where('employee_id', $empId)
-                            ->whereDate('attendance_date', $todayDateStr)
-                            ->first();
+                        $officeAtt = ($todayAttendancesByEmployee ?? collect())->get($empId);
                         $officeHours = (float) ($officeAtt?->working_hours ?? 0);
                         $totalExtraHours = (float) $works->sum('duration_hours');
                         $approvedExtraHours = (float) $works->where('status', 'approved')->sum('duration_hours');
@@ -407,7 +405,7 @@
                         <!-- Employee Header -->
                         <div class="flex items-center justify-between pb-3 border-b border-[#DDE4E9] gap-2">
                             <div class="flex items-center gap-3 min-w-0">
-                                <img src="{{ $emp->avatar_url }}" alt="{{ $emp->full_name }}" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl object-cover ring-1 ring-[#DDE4E9] shrink-0">
+                                <img src="{{ $emp->avatar_url }}" alt="{{ $emp->full_name }}" loading="lazy" decoding="async" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl object-cover ring-1 ring-[#DDE4E9] shrink-0">
                                 <div class="min-w-0">
                                     <h4 class="font-bold text-[#16232B] text-xs sm:text-sm truncate">{{ $emp->full_name }}</h4>
                                     <p class="text-[10px] sm:text-[11px] text-[#4B5C66] tabular-nums font-medium truncate">{{ $emp->employee_id }} &bull; {{ $emp->job_position }}</p>
@@ -633,7 +631,7 @@
                                 @if($att->employee)
                                 <div class="flex items-center gap-3">
                                     <div class="relative shrink-0">
-                                        <img src="{{ $att->employee->avatar_url }}" alt="{{ $att->employee->full_name }}" class="w-9 h-9 rounded-full object-cover border border-[#DDE4E9]">
+                                        <img src="{{ $att->employee->avatar_url }}" alt="{{ $att->employee->full_name }}" loading="lazy" decoding="async" class="w-9 h-9 rounded-full object-cover border border-[#DDE4E9]">
                                         <span class="w-2.5 h-2.5 rounded-full absolute -bottom-0.5 -right-0.5 {{ $att->check_in && !$att->check_out ? 'bg-emerald-500 animate-pulse' : ($att->check_out ? 'bg-indigo-500' : 'bg-slate-400') }}"></span>
                                     </div>
                                     <div class="min-w-0 flex-1">
@@ -1094,8 +1092,9 @@
 
         // 3. STATUS DONUT CHART
         const pieEl = document.getElementById('statusPieChart');
+        let statusPieChart = null;
         if (pieEl && window.Chart) {
-            new Chart(pieEl, {
+            statusPieChart = new Chart(pieEl, {
                 type: 'doughnut',
                 data: {
                     labels: ['Present', 'Late', 'Absent', 'Leave', 'Off Day'],
@@ -1109,7 +1108,7 @@
                         ],
                         backgroundColor: ['#14683A', '#7A4A00', '#9F1619', '#1E4E8C', '#55626B'],
                         borderWidth: 2,
-                        borderColor: '#FFFFFF'
+                        borderColor: isDarkTheme() ? '#142832' : '#FFFFFF'
                     }]
                 },
                 options: {
@@ -1117,7 +1116,7 @@
                     maintainAspectRatio: false,
                     cutout: '70%',
                     plugins: {
-                        legend: { position: 'bottom', labels: { boxWidth: 8, font: { family: 'Inter', size: 9 }, color: '#4B5C66' } }
+                        legend: { position: 'bottom', labels: { boxWidth: 8, font: { family: 'Inter', size: 9 }, color: initPalette.tick } }
                     }
                 }
             });
@@ -1125,8 +1124,9 @@
 
         // 4. OVERTIME TREND CHART
         const otEl = document.getElementById('overtimeChart');
+        let overtimeChart = null;
         if (otEl && window.Chart) {
-            new Chart(otEl, {
+            overtimeChart = new Chart(otEl, {
                 type: 'line',
                 data: {
                     labels: {!! json_encode($otTrendLabels ?? []) !!},
@@ -1145,14 +1145,15 @@
                     maintainAspectRatio: false,
                     plugins: { legend: { display: false } },
                     scales: {
-                        x: { grid: { display: false }, ticks: { font: { family: 'Inter', size: 9 }, color: '#4B5C66' } },
-                        y: { beginAtZero: true, ticks: { font: { family: 'Inter', size: 9 }, color: '#4B5C66' }, grid: { color: '#DDE4E9' } }
+                        x: { grid: { display: false }, ticks: { font: { family: 'Inter', size: 9 }, color: initPalette.tick } },
+                        y: { beginAtZero: true, ticks: { font: { family: 'Inter', size: 9 }, color: initPalette.tick }, grid: { color: initPalette.grid } }
                     }
                 }
             });
         }
 
         const syncDashboardChartThemes = () => {
+            const dark = isDarkTheme();
             const p = getTrendPalette();
             if (trendChart) {
                 trendChart.data.datasets[0].backgroundColor = p.present;
@@ -1162,14 +1163,30 @@
                 trendChart.options.scales.x.ticks.color = p.tick;
                 trendChart.options.scales.y.ticks.color = p.tick;
                 trendChart.options.scales.y.grid.color = p.grid;
-                trendChart.update('none');
+                trendChart.update();
             }
             if (dayNightChart) {
                 dayNightChart.data.datasets[0].backgroundColor = [p.late, p.night];
-                dayNightChart.update('none');
+                dayNightChart.options.scales.x.ticks.color = p.tick;
+                dayNightChart.options.scales.y.ticks.color = p.tick;
+                dayNightChart.options.scales.y.grid.color = p.grid;
+                dayNightChart.update();
+            }
+            if (statusPieChart) {
+                statusPieChart.data.datasets[0].borderColor = dark ? '#142832' : '#FFFFFF';
+                statusPieChart.options.plugins.legend.labels.color = p.tick;
+                statusPieChart.update();
+            }
+            if (overtimeChart) {
+                overtimeChart.options.scales.x.ticks.color = p.tick;
+                overtimeChart.options.scales.y.ticks.color = p.tick;
+                overtimeChart.options.scales.y.grid.color = p.grid;
+                overtimeChart.update();
             }
         };
 
+        syncDashboardChartThemes();
+        window.addEventListener('inscript:theme-changed', syncDashboardChartThemes);
         new MutationObserver(syncDashboardChartThemes).observe(document.documentElement, {
             attributes: true,
             attributeFilter: ['class', 'data-theme']

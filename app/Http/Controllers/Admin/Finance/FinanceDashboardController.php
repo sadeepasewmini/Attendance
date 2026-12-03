@@ -33,12 +33,17 @@ class FinanceDashboardController extends Controller
         $periodDate = Carbon::createFromDate($selectedYear, $selectedMonth, 1)->format('Y-m-d');
         $currentPayroll = Payroll::whereDate('payroll_month', $periodDate)->with('items')->first();
 
-        // Pending payroll info
-        $pendingPayrollsCount = Payroll::where('status', 'draft')->orWhere('status', 'under_review')->count();
-        $pendingPayrollAmount = (float) Payroll::where('status', 'draft')->orWhere('status', 'under_review')->sum('total_net_salary');
-
-        // Employee EPF Payable (Employee EPF only)
-        $employeeEpfPayable = (float) Payroll::where('status', '!=', 'paid')->sum('total_employee_epf');
+        // Pending payroll & EPF payable (single conditional aggregate query)
+        $payrollAgg = Payroll::query()
+            ->selectRaw(
+                "SUM(CASE WHEN status IN ('draft', 'under_review') THEN 1 ELSE 0 END) as pending_count,
+                COALESCE(SUM(CASE WHEN status IN ('draft', 'under_review') THEN total_net_salary ELSE 0 END), 0) as pending_amount,
+                COALESCE(SUM(CASE WHEN status != 'paid' THEN total_employee_epf ELSE 0 END), 0) as epf_payable"
+            )
+            ->first();
+        $pendingPayrollsCount = (int) ($payrollAgg->pending_count ?? 0);
+        $pendingPayrollAmount = (float) ($payrollAgg->pending_amount ?? 0);
+        $employeeEpfPayable = (float) ($payrollAgg->epf_payable ?? 0);
 
         // Synchronized Annual Corporate Tax Liability for the selected Year of Assessment
         $assessmentRange = TaxConfiguration::getAssessmentYearRange(

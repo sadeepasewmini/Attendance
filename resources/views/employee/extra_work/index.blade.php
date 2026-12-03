@@ -436,7 +436,7 @@
             </div>
 
             <!-- Form Content (Scrollable Container) -->
-            <form action="{{ route('employee.extra-work.store') }}" method="POST" class="overflow-y-auto pr-1 -mr-1 flex-1 space-y-4">
+            <form action="{{ route('employee.extra-work.store') }}" method="POST" class="overflow-y-auto px-1.5 -mx-1.5 pr-3 flex-1 space-y-4">
                 @csrf
 
                 <!-- Validation Alerts Box (Shown if any error exists) -->

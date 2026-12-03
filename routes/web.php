@@ -76,7 +76,7 @@ Route::get('/', function () {
 });
 
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-Route::post('/login', [AuthController::class, 'login']);
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:20,1');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 // Password Reset & Email OTP Routes
@@ -97,7 +97,7 @@ Route::middleware('guest')->group(function () {
 
 // Authenticated Shared Routes (Universal)
 Route::middleware('auth')->group(function () {
-    Route::post('/theme-preference', [ThemePreferenceController::class, 'update'])->name('theme.update');
+    Route::post('/theme-preference', [ThemePreferenceController::class, 'update'])->name('theme.update')->middleware('throttle:60,1');
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
     Route::post('/notifications/{notification}/read', [NotificationController::class, 'markAsRead'])->name('notifications.read');
     Route::post('/notifications/read-all', [NotificationController::class, 'markAllRead'])->name('notifications.readAll');
@@ -328,8 +328,8 @@ Route::middleware(['auth', 'role:staff', 'staff.readonly'])->prefix('staff')->na
 // EMPLOYEE ROUTES (Personal Read-Only Access + Own Clock/Leave Request)
 Route::middleware(['auth', 'role:employee'])->prefix('employee')->name('employee.')->group(function () {
     Route::get('/dashboard', [EmployeeDashboardController::class, 'index'])->name('dashboard');
-    Route::post('/clock-in', [EmployeeDashboardController::class, 'clockIn'])->name('clockIn');
-    Route::post('/clock-out', [EmployeeDashboardController::class, 'clockOut'])->name('clockOut');
+    Route::post('/clock-in', [EmployeeDashboardController::class, 'clockIn'])->name('clockIn')->middleware('throttle:30,1');
+    Route::post('/clock-out', [EmployeeDashboardController::class, 'clockOut'])->name('clockOut')->middleware('throttle:30,1');
 
     Route::get('/attendance', [EmployeeAttendanceController::class, 'index'])->name('attendance.index');
     Route::post('/attendance/{attendance}/late-reason', [EmployeeAttendanceController::class, 'submitLateReason'])->name('attendance.submitLateReason');

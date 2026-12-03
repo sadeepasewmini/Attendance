@@ -244,7 +244,7 @@
                     <!-- Employee Details -->
                     <div class="flex items-center gap-3">
                         @if($att->employee)
-                            <img src="{{ $att->employee->avatar_url }}" alt="" class="w-10 h-10 rounded-xl object-cover ring-2 ring-slate-100 shrink-0">
+                            <img src="{{ $att->employee->avatar_url }}" alt="" loading="lazy" decoding="async" class="w-10 h-10 rounded-xl object-cover ring-2 ring-slate-100 shrink-0">
                             <div class="min-w-0 flex-1">
                                 <a href="{{ route('admin.employees.show', $att->employee) }}" class="font-black text-slate-900 hover:text-[#C71D21] text-xs sm:text-sm block truncate transition-colors">
                                     {{ $att->employee->full_name }}

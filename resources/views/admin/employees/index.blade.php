@@ -78,7 +78,7 @@
                         <tr class="hover:bg-[#F4F6F8]/60 transition-colors group">
                             <td class="px-6 py-4 align-middle">
                                 <div class="flex items-center gap-3">
-                                    <img src="{{ $emp->avatar_url }}" alt="" class="w-9 h-9 rounded-2xl object-cover ring-2 ring-slate-100 group-hover:ring-red-200 shadow-2xs transition-all">
+                                    <img src="{{ $emp->avatar_url }}" alt="" loading="lazy" decoding="async" class="w-9 h-9 rounded-2xl object-cover ring-2 ring-slate-100 group-hover:ring-red-200 shadow-2xs transition-all">
                                     <div>
                                         <a href="{{ route('admin.employees.show', $emp) }}" class="font-black text-[#16232B] hover:text-[#C71D21] block truncate transition-colors">
                                             {{ $emp->full_name }}

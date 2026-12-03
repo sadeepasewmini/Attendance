@@ -170,9 +170,9 @@
                                 <td class="py-3.5 px-4 text-right font-black {{ $ass->outstanding_tax > 0 ? 'text-amber-400' : 'text-[#718794]' }} font-mono tabular-nums">
                                     {{ money((float) $ass->outstanding_tax) }}
                                 </td>
-                                <td class="py-3.5 px-4 text-center">
-                                    <span class="px-2 py-0.5 rounded text-[10px] font-black uppercase {{ $ass->status === 'paid' ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/30' : 'bg-amber-500/20 text-amber-300 border border-amber-400/30' }}">
-                                        {{ $ass->status }}
+                                <td class="py-3.5 px-4 text-center whitespace-nowrap">
+                                    <span class="inline-flex items-center justify-center whitespace-nowrap px-2.5 py-0.5 rounded-md text-[10px] font-black uppercase {{ $ass->status === 'paid' ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/30' : 'bg-amber-500/20 text-amber-300 border border-amber-400/30' }}">
+                                        {{ str_replace('_', ' ', $ass->status) }}
                                     </span>
                                 </td>
                                 <td class="py-3.5 px-4 text-center">
@@ -264,8 +264,8 @@
                                         <span>&mdash;</span>
                                     @endif
                                 </td>
-                                <td class="py-3 px-4 text-center">
-                                    <span class="px-2 py-0.5 rounded text-[10px] font-black uppercase {{ $inst->status === 'paid' ? 'bg-emerald-500/20 text-emerald-300' : ($inst->status === 'overdue' ? 'bg-rose-500/20 text-rose-300' : 'bg-amber-500/20 text-amber-300') }}">
+                                <td class="py-3 px-4 text-center whitespace-nowrap">
+                                    <span class="inline-flex items-center justify-center whitespace-nowrap px-2.5 py-0.5 rounded-md text-[10px] font-black uppercase {{ $inst->status === 'paid' ? 'bg-emerald-500/20 text-emerald-300' : ($inst->status === 'overdue' ? 'bg-rose-500/20 text-rose-300' : 'bg-amber-500/20 text-amber-300') }}">
                                         {{ str_replace('_', ' ', $inst->status) }}
                                     </span>
                                 </td>
@@ -353,7 +353,7 @@
                         <h4 class="text-sm font-black text-white uppercase tracking-tight">Optional Tax Reserve (Budgeting Only)</h4>
                         <p class="text-xs text-amber-300 mt-0.5">Tax Reserve &ne; Corporate Tax Expense &ne; Tax Payment. Disabled by default; never reduces monthly profit.</p>
                     </div>
-                    <span class="px-2 py-0.5 rounded text-[10px] font-black uppercase {{ $reserveSummary['enabled'] ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-700 text-slate-300' }}">
+                    <span class="px-2.5 py-0.5 rounded-md text-[10px] font-black uppercase border {{ $reserveSummary['enabled'] ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/20 dark:text-emerald-300 dark:border-emerald-500/30' : 'bg-slate-100 text-slate-700 border-slate-300 dark:bg-slate-700 dark:text-slate-200 dark:border-slate-600' }}">
                         {{ $reserveSummary['enabled'] ? 'Enabled' : 'Disabled' }}
                     </span>
                 </div>
