@@ -928,13 +928,19 @@ class FinanceSynchronizationService
 
         $categories = FinanceCategory::all();
 
-        foreach ($categories as $cat) {
-            $exists = $statement->lines()
-                ->where('section', $cat->type)
-                ->where('label', $cat->name)
-                ->exists();
+        $existingLines = $statement->lines()->get(['section', 'label', 'sort_order']);
+        $existingLineKeys = [];
+        $maxSortBySection = ['income' => 0, 'expense' => 0];
 
-            if (! $exists) {
+        foreach ($existingLines as $line) {
+            $existingLineKeys[$line->section.'|'.$line->label] = true;
+            $maxSortBySection[$line->section] = max($maxSortBySection[$line->section] ?? 0, (int) $line->sort_order);
+        }
+
+        foreach ($categories as $cat) {
+            $lineKey = $cat->type.'|'.$cat->name;
+
+            if (! isset($existingLineKeys[$lineKey])) {
                 $amount = 0.00;
                 $isLinked = false;
                 $linkSource = null;
@@ -951,7 +957,9 @@ class FinanceSynchronizationService
                     $amount = $this->sumCategoryTransactions($cat->id, $statement->year, $statement->month);
                 }
 
-                $maxSort = $statement->lines()->where('section', $cat->type)->max('sort_order') ?? 0;
+                $nextSort = ((int) ($maxSortBySection[$cat->type] ?? 0)) + 1;
+                $maxSortBySection[$cat->type] = $nextSort;
+                $existingLineKeys[$lineKey] = true;
 
                 MonthlyPlLine::create([
                     'statement_id' => $statement->id,
@@ -961,7 +969,7 @@ class FinanceSynchronizationService
                     'is_linked' => $isLinked,
                     'link_source' => $linkSource,
                     'amount' => $amount,
-                    'sort_order' => $maxSort + 1,
+                    'sort_order' => $nextSort,
                 ]);
 
                 $changed = true;

@@ -65,6 +65,37 @@ class Project extends Model
         return $this->hasMany(Task::class);
     }
 
+    /**
+     * Generate the next sequential unique project code (e.g., PRJ-001).
+     */
+    public static function generateNextCode(): string
+    {
+        $maxNumber = 0;
+
+        $existingCodes = static::query()
+            ->where('code', 'like', 'PRJ-%')
+            ->pluck('code');
+
+        foreach ($existingCodes as $code) {
+            if (preg_match('/^PRJ-(\d+)$/i', (string) $code, $matches)) {
+                $num = (int) $matches[1];
+                if ($num > $maxNumber) {
+                    $maxNumber = $num;
+                }
+            }
+        }
+
+        $nextNumber = $maxNumber + 1;
+        $candidate = sprintf('PRJ-%03d', $nextNumber);
+
+        while (static::query()->where('code', $candidate)->exists()) {
+            $nextNumber++;
+            $candidate = sprintf('PRJ-%03d', $nextNumber);
+        }
+
+        return $candidate;
+    }
+
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('is_archived', false);

@@ -126,7 +126,6 @@
     <!-- Preconnect critical origins -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link id="inscript-gfont-inter" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" media="print">
     <script>
         (function () {
@@ -144,9 +143,9 @@
     <!-- Lucide Icons (deferred to avoid render-blocking) -->
     <script defer src="{{ asset('js/lucide.min.js') }}"></script>
 
-    <!-- Alpine.js & Collapse Plugin -->
-    <script defer src="https://cdn.jsdelivr.net/npm/@alpinejs/collapse@3.14.3/dist/cdn.min.js"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.3/dist/cdn.min.js"></script>
+    <!-- Alpine.js & Collapse Plugin (self-hosted for zero external CDN latency) -->
+    <script defer src="{{ asset('js/alpine-collapse.min.js') }}"></script>
+    <script defer src="{{ asset('js/alpine.min.js') }}"></script>
 
     <style>
         [x-cloak] { display: none !important; }
@@ -440,12 +439,12 @@
                             <h1 class="text-[13px] sm:text-base md:text-[18px] lg:text-[20px] xl:text-2xl font-black {{ $isFinancePortal ? 'text-[#E8EEF1]' : 'text-slate-900' }} tracking-tight leading-tight flex items-center gap-1.5 sm:gap-2 font-display">
                                 <span class="truncate">@if(isset($header) && filled((string)$header)){!! $header !!}@elseif(isset($title) && filled((string)$title)){{ $title }}@elseif(View::hasSection('header'))@yield('header')@elseif(View::hasSection('title'))@yield('title')@else Dashboard @endif</span>
                                 @if($isFinancePortal)
-                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#F2B84B]/15 text-[#F2B84B] border border-[#F2B84B]/30 shadow-2xs shrink-0 select-none">
+                                    <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#F2B84B]/15 text-[#F2B84B] border border-[#F2B84B]/30 shadow-2xs shrink-0 select-none">
                                         <x-icon name="shield-check" class="w-3.5 h-3.5 text-[#F2B84B] shrink-0" />
                                         <span>Super Admin Finance</span>
                                     </span>
                                 @elseif($isStaffUser)
-                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#D9EFEC] text-[#0B5C55] border border-[#B2DDD8] shadow-2xs shrink-0 select-none">
+                                    <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#D9EFEC] text-[#0B5C55] border border-[#B2DDD8] shadow-2xs shrink-0 select-none">
                                         <x-icon name="eye" class="w-3.5 h-3.5 text-[#0F766E] shrink-0" />
                                         <span>Read-only view</span>
                                     </span>
@@ -859,8 +858,8 @@
         'tasktracker.workload',
         'tasktracker.reports',
     ]))
-        <!-- Chart.js (loaded only on dashboard & analytics chart views, non-head-blocking) -->
-        <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+        <!-- Chart.js (self-hosted, loaded only on dashboard & analytics chart views) -->
+        <script src="{{ asset('js/chart.umd.min.js') }}"></script>
         <script>
             if (window.Chart) {
                 Chart.defaults.font.family = "'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";

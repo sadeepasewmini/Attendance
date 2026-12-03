@@ -159,7 +159,7 @@
     html[data-theme="light"] .bg-\[\#0f1b24\]:not(.printable-slip):not([data-theme-ignore]),
     html[data-theme="light"] .bg-\[\#0b141b\]:not(.printable-slip):not([data-theme-ignore]),
     html[data-theme="light"] .bg-\[\#0D1B24\]:not(.printable-slip):not([data-theme-ignore]),
-    html[data-theme="light"] .bg-\[\#091219\]:not(.printable-slip):not([data-theme-ignore]),
+    html[data-theme="light"] .bg-\[\#091219\]:not(aside *):not(.printable-slip):not([data-theme-ignore]),
     html[data-theme="light"] .bg-\[\#10232C\]:not(.printable-slip):not([data-theme-ignore]),
     html[data-theme="light"] [class*="bg-[#203E4D"]:not(.printable-slip):not([data-theme-ignore]),
     html[data-theme="light"] .bg-\[\#24404D\]:not(.printable-slip):not([data-theme-ignore]) {

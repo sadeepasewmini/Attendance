@@ -271,45 +271,456 @@
     </div>
 
     <!-- Salary Profiles Table -->
-    <div class="bg-[#12202b] rounded-2xl border border-[rgba(255,255,255,0.08)] shadow-sm overflow-hidden p-5 space-y-3">
-        <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs">
+    <style>
+        .sal {
+            --sal-surface: #12202b;
+            --sal-header: #0e1a23;
+            --sal-text: #ffffff;
+            --sal-muted: #A9C4D5;
+            --sal-soft: #718794;
+            --sal-border: rgba(255, 255, 255, 0.08);
+            --sal-hover: #172a38;
+            --sal-red: #E4262A;
+            --sal-red-hover: #C41D21;
+            --sal-green: #34d399;
+            --sal-green-bg: rgba(16, 185, 129, 0.14);
+            --sal-green-col: #102a27;
+            --sal-green-col-hover: #14332f;
+            --sal-green-col-head: #0c2623;
+            --sal-green-border: rgba(52, 211, 153, 0.24);
+            --sal-rose: #fb7185;
+            --sal-rose-bg: rgba(244, 63, 94, 0.16);
+            --sal-rose-border: rgba(244, 63, 94, 0.30);
+            --sal-indigo: #a5b4fc;
+            --sal-amber: #fcd34d;
+            --sal-sky: #7dd3fc;
+            --sal-purple: #d8b4fe;
+            --sal-track: rgba(255, 255, 255, 0.10);
+            --sal-avatar-bg: rgba(228, 38, 42, 0.20);
+            --sal-avatar-text: #ff9497;
+            --sal-inactive-bg: rgba(255, 255, 255, 0.07);
+            --sal-btn-sec-bg: rgba(255, 255, 255, 0.07);
+            --sal-btn-sec-hover: rgba(255, 255, 255, 0.14);
+            --sal-shadow-l: 4px 0 10px -4px rgba(0, 0, 0, 0.45);
+            --sal-shadow-r: -4px 0 10px -4px rgba(0, 0, 0, 0.45);
+            background: var(--sal-surface);
+            border: 1px solid var(--sal-border);
+            border-radius: 16px;
+            overflow: hidden;
+            color: var(--sal-text);
+            font-variant-numeric: tabular-nums;
+        }
+        html[data-theme="light"] .sal {
+            --sal-surface: #ffffff;
+            --sal-header: #F5F7FA;
+            --sal-text: #0F1D2B;
+            --sal-muted: #566879;
+            --sal-soft: #64748B;
+            --sal-border: #E2E8F0;
+            --sal-hover: #F8FAFC;
+            --sal-green: #047857;
+            --sal-green-bg: #ECFDF5;
+            --sal-green-col: #F0FDF4;
+            --sal-green-col-hover: #E6FAEE;
+            --sal-green-col-head: #DCFCE7;
+            --sal-green-border: #BBF7D0;
+            --sal-rose: #BE123C;
+            --sal-rose-bg: #FFF1F2;
+            --sal-rose-border: #FECDD3;
+            --sal-indigo: #4338CA;
+            --sal-amber: #B45309;
+            --sal-sky: #0369A1;
+            --sal-purple: #7E22CE;
+            --sal-track: #E2E8F0;
+            --sal-avatar-bg: #FEE2E2;
+            --sal-avatar-text: #B91C1C;
+            --sal-inactive-bg: #F1F5F9;
+            --sal-btn-sec-bg: #F1F5F9;
+            --sal-btn-sec-hover: #E2E8F0;
+            --sal-shadow-l: 4px 0 10px -4px rgba(15, 29, 43, 0.08);
+            --sal-shadow-r: -4px 0 10px -4px rgba(15, 29, 43, 0.08);
+        }
+        .sal-scroll {
+            overflow-x: auto;
+            width: 100%;
+        }
+        .sal-table {
+            width: 100%;
+            min-width: 1280px;
+            border-collapse: separate;
+            border-spacing: 0;
+            text-align: left;
+            font-size: 13px;
+            color: var(--sal-text);
+        }
+        .sal-table th,
+        .sal-table td {
+            white-space: nowrap;
+            padding: 14px;
+            vertical-align: middle;
+            border-bottom: 1px solid var(--sal-border);
+        }
+        .sal-table thead th {
+            background: var(--sal-header);
+            color: var(--sal-text);
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: none;
+            letter-spacing: 0;
+            line-height: 1.3;
+            position: sticky;
+            top: 0;
+            z-index: 20;
+        }
+        .sal-table thead tr.sal-head-sub th {
+            top: 52px;
+            font-size: 11px;
+            font-weight: 600;
+            padding-top: 9px;
+            padding-bottom: 9px;
+        }
+        .sal-head-cap {
+            display: block;
+            font-size: 11px;
+            font-weight: 400;
+            color: var(--sal-muted);
+            margin-top: 2px;
+        }
+        .sal-sticky-l {
+            position: sticky;
+            left: 0;
+            z-index: 10;
+            background: var(--sal-surface);
+            box-shadow: var(--sal-shadow-l);
+        }
+        .sal-sticky-r {
+            position: sticky;
+            right: 0;
+            z-index: 10;
+            background: var(--sal-surface);
+            box-shadow: var(--sal-shadow-r);
+        }
+        .sal-table thead th.sal-sticky-l,
+        .sal-table thead th.sal-sticky-r {
+            background: var(--sal-header);
+            z-index: 30;
+        }
+        .sal-row td {
+            background: var(--sal-surface);
+            transition: background-color 140ms ease;
+        }
+        .sal-row:hover td {
+            background: var(--sal-hover);
+        }
+        .sal-row:hover td.sal-sticky-l,
+        .sal-row:hover td.sal-sticky-r {
+            background: var(--sal-hover);
+        }
+        .sal-table thead th.sal-net-head {
+            background: var(--sal-green-col-head);
+            color: var(--sal-green);
+            border-left: 1px solid var(--sal-green-border);
+            border-right: 1px solid var(--sal-green-border);
+        }
+        .sal-table td.sal-net-cell {
+            background: var(--sal-green-col);
+            border-left: 1px solid var(--sal-green-border);
+            border-right: 1px solid var(--sal-green-border);
+        }
+        .sal-row:hover td.sal-net-cell {
+            background: var(--sal-green-col-hover);
+        }
+        .sal-emp {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .sal-avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 9999px;
+            background: var(--sal-avatar-bg);
+            color: var(--sal-avatar-text);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+        .sal-emp-top {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+        .sal-emp-name {
+            font-weight: 700;
+            font-size: 13px;
+            color: var(--sal-text);
+        }
+        .sal-emp-sub {
+            font-size: 11px;
+            color: var(--sal-muted);
+            margin-top: 2px;
+        }
+        .sal-pill {
+            display: inline-flex;
+            align-items: center;
+            padding: 1px 7px;
+            border-radius: 9999px;
+            font-size: 10px;
+            font-weight: 600;
+            line-height: 1.5;
+        }
+        .sal-pill-active {
+            background: var(--sal-green-bg);
+            color: var(--sal-green);
+        }
+        .sal-pill-inactive {
+            background: var(--sal-inactive-bg);
+            color: var(--sal-muted);
+        }
+        .sal-basic-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 6px;
+            background: transparent;
+            border: 0;
+            padding: 4px 6px;
+            margin: -4px -6px;
+            border-radius: 8px;
+            color: var(--sal-text);
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+            transition: color 140ms ease, background-color 140ms ease;
+        }
+        .sal-basic-btn:hover {
+            color: var(--sal-red);
+            background: var(--sal-btn-sec-bg);
+        }
+        .sal-basic-btn .sal-pencil {
+            width: 13px;
+            height: 13px;
+            color: var(--sal-muted);
+            opacity: 0;
+            transition: opacity 140ms ease;
+        }
+        .sal-basic-btn:hover .sal-pencil,
+        .sal-basic-btn:focus-visible .sal-pencil {
+            opacity: 1;
+        }
+        .sal-hours-top {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--sal-text);
+        }
+        .sal-bar-track {
+            width: 130px;
+            height: 5px;
+            border-radius: 9999px;
+            background: var(--sal-track);
+            overflow: hidden;
+            margin: 6px 0 5px;
+        }
+        .sal-bar-fill {
+            height: 100%;
+            border-radius: 9999px;
+        }
+        .sal-bar-ok { background: var(--sal-green); }
+        .sal-bar-short { background: var(--sal-red); }
+        .sal-hours-note {
+            font-size: 11px;
+            font-weight: 600;
+        }
+        .sal-hours-note-ok { color: var(--sal-green); }
+        .sal-hours-note-short { color: var(--sal-rose); }
+        .sal-earn-amt {
+            font-size: 13px;
+            font-weight: 700;
+        }
+        .sal-earn-sub {
+            font-size: 11px;
+            color: var(--sal-muted);
+            margin-top: 2px;
+        }
+        .sal-is-zero {
+            opacity: 0.48;
+        }
+        .sal-c-indigo { color: var(--sal-indigo); }
+        .sal-c-amber { color: var(--sal-amber); }
+        .sal-c-sky { color: var(--sal-sky); }
+        .sal-c-purple { color: var(--sal-purple); }
+        .sal-net-amt {
+            font-size: 17px;
+            font-weight: 800;
+            color: var(--sal-green);
+            line-height: 1.2;
+        }
+        .sal-net-cap {
+            font-size: 11px;
+            color: var(--sal-muted);
+            margin-top: 2px;
+        }
+        .sal-net-list {
+            margin-top: 7px;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            min-width: 150px;
+        }
+        .sal-net-kv {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            font-size: 11px;
+            color: var(--sal-muted);
+        }
+        .sal-net-kv strong {
+            font-weight: 600;
+            color: var(--sal-text);
+        }
+        .sal-net-kv.is-epf strong {
+            color: var(--sal-rose);
+        }
+        .sal-penalty-pill {
+            display: inline-block;
+            margin-top: 5px;
+            padding: 2px 7px;
+            border-radius: 9999px;
+            font-size: 10px;
+            font-weight: 600;
+            background: var(--sal-rose-bg);
+            color: var(--sal-rose);
+            border: 1px solid var(--sal-rose-border);
+        }
+        .sal-bank-name {
+            font-weight: 600;
+            font-size: 13px;
+            color: var(--sal-text);
+        }
+        .sal-bank-acc {
+            font-size: 11px;
+            color: var(--sal-muted);
+            margin-top: 2px;
+        }
+        .sal-actions {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .sal-btn-modify {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 7px 12px;
+            border-radius: 10px;
+            border: 0;
+            background: var(--sal-red);
+            color: #ffffff;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 140ms ease;
+        }
+        .sal-btn-modify:hover {
+            background: var(--sal-red-hover);
+        }
+        .sal-btn-profile {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            border-radius: 10px;
+            background: var(--sal-btn-sec-bg);
+            color: var(--sal-muted);
+            transition: background-color 140ms ease, color 140ms ease;
+        }
+        .sal-btn-profile:hover {
+            background: var(--sal-btn-sec-hover);
+            color: var(--sal-text);
+        }
+        .sal-empty {
+            padding: 36px 14px !important;
+            text-align: center;
+            color: var(--sal-muted);
+            font-size: 13px;
+        }
+        .sal-pagination {
+            padding: 14px 18px;
+            border-top: 1px solid var(--sal-border);
+        }
+    </style>
+
+    <div class="sal">
+        <div class="sal-scroll">
+            <table class="sal-table">
                 <thead>
-                    <tr class="border-b-2 border-sky-200 dark:border-sky-500/30 bg-sky-100 dark:bg-[#1a3447] text-slate-800 dark:text-sky-100 text-[11px] font-black uppercase tracking-wider">
-                        <th class="py-3 px-4">Employee</th>
-                        <th class="py-3 px-4 text-right">Basic Salary (<span class="font-mono text-slate-900 dark:text-white">{{ finance_currency_code() }}</span>)</th>
-                        <th class="py-3 px-4 text-center">
-                            <div>OFFICE HOURS</div>
-                            <div class="text-[9px] font-bold text-slate-600 dark:text-sky-300/80 normal-case tracking-normal">Mon–Fri 9:00 AM – 5:00 PM (REQ / ACT / SHORT)</div>
+                    <tr>
+                        <th rowspan="2" class="sal-sticky-l">
+                            Employee
+                            <span class="sal-head-cap">Profile &amp; status</span>
                         </th>
-                        <th class="py-3 px-4 text-right">
-                            <div>OT Rate (hr)</div>
-                            <div class="text-[9px] font-bold text-slate-600 dark:text-sky-300/80 normal-case tracking-normal">Rate &bull; Worked Count &bull; Earning</div>
+                        <th rowspan="2" style="text-align: right;">
+                            Basic salary
+                            <span class="sal-head-cap">{{ finance_currency_code() }}</span>
                         </th>
-                        <th class="py-3 px-4 text-right">
-                            <div>Weekend (day)</div>
-                            <div class="text-[9px] font-bold text-slate-600 dark:text-sky-300/80 normal-case tracking-normal">Rate &bull; Worked Count &bull; Earning</div>
+                        <th rowspan="2">
+                            Office hours
+                            <span class="sal-head-cap">Actual of required</span>
                         </th>
-                        <th class="py-3 px-4 text-right">
-                            <div>WFH (day)</div>
-                            <div class="text-[9px] font-bold text-slate-600 dark:text-sky-300/80 normal-case tracking-normal">Rate &bull; Worked Count &bull; Earning</div>
+                        <th colspan="4" style="text-align: center; border-bottom: 1px solid var(--sal-border);">
+                            Additional earnings
+                            <span class="sal-head-cap">Worked &times; rate</span>
                         </th>
-                        <th class="py-3 px-4 text-right">
-                            <div>Night (day)</div>
-                            <div class="text-[9px] font-bold text-slate-600 dark:text-sky-300/80 normal-case tracking-normal">Rate &bull; Worked Count &bull; Earning</div>
+                        <th rowspan="2" style="text-align: right;" class="sal-net-head">
+                            Net salary
+                            <span class="sal-head-cap">Gross, EPF &amp; penalty</span>
                         </th>
-                        <th class="py-3 px-4 text-right bg-emerald-100/80 dark:bg-emerald-950/60 text-emerald-900 dark:text-emerald-300 font-black border-l border-r border-emerald-200 dark:border-emerald-500/25">
-                            <div>Final Total Salary (<span class="font-mono text-emerald-900 dark:text-emerald-300">{{ finance_currency_code() }}</span>)</div>
-                            <div class="text-[9px] font-bold text-emerald-700 dark:text-emerald-400 normal-case tracking-normal">Gross &bull; EPF ({{ (float) finance_setting('employee_epf_rate', 8) }}%) &bull; Net</div>
+                        <th rowspan="2">
+                            Bank &amp; account
+                            <span class="sal-head-cap">Payout details</span>
                         </th>
-                        <th class="py-3 px-4">Bank & Account</th>
-                        <th class="py-3 px-4 text-center">Status</th>
-                        <th class="py-3 px-4 text-center">Actions</th>
+                        <th rowspan="2" style="text-align: center;" class="sal-sticky-r">
+                            Actions
+                            <span class="sal-head-cap">Modify &amp; profile</span>
+                        </th>
+                    </tr>
+                    <tr class="sal-head-sub">
+                        <th style="text-align: right;">
+                            Overtime
+                            <span class="sal-head-cap">hrs &times; rate</span>
+                        </th>
+                        <th style="text-align: right;">
+                            Weekend
+                            <span class="sal-head-cap">days &times; rate</span>
+                        </th>
+                        <th style="text-align: right;">
+                            WFH
+                            <span class="sal-head-cap">days &times; rate</span>
+                        </th>
+                        <th style="text-align: right;">
+                            Night
+                            <span class="sal-head-cap">days &times; rate</span>
+                        </th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-[rgba(255,255,255,0.06)]">
+                <tbody>
+                    @php
+                        $formatWholeRate = static fn (float $rate): string => fmod($rate, 1.0) === 0.0
+                            ? number_format($rate, 0)
+                            : number_format($rate, 2);
+                        $epfRateDisplay = (float) finance_setting('employee_epf_rate', 8);
+                        $penaltyRateDisplay = (float) finance_setting('office_reduction_penalty_percent', 50);
+                        $fallbackPeriodLabel = $selectedMonth
+                            ? \Carbon\Carbon::parse($selectedMonth . '-01')->format('M Y') . ' net'
+                            : 'Estimated net';
+                    @endphp
                     @forelse($employees as $emp)
-                        @php 
+                        @php
                             $salary = $emp->salary;
                             $basic = (float) ($salary->basic_salary ?? 0);
                             $item = $payrollItems->get($emp->id);
@@ -362,6 +773,15 @@
                                 $isPaid = false;
                             }
 
+                            $isEmpActive = ($emp->status === 'active') && ($salary ? (bool) $salary->is_active : true);
+                            $initials = collect(explode(' ', trim((string) $emp->full_name)))
+                                ->filter()
+                                ->map(static fn (string $part): string => mb_strtoupper(mb_substr($part, 0, 1)))
+                                ->take(2)
+                                ->implode('');
+                            $hoursPct = $reqHours > 0 ? min(100, max(0, round(($actHours / $reqHours) * 100, 1))) : 100;
+                            $isBehindHours = $shortfall > 0.05;
+
                             $empPayload = [
                                 'id' => $emp->id,
                                 'name' => $emp->full_name,
@@ -396,160 +816,96 @@
                                 'edit_url' => route('admin.finance.salaries.edit', $emp),
                             ];
                         @endphp
-                        <tr class="hover:bg-[#203E4D]/40 transition-colors">
-                            <td class="py-3 px-4">
-                                <div class="font-bold text-white">{{ $emp->full_name }}</div>
-                                <div class="text-[10px] text-[#A9C4D5] font-bold">{{ $emp->employee_id }} &bull; {{ $emp->job_position }}</div>
+                        <tr class="no-hover sal-row">
+                            <td class="sal-sticky-l">
+                                <div class="sal-emp">
+                                    <span class="sal-avatar" aria-hidden="true">{{ $initials ?: '?' }}</span>
+                                    <div>
+                                        <div class="sal-emp-top">
+                                            <span class="sal-emp-name">{{ $emp->full_name }}</span>
+                                            <span class="sal-pill {{ $isEmpActive ? 'sal-pill-active' : 'sal-pill-inactive' }}">
+                                                {{ $isEmpActive ? 'Active' : 'Inactive' }}
+                                            </span>
+                                        </div>
+                                        <div class="sal-emp-sub">{{ $emp->employee_id }} &middot; {{ $emp->job_position }}</div>
+                                    </div>
+                                </div>
                             </td>
-                            <td class="py-3 px-4 text-right">
-                                <button type="button" 
+                            <td style="text-align: right;">
+                                <button type="button"
                                         @click="openModifyModal(@js($empPayload))"
-                                        class="text-right font-black text-white hover:text-[#E4262A] transition-colors cursor-pointer group inline-flex items-center justify-end gap-1"
-                                        title="Click to modify salary for {{ $emp->full_name }}">
+                                        class="sal-basic-btn"
+                                        title="Click to modify salary for {{ $emp->full_name }}"
+                                        aria-label="Modify basic salary for {{ $emp->full_name }}">
                                     <span>{{ money((float) ($salary->basic_salary ?? 0)) }}</span>
-                                    <svg class="w-3 h-3 text-[#718794] opacity-0 group-hover:opacity-100 transition-opacity shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                                    <svg class="sal-pencil" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>
+                                    </svg>
                                 </button>
                             </td>
-                            <td class="py-3 px-4 text-center whitespace-nowrap">
-                                <div class="font-bold text-white text-xs">
-                                    {{ number_format($reqHours, 1) }} / {{ number_format($actHours, 1) }}h
+                            <td>
+                                <div class="sal-hours-top">{{ number_format($actHours, 1) }} h of {{ number_format($reqHours, 1) }} h</div>
+                                <div class="sal-bar-track" aria-hidden="true">
+                                    <div class="sal-bar-fill {{ $isBehindHours ? 'sal-bar-short' : 'sal-bar-ok' }}" style="width: {{ $hoursPct }}%;"></div>
                                 </div>
-                                @if($shortfall > 0.05)
-                                    <div class="text-[11px] font-black text-[#E4262A] mt-0.5">
-                                        Shortfall: {{ number_format($shortfall, 1) }}h
-                                    </div>
+                                @if($isBehindHours)
+                                    <div class="sal-hours-note sal-hours-note-short">Short by {{ number_format($shortfall, 1) }} h</div>
                                 @else
-                                    <div class="text-[11px] font-bold text-emerald-700 dark:text-emerald-400 mt-0.5">
-                                        Requirement Met
-                                    </div>
+                                    <div class="sal-hours-note sal-hours-note-ok">Requirement met</div>
                                 @endif
                             </td>
-                            <td class="py-3 px-4 text-right">
-                                <div class="font-bold text-white text-[11px]">
-                                    {{ money($otRate) }} <span class="text-[9px] text-[#718794] font-normal">/hr</span>
-                                </div>
-                                <div class="mt-0.5">
-                                    @if($otCount > 0)
-                                        <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-black bg-indigo-50 text-indigo-700 border border-indigo-200 dark:bg-indigo-950/60 dark:text-indigo-300 dark:border-indigo-800/60">
-                                            {{ number_format($otCount, 1) }} hrs
-                                        </span>
-                                    @else
-                                        <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-slate-600 border border-slate-200 dark:bg-[#14262F] dark:text-[#718794] dark:border-[rgba(255,255,255,0.06)]">
-                                            0.0 hrs
-                                        </span>
-                                    @endif
-                                </div>
-                                <div class="text-[10px] font-bold {{ $calcOt > 0 ? 'text-indigo-700 dark:text-indigo-400' : 'text-[#718794]' }} mt-0.5 font-mono">
-                                    = {{ money($calcOt) }}
-                                </div>
+                            <td style="text-align: right;">
+                                <div class="sal-earn-amt sal-c-indigo {{ $calcOt <= 0 ? 'sal-is-zero' : '' }}">{{ money($calcOt) }}</div>
+                                <div class="sal-earn-sub">{{ number_format($otCount, 1) }} h &times; {{ $formatWholeRate($otRate) }}/hr</div>
                             </td>
-                            <td class="py-3 px-4 text-right">
-                                <div class="font-bold text-white text-[11px]">
-                                    {{ money($weekendRate) }} <span class="text-[9px] text-[#718794] font-normal">/day</span>
-                                </div>
-                                <div class="mt-0.5">
-                                    @if($weekendCount > 0)
-                                        <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-black bg-amber-50 text-amber-800 border border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800/60">
-                                            {{ (int) $weekendCount }} {{ (int) $weekendCount === 1 ? 'day' : 'days' }}
-                                        </span>
-                                    @else
-                                        <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-slate-600 border border-slate-200 dark:bg-[#14262F] dark:text-[#718794] dark:border-[rgba(255,255,255,0.06)]">
-                                            0 days
-                                        </span>
-                                    @endif
-                                </div>
-                                <div class="text-[10px] font-bold {{ $calcWeekend > 0 ? 'text-amber-700 dark:text-amber-400' : 'text-[#718794]' }} mt-0.5 font-mono">
-                                    = {{ money($calcWeekend) }}
-                                </div>
+                            <td style="text-align: right;">
+                                <div class="sal-earn-amt sal-c-amber {{ $calcWeekend <= 0 ? 'sal-is-zero' : '' }}">{{ money($calcWeekend) }}</div>
+                                <div class="sal-earn-sub">{{ (int) $weekendCount }} d &times; {{ $formatWholeRate($weekendRate) }}/day</div>
                             </td>
-                            <td class="py-3 px-4 text-right">
-                                <div class="font-bold text-white text-[11px]">
-                                    {{ money($wfhRate) }} <span class="text-[9px] text-[#718794] font-normal">/day</span>
-                                </div>
-                                <div class="mt-0.5">
-                                    @if($wfhCount > 0)
-                                        <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-black bg-sky-50 text-sky-800 border border-sky-200 dark:bg-sky-950/60 dark:text-sky-300 dark:border-sky-800/60">
-                                            {{ (int) $wfhCount }} {{ (int) $wfhCount === 1 ? 'day' : 'days' }}
-                                        </span>
-                                    @else
-                                        <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-slate-600 border border-slate-200 dark:bg-[#14262F] dark:text-[#718794] dark:border-[rgba(255,255,255,0.06)]">
-                                            0 days
-                                        </span>
-                                    @endif
-                                </div>
-                                <div class="text-[10px] font-bold {{ $calcWfh > 0 ? 'text-sky-700 dark:text-sky-400' : 'text-[#718794]' }} mt-0.5 font-mono">
-                                    = {{ money($calcWfh) }}
-                                </div>
+                            <td style="text-align: right;">
+                                <div class="sal-earn-amt sal-c-sky {{ $calcWfh <= 0 ? 'sal-is-zero' : '' }}">{{ money($calcWfh) }}</div>
+                                <div class="sal-earn-sub">{{ (int) $wfhCount }} d &times; {{ $formatWholeRate($wfhRate) }}/day</div>
                             </td>
-                            <td class="py-3 px-4 text-right">
-                                <div class="font-bold text-white text-[11px]">
-                                    {{ money($nightRate) }} <span class="text-[9px] text-[#718794] font-normal">/day</span>
-                                </div>
-                                <div class="mt-0.5">
-                                    @if($nightCount > 0)
-                                        <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-black bg-purple-50 text-purple-800 border border-purple-200 dark:bg-purple-950/60 dark:text-purple-300 dark:border-purple-800/60">
-                                            {{ (int) $nightCount }} {{ (int) $nightCount === 1 ? 'day' : 'days' }}
-                                        </span>
-                                    @else
-                                        <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-slate-600 border border-slate-200 dark:bg-[#14262F] dark:text-[#718794] dark:border-[rgba(255,255,255,0.06)]">
-                                            0 days
-                                        </span>
-                                    @endif
-                                </div>
-                                <div class="text-[10px] font-bold {{ $calcNight > 0 ? 'text-purple-700 dark:text-purple-400' : 'text-[#718794]' }} mt-0.5 font-mono">
-                                    = {{ money($calcNight) }}
-                                </div>
+                            <td style="text-align: right;">
+                                <div class="sal-earn-amt sal-c-purple {{ $calcNight <= 0 ? 'sal-is-zero' : '' }}">{{ money($calcNight) }}</div>
+                                <div class="sal-earn-sub">{{ (int) $nightCount }} d &times; {{ $formatWholeRate($nightRate) }}/day</div>
                             </td>
-                            <td class="py-3 px-4 text-right col-final-salary bg-emerald-50/70 dark:bg-emerald-950/25 border-l border-r border-emerald-200/70 dark:border-[rgba(255,255,255,0.08)]">
-                                <div class="font-black text-emerald-700 dark:text-emerald-300 text-sm sm:text-base font-mono">
-                                    {{ money($finalTotalSalary) }}
-                                </div>
-                                <div class="text-[9px] text-slate-600 dark:text-[#718794] font-medium">
-                                    {{ $isFullMonth ? ($monthLabel ? $monthLabel . ' Net' : 'Estimated Month Net') : 'Estimated Period Net' }}
-                                </div>
-                                <div class="text-[10px] space-y-0.5 mt-1 text-right">
-                                    <div class="text-slate-600 dark:text-[#A9C4D5] font-semibold flex items-center justify-end gap-1">
-                                        <span class="text-slate-500 dark:text-[#718794] font-normal">Gross:</span>
-                                        <span class="font-mono text-slate-900 dark:text-white">{{ money($grossSalary) }}</span>
+                            <td style="text-align: right;" class="sal-net-cell">
+                                <div class="sal-net-amt">{{ money($finalTotalSalary) }}</div>
+                                <div class="sal-net-cap">{{ $monthLabel ? $monthLabel . ' net' : $fallbackPeriodLabel }}</div>
+                                <div class="sal-net-list">
+                                    <div class="sal-net-kv">
+                                        <span>Gross</span>
+                                        <strong>{{ money($grossSalary) }}</strong>
                                     </div>
-                                    <div class="text-rose-700 dark:text-rose-400 font-semibold flex items-center justify-end gap-1">
-                                        <span class="text-slate-500 dark:text-[#718794] font-normal">EPF ({{ (float) finance_setting('employee_epf_rate', 8) }}%):</span>
-                                        <span class="font-mono">-{{ money($epfAmount) }}</span>
+                                    <div class="sal-net-kv is-epf">
+                                        <span>EPF ({{ $epfRateDisplay }}%)</span>
+                                        <strong>&minus;{{ money($epfAmount) }}</strong>
                                     </div>
-                                    @if(!empty($counts['is_office_time_reduced']))
-                                        <div class="text-rose-700 dark:text-rose-300 font-bold text-[9px] bg-rose-50 dark:bg-rose-950/60 rounded px-1.5 py-0.5 border border-rose-200 dark:border-rose-800/60 mt-0.5 inline-block">
-                                            {{ (float) finance_setting('office_reduction_penalty_percent', 50) }}% Shortfall penalty: -{{ money($officeDeduction) }}
-                                        </div>
-                                    @endif
                                 </div>
+                                @if(!empty($counts['is_office_time_reduced']) && $officeDeduction > 0)
+                                    <span class="sal-penalty-pill" title="{{ $penaltyRateDisplay }}% shortfall penalty applied to additional earnings">
+                                        Shortfall &minus;{{ money($officeDeduction) }}
+                                    </span>
+                                @endif
                             </td>
-                            <td class="py-3 px-4">
-                                <div class="font-bold text-white">{{ $salary->bank_name ?? 'Not set' }}</div>
-                                <div class="text-[10px] font-mono text-[#A9C4D5]">{{ $salary->account_number ?? 'No Account #' }}</div>
+                            <td>
+                                <div class="sal-bank-name">{{ $salary->bank_name ?? 'Not set' }}</div>
+                                <div class="sal-bank-acc">{{ $salary->account_number ?? 'No account #' }}</div>
                             </td>
-                            <td class="py-3 px-4 text-center">
-                                @php
-                                    $isEmpActive = ($emp->status === 'active') && ($salary ? (bool) $salary->is_active : true);
-                                @endphp
-                                <span class="px-2 py-0.5 rounded text-[10px] font-black uppercase {{ $isEmpActive ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-500/20 dark:text-emerald-300 dark:border-emerald-500/30' : 'bg-slate-100 text-slate-600 border border-slate-200 dark:bg-[#14262F] dark:text-[#718794] dark:border-[rgba(255,255,255,0.06)]' }}">
-                                    {{ $isEmpActive ? 'Active' : 'Inactive' }}
-                                </span>
-                            </td>
-                            <td class="py-3 px-4 text-center whitespace-nowrap">
-                                <div class="inline-flex items-center gap-1.5 justify-center">
-                                    <button type="button" 
-                                            @click="openModifyModal(@js($empPayload))" 
-                                            class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold bg-[#E4262A] text-white hover:bg-[#C91F23] transition-colors shadow-xs cursor-pointer group"
-                                            title="Modify Salary & Rates">
-                                        <svg class="w-3.5 h-3.5 text-white/90 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
-                                        </svg>
-                                        <span>Modify</span>
+                            <td style="text-align: center;" class="sal-sticky-r">
+                                <div class="sal-actions">
+                                    <button type="button"
+                                            @click="openModifyModal(@js($empPayload))"
+                                            class="sal-btn-modify"
+                                            title="Modify salary &amp; rates for {{ $emp->full_name }}">
+                                        Modify
                                     </button>
-                                    <a href="{{ route('admin.finance.salaries.edit', $emp) }}" 
-                                       class="inline-flex items-center justify-center p-1.5 rounded-xl text-slate-500 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 transition-colors"
-                                       title="Full Profile & Bank Details">
-                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <a href="{{ route('admin.finance.salaries.edit', $emp) }}"
+                                       class="sal-btn-profile"
+                                       title="Full Profile &amp; Bank Details"
+                                       aria-label="Open full salary profile for {{ $emp->full_name }}">
+                                        <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
                                         </svg>
@@ -558,17 +914,19 @@
                             </td>
                         </tr>
                     @empty
-                        <tr>
-                            <td colspan="11" class="py-6 text-center text-slate-400 font-medium">No employees found.</td>
+                        <tr class="no-hover">
+                            <td colspan="10" class="sal-empty">No employees found.</td>
                         </tr>
                     @endforelse
                 </tbody>
             </table>
         </div>
 
-        <div class="pt-3">
-            {{ $employees->links() }}
-        </div>
+        @if($employees->hasPages())
+            <div class="sal-pagination">
+                {{ $employees->links() }}
+            </div>
+        @endif
     </div>
 
     <!-- Fast Modify Salary Modal -->

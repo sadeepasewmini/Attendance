@@ -484,35 +484,51 @@
                                     </button>
                                 </form>
                             @elseif($att->check_in && $att->check_out)
-                                <form action="{{ route('admin.attendance.quickClock') }}" method="POST" class="inline">
-                                    @csrf
-                                    <input type="hidden" name="employee_id" value="{{ $att->employee_id }}">
-                                    <input type="hidden" name="attendance_id" value="{{ $att->id }}">
-                                    <input type="hidden" name="action" value="undo_clock_out">
-                                    <button type="button" 
-                                            data-confirm-modal
-                                            data-variant="warning"
-                                            data-icon="undo-2"
-                                            data-title="Undo punch-out for {{ addslashes($att->employee?->full_name ?? 'this employee') }}?"
-                                            data-message="This removes the recorded check-out and restores the active shift. Attendance will show as in progress again."
-                                            data-confirm-text="Undo punch-out"
-                                            data-cancel-text="Keep punched out"
-                                            data-employee-name="{{ $att->employee?->full_name ?? 'Employee' }}"
-                                            data-employee-code="{{ $att->employee?->employee_id ?? 'EMP' }}"
-                                            data-employee-title="{{ $att->employee?->job_position ?? $att->employee?->shift?->name ?? 'Staff' }}"
-                                            data-employee-avatar="{{ $att->employee?->avatar_url }}"
-                                            data-employee-initials="{{ $att->employee ? mb_strtoupper(mb_substr($att->employee->full_name, 0, 1)) : '?' }}"
-                                            data-check-out="{{ $att->check_out ? $att->check_out->format('h:i A') : '' }}"
-                                            data-worked-duration="{{ $att->formatted_working_hours ?: ($att->working_hours > 0 ? number_format($att->working_hours, 1) . 'h' : '0m') }}"
-                                            data-new-status="Present &bull; In progress"
-                                            data-success-toast="{{ $att->employee?->first_name ?? $att->employee?->full_name ?? 'Employee' }}'s shift is active again"
-                                            class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 font-black text-xs border border-amber-200 shadow-2xs transition-all active:scale-95 cursor-pointer whitespace-nowrap shrink-0" 
-                                            title="Undo punch out" 
+                                @php
+                                    $undoCutoff = ($att->attendance_date ? \Carbon\Carbon::parse($att->attendance_date) : now())->setTime(17, 0);
+                                    $isUndoDisabled = now()->greaterThanOrEqualTo($undoCutoff);
+                                @endphp
+                                @if($isUndoDisabled)
+                                    <button type="button"
+                                            disabled
+                                            aria-disabled="true"
+                                            title="Undo Out is disabled after 5:00 PM"
+                                            class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-slate-100 text-slate-400 font-black text-xs border border-slate-200 dark:bg-slate-800/60 dark:text-slate-500 dark:border-slate-700 opacity-60 cursor-not-allowed whitespace-nowrap shrink-0"
                                             style="white-space: nowrap !important;">
-                                        <x-icon name="undo-2" class="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                                        <x-icon name="undo-2" class="w-3.5 h-3.5 shrink-0" />
                                         <span class="whitespace-nowrap" style="white-space: nowrap !important;">Undo&nbsp;Out</span>
                                     </button>
-                                </form>
+                                @else
+                                    <form action="{{ route('admin.attendance.quickClock') }}" method="POST" class="inline">
+                                        @csrf
+                                        <input type="hidden" name="employee_id" value="{{ $att->employee_id }}">
+                                        <input type="hidden" name="attendance_id" value="{{ $att->id }}">
+                                        <input type="hidden" name="action" value="undo_clock_out">
+                                        <button type="button" 
+                                                data-confirm-modal
+                                                data-variant="warning"
+                                                data-icon="undo-2"
+                                                data-title="Undo punch-out for {{ addslashes($att->employee?->full_name ?? 'this employee') }}?"
+                                                data-message="This removes the recorded check-out and restores the active shift. Attendance will show as in progress again."
+                                                data-confirm-text="Undo punch-out"
+                                                data-cancel-text="Keep punched out"
+                                                data-employee-name="{{ $att->employee?->full_name ?? 'Employee' }}"
+                                                data-employee-code="{{ $att->employee?->employee_id ?? 'EMP' }}"
+                                                data-employee-title="{{ $att->employee?->job_position ?? $att->employee?->shift?->name ?? 'Staff' }}"
+                                                data-employee-avatar="{{ $att->employee?->avatar_url }}"
+                                                data-employee-initials="{{ $att->employee ? mb_strtoupper(mb_substr($att->employee->full_name, 0, 1)) : '?' }}"
+                                                data-check-out="{{ $att->check_out ? $att->check_out->format('h:i A') : '' }}"
+                                                data-worked-duration="{{ $att->formatted_working_hours ?: ($att->working_hours > 0 ? number_format($att->working_hours, 1) . 'h' : '0m') }}"
+                                                data-new-status="Present &bull; In progress"
+                                                data-success-toast="{{ $att->employee?->first_name ?? $att->employee?->full_name ?? 'Employee' }}'s shift is active again"
+                                                class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 font-black text-xs border border-amber-200 shadow-2xs transition-all active:scale-95 cursor-pointer whitespace-nowrap shrink-0" 
+                                                title="Undo punch out" 
+                                                style="white-space: nowrap !important;">
+                                            <x-icon name="undo-2" class="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                                            <span class="whitespace-nowrap" style="white-space: nowrap !important;">Undo&nbsp;Out</span>
+                                        </button>
+                                    </form>
+                                @endif
                             @endif
                         </div>
 
@@ -850,35 +866,51 @@
                                             </button>
                                         </form>
                                     @elseif($att->check_in && $att->check_out)
-                                        <form action="{{ route('admin.attendance.quickClock') }}" method="POST" class="inline">
-                                            @csrf
-                                            <input type="hidden" name="employee_id" value="{{ $att->employee_id }}">
-                                            <input type="hidden" name="attendance_id" value="{{ $att->id }}">
-                                            <input type="hidden" name="action" value="undo_clock_out">
-                                            <button type="button" 
-                                                    data-confirm-modal
-                                                    data-variant="warning"
-                                                    data-icon="undo-2"
-                                                    data-title="Undo punch-out for {{ addslashes($att->employee?->full_name ?? 'this employee') }}?"
-                                                    data-message="This removes the recorded check-out and restores the active shift. Attendance will show as in progress again."
-                                                    data-confirm-text="Undo punch-out"
-                                                    data-cancel-text="Keep punched out"
-                                                    data-employee-name="{{ $att->employee?->full_name ?? 'Employee' }}"
-                                                    data-employee-code="{{ $att->employee?->employee_id ?? 'EMP' }}"
-                                                    data-employee-title="{{ $att->employee?->job_position ?? $att->employee?->shift?->name ?? 'Staff' }}"
-                                                    data-employee-avatar="{{ $att->employee?->avatar_url }}"
-                                                    data-employee-initials="{{ $att->employee ? mb_strtoupper(mb_substr($att->employee->full_name, 0, 1)) : '?' }}"
-                                                    data-check-out="{{ $att->check_out ? $att->check_out->format('h:i A') : '' }}"
-                                                    data-worked-duration="{{ $att->formatted_working_hours ?: ($att->working_hours > 0 ? number_format($att->working_hours, 1) . 'h' : '0m') }}"
-                                                    data-new-status="Present &bull; In progress"
-                                                    data-success-toast="{{ $att->employee?->first_name ?? $att->employee?->full_name ?? 'Employee' }}'s shift is active again"
-                                                    class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 font-black text-[11px] border border-amber-200 shadow-2xs transition-all hover:scale-105 active:scale-95 cursor-pointer whitespace-nowrap shrink-0" 
-                                                    title="Accidental punch out? Click to undo and restore shift in progress" 
+                                        @php
+                                            $undoCutoff = ($att->attendance_date ? \Carbon\Carbon::parse($att->attendance_date) : now())->setTime(17, 0);
+                                            $isUndoDisabled = now()->greaterThanOrEqualTo($undoCutoff);
+                                        @endphp
+                                        @if($isUndoDisabled)
+                                            <button type="button"
+                                                    disabled
+                                                    aria-disabled="true"
+                                                    title="Undo Out is disabled after 5:00 PM"
+                                                    class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-slate-100 text-slate-400 font-black text-[11px] border border-slate-200 dark:bg-slate-800/60 dark:text-slate-500 dark:border-slate-700 opacity-60 cursor-not-allowed whitespace-nowrap shrink-0"
                                                     style="white-space: nowrap !important;">
-                                                <x-icon name="undo-2" class="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                                                <x-icon name="undo-2" class="w-3.5 h-3.5 shrink-0" />
                                                 <span class="whitespace-nowrap" style="white-space: nowrap !important;">Undo&nbsp;Out</span>
                                             </button>
-                                        </form>
+                                        @else
+                                            <form action="{{ route('admin.attendance.quickClock') }}" method="POST" class="inline">
+                                                @csrf
+                                                <input type="hidden" name="employee_id" value="{{ $att->employee_id }}">
+                                                <input type="hidden" name="attendance_id" value="{{ $att->id }}">
+                                                <input type="hidden" name="action" value="undo_clock_out">
+                                                <button type="button" 
+                                                        data-confirm-modal
+                                                        data-variant="warning"
+                                                        data-icon="undo-2"
+                                                        data-title="Undo punch-out for {{ addslashes($att->employee?->full_name ?? 'this employee') }}?"
+                                                        data-message="This removes the recorded check-out and restores the active shift. Attendance will show as in progress again."
+                                                        data-confirm-text="Undo punch-out"
+                                                        data-cancel-text="Keep punched out"
+                                                        data-employee-name="{{ $att->employee?->full_name ?? 'Employee' }}"
+                                                        data-employee-code="{{ $att->employee?->employee_id ?? 'EMP' }}"
+                                                        data-employee-title="{{ $att->employee?->job_position ?? $att->employee?->shift?->name ?? 'Staff' }}"
+                                                        data-employee-avatar="{{ $att->employee?->avatar_url }}"
+                                                        data-employee-initials="{{ $att->employee ? mb_strtoupper(mb_substr($att->employee->full_name, 0, 1)) : '?' }}"
+                                                        data-check-out="{{ $att->check_out ? $att->check_out->format('h:i A') : '' }}"
+                                                        data-worked-duration="{{ $att->formatted_working_hours ?: ($att->working_hours > 0 ? number_format($att->working_hours, 1) . 'h' : '0m') }}"
+                                                        data-new-status="Present &bull; In progress"
+                                                        data-success-toast="{{ $att->employee?->first_name ?? $att->employee?->full_name ?? 'Employee' }}'s shift is active again"
+                                                        class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 font-black text-[11px] border border-amber-200 shadow-2xs transition-all hover:scale-105 active:scale-95 cursor-pointer whitespace-nowrap shrink-0" 
+                                                        title="Accidental punch out? Click to undo and restore shift in progress" 
+                                                        style="white-space: nowrap !important;">
+                                                    <x-icon name="undo-2" class="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                                                    <span class="whitespace-nowrap" style="white-space: nowrap !important;">Undo&nbsp;Out</span>
+                                                </button>
+                                            </form>
+                                        @endif
                                     @endif
 
                                     <a href="{{ route('admin.attendance.edit', $att) }}" class="p-2 text-slate-400 hover:text-[#C71D21] hover:bg-red-50 rounded-xl transition-colors" title="Edit Attendance">

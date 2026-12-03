@@ -335,6 +335,14 @@ class AttendanceService
             throw new Exception("No completed check-out found to undo for {$employee->full_name}.");
         }
 
+        $attendanceDate = $attendance->attendance_date
+            ? Carbon::parse($attendance->attendance_date)
+            : Carbon::today();
+
+        if (Carbon::now()->greaterThanOrEqualTo($attendanceDate->copy()->setTime(17, 0))) {
+            throw new Exception('Undo punch-out is disabled after 5:00 PM.');
+        }
+
         $previousCheckOut = $attendance->check_out ? Carbon::parse($attendance->check_out)->format('h:i A') : 'recorded time';
 
         // Revert check-out and reset duration metrics

@@ -24,7 +24,11 @@ class MyTasksController extends Controller
                 $taskQuery->where('assigned_to', $request->input('employee_id'));
             }
         } else {
-            $taskQuery->where('assigned_to', $employee?->id ?? 0);
+            $employeeId = $employee?->id ?? 0;
+            $taskQuery->where(function ($q) use ($employeeId) {
+                $q->where('assigned_to', $employeeId)
+                    ->orWhereHas('project', fn ($pq) => $pq->where('leader_id', $employeeId));
+            });
         }
 
         // Filters
@@ -99,6 +103,11 @@ class MyTasksController extends Controller
                 'color' => 'amber',
                 'tasks' => $allTasks->where('status', 'in_review'),
             ],
+            'revision_required' => [
+                'title' => 'Revision Required',
+                'color' => 'orange',
+                'tasks' => $allTasks->where('status', 'revision_required'),
+            ],
             'completed' => [
                 'title' => 'Completed',
                 'color' => 'emerald',
@@ -131,7 +140,13 @@ class MyTasksController extends Controller
 
         // Projects for filter dropdown
         $myProjects = $employee
-            ? $employee->projects()->active()->orderBy('name')->get()
+            ? Project::active()
+                ->where(function ($q) use ($employee) {
+                    $q->where('leader_id', $employee->id)
+                        ->orWhereHas('members', fn ($m) => $m->where('employees.id', $employee->id));
+                })
+                ->orderBy('name')
+                ->get()
             : Project::active()->orderBy('name')->get();
 
         $tasksByProject = $allTasks->groupBy('project_id');
