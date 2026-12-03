@@ -131,7 +131,7 @@
         <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
                 <thead>
-                    <tr class="border-b border-slate-200 bg-slate-50/80 text-[11px] font-black uppercase tracking-wider text-slate-500">
+                    <tr class="border-b border-slate-200 dark:border-[#24414D] bg-slate-50/80 dark:bg-[#0f1b24] text-[11px] font-black uppercase tracking-wider text-slate-500 dark:text-[#A9C4D5]">
                         @if(!$isEmployee)
                             <th class="px-4 py-3">Employee</th>
                         @endif
