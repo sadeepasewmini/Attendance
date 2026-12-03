@@ -18,6 +18,12 @@ class NotificationController extends Controller
 
     public function markAsRead(SystemNotification $notification)
     {
+        $user = auth()->user();
+
+        if ($notification->user_id !== null && (int) $notification->user_id !== (int) $user->id) {
+            abort(403, 'Unauthorized access to notification.');
+        }
+
         $notification->update(['is_read' => true]);
 
         return back()->with('success', 'Notification marked as read.');

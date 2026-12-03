@@ -35,7 +35,7 @@ class DatabaseSeeder extends Seeder
             ['key' => 'allow_employee_web_clock', 'value' => '0', 'group' => 'attendance'],
         ];
         foreach ($settings as $setting) {
-            Setting::create($setting);
+            Setting::updateOrCreate(['key' => $setting['key']], $setting);
         }
 
         // 2. Leave Types
@@ -794,5 +794,17 @@ class DatabaseSeeder extends Seeder
 
         // Ensure today's attendance records exist for all employees
         app(AttendanceService::class)->ensureDailyAttendanceRecords(Carbon::today());
+
+        // Finance module seed data
+        $this->call(FinanceSeeder::class);
+
+        // Historical 2020 - 2026 varied attendance for the 5 employees
+        $this->call(FiveEmployeesAttendanceSeeder::class);
+
+        // Historical P&L statements: 2020 January - 2026 November
+        $this->call(HistoricalProfitAndLossSeeder::class);
+
+        // Historical Payroll: 2020 January - 2026 November
+        $this->call(HistoricalPayrollSeeder::class);
     }
 }

@@ -65,6 +65,9 @@ class ProjectProgressService
         if ($allCompleted && $project->status !== 'completed' && $project->status !== 'cancelled') {
             $dataToUpdate['status'] = 'completed';
             $dataToUpdate['actual_completion_date'] = now()->toDateString();
+        } elseif (! $allCompleted && $project->status === 'completed') {
+            $dataToUpdate['status'] = 'in_progress';
+            $dataToUpdate['actual_completion_date'] = null;
         } elseif ($calculatedProgress > 0 && $project->status === 'planning') {
             $dataToUpdate['status'] = 'in_progress';
         }

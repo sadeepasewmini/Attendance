@@ -9,7 +9,7 @@ class UpdateEmailRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return auth()->check();
+        return auth()->check() && auth()->user()->role === 'admin';
     }
 
     protected function prepareForValidation(): void

@@ -34,6 +34,7 @@ class ProfileManagementTest extends TestCase
             'name' => 'Profile Test Admin',
             'email' => 'padmin_'.$uniq.'@test.com',
             'role' => 'admin',
+            'status' => 'active',
             'password' => Hash::make('AdminPass123!'),
         ]);
 
@@ -41,6 +42,7 @@ class ProfileManagementTest extends TestCase
             'name' => 'Profile Test Staff',
             'email' => 'pstaff_'.$uniq.'@test.com',
             'role' => 'staff',
+            'status' => 'active',
             'password' => Hash::make('StaffPass123!'),
         ]);
 
@@ -48,6 +50,7 @@ class ProfileManagementTest extends TestCase
             'name' => 'Profile Test Employee',
             'email' => 'pemp_'.$uniq.'@test.com',
             'role' => 'employee',
+            'status' => 'active',
             'password' => Hash::make('EmployeePass123!'),
         ]);
 
@@ -66,6 +69,7 @@ class ProfileManagementTest extends TestCase
             'name' => 'Victim User',
             'email' => 'victim_'.$uniq.'@test.com',
             'role' => 'admin',
+            'status' => 'active',
             'password' => Hash::make('VictimPass123!'),
         ]);
     }
@@ -106,11 +110,15 @@ class ProfileManagementTest extends TestCase
         $staffResp = $this->actingAs($this->testStaff)->get(route('profile.edit'));
         $staffResp->assertStatus(200);
         $staffResp->assertSee('STAFF');
+        $staffResp->assertSee('Section B: Registered Email Address');
+        $staffResp->assertSee('Your registered email address can only be changed by the System Admin.');
 
         // 3. Employee
         $empResp = $this->actingAs($this->testEmployeeUser)->get(route('profile.edit'));
         $empResp->assertStatus(200);
         $empResp->assertSee('EMPLOYEE');
+        $empResp->assertSee('Section B: Registered Email Address');
+        $empResp->assertSee('Your registered email address can only be changed by the System Admin.');
     }
 
     /**
@@ -156,43 +164,56 @@ class ProfileManagementTest extends TestCase
     }
 
     /**
-     * Test user can successfully change email address with correct current password.
+     * Test System Admin can successfully change email address with correct current password.
+     * Non-admin roles (Employee/Staff) receive 403 Forbidden.
      */
     public function test_user_can_change_email_with_correct_current_password(): void
     {
         Notification::fake();
 
-        $user = $this->testEmployeeUser;
-        $newEmail = 'emp.updated.'.uniqid().'@test.com';
+        // 1. System Admin can change their own email
+        $admin = $this->testAdmin;
+        $newAdminEmail = 'padmin.updated.'.uniqid().'@test.com';
 
-        $response = $this->actingAs($user)->put(route('profile.email.update'), [
-            'current_password' => 'EmployeePass123!',
-            'new_email' => $newEmail,
-            'new_email_confirmation' => $newEmail,
+        $adminResp = $this->actingAs($admin)->put(route('profile.email.update'), [
+            'current_password' => 'AdminPass123!',
+            'new_email' => $newAdminEmail,
+            'new_email_confirmation' => $newAdminEmail,
         ]);
 
-        $response->assertRedirect();
-        $response->assertSessionHas('success');
+        $adminResp->assertRedirect();
+        $adminResp->assertSessionHas('success');
 
-        $user->refresh();
-        $this->assertEquals($newEmail, $user->email);
-
-        $this->testEmployee->refresh();
-        $this->assertEquals($newEmail, $this->testEmployee->email);
+        $admin->refresh();
+        $this->assertEquals($newAdminEmail, $admin->email);
 
         // Check system notification was created
         $this->assertDatabaseHas('system_notifications', [
-            'user_id' => $user->id,
+            'user_id' => $admin->id,
             'type' => 'security_email_changed',
         ]);
+
+        // 2. Employee cannot change their own email (403 Forbidden)
+        $emp = $this->testEmployeeUser;
+        $originalEmpEmail = $emp->email;
+
+        $empResp = $this->actingAs($emp)->put(route('profile.email.update'), [
+            'current_password' => 'EmployeePass123!',
+            'new_email' => 'emp.forbidden.'.uniqid().'@test.com',
+            'new_email_confirmation' => 'emp.forbidden.'.uniqid().'@test.com',
+        ]);
+
+        $empResp->assertStatus(403);
+        $emp->refresh();
+        $this->assertEquals($originalEmpEmail, $emp->email);
     }
 
     /**
-     * Test email change fails with incorrect current password.
+     * Test email change fails with incorrect current password for System Admin.
      */
     public function test_email_change_fails_with_incorrect_current_password(): void
     {
-        $user = $this->testEmployeeUser;
+        $user = $this->testAdmin;
         $originalEmail = $user->email;
 
         $response = $this->actingAs($user)->put(route('profile.email.update'), [
@@ -209,23 +230,23 @@ class ProfileManagementTest extends TestCase
     }
 
     /**
-     * Test email change fails on duplicate email, invalid format, or confirmation mismatch.
+     * Test email change validation rules for System Admin.
      */
     public function test_email_change_validation_rules(): void
     {
-        $user = $this->testEmployeeUser;
+        $user = $this->testAdmin;
 
-        // 1. Duplicate email (Admin's email)
+        // 1. Duplicate email (Victim's email)
         $dupResp = $this->actingAs($user)->put(route('profile.email.update'), [
-            'current_password' => 'EmployeePass123!',
-            'new_email' => $this->testAdmin->email,
-            'new_email_confirmation' => $this->testAdmin->email,
+            'current_password' => 'AdminPass123!',
+            'new_email' => $this->victimUser->email,
+            'new_email_confirmation' => $this->victimUser->email,
         ]);
         $dupResp->assertSessionHasErrors(['email']);
 
         // 2. Confirmation mismatch
         $mismatchResp = $this->actingAs($user)->put(route('profile.email.update'), [
-            'current_password' => 'EmployeePass123!',
+            'current_password' => 'AdminPass123!',
             'new_email' => 'valid1@attendance.com',
             'new_email_confirmation' => 'mismatch2@attendance.com',
         ]);
@@ -233,7 +254,7 @@ class ProfileManagementTest extends TestCase
 
         // 3. Same as current email
         $sameResp = $this->actingAs($user)->put(route('profile.email.update'), [
-            'current_password' => 'EmployeePass123!',
+            'current_password' => 'AdminPass123!',
             'new_email' => $user->email,
             'new_email_confirmation' => $user->email,
         ]);
@@ -313,7 +334,7 @@ class ProfileManagementTest extends TestCase
     }
 
     /**
-     * Test user cannot update another user's account by tampering with request parameters.
+     * Test non-admin cannot update email by tampering with request parameters.
      */
     public function test_user_cannot_update_another_user_account(): void
     {
@@ -331,17 +352,15 @@ class ProfileManagementTest extends TestCase
             'new_email_confirmation' => 'attacker_hacked@test.com',
         ]);
 
-        $response->assertRedirect();
+        $response->assertStatus(403);
 
         $victim->refresh();
         $attacker->refresh();
 
-        // Victim account must remain completely untouched
+        // Both accounts must remain completely untouched
         $this->assertEquals($victimOriginalEmail, $victim->email);
         $this->assertEquals($victimOriginalHash, $victim->password);
-
-        // Attacker account updated its own email
-        $this->assertEquals('attacker_hacked@test.com', $attacker->email);
+        $this->assertNotEquals('attacker_hacked@test.com', $attacker->email);
     }
 
     /**
@@ -403,5 +422,69 @@ class ProfileManagementTest extends TestCase
 
         $user->refresh();
         $this->assertNull($user->avatar);
+    }
+
+    /**
+     * Test Employee My Profile page renders mobile responsive elements.
+     */
+    public function test_employee_my_profile_renders_mobile_responsive_elements(): void
+    {
+        $response = $this->actingAs($this->testEmployeeUser)->get(route('employee.profile.index'));
+        $response->assertStatus(200);
+
+        // Header Banner & Actions
+        $response->assertSee('My Profile & Security Settings', false);
+        $response->assertSee('Account Center', false);
+        $response->assertSee('Dashboard', false);
+        $response->assertSee('min-h-[42px]', false);
+
+        // Profile Overview & Summary Cards (Stacked on Mobile)
+        $response->assertSee('grid grid-cols-1 sm:grid-cols-2', false);
+        $response->assertSee('Email (Account Username)', false);
+        $response->assertSee('Assigned Working Shift', false);
+
+        // Responsive Photo Upload Control
+        $response->assertSee('Change Photo', false);
+        $response->assertSee('Upload a JPG, PNG, or WEBP image up to 2MB', false);
+
+        // Form Fields, Touch Targets & Password Toggles
+        $response->assertSee('min-h-[44px]', false);
+        $response->assertSee('showCurrentPass', false);
+        $response->assertSee('showNewPass', false);
+        $response->assertSee('showConfirmPass', false);
+        $response->assertSee('Save Changes', false);
+    }
+
+    /**
+     * Test Account Profile page renders mobile responsive elements.
+     */
+    public function test_account_profile_renders_mobile_responsive_elements(): void
+    {
+        $response = $this->actingAs($this->testEmployeeUser)->get(route('profile.edit'));
+        $response->assertStatus(200);
+
+        // Header Banner & Quick Jump Nav
+        $response->assertSee('My Profile & Account Settings', false);
+        $response->assertSee('Personal Info', false);
+        $response->assertSee('Registered Email', false);
+        $response->assertSee('Change Password', false);
+        $response->assertSee('min-h-[42px]', false);
+
+        // Section A: Personal Information & Responsive Photo Upload
+        $response->assertSee('Section A: Personal Information', false);
+        $response->assertSee('grid grid-cols-1 sm:grid-cols-2', false);
+        $response->assertSee('Select Image File', false);
+        $response->assertSee('min-h-[44px]', false);
+
+        // Section B: Registered Email Address (Read-only for employee)
+        $response->assertSee('Section B: Registered Email Address', false);
+        $response->assertSee('Administrative Email Policy', false);
+        $response->assertSee('Your registered email address can only be changed by the System Admin.', false);
+
+        // Section C: Change Password & Session Security
+        $response->assertSee('Section C: Change Password & Session Security', false);
+        $response->assertSee('Session Revocation Protocol', false);
+        $response->assertSee('Password Security Standards', false);
+        $response->assertSee('Change Password & Sign Out Other Sessions', false);
     }
 }

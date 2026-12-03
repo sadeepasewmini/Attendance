@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\WorkFromHomeController;
 use App\Models\Attendance;
 use App\Models\Employee;
 use App\Models\ExtraWork;
@@ -91,7 +92,7 @@ class ExtraWorkController extends Controller
             ->whereDate('attendance_date', $validated['work_date'])
             ->first();
 
-        ExtraWork::create([
+        $extraWork = ExtraWork::create([
             'employee_id' => $validated['employee_id'],
             'attendance_id' => $attendance?->id,
             'work_date' => $validated['work_date'],
@@ -106,6 +107,10 @@ class ExtraWorkController extends Controller
             'actioned_by' => auth()->id(),
             'actioned_at' => $validated['status'] !== 'pending' ? now() : null,
         ]);
+
+        if ($extraWork->status === 'approved' && ($extraWork->work_type === 'remote_work' || in_array($extraWork->work_location, ['remote', 'office_remote'], true))) {
+            WorkFromHomeController::syncAttendanceForApprovedWfh($extraWork);
+        }
 
         return redirect()->route('admin.extra-work.index')
             ->with('success', 'Extra work record created successfully.');
@@ -124,6 +129,10 @@ class ExtraWorkController extends Controller
             'actioned_by' => auth()->id(),
             'actioned_at' => now(),
         ]);
+
+        if ($validated['status'] === 'approved' && ($extraWork->work_type === 'remote_work' || in_array($extraWork->work_location, ['remote', 'office_remote'], true))) {
+            WorkFromHomeController::syncAttendanceForApprovedWfh($extraWork);
+        }
 
         // Send system notification to employee if they have a linked user
         if ($extraWork->employee && $extraWork->employee->user_id) {

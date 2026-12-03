@@ -15,7 +15,7 @@ class StoreProjectRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'max:255'],
-            'code' => ['required', 'string', 'max:50', 'unique:projects,code'],
+            'code' => ['nullable', 'string', 'max:50', 'unique:projects,code'],
             'description' => ['nullable', 'string'],
             'leader_id' => ['nullable', 'exists:employees,id'],
             'priority' => ['required', 'in:low,medium,high,urgent'],

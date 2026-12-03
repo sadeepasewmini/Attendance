@@ -44,4 +44,9 @@ class LeaveRequest extends Model
     {
         return $this->belongsTo(User::class, 'actioned_by');
     }
+
+    public function getTotalDaysAttribute(): float
+    {
+        return (float) ($this->attributes['days'] ?? 1);
+    }
 }

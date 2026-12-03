@@ -9,8 +9,8 @@
         badge="Dual Ledger • Remote & Overtime"
     >
         <x-slot:actions>
-            <button onclick="document.getElementById('recordExtraWorkModal').classList.remove('hidden')" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-[#E4262A] text-xs font-black shadow-md shadow-black/10 transition-all duration-200 hover:scale-105 active:scale-95 border border-white/80 cursor-pointer w-full sm:w-auto justify-center">
-                <x-icon name="plus" class="w-3.5 h-3.5 text-[#E4262A]" stroke-width="2.5" />
+            <button onclick="document.getElementById('recordExtraWorkModal').classList.remove('hidden')" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-[#F4F6F8] text-[#C71D21] text-xs font-black shadow-md shadow-black/10 transition-all duration-200 hover:scale-105 active:scale-95 border border-white/80 cursor-pointer w-full sm:w-auto justify-center">
+                <x-icon name="plus" class="w-3.5 h-3.5 text-[#C71D21]" stroke-width="2.5" />
                 <span>Record Extra Work</span>
             </button>
         </x-slot:actions>
@@ -18,7 +18,7 @@
 
     <!-- STATS CARDS -->
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
-        <div class="bg-white p-3.5 sm:p-5 rounded-2xl border {{ $stats['pending_count'] > 0 ? 'border-amber-300 ring-2 ring-amber-100 bg-amber-50/20' : 'border-slate-200' }} shadow-sm">
+        <div class="bg-white p-3.5 sm:p-5 rounded-2xl border {{ $stats['pending_count'] > 0 ? 'border-amber-300 ring-2 ring-amber-100 bg-amber-50/20' : 'border-[#DDE4E9]' }} shadow-sm">
             <div class="flex items-center justify-between">
                 <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-amber-700">Pending Review</span>
                 @if($stats['pending_count'] > 0)
@@ -29,19 +29,19 @@
             <span class="text-[10px] sm:text-[11px] text-slate-400">Awaiting admin decision</span>
         </div>
 
-        <div class="bg-white p-3.5 sm:p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <div class="bg-white p-3.5 sm:p-5 rounded-2xl border border-[#DDE4E9] shadow-sm">
             <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-sky-700">Approved Remote</span>
             <p class="text-xl sm:text-2xl font-black text-sky-700 mt-1">{{ number_format($stats['approved_remote_hours'], 1) }} hrs</p>
             <span class="text-[10px] sm:text-[11px] text-slate-400">Verified work-from-home</span>
         </div>
 
-        <div class="bg-white p-3.5 sm:p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <div class="bg-white p-3.5 sm:p-5 rounded-2xl border border-[#DDE4E9] shadow-sm">
             <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-purple-700">Approved Overtime</span>
             <p class="text-xl sm:text-2xl font-black text-purple-700 mt-1">{{ number_format($stats['approved_overtime_hours'], 1) }} hrs</p>
             <span class="text-[10px] sm:text-[11px] text-slate-400">Shift extensions</span>
         </div>
 
-        <div class="bg-white p-3.5 sm:p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <div class="bg-white p-3.5 sm:p-5 rounded-2xl border border-[#DDE4E9] shadow-sm">
             <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-emerald-700">Total Extra Work</span>
             <p class="text-xl sm:text-2xl font-black text-emerald-700 mt-1">{{ number_format($stats['total_approved_hours'], 1) }} hrs</p>
             <span class="text-[10px] sm:text-[11px] text-slate-400">Approved total hours</span>
@@ -49,11 +49,16 @@
     </div>
 
     <!-- FILTER BAR -->
-    <div class="bg-white p-4 sm:p-5 rounded-2xl sm:rounded-3xl border border-slate-200 mb-6 shadow-sm">
-        <form action="{{ route('admin.extra-work.index') }}" method="GET" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
+    <div class="bg-white p-4 sm:p-5 rounded-2xl sm:rounded-2xl border border-[#DDE4E9] mb-6 shadow-sm">
+        <form action="{{ route('admin.extra-work.index') }}" method="GET" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 sm:gap-4">
+            <div>
+                <label class="block text-[10px] sm:text-[11px] font-bold uppercase text-slate-400 mb-1.5">Search</label>
+                <input type="text" name="search" value="{{ request('search') }}" placeholder="Search reason or notes..." class="w-full px-3 py-2 bg-[#F4F6F8] border border-[#DDE4E9] rounded-xl text-xs font-medium text-slate-700 focus:bg-white">
+            </div>
+
             <div>
                 <label class="block text-[10px] sm:text-[11px] font-bold uppercase text-slate-400 mb-1.5">Employee</label>
-                <select name="employee_id" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-700 focus:bg-white focus:ring-2 focus:ring-red-500/20">
+                <select name="employee_id" class="w-full px-3 py-2 bg-[#F4F6F8] border border-[#DDE4E9] rounded-xl text-xs font-medium text-slate-700 focus:bg-white focus:ring-2 focus:ring-red-500/20">
                     <option value="">All Employees</option>
                     @foreach($employees as $e)
                         <option value="{{ $e->id }}" {{ request('employee_id') == $e->id ? 'selected' : '' }}>{{ $e->full_name }} ({{ $e->employee_id }})</option>
@@ -63,7 +68,7 @@
 
             <div>
                 <label class="block text-[10px] sm:text-[11px] font-bold uppercase text-slate-400 mb-1.5">Work Type</label>
-                <select name="work_type" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-700 focus:bg-white focus:ring-2 focus:ring-red-500/20">
+                <select name="work_type" class="w-full px-3 py-2 bg-[#F4F6F8] border border-[#DDE4E9] rounded-xl text-xs font-medium text-slate-700 focus:bg-white focus:ring-2 focus:ring-red-500/20">
                     <option value="">All Work Types</option>
                     <option value="remote_work" {{ request('work_type') === 'remote_work' ? 'selected' : '' }}>🏠 Remote Work</option>
                     <option value="overtime" {{ request('work_type') === 'overtime' ? 'selected' : '' }}>⚡ Overtime</option>
@@ -73,7 +78,7 @@
 
             <div>
                 <label class="block text-[10px] sm:text-[11px] font-bold uppercase text-slate-400 mb-1.5">Approval Status</label>
-                <select name="status" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-700 focus:bg-white focus:ring-2 focus:ring-red-500/20">
+                <select name="status" class="w-full px-3 py-2 bg-[#F4F6F8] border border-[#DDE4E9] rounded-xl text-xs font-medium text-slate-700 focus:bg-white focus:ring-2 focus:ring-red-500/20">
                     <option value="">All Statuses</option>
                     <option value="pending" {{ request('status') === 'pending' ? 'selected' : '' }}>⏳ Pending Review</option>
                     <option value="approved" {{ request('status') === 'approved' ? 'selected' : '' }}>✓ Approved</option>
@@ -83,12 +88,12 @@
 
             <div>
                 <label class="block text-[10px] sm:text-[11px] font-bold uppercase text-slate-400 mb-1.5">Date</label>
-                <input type="date" name="date" value="{{ request('date') }}" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-700 focus:bg-white focus:ring-2 focus:ring-red-500/20">
+                <input type="date" name="date" value="{{ request('date') }}" class="w-full px-3 py-2 bg-[#F4F6F8] border border-[#DDE4E9] rounded-xl text-xs font-medium text-slate-700 focus:bg-white focus:ring-2 focus:ring-red-500/20">
             </div>
 
             <div class="flex items-end gap-2 sm:col-span-2 lg:col-span-1">
-                <button type="submit" class="flex-1 py-2 px-4 bg-[#E4262A] hover:bg-[#C91F23] text-white rounded-xl text-xs font-bold shadow-sm shadow-red-500/20 cursor-pointer transition-all">Filter</button>
-                @if(request()->hasAny(['employee_id', 'work_type', 'status', 'date']))
+                <button type="submit" class="flex-1 py-2 px-4 bg-[#C71D21] hover:bg-[#9F1619] text-white rounded-xl text-xs font-bold shadow-xs cursor-pointer transition-all">Filter</button>
+                @if(request()->hasAny(['search', 'employee_id', 'work_type', 'status', 'date']))
                     <a href="{{ route('admin.extra-work.index') }}" class="py-2 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold">Reset</a>
                 @endif
             </div>
@@ -96,11 +101,11 @@
     </div>
 
     <!-- EXTRA WORK TABLE & MOBILE CARDS -->
-    <div class="bg-white rounded-2xl sm:rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+    <div class="bg-white rounded-2xl sm:rounded-2xl border border-[#DDE4E9] shadow-sm overflow-hidden">
         <!-- Desktop Table View -->
         <div class="hidden md:block overflow-x-auto">
-            <table class="w-full text-left text-xs">
-                <thead class="bg-slate-50/80 text-slate-500 font-bold uppercase tracking-wider text-[11px] border-b border-slate-200">
+            <table class="w-full text-left text-sm font-medium text-[#16232B]">
+                <thead class="bg-[#F4F6F8] text-slate-500 font-bold uppercase tracking-wider text-[11px] border-b border-[#DDE4E9]">
                     <tr>
                         <th class="px-4 py-3.5 text-left align-middle whitespace-nowrap w-28">Date</th>
                         <th class="px-4 py-3.5 text-left align-middle whitespace-nowrap min-w-[160px]">Employee</th>
@@ -113,13 +118,13 @@
                         <th class="px-4 py-3.5 text-right align-middle whitespace-nowrap w-20">Actions</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-100">
+                <tbody class="divide-y divide-[#DDE4E9]">
                     @forelse($extraWorks as $work)
                         @php
                             $typeBadge = $work->type_badge;
                             $statusBadge = $work->status_badge;
                         @endphp
-                        <tr class="hover:bg-slate-50/60 transition-colors">
+                        <tr class="hover:bg-[#F4F6F8] transition-colors">
                             <!-- Date -->
                             <td class="px-4 py-3.5 font-mono font-bold text-slate-900 align-middle whitespace-nowrap w-28">
                                 {{ $work->work_date->format('M d, Y') }}
@@ -169,7 +174,7 @@
                             <!-- Office Attendance Link -->
                             <td class="px-4 py-3.5 align-middle whitespace-nowrap w-48">
                                 @if($work->attendance)
-                                    <div class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 w-[180px]">
+                                    <div class="bg-[#F4F6F8] border border-[#DDE4E9] rounded-xl px-2.5 py-1.5 w-[180px]">
                                         <div class="flex items-center justify-between text-[10px] font-bold text-slate-700">
                                             <span class="flex items-center gap-1">🏢 Office Check</span>
                                             <span class="px-1.5 py-0.5 rounded text-[9px] {{ $work->attendance->status === 'present' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-700' }}">
@@ -222,17 +227,32 @@
                                             @csrf
                                             @method('PATCH')
                                             <input type="hidden" name="status" value="approved">
-                                            <button type="submit" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold shadow-xs transition-colors cursor-pointer" title="Approve Record">
+                                            <button type="button" 
+                                                    data-confirm-modal
+                                                    data-variant="success"
+                                                    data-icon="log-in"
+                                                    data-title="Approve extra work?"
+                                                    data-message="Approve extra work for {{ addslashes($work->employee?->full_name ?? 'this employee') }}? {{ $work->formatted_duration }} will be credited to attendance and payroll."
+                                                    data-confirm-text="Approve Extra Work"
+                                                    data-cancel-text="Cancel"
+                                                    data-employee-name="{{ $work->employee?->full_name }}"
+                                                    data-employee-code="{{ $work->employee?->employee_id }}"
+                                                    data-employee-title="{{ $work->employee?->job_position }}"
+                                                    data-employee-avatar="{{ $work->employee?->avatar_url }}"
+                                                    data-employee-initials="{{ $work->employee ? mb_strtoupper(mb_substr($work->employee->full_name, 0, 1)) : '?' }}"
+                                                    class="min-h-[44px] px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition-colors cursor-pointer inline-flex items-center justify-center" 
+                                                    title="Approve Record">
                                                 Approve
                                             </button>
                                         </form>
 
                                         <!-- Quick Reject -->
-                                        <form action="{{ route('admin.extra-work.updateStatus', $work) }}" method="POST">
+                                        <form action="{{ route('admin.extra-work.updateStatus', $work) }}" method="POST" onsubmit="let r = prompt('Please enter the reason for rejecting this extra work record (required for the employee to see):'); if (!r || !r.trim()) return false; this.querySelector('input[name=admin_notes]').value = r.trim(); return true;">
                                             @csrf
                                             @method('PATCH')
                                             <input type="hidden" name="status" value="rejected">
-                                            <button type="submit" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-bold transition-colors cursor-pointer" title="Reject Record">
+                                            <input type="hidden" name="admin_notes" value="">
+                                            <button type="submit" class="min-h-[44px] px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition-colors cursor-pointer inline-flex items-center justify-center" title="Reject Record">
                                                 Reject
                                             </button>
                                         </form>
@@ -241,17 +261,37 @@
                                             @csrf
                                             @method('PATCH')
                                             <input type="hidden" name="status" value="approved">
-                                            <button type="submit" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-600 hover:text-white text-slate-700 text-[11px] font-bold transition-colors cursor-pointer">
+                                            <button type="button" 
+                                                    data-confirm-modal
+                                                    data-variant="success"
+                                                    data-icon="log-in"
+                                                    data-title="Re-approve extra work?"
+                                                    data-message="Re-approve extra work for {{ addslashes($work->employee?->full_name ?? 'this employee') }}? {{ $work->formatted_duration }} will be credited."
+                                                    data-confirm-text="Re-Approve"
+                                                    data-cancel-text="Cancel"
+                                                    class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-600 hover:text-white text-slate-700 text-[11px] font-bold transition-colors cursor-pointer">
                                                 Re-Approve
                                             </button>
                                         </form>
                                     @endif
 
                                     <!-- Delete -->
-                                    <form action="{{ route('admin.extra-work.destroy', $work) }}" method="POST" onsubmit="return confirm('Permanently remove this extra work entry?');">
+                                    <form action="{{ route('admin.extra-work.destroy', $work) }}" method="POST">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer" title="Delete">
+                                        <button type="button" 
+                                                data-confirm-modal
+                                                data-variant="danger"
+                                                data-icon="trash-2"
+                                                data-title="Delete extra work record?"
+                                                data-message="Delete extra work record for {{ addslashes($work->employee?->full_name ?? 'this employee') }}? This removes the entry permanently."
+                                                data-confirm-text="Delete Record"
+                                                data-cancel-text="Cancel"
+                                                data-employee-name="{{ $work->employee?->full_name }}"
+                                                data-employee-code="{{ $work->employee?->employee_id }}"
+                                                data-employee-title="{{ $work->employee?->job_position }}"
+                                                class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer" 
+                                                title="Delete">
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                                         </button>
                                     </form>
@@ -261,12 +301,12 @@
                     @empty
                         <tr>
                             <td colspan="9" class="px-6 py-16 text-center text-slate-400">
-                                <div class="flex flex-col items-center justify-center">
+                                <div class="flex flex-col items-center justify-center max-w-sm mx-auto">
                                     <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mb-3">
                                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
                                     </div>
-                                    <p class="font-bold text-slate-700">No extra work records found</p>
-                                    <p class="text-xs text-slate-400 mt-1">There are no matching remote work or overtime records.</p>
+                                    <p class="font-bold text-slate-700">No extra work records yet</p>
+                                    <p class="text-xs text-slate-400 mt-1">When employees submit remote work or overtime records, they will appear here. You can also record manual extra work above.</p>
                                 </div>
                             </td>
                         </tr>
@@ -276,7 +316,7 @@
         </div>
 
         <!-- Mobile Card List View -->
-        <div class="md:hidden divide-y divide-slate-100">
+        <div class="md:hidden divide-y divide-[#DDE4E9]">
             @forelse($extraWorks as $work)
                 @php
                     $typeBadge = $work->type_badge;
@@ -299,7 +339,7 @@
                     </div>
 
                     <!-- Details Grid -->
-                    <div class="grid grid-cols-2 gap-2 bg-slate-50 p-3 rounded-xl border border-slate-100 text-xs">
+                    <div class="grid grid-cols-2 gap-2 bg-[#F4F6F8] p-3 rounded-xl border border-[#DDE4E9] text-xs">
                         <div>
                             <span class="text-[10px] uppercase font-bold text-slate-400 block">Date</span>
                             <span class="font-bold text-slate-900 font-mono text-xs">{{ $work->work_date->format('M d, Y') }}</span>
@@ -326,10 +366,10 @@
 
                     <!-- Description / Reason -->
                     @if($work->reason)
-                        <div class="text-xs text-slate-700 bg-white border border-slate-100 p-2.5 rounded-xl">
+                        <div class="text-xs text-slate-700 bg-white border border-[#DDE4E9] p-2.5 rounded-xl">
                             <p class="font-medium leading-relaxed">{{ $work->reason }}</p>
                             @if($work->admin_notes)
-                                <p class="text-[10px] text-slate-400 mt-1 border-t border-slate-100 pt-1">
+                                <p class="text-[10px] text-slate-400 mt-1 border-t border-[#DDE4E9] pt-1">
                                     <span class="font-bold text-slate-500">Note:</span> {{ $work->admin_notes }}
                                 </p>
                             @endif
@@ -338,7 +378,7 @@
 
                     <!-- Office Link if any -->
                     @if($work->attendance)
-                        <div class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-[11px] flex items-center justify-between">
+                        <div class="bg-[#F4F6F8] border border-[#DDE4E9] rounded-xl px-3 py-2 text-[11px] flex items-center justify-between">
                             <span class="text-slate-600 font-medium">🏢 Office Attendance:</span>
                             <span class="font-mono font-bold text-slate-800">
                                 {{ $work->attendance->check_in ? \Carbon\Carbon::parse($work->attendance->check_in)->format('h:i A') : '--' }} &rarr; {{ $work->attendance->check_out ? \Carbon\Carbon::parse($work->attendance->check_out)->format('h:i A') : '--' }} ({{ number_format($work->attendance->working_hours, 1) }}h)
@@ -347,22 +387,36 @@
                     @endif
 
                     <!-- Mobile Actions Bar -->
-                    <div class="flex items-center justify-end gap-2 pt-1 border-t border-slate-100">
+                    <div class="flex items-center justify-end gap-2 pt-1 border-t border-[#DDE4E9]">
                         @if($work->status === 'pending')
                             <form action="{{ route('admin.extra-work.updateStatus', $work) }}" method="POST" class="flex-1">
                                 @csrf
                                 @method('PATCH')
                                 <input type="hidden" name="status" value="approved">
-                                <button type="submit" class="w-full py-1.5 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition-colors cursor-pointer text-center">
+                                <button type="button" 
+                                        data-confirm-modal
+                                        data-variant="success"
+                                        data-icon="log-in"
+                                        data-title="Approve extra work?"
+                                        data-message="Approve extra work for {{ addslashes($work->employee?->full_name ?? 'this employee') }}? {{ $work->formatted_duration }} will be credited to attendance and payroll."
+                                        data-confirm-text="Approve Extra Work"
+                                        data-cancel-text="Cancel"
+                                        data-employee-name="{{ $work->employee?->full_name }}"
+                                        data-employee-code="{{ $work->employee?->employee_id }}"
+                                        data-employee-title="{{ $work->employee?->job_position }}"
+                                        data-employee-avatar="{{ $work->employee?->avatar_url }}"
+                                        data-employee-initials="{{ $work->employee ? mb_strtoupper(mb_substr($work->employee->full_name, 0, 1)) : '?' }}"
+                                        class="w-full min-h-[44px] py-1.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition-colors cursor-pointer text-center">
                                     Approve
                                 </button>
                             </form>
 
-                            <form action="{{ route('admin.extra-work.updateStatus', $work) }}" method="POST" class="flex-1">
+                            <form action="{{ route('admin.extra-work.updateStatus', $work) }}" method="POST" class="flex-1" onsubmit="let r = prompt('Please enter the reason for rejecting this extra work record (required for the employee to see):'); if (!r || !r.trim()) return false; this.querySelector('input[name=admin_notes]').value = r.trim(); return true;">
                                 @csrf
                                 @method('PATCH')
                                 <input type="hidden" name="status" value="rejected">
-                                <button type="submit" class="w-full py-1.5 px-3 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition-colors cursor-pointer text-center">
+                                <input type="hidden" name="admin_notes" value="">
+                                <button type="submit" class="w-full min-h-[44px] py-1.5 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition-colors cursor-pointer text-center">
                                     Reject
                                 </button>
                             </form>
@@ -371,31 +425,51 @@
                                 @csrf
                                 @method('PATCH')
                                 <input type="hidden" name="status" value="approved">
-                                <button type="submit" class="w-full py-1.5 px-3 rounded-lg bg-slate-100 hover:bg-emerald-600 hover:text-white text-slate-700 text-xs font-bold transition-colors cursor-pointer text-center">
+                                <button type="button" 
+                                        data-confirm-modal
+                                        data-variant="success"
+                                        data-icon="log-in"
+                                        data-title="Re-approve extra work?"
+                                        data-message="Re-approve extra work for {{ addslashes($work->employee?->full_name ?? 'this employee') }}? {{ $work->formatted_duration }} will be credited."
+                                        data-confirm-text="Re-Approve"
+                                        data-cancel-text="Cancel"
+                                        class="w-full min-h-[44px] py-1.5 px-3 rounded-xl bg-slate-100 hover:bg-emerald-600 hover:text-white text-slate-700 text-xs font-bold transition-colors cursor-pointer text-center">
                                     Re-Approve
                                 </button>
                             </form>
                         @endif
 
-                        <form action="{{ route('admin.extra-work.destroy', $work) }}" method="POST" onsubmit="return confirm('Permanently remove this extra work entry?');">
+                        <form action="{{ route('admin.extra-work.destroy', $work) }}" method="POST">
                             @csrf
                             @method('DELETE')
-                            <button type="submit" class="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer" title="Delete">
+                            <button type="button" 
+                                    data-confirm-modal
+                                    data-variant="danger"
+                                    data-icon="trash-2"
+                                    data-title="Delete extra work record?"
+                                    data-message="Delete extra work record for {{ addslashes($work->employee?->full_name ?? 'this employee') }}? This removes the entry permanently."
+                                    data-confirm-text="Delete Record"
+                                    data-cancel-text="Cancel"
+                                    data-employee-name="{{ $work->employee?->full_name }}"
+                                    data-employee-code="{{ $work->employee?->employee_id }}"
+                                    data-employee-title="{{ $work->employee?->job_position }}"
+                                    class="min-h-[44px] min-w-[44px] p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-colors cursor-pointer flex items-center justify-center" 
+                                    title="Delete">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                             </button>
                         </form>
                     </div>
                 </div>
             @empty
-                <div class="p-8 text-center text-slate-400">
-                    <p class="font-bold text-slate-700 text-sm">No extra work records found</p>
-                    <p class="text-xs text-slate-400 mt-1">There are no matching remote work or overtime records.</p>
+                <div class="p-8 text-center text-slate-500">
+                    <p class="font-bold text-slate-700 text-sm">No extra work records yet</p>
+                    <p class="text-xs text-slate-500 mt-1">When employees submit remote work or overtime records, they will appear here. You can also record manual extra work above.</p>
                 </div>
             @endforelse
         </div>
 
         @if($extraWorks->hasPages())
-            <div class="p-4 border-t border-slate-100 bg-slate-50/50">
+            <div class="p-4 border-t border-[#DDE4E9] bg-[#F4F6F8]">
                 {{ $extraWorks->links() }}
             </div>
         @endif
@@ -403,13 +477,13 @@
 
     <!-- MODAL: RECORD EXTRA WORK -->
     <div id="recordExtraWorkModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-8 shadow-2xl border border-slate-200 animate-in fade-in zoom-in duration-200 max-h-[92vh] overflow-y-auto">
-            <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-5 sm:p-8 shadow-2xl border border-[#DDE4E9] animate-in fade-in zoom-in duration-200 max-h-[92vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-4 border-b border-[#DDE4E9]">
                 <div>
                     <h3 class="text-lg font-black text-slate-900">Record Remote / Extra Work</h3>
                     <p class="text-xs text-slate-500">Record separate work-from-home or overtime hours for an employee</p>
                 </div>
-                <button type="button" onclick="document.getElementById('recordExtraWorkModal').classList.add('hidden')" class="text-slate-400 hover:text-slate-700 p-1.5 rounded-xl hover:bg-slate-100">
+                <button type="button" onclick="document.getElementById('recordExtraWorkModal').classList.add('hidden')" class="text-slate-400 hover:text-slate-700 p-1.5 rounded-xl hover:bg-[#F4F6F8]">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                 </button>
             </div>
@@ -420,7 +494,7 @@
                 <!-- Employee Select -->
                 <div>
                     <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Employee *</label>
-                    <select name="employee_id" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:bg-white focus:ring-2 focus:ring-red-500/20">
+                    <select name="employee_id" required class="w-full px-3.5 py-2.5 bg-[#F4F6F8] border border-[#DDE4E9] rounded-xl text-xs font-medium focus:bg-white focus:ring-2 focus:ring-red-500/20">
                         <option value="">Select Employee...</option>
                         @foreach($employees as $e)
                             <option value="{{ $e->id }}">{{ $e->full_name }} ({{ $e->employee_id }})</option>
@@ -432,12 +506,12 @@
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
                         <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Work Date *</label>
-                        <input type="date" name="work_date" value="{{ date('Y-m-d') }}" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:bg-white focus:ring-2 focus:ring-red-500/20">
+                        <input type="date" name="work_date" value="{{ date('Y-m-d') }}" required class="w-full px-3.5 py-2.5 bg-[#F4F6F8] border border-[#DDE4E9] rounded-xl text-xs font-medium focus:bg-white focus:ring-2 focus:ring-red-500/20">
                     </div>
 
                     <div>
                         <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Location *</label>
-                        <select name="work_location" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:bg-white focus:ring-2 focus:ring-red-500/20">
+                        <select name="work_location" required class="w-full px-3.5 py-2.5 bg-[#F4F6F8] border border-[#DDE4E9] rounded-xl text-xs font-medium focus:bg-white focus:ring-2 focus:ring-red-500/20">
                             <option value="office">🏢 Physical Office</option>
                             <option value="remote">🏠 Remote / Home</option>
                         </select>
@@ -445,7 +519,7 @@
 
                     <div>
                         <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Work Type *</label>
-                        <select name="work_type" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:bg-white focus:ring-2 focus:ring-red-500/20">
+                        <select name="work_type" required class="w-full px-3.5 py-2.5 bg-[#F4F6F8] border border-[#DDE4E9] rounded-xl text-xs font-medium focus:bg-white focus:ring-2 focus:ring-red-500/20">
                             <option value="remote_work">🏠 Remote Work</option>
                             <option value="overtime">⚡ Overtime (5-7 PM)</option>
                             <option value="night_work">🌙 Night Work (7PM+)</option>
@@ -457,25 +531,25 @@
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Start Time *</label>
-                        <input type="time" name="start_time" value="20:00" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono font-bold focus:bg-white focus:ring-2 focus:ring-red-500/20">
+                        <input type="time" name="start_time" value="20:00" required class="w-full px-3.5 py-2.5 bg-[#F4F6F8] border border-[#DDE4E9] rounded-xl text-xs font-mono font-bold focus:bg-white focus:ring-2 focus:ring-red-500/20">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">End Time *</label>
-                        <input type="time" name="end_time" value="22:00" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono font-bold focus:bg-white focus:ring-2 focus:ring-red-500/20">
+                        <input type="time" name="end_time" value="22:00" required class="w-full px-3.5 py-2.5 bg-[#F4F6F8] border border-[#DDE4E9] rounded-xl text-xs font-mono font-bold focus:bg-white focus:ring-2 focus:ring-red-500/20">
                     </div>
                 </div>
 
                 <!-- Reason -->
                 <div>
                     <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Reason / Description *</label>
-                    <textarea name="reason" rows="2" required placeholder="e.g. Completed urgent project milestone from home" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:ring-2 focus:ring-red-500/20"></textarea>
+                    <textarea name="reason" rows="2" required placeholder="e.g. Completed urgent project milestone from home" class="w-full px-3.5 py-2.5 bg-[#F4F6F8] border border-[#DDE4E9] rounded-xl text-xs focus:bg-white focus:ring-2 focus:ring-red-500/20"></textarea>
                 </div>
 
                 <!-- Status & Admin Notes -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Status *</label>
-                        <select name="status" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold focus:bg-white focus:ring-2 focus:ring-red-500/20">
+                        <select name="status" required class="w-full px-3.5 py-2.5 bg-[#F4F6F8] border border-[#DDE4E9] rounded-xl text-xs font-bold focus:bg-white focus:ring-2 focus:ring-red-500/20">
                             <option value="approved">✓ Approved (Direct)</option>
                             <option value="pending">⏳ Pending Review</option>
                             <option value="rejected">✕ Rejected</option>
@@ -483,15 +557,15 @@
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Admin Note</label>
-                        <input type="text" name="admin_notes" placeholder="Optional notes" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:ring-2 focus:ring-red-500/20">
+                        <input type="text" name="admin_notes" placeholder="Optional notes" class="w-full px-3.5 py-2.5 bg-[#F4F6F8] border border-[#DDE4E9] rounded-xl text-xs focus:bg-white focus:ring-2 focus:ring-red-500/20">
                     </div>
                 </div>
 
-                <div class="pt-4 flex flex-col-reverse sm:flex-row items-center sm:justify-end gap-2 sm:gap-3 border-t border-slate-100">
-                    <button type="button" onclick="document.getElementById('recordExtraWorkModal').classList.add('hidden')" class="w-full sm:w-auto px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-bold cursor-pointer text-center">
+                <div class="pt-4 flex flex-col-reverse sm:flex-row items-center sm:justify-end gap-2 sm:gap-3 border-t border-[#DDE4E9]">
+                    <button type="button" onclick="document.getElementById('recordExtraWorkModal').classList.add('hidden')" class="w-full sm:w-auto px-4 py-2.5 rounded-xl border border-[#DDE4E9] text-slate-600 hover:bg-[#F4F6F8] text-xs font-bold cursor-pointer text-center">
                         Cancel
                     </button>
-                    <button type="submit" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#E4262A] hover:bg-[#C91F23] text-white text-xs font-bold shadow-md shadow-red-500/20 cursor-pointer text-center">
+                    <button type="submit" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#C71D21] hover:bg-[#9F1619] text-white text-xs font-bold shadow-xs cursor-pointer text-center">
                         Save Extra Work
                     </button>
                 </div>

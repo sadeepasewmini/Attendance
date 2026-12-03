@@ -125,6 +125,19 @@
                             <div class="bg-[#E4262A] h-full rounded-full transition-all duration-300" style="width: {{ $project->progress_percent }}%"></div>
                         </div>
                     </div>
+                    <!-- Assigned Members -->
+                    <div class="mb-3 flex flex-wrap items-center gap-1.5 text-[11px]" title="{{ $project->members->pluck('full_name')->implode(', ') ?: 'No assigned members' }}">
+                        <span class="text-slate-400 text-[10px] uppercase font-bold shrink-0">Members ({{ $project->members->count() }}):</span>
+                        @if($project->members->isEmpty())
+                            <span class="text-slate-400 italic">None</span>
+                        @else
+                            @foreach($project->members as $member)
+                                <span class="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-slate-100 text-slate-700 border border-slate-200/80 truncate max-w-[115px]">
+                                    {{ $member->full_name }}
+                                </span>
+                            @endforeach
+                        @endif
+                    </div>
                 </div>
 
                 <!-- Footer: Leader & Deadline -->
