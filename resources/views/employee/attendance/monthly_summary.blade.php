@@ -133,11 +133,11 @@
             </div>
             <div>
                 <span class="text-[10px] text-slate-500 uppercase font-bold block">Regular Office</span>
-                <span class="font-bold font-mono text-slate-900">{{ number_format($regularOfficeHours, 1) }}h</span>
+                <span class="font-bold font-mono text-slate-900">{{ format_hours_hm($regularOfficeHours) }}</span>
             </div>
             <div>
                 <span class="text-[10px] text-slate-500 uppercase font-bold block">Overtime (OT)</span>
-                <span class="font-bold font-mono text-purple-700">+{{ number_format($totalOvertime, 1) }}h</span>
+                <span class="font-bold font-mono text-purple-700">+{{ format_hours_hm($totalOvertime) }}</span>
             </div>
             <div>
                 <span class="text-[10px] text-slate-500 uppercase font-bold block">Night Work</span>
@@ -145,11 +145,11 @@
             </div>
             <div>
                 <span class="text-[10px] text-slate-500 uppercase font-bold block">Remote Work</span>
-                <span class="font-bold font-mono text-sky-700">+{{ number_format($approvedRemoteHours, 1) }}h</span>
+                <span class="font-bold font-mono text-sky-700">+{{ format_hours_hm($approvedRemoteHours) }}</span>
             </div>
             <div>
                 <span class="text-[10px] text-slate-500 uppercase font-bold block">Total Productive</span>
-                <span class="font-black font-mono text-slate-950">{{ number_format($grandTotalHours, 1) }}h</span>
+                <span class="font-black font-mono text-slate-950">{{ format_hours_hm($grandTotalHours) }}</span>
             </div>
         </div>
     </div>
@@ -187,7 +187,7 @@
                 <div class="min-w-0">
                     <span class="text-[10px] sm:text-xs font-black uppercase tracking-wider text-slate-400 block truncate">Monthly Productive Hours Completion</span>
                     <h3 class="text-base sm:text-lg lg:text-xl font-black text-slate-900 mt-0.5 sm:mt-1 break-words">
-                        {{ number_format($grandTotalHours, 1) }} / {{ number_format($expectedHours, 1) }} Total Hours
+                        {{ format_hours_hm($grandTotalHours) }} / {{ format_hours_hm($expectedHours) }} Total Hours
                     </h3>
                 </div>
                 <span class="text-lg sm:text-xl md:text-2xl font-black font-mono text-[#E4262A] bg-red-50 px-3 py-1 rounded-xl sm:rounded-2xl border border-red-200 shrink-0 self-start xs:self-auto">
@@ -199,8 +199,8 @@
                     <div class="bg-gradient-to-r from-[#E4262A] via-indigo-500 to-sky-500 h-1.5 sm:h-2 rounded-full transition-all duration-500" style="width: {{ min(100, $grandHoursPct) }}%"></div>
                 </div>
                 <div class="flex flex-col xs:flex-row xs:items-center justify-between text-[10px] sm:text-[11px] text-slate-500 mt-2 font-semibold gap-1">
-                    <span class="break-words">Office: {{ number_format($totalHoursWorked, 1) }}h + Extra: {{ number_format($totalApprovedExtraHours, 1) }}h</span>
-                    <span class="break-words">Target: {{ number_format($expectedHours, 1) }} hrs (8.0 hrs/workday)</span>
+                    <span class="break-words">Office: {{ format_hours_hm($totalHoursWorked) }} + Extra: {{ format_hours_hm($totalApprovedExtraHours) }}</span>
+                    <span class="break-words">Target: {{ format_hours_hm($expectedHours) }} (8h 00m/workday)</span>
                 </div>
             </div>
         </div>
@@ -229,7 +229,7 @@
             </div>
             <div class="min-w-0 flex-1">
                 <span class="text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider text-slate-500 block truncate">Regular Office</span>
-                <span class="text-base sm:text-lg font-black font-mono text-slate-900 block truncate">{{ number_format($regularOfficeHours, 1) }}h</span>
+                <span class="text-base sm:text-lg font-black font-mono text-slate-900 block truncate">{{ format_hours_hm($regularOfficeHours) }}</span>
                 <span class="text-[9px] sm:text-[10px] text-slate-400 block truncate">09:00 AM &ndash; 05:00 PM</span>
             </div>
         </div>
@@ -241,7 +241,7 @@
             </div>
             <div class="min-w-0 flex-1">
                 <span class="text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider text-purple-700 block truncate">Office Overtime (OT)</span>
-                <span class="text-base sm:text-lg font-black font-mono text-purple-700 block truncate">+{{ number_format($totalOvertime, 1) }}h</span>
+                <span class="text-base sm:text-lg font-black font-mono text-purple-700 block truncate">+{{ format_hours_hm($totalOvertime) }}</span>
                 <span class="text-[9px] sm:text-[10px] text-purple-600/80 block truncate">05:00 PM &ndash; 07:00 PM</span>
             </div>
         </div>
@@ -265,7 +265,7 @@
             </div>
             <div class="min-w-0 flex-1">
                 <span class="text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider text-sky-700 block truncate">Remote Work</span>
-                <span class="text-base sm:text-lg font-black font-mono text-sky-700 block truncate">+{{ number_format($approvedRemoteHours, 1) }}h</span>
+                <span class="text-base sm:text-lg font-black font-mono text-sky-700 block truncate">+{{ format_hours_hm($approvedRemoteHours) }}</span>
                 <span class="text-[9px] sm:text-[10px] text-sky-600/80 block truncate">Remote / Home</span>
             </div>
         </div>
@@ -294,7 +294,7 @@
                 <span class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center text-xs sm:text-sm font-bold shrink-0">🏢</span>
             </div>
             <div class="mt-2.5 sm:mt-3 min-w-0">
-                <span class="text-xl sm:text-2xl font-black font-mono text-slate-900 block whitespace-nowrap">{{ number_format($regularOfficeHours, 1) }}h</span>
+                <span class="text-xl sm:text-2xl font-black font-mono text-slate-900 block whitespace-nowrap">{{ format_hours_hm($regularOfficeHours) }}</span>
                 <span class="block text-[10px] sm:text-[11px] text-slate-500 font-semibold mt-0.5 whitespace-nowrap">9AM &ndash; 5PM</span>
             </div>
         </div>
@@ -306,7 +306,7 @@
                 <span class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center text-xs sm:text-sm font-bold shrink-0">⚡</span>
             </div>
             <div class="mt-2.5 sm:mt-3 min-w-0">
-                <span class="text-xl sm:text-2xl font-black font-mono text-purple-700 block whitespace-nowrap">+{{ number_format($totalOvertime, 1) }}h</span>
+                <span class="text-xl sm:text-2xl font-black font-mono text-purple-700 block whitespace-nowrap">+{{ format_hours_hm($totalOvertime) }}</span>
                 <span class="block text-[10px] sm:text-[11px] text-purple-600/80 font-semibold mt-0.5 whitespace-nowrap">5PM &ndash; 7PM</span>
             </div>
         </div>
@@ -330,7 +330,7 @@
                 <span class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-sky-50 text-sky-700 flex items-center justify-center text-xs sm:text-sm font-bold shrink-0">🏠</span>
             </div>
             <div class="mt-2.5 sm:mt-3 min-w-0">
-                <span class="text-xl sm:text-2xl font-black font-mono text-sky-700 block whitespace-nowrap">+{{ number_format($approvedRemoteHours, 1) }}h</span>
+                <span class="text-xl sm:text-2xl font-black font-mono text-sky-700 block whitespace-nowrap">+{{ format_hours_hm($approvedRemoteHours) }}</span>
                 <span class="block text-[10px] sm:text-[11px] text-sky-600/80 font-semibold mt-0.5 whitespace-nowrap">Home/Remote</span>
             </div>
         </div>
@@ -376,7 +376,7 @@
                 <span class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg sm:rounded-xl bg-brand-50 text-brand-700 flex items-center justify-center text-xs sm:text-sm font-bold shrink-0">⏱️</span>
             </div>
             <div class="mt-2.5 sm:mt-3 min-w-0">
-                <span class="text-xl sm:text-2xl font-black font-mono text-brand-700 block whitespace-nowrap">{{ number_format($grandTotalHours, 1) }}h</span>
+                <span class="text-xl sm:text-2xl font-black font-mono text-brand-700 block whitespace-nowrap">{{ format_hours_hm($grandTotalHours) }}</span>
                 <span class="block text-[10px] sm:text-[11px] text-brand-600/90 font-bold mt-0.5 whitespace-nowrap">All Categories</span>
             </div>
         </div>
@@ -674,19 +674,19 @@
                                     <div class="flex items-center gap-1">
                                         @if($record && (float)$record->regular_hours > 0)
                                             <span class="text-[9.5px] font-mono font-black text-slate-800 bg-slate-100 px-1 py-0.5 rounded border border-slate-200" title="Regular Office Work (9:00 AM - 5:00 PM)">
-                                                {{ number_format($record->regular_hours, 1) }}h
+                                                {{ format_hours_hm($record->regular_hours) }}
                                             </span>
                                         @elseif($record && (float)$record->working_hours > 0)
                                             <span class="text-[9.5px] font-mono font-black text-slate-800 bg-slate-100 px-1 py-0.5 rounded border border-slate-200" title="Regular Office Work">
-                                                {{ number_format($record->working_hours, 1) }}h
+                                                {{ format_hours_hm($record->working_hours) }}
                                             </span>
                                         @else
-                                            <span class="text-[9px] text-slate-400 font-mono">0.0h</span>
+                                            <span class="text-[9px] text-slate-400 font-mono">0h 00m</span>
                                         @endif
 
                                         @if($record && (float)$record->overtime_hours > 0)
                                             <span class="text-[8.5px] font-mono font-bold text-purple-700 bg-purple-50 px-1 py-0.5 rounded border border-purple-200" title="Office Overtime (5:00 PM - 7:00 PM)">
-                                                +{{ number_format($record->overtime_hours, 1) }}h OT
+                                                +{{ format_hours_hm($record->overtime_hours) }} OT
                                             </span>
                                         @endif
 
@@ -699,7 +699,7 @@
 
                                     @if($dayApprovedExtraHours > 0)
                                         <span class="text-[8.5px] font-mono font-black text-sky-800 bg-sky-100 px-1 py-0.5 rounded border border-sky-300" title="Approved Remote/Extra Work">
-                                            +{{ number_format($dayApprovedExtraHours, 1) }}h
+                                            +{{ format_hours_hm($dayApprovedExtraHours) }}
                                         </span>
                                     @endif
                                 </div>
@@ -820,19 +820,19 @@
                                 <!-- 1. Regular Office Work (9:00 AM - 5:00 PM) -->
                                 <td class="px-3 sm:px-3.5 py-3 sm:py-3.5 font-mono font-black text-xs text-slate-900 text-center align-middle bg-slate-50/60 border-x border-slate-200 whitespace-nowrap">
                                     @if((float)$att->regular_hours > 0)
-                                        <span class="text-slate-900 font-black">{{ number_format($att->regular_hours, 1) }}h</span>
+                                        <span class="text-slate-900 font-black">{{ format_hours_hm($att->regular_hours) }}</span>
                                     @elseif((float)$att->working_hours > 0)
-                                        <span class="text-slate-900 font-black">{{ number_format($att->working_hours, 1) }}h</span>
+                                        <span class="text-slate-900 font-black">{{ format_hours_hm($att->working_hours) }}</span>
                                     @elseif($att->check_in && !$att->check_out)
                                         <span class="text-emerald-600 font-bold text-xs">Active</span>
                                     @else
-                                        <span class="text-slate-300 font-normal">0.0h</span>
+                                        <span class="text-slate-300 font-normal">0h 00m</span>
                                     @endif
                                 </td>
                                 <!-- 2. Overtime (OT) (5:00 PM - 7:00 PM Office) -->
                                 <td class="px-3 sm:px-3.5 py-3 sm:py-3.5 font-mono font-black text-xs text-purple-700 text-center align-middle bg-purple-50/30 border-r border-purple-100 whitespace-nowrap">
                                     @if((float)$att->overtime_hours > 0)
-                                        <span class="px-1.5 py-0.5 rounded bg-purple-100 text-purple-900 border border-purple-200">+{{ number_format($att->overtime_hours, 1) }}h</span>
+                                        <span class="px-1.5 py-0.5 rounded bg-purple-100 text-purple-900 border border-purple-200">+{{ format_hours_hm($att->overtime_hours) }}</span>
                                     @else
                                         <span class="text-slate-300 font-normal">&mdash;</span>
                                     @endif
@@ -848,7 +848,7 @@
                                 <!-- 4. Remote Work (Home / Remote) -->
                                 <td class="px-3 sm:px-3.5 py-3 sm:py-3.5 font-mono font-black text-xs text-sky-700 text-center align-middle bg-sky-50/30 border-r border-sky-100 whitespace-nowrap">
                                     @if($dayRemote > 0)
-                                        <span class="px-1.5 py-0.5 rounded bg-sky-100 text-sky-900 border border-sky-200">+{{ number_format($dayRemote, 1) }}h</span>
+                                        <span class="px-1.5 py-0.5 rounded bg-sky-100 text-sky-900 border border-sky-200">+{{ format_hours_hm($dayRemote) }}</span>
                                     @else
                                         <span class="text-slate-300 font-normal">&mdash;</span>
                                     @endif
@@ -909,19 +909,19 @@
                                     {{ $daysWorked }} Shifts Done
                                 </td>
                                 <td class="px-3 sm:px-3.5 py-3 sm:py-3.5 text-center font-mono text-slate-900 bg-slate-200/70 border-x border-slate-300">
-                                    {{ number_format($regularOfficeHours, 1) }}h
+                                    {{ format_hours_hm($regularOfficeHours) }}
                                 </td>
                                 <td class="px-3 sm:px-3.5 py-3 sm:py-3.5 text-center font-mono text-purple-800 bg-purple-100/60 border-r border-purple-200">
-                                    +{{ number_format($totalOvertime, 1) }}h
+                                    +{{ format_hours_hm($totalOvertime) }}
                                 </td>
                                 <td class="px-3 sm:px-3.5 py-3 sm:py-3.5 text-center font-mono text-indigo-800 bg-indigo-100/60 border-r border-indigo-200">
                                     🌙 {{ $totalNightDays ?? 0 }} {{ ($totalNightDays ?? 0) == 1 ? 'Day' : 'Days' }}
                                 </td>
                                 <td class="px-3 sm:px-3.5 py-3 sm:py-3.5 text-center font-mono text-sky-800 bg-sky-100/60 border-r border-sky-200">
-                                    +{{ number_format($approvedRemoteHours, 1) }}h
+                                    +{{ format_hours_hm($approvedRemoteHours) }}
                                 </td>
                                 <td class="px-3.5 sm:px-4 py-3 sm:py-3.5 text-center font-mono text-brand-800 text-xs">
-                                    Total: {{ number_format($grandTotalHours, 1) }}h
+                                    Total: {{ format_hours_hm($grandTotalHours) }}
                                 </td>
                             </tr>
                         </tfoot>
@@ -945,11 +945,11 @@
 
                 <div class="flex flex-wrap items-center gap-2 w-full md:w-auto">
                     <span class="px-3 py-1.5 rounded-xl text-xs font-mono font-bold bg-sky-100 text-sky-900 border border-sky-200 whitespace-nowrap min-h-[34px] inline-flex items-center">
-                        +{{ number_format($totalApprovedExtraHours, 1) }}h Approved
+                        +{{ format_hours_hm($totalApprovedExtraHours) }} Approved
                     </span>
                     @if($pendingExtraCount > 0)
                         <span class="px-3 py-1.5 rounded-xl text-xs font-mono font-bold bg-amber-100 text-amber-900 border border-amber-300 whitespace-nowrap min-h-[34px] inline-flex items-center">
-                            ⏳ {{ $pendingExtraCount }} Pending ({{ number_format($pendingExtraHours, 1) }}h)
+                            ⏳ {{ $pendingExtraCount }} Pending ({{ format_hours_hm($pendingExtraHours) }})
                         </span>
                     @endif
                     <a href="{{ route('employee.extra-work.index') }}" class="px-3.5 py-1.5 rounded-xl text-xs font-black bg-[#E4262A] hover:bg-rose-700 text-white shadow-sm transition-all hover:scale-105 active:scale-95 whitespace-nowrap min-h-[34px] inline-flex items-center">
@@ -1002,7 +1002,7 @@
                                     {{ $ew->formatted_start_time }} &rarr; {{ $ew->formatted_end_time }}
                                 </td>
                                 <td class="px-4 sm:px-6 py-3.5 sm:py-4 text-center font-mono font-black text-sm text-sky-900 align-middle bg-sky-50/30 border-x border-sky-100 whitespace-nowrap">
-                                    {{ number_format($ew->duration_hours, 1) }} hrs
+                                    {{ format_hours_hm($ew->duration_hours) }}
                                 </td>
                                 <td class="px-4 sm:px-6 py-3.5 sm:py-4 align-middle max-w-xs text-slate-600">
                                     <p class="truncate" title="{{ $ew->notes }}">{{ $ew->notes ?? '&mdash;' }}</p>
@@ -1041,11 +1041,11 @@
                                     <span class="uppercase tracking-wider text-xs">Total Extra Work Duration:</span>
                                 </td>
                                 <td class="px-4 sm:px-6 py-3.5 sm:py-4 text-center font-mono text-sky-800 bg-sky-100/60">
-                                    {{ number_format($extraWorks->sum('duration_hours'), 1) }} hrs
+                                    {{ format_hours_hm($extraWorks->sum('duration_hours')) }}
                                 </td>
                                 <td class="px-4 sm:px-6 py-3.5 sm:py-4" colspan="3">
                                     <span class="text-xs text-slate-500 font-normal">
-                                        Approved: {{ number_format($totalApprovedExtraHours, 1) }} hrs &bull; Pending: {{ number_format($pendingExtraHours, 1) }} hrs
+                                        Approved: {{ format_hours_hm($totalApprovedExtraHours) }} &bull; Pending: {{ format_hours_hm($pendingExtraHours) }}
                                     </span>
                                 </td>
                             </tr>

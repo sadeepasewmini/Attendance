@@ -668,17 +668,17 @@
                 </div>
                 <div class="p-3.5 rounded-xl bg-[#F1F5F6] border border-[#D5E0E3]">
                     <span class="text-[10px] uppercase font-bold text-[#50626B] block">Office Hours</span>
-                    <span class="text-xl font-black text-[#12303A] tabular-nums">{{ number_format($dashboardMonthlySummary['office_hours'], 1) }}h</span>
-                    <span class="text-[11px] text-purple-700 block mt-1">+{{ number_format($dashboardMonthlySummary['overtime_hours'], 1) }}h OT</span>
+                    <span class="text-xl font-black text-[#12303A] tabular-nums">{{ format_hours_hm($dashboardMonthlySummary['office_hours']) }}</span>
+                    <span class="text-[11px] text-purple-700 block mt-1">+{{ format_hours_hm($dashboardMonthlySummary['overtime_hours']) }} OT</span>
                 </div>
                 <div class="p-3.5 rounded-xl bg-[#F1F5F6] border border-[#D5E0E3]">
                     <span class="text-[10px] uppercase font-bold text-[#50626B] block">Remote & Extra</span>
-                    <span class="text-xl font-black text-[#0F766E] tabular-nums">+{{ number_format($dashboardMonthlySummary['extra_hours'], 1) }}h</span>
-                    <span class="text-[11px] text-[#50626B] block mt-1">{{ number_format($dashboardMonthlySummary['remote_hours'], 1) }}h Remote</span>
+                    <span class="text-xl font-black text-[#0F766E] tabular-nums">+{{ format_hours_hm($dashboardMonthlySummary['extra_hours']) }}</span>
+                    <span class="text-[11px] text-[#50626B] block mt-1">{{ format_hours_hm($dashboardMonthlySummary['remote_hours']) }} Remote</span>
                 </div>
                 <div class="p-3.5 rounded-xl bg-[#F1F5F6] border border-[#D5E0E3]">
                     <span class="text-[10px] uppercase font-bold text-[#50626B] block">Total Productive</span>
-                    <span class="text-xl font-black text-[#12303A] tabular-nums">{{ number_format($dashboardMonthlySummary['grand_total_hours'], 1) }}h</span>
+                    <span class="text-xl font-black text-[#12303A] tabular-nums">{{ format_hours_hm($dashboardMonthlySummary['grand_total_hours']) }}</span>
                     <span class="text-[11px] text-emerald-700 block mt-1">{{ $dashboardMonthlySummary['punctuality_rate'] }}% on-time</span>
                 </div>
             </div>

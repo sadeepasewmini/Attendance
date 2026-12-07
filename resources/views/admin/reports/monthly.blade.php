@@ -30,11 +30,11 @@
         badge-icon="chart-bar"
     >
         <x-slot:actions>
-            <button onclick="window.print()" type="button" 
-                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold backdrop-blur-md border border-white/25 transition-all cursor-pointer">
-                <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
-                <span>Print Sheet</span>
-            </button>
+            <a href="{{ route('admin.reports.monthly.pdf', array_merge(request()->query(), ['range' => $range, 'start_date' => $startDate->toDateString(), 'end_date' => $endDate->toDateString()])) }}" 
+               class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 dark:bg-slate-900/40 dark:hover:bg-slate-900/60 text-white text-xs font-bold backdrop-blur-md border border-white/25 dark:border-white/20 transition-all duration-200 cursor-pointer">
+                <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+                <span>Export PDF</span>
+            </a>
 
             <a href="{{ route('admin.reports.monthly.export', array_merge(request()->query(), ['range' => $range, 'start_date' => $startDate->toDateString(), 'end_date' => $endDate->toDateString()])) }}" 
                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-[#F4F6F8] text-[#C71D21] text-xs font-black shadow-lg shadow-black/10 transition-all duration-200 hover:scale-105 active:scale-95 border border-white/80 cursor-pointer">
@@ -73,19 +73,19 @@
             </div>
             <div>
                 <span class="text-[10px] text-slate-500 uppercase font-bold block">Expected Hours</span>
-                <span class="font-extrabold text-slate-900 tabular-nums">{{ number_format($totalWorkforceExpectedHours, 1) }} hrs</span>
+                <span class="font-extrabold text-slate-900 tabular-nums">{{ format_hours_hm($totalWorkforceExpectedHours) }}</span>
             </div>
             <div>
                 <span class="text-[10px] text-slate-500 uppercase font-bold block">Total Hours Worked</span>
-                <span class="font-extrabold text-slate-900 tabular-nums">{{ number_format($totalCumulativeHours, 1) }} hrs</span>
+                <span class="font-extrabold text-slate-900 tabular-nums">{{ format_hours_hm($totalCumulativeHours) }}</span>
             </div>
             <div>
                 <span class="text-[10px] text-slate-500 uppercase font-bold block">Remote Work</span>
-                <span class="font-extrabold text-sky-800 tabular-nums">{{ number_format($totalApprovedRemoteHoursAll, 1) }} hrs</span>
+                <span class="font-extrabold text-sky-800 tabular-nums">{{ format_hours_hm($totalApprovedRemoteHoursAll) }}</span>
             </div>
             <div>
                 <span class="text-[10px] text-slate-500 uppercase font-bold block">Overtime Hours</span>
-                <span class="font-extrabold text-purple-800 tabular-nums">{{ number_format($totalOvertimeAll, 1) }} hrs</span>
+                <span class="font-extrabold text-purple-800 tabular-nums">{{ format_hours_hm($totalOvertimeAll) }}</span>
             </div>
         </div>
     </div>
@@ -341,7 +341,7 @@
     }" class="space-y-4 w-full max-w-full min-w-0 overflow-hidden">
 
         <!-- 6. TOP SUMMARY CARDS (ORGANIZATION-LEVEL BASELINE METRICS) -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 w-full max-w-full min-w-0">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4 w-full max-w-full min-w-0">
             
             <!-- Card 1: Total Employees -->
             <div class="bg-white px-3.5 py-3 pt-4 sm:px-4 sm:py-3.5 sm:pt-5 rounded-2xl border border-[#DDE4E9] shadow-2xs hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300 relative overflow-hidden group flex flex-col justify-between min-h-[105px]">
@@ -365,7 +365,7 @@
                 </div>
                 <div class="mt-auto">
                     <span class="text-2xl sm:text-3xl font-extrabold text-sky-700 tracking-tight tabular-nums block truncate">{{ $totalWorkingDaysInMonth ?? 22 }}</span>
-                    <span class="block text-[10px] sm:text-[11px] text-sky-600/90 font-bold mt-0.5 truncate" title="{{ $totalWeekendDaysInMonth ?? 8 }} Weekend Off{{ ($totalHolidayWeekdaysInMonth ?? 0) > 0 ? ' · ' . $totalHolidayWeekdaysInMonth . ' Holiday Off' : '' }}">{{ $totalWeekendDaysInMonth ?? 8 }} Weekend Off{{ ($totalHolidayWeekdaysInMonth ?? 0) > 0 ? ' · ' . $totalHolidayWeekdaysInMonth . ' Holiday Off' : '' }}</span>
+                    <span class="block text-[10px] sm:text-[11px] text-sky-600/90 font-bold mt-0.5 truncate" title="{{ $totalCalendarDays ?? (($totalWorkingDaysInMonth ?? 0) + ($totalWeekendDaysInMonth ?? 0) + ($totalHolidayWeekdaysInMonth ?? 0)) }} Calendar Days = {{ $totalWorkingDaysInMonth ?? 0 }} Working + {{ $totalWeekendDaysInMonth ?? 0 }} Weekend + {{ $totalHolidayWeekdaysInMonth ?? 0 }} Holiday">{{ $totalCalendarDays ?? (($totalWorkingDaysInMonth ?? 0) + ($totalWeekendDaysInMonth ?? 0) + ($totalHolidayWeekdaysInMonth ?? 0)) }} Cal. Days &bull; {{ $totalWeekendDaysInMonth ?? 8 }} Wknd{{ ($totalHolidayWeekdaysInMonth ?? 0) > 0 ? ' · ' . $totalHolidayWeekdaysInMonth . ' Hol.' : '' }}</span>
                 </div>
             </div>
 
@@ -377,8 +377,13 @@
                     <span class="text-xs sm:text-sm shrink-0">⏱️</span>
                 </div>
                 <div class="mt-auto">
-                    <span class="text-2xl sm:text-3xl font-extrabold text-indigo-700 tracking-tight tabular-nums block truncate">{{ number_format($totalWorkforceExpectedHours, 0) }}h</span>
-                    <span class="block text-[10px] sm:text-[11px] text-indigo-600/90 font-bold mt-0.5 truncate" title="Org Work Target">Org Work Target</span>
+                    @php
+                        $perEmployeeExpectedHours = $totalWorkforce > 0
+                            ? ($totalWorkforceExpectedHours / $totalWorkforce)
+                            : ($targetWorkingDays * 8);
+                    @endphp
+                    <span class="text-2xl sm:text-3xl font-extrabold text-indigo-700 tracking-tight tabular-nums block truncate">{{ format_hours_hm($perEmployeeExpectedHours) }}</span>
+                    <span class="block text-[10px] sm:text-[11px] text-indigo-600/90 font-bold mt-0.5 truncate" title="Per Employee Work Target">Per Employee Target</span>
                 </div>
             </div>
 
@@ -392,22 +397,37 @@
                  title="Click to filter employees who worked on Off Days">
                 <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600"></div>
                 <div class="flex items-center justify-between gap-1 mb-1">
-                    <span class="text-[10px] font-black uppercase tracking-wider text-amber-800 truncate" title="Off-Day Work">Off-Day Work</span>
+                    <span class="text-[10px] font-black uppercase tracking-wider text-amber-800 truncate" title="Off-Days">Off-Days</span>
                     <span class="text-xs sm:text-sm shrink-0">🗓️</span>
                 </div>
                 <div class="mt-auto">
+                    @php
+                        $cardNonHolidayWeekends = $nonHolidayWeekends ?? (($totalWeekendDaysInMonth ?? 0) - ($weekendHolidays ?? 0));
+                    @endphp
                     <div class="flex items-baseline gap-2">
-                        <span class="text-2xl sm:text-3xl font-extrabold text-amber-700 tracking-tight tabular-nums block truncate">
-                            {{ $totalOffDaysWorkedAll ?? 0 }}
+                        <span class="text-2xl sm:text-3xl font-extrabold text-amber-700 tracking-tight tabular-nums block truncate" title="Non-holiday weekend off-days in period">
+                            {{ $cardNonHolidayWeekends }}
                         </span>
                         <span class="text-[11px] font-bold text-amber-600/90 truncate">
-                            Off-Dates Worked
+                            Weekends
                         </span>
                     </div>
-                    <div class="flex items-center justify-between gap-1 text-[10px] sm:text-[11px] text-amber-700 font-bold mt-0.5 truncate">
-                        <span title="Total Off-Day Hours">{{ number_format($totalOffDayHoursAll ?? 0, 1) }}h Logged</span>
-                        <span title="Employees who worked on Off Days">&bull; {{ $employeesWithOffDayWork ?? 0 }} Staff</span>
+                    <div class="text-[10px] sm:text-[11px] text-amber-800 font-bold mt-0.5 truncate" title="Total weekend days including weekend holidays">
+                        {{ $totalWeekendDaysInMonth ?? 0 }} Total Sat/Sun
                     </div>
+                </div>
+            </div>
+
+            <!-- Card 5: Holidays -->
+            <div class="bg-white px-3.5 py-3 pt-4 sm:px-4 sm:py-3.5 sm:pt-5 rounded-2xl border border-purple-200/90 shadow-2xs hover:shadow-lg hover:shadow-purple-500/10 hover:-translate-y-0.5 transition-all duration-300 relative overflow-hidden group flex flex-col justify-between min-h-[105px]">
+                <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-purple-500 to-indigo-500"></div>
+                <div class="flex items-center justify-between gap-1 mb-1">
+                    <span class="text-[10px] font-black uppercase tracking-wider text-purple-800 truncate" title="Holidays">Holidays</span>
+                    <span class="text-xs sm:text-sm shrink-0">🎉</span>
+                </div>
+                <div class="mt-auto">
+                    <span class="text-2xl sm:text-3xl font-extrabold text-purple-700 tracking-tight tabular-nums block truncate" title="Active public/company holidays in period">{{ $totalHolidaysInMonth ?? 0 }}</span>
+                    <span class="block text-[10px] sm:text-[11px] text-purple-600/90 font-bold mt-0.5 truncate" title="Weekday vs Weekend Holidays">{{ $totalHolidayWeekdaysInMonth ?? 0 }} Weekday &bull; {{ $weekendHolidays ?? 0 }} Weekend</span>
                 </div>
             </div>
 
@@ -759,7 +779,7 @@
 
                                 <!-- Column 4: Expected Hours -->
                                 <td class="px-3.5 py-3.5 text-center tabular-nums align-middle">
-                                    <span class="text-xs font-bold text-slate-800">{{ number_format($row['expected_hours'], 1) }}h</span>
+                                    <span class="text-xs font-bold text-slate-800">{{ format_hours_hm($row['expected_hours']) }}</span>
                                 </td>
 
                                 <!-- Column 5: Regular Office Days -->
@@ -771,7 +791,7 @@
 
                                 <!-- Column 6: Regular Office Hours -->
                                 <td class="px-3.5 py-3.5 text-center tabular-nums align-middle bg-[#F4F6F8] border-r border-[#DDE4E9]">
-                                    <span class="text-xs font-bold text-slate-900 block">{{ number_format($row['regular_office_hours'] ?? $row['total_hours'], 1) }}h</span>
+                                    <span class="text-xs font-bold text-slate-900 block">{{ format_hours_hm($row['regular_office_hours'] ?? $row['total_hours']) }}</span>
                                     <span class="text-[9px] text-slate-400 block font-normal">9AM - 5PM</span>
                                 </td>
 
@@ -790,7 +810,7 @@
                                 <td class="px-3.5 py-3.5 text-center tabular-nums align-middle bg-purple-50/20 border-r border-purple-100">
                                     @if(($row['ot_hours'] ?? $row['total_overtime']) > 0)
                                         <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-purple-100 text-purple-900 border border-purple-200 inline-block">
-                                            +{{ number_format($row['ot_hours'] ?? $row['total_overtime'], 1) }}h
+                                            +{{ format_hours_hm($row['ot_hours'] ?? $row['total_overtime']) }}
                                         </span>
                                     @else
                                         <span class="text-slate-300">&mdash;</span>
@@ -823,7 +843,7 @@
                                 <td class="px-3.5 py-3.5 text-center tabular-nums align-middle bg-sky-50/20 border-r border-sky-100">
                                     @if(($row['remote_work_hours'] ?? $row['remote_hours']) > 0)
                                         <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-sky-100 text-sky-900 border border-sky-200 inline-block">
-                                            +{{ number_format($row['remote_work_hours'] ?? $row['remote_hours'], 1) }}h
+                                            +{{ format_hours_hm($row['remote_work_hours'] ?? $row['remote_hours']) }}
                                         </span>
                                     @else
                                         <span class="text-slate-300">&mdash;</span>
@@ -842,6 +862,11 @@
                                         <span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-amber-100 text-amber-900 border border-amber-300 inline-block shadow-2xs">
                                             {{ $row['off_days_worked'] }}d
                                         </span>
+                                        @if(($row['holiday_days_worked'] ?? 0) > 0)
+                                            <span class="mt-1 px-1.5 py-0.5 rounded-md text-[10px] font-extrabold bg-teal-50 text-teal-800 border border-teal-300 inline-block" title="Worked on {{ $row['holiday_days_worked'] }} public holiday(s)">
+                                                🎉 {{ $row['holiday_days_worked'] }}d Holiday Worked
+                                            </span>
+                                        @endif
                                     @else
                                         <span class="text-slate-300">0d</span>
                                     @endif
@@ -851,7 +876,7 @@
                                 <td class="px-3.5 py-3.5 text-center tabular-nums align-middle bg-amber-50/20">
                                     @if(($row['off_day_hours'] ?? 0) > 0)
                                         <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-100 text-amber-900 border border-amber-200 inline-block">
-                                            {{ number_format($row['off_day_hours'], 1) }}h
+                                            {{ format_hours_hm($row['off_day_hours']) }}
                                         </span>
                                     @else
                                         <span class="text-slate-300">&mdash;</span>
@@ -883,7 +908,7 @@
                                             {{ $row['days_late'] }}
                                         </span>
                                         @if($row['total_late_minutes'] > 0)
-                                            <span class="block text-[9px] text-amber-600 font-bold mt-0.5">+{{ $row['total_late_minutes'] }}m</span>
+                                            <span class="block text-[9px] text-amber-600 font-bold mt-0.5">+{{ format_minutes_hm($row['total_late_minutes']) }}</span>
                                         @endif
                                         <button @click="openLateReasonsModal('{{ $emp->id }}')" 
                                                 type="button" 
@@ -1029,11 +1054,11 @@
                         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-4 text-center text-xs">
                             <div class="p-2 rounded-xl bg-slate-100/80 border border-[#DDE4E9]" title="9:00 AM - 5:00 PM Office">
                                 <span class="text-[9px] font-extrabold uppercase text-slate-600 block">Regular</span>
-                                <span class="font-bold text-slate-900 text-xs tabular-nums">{{ number_format($row['regular_office_hours'] ?? $row['total_hours'], 1) }}h</span>
+                                <span class="font-bold text-slate-900 text-xs tabular-nums">{{ format_hours_hm($row['regular_office_hours'] ?? $row['total_hours']) }}</span>
                             </div>
                             <div class="p-2 rounded-xl bg-purple-50/70 border border-purple-100" title="5:00 PM - 7:00 PM Office">
                                 <span class="text-[9px] font-extrabold uppercase text-purple-800 block">OT</span>
-                                <span class="font-bold text-purple-700 text-xs tabular-nums">+{{ number_format($row['total_overtime'], 1) }}h</span>
+                                <span class="font-bold text-purple-700 text-xs tabular-nums">+{{ format_hours_hm($row['total_overtime']) }}</span>
                             </div>
                             <div class="p-2 rounded-xl bg-indigo-50/70 border border-indigo-100" title="Office Work After 7:00 PM">
                                 <span class="text-[9px] font-extrabold uppercase text-indigo-800 block">Night</span>
@@ -1041,7 +1066,7 @@
                             </div>
                             <div class="p-2 rounded-xl bg-sky-50/70 border border-sky-100" title="Home / Remote">
                                 <span class="text-[9px] font-extrabold uppercase text-sky-800 block">Remote</span>
-                                <span class="font-bold text-sky-700 text-xs tabular-nums">+{{ number_format($row['remote_work_hours'], 1) }}h</span>
+                                <span class="font-bold text-sky-700 text-xs tabular-nums">+{{ format_hours_hm($row['remote_work_hours']) }}</span>
                             </div>
                         </div>
 
@@ -1053,7 +1078,10 @@
                                     <span>Off-Day Work:</span>
                                 </span>
                                 <span class="font-extrabold text-xs tabular-nums text-amber-800">
-                                    {{ $row['off_days_worked'] }}d ({{ number_format($row['off_day_hours'], 1) }}h) &bull; {{ number_format($row['off_day_work_percentage'], 1) }}%
+                                    {{ $row['off_days_worked'] }}d ({{ format_hours_hm($row['off_day_hours']) }}) &bull; {{ number_format($row['off_day_work_percentage'], 1) }}%
+                                    @if(($row['holiday_days_worked'] ?? 0) > 0)
+                                        <span class="ml-1 px-1.5 py-0.5 rounded text-[10px] bg-teal-100 text-teal-800 border border-teal-300">🎉 {{ $row['holiday_days_worked'] }}d Holiday Worked</span>
+                                    @endif
                                 </span>
                             </div>
                         @endif
@@ -1061,7 +1089,7 @@
                         <!-- Combined Productive strip -->
                         <div class="mt-3 p-2 rounded-xl bg-brand-50/50 border border-brand-100 text-xs flex items-center justify-between text-brand-900">
                             <span class="font-bold text-[11px]">Combined Total:</span>
-                            <span class="font-bold text-xs tabular-nums">{{ number_format($row['combined_total_hours'], 1) }} hrs</span>
+                            <span class="font-bold text-xs tabular-nums">{{ format_hours_hm($row['combined_total_hours']) }}</span>
                         </div>
 
                         <!-- Late & Absent Alerts -->
@@ -1155,13 +1183,13 @@
 
                                     <div class="p-3 rounded-2xl bg-slate-100 border border-slate-300">
                                         <span class="text-[9px] font-extrabold uppercase text-slate-700 block">Regular Office</span>
-                                        <span class="text-sm font-bold text-slate-900 tabular-nums" x-text="(selectedEmployee.regular_office_hours || selectedEmployee.total_hours).toFixed(1) + 'h'"></span>
+                                        <span class="text-sm font-bold text-slate-900 tabular-nums" x-text="window.formatHoursHm(selectedEmployee.regular_office_hours || selectedEmployee.total_hours)"></span>
                                         <span class="text-[9px] text-slate-500 tabular-nums block">9AM - 5PM</span>
                                     </div>
 
                                     <div class="p-3 rounded-2xl bg-purple-50 border border-purple-200/80">
                                         <span class="text-[9px] font-extrabold uppercase text-purple-700 block">Overtime (OT)</span>
-                                        <span class="text-sm font-bold text-purple-800 tabular-nums" x-text="'+' + selectedEmployee.overtime_hours.toFixed(1) + 'h'"></span>
+                                        <span class="text-sm font-bold text-purple-800 tabular-nums" x-text="'+' + window.formatHoursHm(selectedEmployee.overtime_hours)"></span>
                                         <span class="text-[9px] text-purple-600 font-semibold block">5PM - 7PM</span>
                                     </div>
 
@@ -1173,13 +1201,13 @@
 
                                     <div class="p-3 rounded-2xl bg-sky-50 border border-sky-200/80">
                                         <span class="text-[9px] font-extrabold uppercase text-sky-700 block">Remote Work</span>
-                                        <span class="text-sm font-bold text-sky-800 tabular-nums" x-text="'+' + selectedEmployee.remote_work_hours.toFixed(1) + 'h'"></span>
+                                        <span class="text-sm font-bold text-sky-800 tabular-nums" x-text="'+' + window.formatHoursHm(selectedEmployee.remote_work_hours)"></span>
                                         <span class="text-[9px] text-sky-600 tabular-nums block" x-text="selectedEmployee.remote_work_days + ' days'"></span>
                                     </div>
 
                                     <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200/80">
                                         <span class="text-[9px] font-extrabold uppercase text-amber-700 block">Off-Day Work</span>
-                                        <span class="text-sm font-bold text-amber-800 tabular-nums" x-text="(selectedEmployee.off_days_worked || 0) + 'd (' + (selectedEmployee.off_day_hours || 0).toFixed(1) + 'h)'"></span>
+                                        <span class="text-sm font-bold text-amber-800 tabular-nums" x-text="(selectedEmployee.off_days_worked || 0) + 'd (' + window.formatHoursHm(selectedEmployee.off_day_hours || 0) + ')'"></span>
                                         <span class="text-[9px] text-amber-600 font-semibold block" x-text="(selectedEmployee.off_day_work_percentage || 0).toFixed(1) + '% of ' + (selectedEmployee.scheduled_off_days || 0) + ' off-days'"></span>
                                     </div>
 
@@ -1191,7 +1219,7 @@
 
                                     <div class="p-3 rounded-2xl bg-brand-50 border border-brand-200/80">
                                         <span class="text-[9px] font-extrabold uppercase text-brand-800 block">Combined Total</span>
-                                        <span class="text-sm font-bold text-brand-900 tabular-nums" x-text="selectedEmployee.combined_total_hours.toFixed(1) + 'h'"></span>
+                                        <span class="text-sm font-bold text-brand-900 tabular-nums" x-text="window.formatHoursHm(selectedEmployee.combined_total_hours)"></span>
                                         <span class="text-[9px] text-[#C71D21] font-semibold block">Productive</span>
                                     </div>
                                 </div>
@@ -1236,7 +1264,10 @@
 
                                                         <!-- Status Badge -->
                                                         <td class="px-3 py-2 text-center font-sans whitespace-nowrap">
-                                                            <template x-if="day.is_off_day_work || day.status === 'off_day_work'">
+                                                            <template x-if="day.is_holiday_work">
+                                                                <span class="inline-flex items-center justify-center whitespace-nowrap px-2.5 py-0.5 rounded-full text-[10px] font-black bg-teal-100 text-teal-900 border border-teal-300 shadow-2xs">🎉 Holiday Worked</span>
+                                                            </template>
+                                                            <template x-if="!day.is_holiday_work && (day.is_off_day_work || day.status === 'off_day_work')">
                                                                 <span class="inline-flex items-center justify-center whitespace-nowrap px-2.5 py-0.5 rounded-full text-[10px] font-black bg-amber-100 text-amber-900 border border-amber-300 shadow-2xs">⭐ Off-Day Work</span>
                                                             </template>
                                                             <template x-if="!day.is_off_day_work && day.status === 'present'">
@@ -1269,10 +1300,10 @@
                                                         <td class="px-3 py-2 text-center whitespace-nowrap" x-text="day.check_out || '&mdash;'"></td>
 
                                                         <!-- Regular Office Hours -->
-                                                        <td class="px-3 py-2 text-center font-bold text-slate-900 bg-slate-100/50 whitespace-nowrap" x-text="day.regular_hours > 0 ? (day.regular_hours + 'h') : (day.working_hours > 0 && !day.is_off_day ? day.working_hours + 'h' : '&mdash;')"></td>
+                                                        <td class="px-3 py-2 text-center font-bold text-slate-900 bg-slate-100/50 whitespace-nowrap" x-text="day.regular_hours > 0 ? window.formatHoursHm(day.regular_hours) : (day.working_hours > 0 && !day.is_off_day ? window.formatHoursHm(day.working_hours) : '&mdash;')"></td>
 
                                                         <!-- Overtime -->
-                                                        <td class="px-3 py-2 text-center text-purple-700 font-bold bg-purple-50/30 whitespace-nowrap" x-text="day.overtime_hours > 0 ? ('+' + day.overtime_hours + 'h') : '&mdash;'"></td>
+                                                        <td class="px-3 py-2 text-center text-purple-700 font-bold bg-purple-50/30 whitespace-nowrap" x-text="day.overtime_hours > 0 ? ('+' + window.formatHoursHm(day.overtime_hours)) : '&mdash;'"></td>
 
                                                         <!-- Night Work -->
                                                         <td class="px-3 py-2 text-center text-indigo-700 font-bold bg-indigo-50/30 whitespace-nowrap">
@@ -1281,13 +1312,13 @@
                                                         </td>
 
                                                         <!-- Remote Hours -->
-                                                        <td class="px-3 py-2 text-center text-sky-700 font-bold bg-sky-50/30 whitespace-nowrap" x-text="day.remote_hours > 0 ? ('+' + day.remote_hours + 'h') : '&mdash;'"></td>
+                                                        <td class="px-3 py-2 text-center text-sky-700 font-bold bg-sky-50/30 whitespace-nowrap" x-text="day.remote_hours > 0 ? ('+' + window.formatHoursHm(day.remote_hours)) : '&mdash;'"></td>
 
                                                         <!-- Off-Day Work Hours -->
-                                                        <td class="px-3 py-2 text-center text-amber-800 font-bold bg-amber-50/30 whitespace-nowrap" x-text="day.off_day_hours > 0 ? (day.off_day_hours + 'h') : '&mdash;'"></td>
+                                                        <td class="px-3 py-2 text-center text-amber-800 font-bold bg-amber-50/30 whitespace-nowrap" x-text="day.off_day_hours > 0 ? window.formatHoursHm(day.off_day_hours) : '&mdash;'"></td>
 
                                                         <!-- Total Productive -->
-                                                        <td class="px-3 py-2 text-center text-brand-900 font-black bg-brand-50/40 whitespace-nowrap" x-text="day.total_hours > 0 ? (day.total_hours + 'h') : '&mdash;'"></td>
+                                                        <td class="px-3 py-2 text-center text-brand-900 font-black bg-brand-50/40 whitespace-nowrap" x-text="day.total_hours > 0 ? window.formatHoursHm(day.total_hours) : '&mdash;'"></td>
 
                                                         <!-- Notes & Late Reason -->
                                                         <td class="px-4 py-2 font-sans text-slate-500 text-[11px]">

@@ -21,6 +21,13 @@
                 <x-icon name="mail" class="w-3.5 h-3.5 text-[#E4262A]" />
                 <span>Email Recipients Settings</span>
             </a>
+            @if(auth()->user()?->role === 'admin')
+                <a href="{{ route('admin.settings.monthly-report-email') }}" 
+                   class="px-4 py-2 rounded-xl text-xs font-bold transition-all text-slate-600 hover:text-slate-900 hover:bg-slate-100 flex items-center gap-2">
+                    <x-icon name="calendar" class="w-3.5 h-3.5 text-slate-400" />
+                    <span>Monthly Report Email</span>
+                </a>
+            @endif
         </div>
 
         @if(session('success'))

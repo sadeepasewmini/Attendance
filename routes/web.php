@@ -161,6 +161,7 @@ Route::middleware(['auth', 'role:admin', 'super_admin.readonly'])->prefix('admin
     Route::get('reports', [AdminReportController::class, 'index'])->name('reports.index');
     Route::get('reports/monthly', [AdminReportController::class, 'monthly'])->name('reports.monthly');
     Route::get('reports/monthly/export', [AdminReportController::class, 'exportMonthly'])->name('reports.monthly.export');
+    Route::get('reports/monthly/pdf', [AdminReportController::class, 'exportMonthlyPdf'])->name('reports.monthly.pdf');
     Route::get('reports/analytics', [AdminReportController::class, 'employeeAnalytics'])->name('reports.analytics');
     Route::get('reports/export', [AdminReportController::class, 'export'])->name('reports.export');
 
@@ -183,6 +184,9 @@ Route::middleware(['auth', 'role:admin', 'super_admin.readonly'])->prefix('admin
     Route::post('settings', [AdminSettingController::class, 'update'])->name('settings.update');
     Route::get('settings/email-recipients', [AdminSettingController::class, 'emailRecipients'])->name('settings.email-recipients');
     Route::post('settings/email-recipients', [AdminSettingController::class, 'updateEmailRecipients'])->name('settings.email-recipients.update');
+    Route::get('settings/monthly-report-email', [AdminSettingController::class, 'monthlyReportEmail'])->name('settings.monthly-report-email');
+    Route::post('settings/monthly-report-email', [AdminSettingController::class, 'updateMonthlyReportEmail'])->name('settings.monthly-report-email.update');
+    Route::post('settings/monthly-report-email/send-now', [AdminSettingController::class, 'sendMonthlyReportNow'])->name('settings.monthly-report-email.send-now');
 
     // EXCLUSIVE FINANCE PORTAL (Super Admin Only)
     Route::middleware(['super_admin'])->prefix('finance')->name('finance.')->group(function () {

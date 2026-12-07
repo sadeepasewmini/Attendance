@@ -220,10 +220,15 @@ class Attendance extends Model
 
     public function getFormattedDurationAttribute(): string
     {
-        $hours = floor($this->working_hours);
-        $minutes = round(($this->working_hours - $hours) * 60);
+        if ($this->check_in && $this->check_out) {
+            $seconds = max(0, $this->check_in->diffInSeconds($this->check_out, false));
+            $breakMinutes = (int) ($this->break_duration ?? 0);
+            $netMinutes = max(0, (int) round($seconds / 60) - $breakMinutes);
 
-        return sprintf('%dh %02dm', $hours, $minutes);
+            return format_minutes_hm($netMinutes);
+        }
+
+        return format_hours_hm($this->working_hours);
     }
 
     public function getNightDaysAttribute(): int

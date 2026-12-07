@@ -430,7 +430,9 @@ class WorkTimeClassificationService
                 $hasValidWork = $attWorkHours > 0 || ! is_null($att->check_in);
 
                 if ($hasValidWork) {
-                    $dedupKey = ($att->shift_id ?? 'default').'_'.($att->check_in ? $att->check_in->toTimeString() : 'no_time');
+                    $dedupKey = $att->shift_id
+                        ? 'att_shift_'.$att->shift_id
+                        : 'att_noshift_'.($att->check_in ? $att->check_in->toTimeString() : 'no_time');
                     if (! isset($offDatesWorkedMap[$dateKey]['shifts'][$dedupKey])) {
                         $offDatesWorkedMap[$dateKey]['shifts'][$dedupKey] = true;
                         $offDatesWorkedMap[$dateKey]['hours'] = round(($offDatesWorkedMap[$dateKey]['hours'] ?? 0.0) + $attWorkHours, 2);
@@ -479,6 +481,14 @@ class WorkTimeClassificationService
 
         // Off-Day Work Totals
         $offDaysWorked = count($offDatesWorkedMap);
+        $offDayWorkRecords = 0;
+        $holidayDaysWorked = 0;
+        foreach ($offDatesWorkedMap as $dStr => $info) {
+            $offDayWorkRecords += count($info['shifts'] ?? []);
+            if (isset($holidayMap[$dStr])) {
+                $holidayDaysWorked++;
+            }
+        }
         $totalOffDayHours = round(array_sum(array_column($offDatesWorkedMap, 'hours')), 2);
         $offDayWorkPct = $scheduledOffDaysCount > 0 ? round(($offDaysWorked / $scheduledOffDaysCount) * 100, 1) : 0.0;
 
@@ -649,6 +659,7 @@ class WorkTimeClassificationService
                 'holiday_type' => $holidayObj?->type,
                 'is_off_day' => $isOffDay,
                 'is_off_day_work' => $hasOffDayWork,
+                'is_holiday_work' => $hasOffDayWork && $isHolidayDay,
                 'status' => $status,
                 'check_in' => $att?->formatted_check_in,
                 'check_out' => $att?->formatted_check_out,
@@ -744,6 +755,8 @@ class WorkTimeClassificationService
             // Off-Day Work Metrics
             'scheduled_off_days' => $scheduledOffDaysCount,
             'off_days_worked' => $offDaysWorked,
+            'off_day_work_records' => $offDayWorkRecords,
+            'holiday_days_worked' => $holidayDaysWorked,
             'off_day_hours' => $totalOffDayHours,
             'off_day_work_hours' => $totalOffDayHours,
             'off_day_work_percentage' => $offDayWorkPct,
@@ -807,6 +820,71 @@ class WorkTimeClassificationService
     }
 
     /**
+     * Canonical single-source calendar-day breakdown for any date range.
+     * Each calendar date belongs to exactly one category:
+     * weekend_days (Sat/Sun, including weekend holidays), holiday_weekdays (Mon-Fri active holidays), or working_days (other Mon-Fri).
+     *
+     * @return array<string, mixed>
+     */
+    public function buildCalendarBreakdown(Carbon $startDate, Carbon $endDate): array
+    {
+        $startDay = $startDate->copy()->startOfDay();
+        $endDay = $endDate->copy()->startOfDay();
+        if ($endDay->lt($startDay)) {
+            [$startDay, $endDay] = [$endDay, $startDay];
+        }
+
+        $holidayMap = Holiday::getActiveHolidayMapInRange($startDay, $endDay);
+        $holidayDateStrings = array_keys($holidayMap);
+
+        $workingDaysCount = 0;
+        $weekendDaysCount = 0;
+        $holidayDaysCount = 0;
+        $holidayWeekdaysCount = 0;
+        $weekendHolidaysCount = 0;
+
+        $cur = $startDay->copy();
+        while ($cur->lte($endDay)) {
+            $dStr = $cur->toDateString();
+            $isHolidayDate = isset($holidayMap[$dStr]);
+            if ($isHolidayDate) {
+                $holidayDaysCount++;
+            }
+
+            if ($cur->isWeekend()) {
+                $weekendDaysCount++;
+                if ($isHolidayDate) {
+                    $weekendHolidaysCount++;
+                }
+            } elseif ($isHolidayDate) {
+                $holidayWeekdaysCount++;
+            } else {
+                $workingDaysCount++;
+            }
+
+            $cur->addDay();
+        }
+
+        $totalCalendarDays = $workingDaysCount + $weekendDaysCount + $holidayWeekdaysCount;
+        $nonHolidayWeekendsCount = $weekendDaysCount - $weekendHolidaysCount;
+
+        return [
+            'start_date' => $startDay,
+            'end_date' => $endDay,
+            'total_calendar_days' => $totalCalendarDays,
+            'working_days' => $workingDaysCount,
+            'weekend_days' => $weekendDaysCount,
+            'non_holiday_weekends' => $nonHolidayWeekendsCount,
+            'holiday_weekdays' => $holidayWeekdaysCount,
+            'off_days' => $weekendDaysCount + $holidayWeekdaysCount,
+            'total_holidays' => $holidayDaysCount,
+            'weekend_holidays' => $weekendHolidaysCount,
+            'holiday_dates' => $holidayDateStrings,
+            'holiday_map' => $holidayMap,
+        ];
+    }
+
+    /**
      * Compute workforce summary for all employees across an arbitrary date range.
      */
     public function getWorkforceSummaryForDateRange(
@@ -820,29 +898,16 @@ class WorkTimeClassificationService
         $endDate = $endDate->copy()->endOfDay();
         $parsedDate = $endDate->copy()->startOfMonth();
 
-        $holidayMap = Holiday::getActiveHolidayMapInRange($startDate, $endDate);
-        $holidayDateStrings = array_keys($holidayMap);
-        $workingDaysCount = 0;
-        $weekendDaysCount = 0;
-        $holidayDaysCount = 0;
-        $holidayWeekdaysCount = 0;
-        $cur = $startDate->copy()->startOfDay();
-        $endDay = $endDate->copy()->startOfDay();
-        while ($cur->lte($endDay)) {
-            $dStr = $cur->toDateString();
-            $isHolidayDate = in_array($dStr, $holidayDateStrings, true);
-            if ($isHolidayDate) {
-                $holidayDaysCount++;
-            }
-            if ($cur->isWeekend()) {
-                $weekendDaysCount++;
-            } elseif ($isHolidayDate) {
-                $holidayWeekdaysCount++;
-            } else {
-                $workingDaysCount++;
-            }
-            $cur->addDay();
-        }
+        $calendarBreakdown = $this->buildCalendarBreakdown($startDate, $endDate);
+        $holidayMap = $calendarBreakdown['holiday_map'];
+        $holidayDateStrings = $calendarBreakdown['holiday_dates'];
+        $workingDaysCount = $calendarBreakdown['working_days'];
+        $weekendDaysCount = $calendarBreakdown['weekend_days'];
+        $holidayDaysCount = $calendarBreakdown['total_holidays'];
+        $holidayWeekdaysCount = $calendarBreakdown['holiday_weekdays'];
+        $weekendHolidaysCount = $calendarBreakdown['weekend_holidays'];
+        $nonHolidayWeekendsCount = $calendarBreakdown['non_holiday_weekends'];
+        $totalCalendarDays = $calendarBreakdown['total_calendar_days'];
 
         $query = Employee::with(['shift', 'user'])->where('status', 'active');
         if ($search) {
@@ -918,6 +983,9 @@ class WorkTimeClassificationService
         $totalPendingExtraHoursAll = round($summary->sum('pending_extra_hours'), 1);
 
         $totalOffDaysWorkedAll = (int) $summary->sum('off_days_worked');
+        $uniqueOffDaysWorked = count(array_unique($summary->flatMap(fn ($r) => $r['off_dates_worked'] ?? [])->all()));
+        $employeeOffDayWorkRecords = (int) $summary->sum('off_day_work_records');
+        $totalHolidayDaysWorkedAll = (int) $summary->sum('holiday_days_worked');
         $totalOffDayHoursAll = round((float) $summary->sum('off_day_hours'), 1);
         $employeesWithOffDayWork = $summary->filter(fn ($r) => ($r['off_days_worked'] ?? 0) > 0)->count();
 
@@ -927,7 +995,7 @@ class WorkTimeClassificationService
         $avgDaysWorked = $totalWorkforce > 0 ? round($totalDaysWorkedAll / $totalWorkforce, 1) : 0;
         $avgHoursPerEmp = $totalWorkforce > 0 ? round($totalRegularOfficeHours / $totalWorkforce, 1) : 0;
 
-        $daysInPeriod = $startDate->diffInDays($endDate) + 1;
+        $daysInPeriod = $totalCalendarDays;
 
         return [
             'start_date' => $startDate,
@@ -936,6 +1004,7 @@ class WorkTimeClassificationService
             'month' => $parsedDate->format('Y-m'),
             'parsed_date' => $parsedDate,
             'parsedDate' => $parsedDate,
+            'total_calendar_days' => $totalCalendarDays,
             'days_in_month' => $daysInPeriod,
             'daysInMonth' => $daysInPeriod,
             'working_days' => $workingDaysCount,
@@ -944,8 +1013,11 @@ class WorkTimeClassificationService
             'total_weekend_days_in_month' => $weekendDaysCount,
             'totalWeekendDaysInMonth' => $weekendDaysCount,
             'weekend_days' => $weekendDaysCount,
+            'non_holiday_weekends' => $nonHolidayWeekendsCount,
+            'off_days' => $weekendDaysCount + $holidayWeekdaysCount,
             'total_holidays' => $holidayDaysCount,
             'totalHolidays' => $holidayDaysCount,
+            'weekend_holidays' => $weekendHolidaysCount,
             'holiday_weekdays' => $holidayWeekdaysCount,
             'holidayWeekdays' => $holidayWeekdaysCount,
             'holiday_dates' => $holidayDateStrings,
@@ -1000,6 +1072,12 @@ class WorkTimeClassificationService
             'total_off_days_worked_all' => $totalOffDaysWorkedAll,
             'totalOffDaysWorkedAll' => $totalOffDaysWorkedAll,
             'off_days_worked_all' => $totalOffDaysWorkedAll,
+            'unique_off_days_worked' => $uniqueOffDaysWorked,
+            'uniqueOffDaysWorked' => $uniqueOffDaysWorked,
+            'employee_off_day_work_records' => $employeeOffDayWorkRecords,
+            'employeeOffDayWorkRecords' => $employeeOffDayWorkRecords,
+            'total_holiday_days_worked_all' => $totalHolidayDaysWorkedAll,
+            'totalHolidayDaysWorkedAll' => $totalHolidayDaysWorkedAll,
             'total_off_day_hours_all' => $totalOffDayHoursAll,
             'totalOffDayHoursAll' => $totalOffDayHoursAll,
             'off_day_hours_all' => $totalOffDayHoursAll,

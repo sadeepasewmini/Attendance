@@ -24,6 +24,26 @@
     <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('images/inscript-favicon.png') }}">
     <link rel="apple-touch-icon" href="{{ asset('images/inscript-favicon.png') }}">
 
+    <!-- Global Duration Formatting Helpers (Xh YYm) -->
+    <script>
+        window.formatMinutesHm = function (minutes, signed = false) {
+            let totalMinutes = Math.round(Number(minutes || 0));
+            let sign = '';
+            if (totalMinutes < 0) {
+                sign = '-';
+                totalMinutes = Math.abs(totalMinutes);
+            } else if (signed && totalMinutes > 0) {
+                sign = '+';
+            }
+            const h = Math.floor(totalMinutes / 60);
+            const m = totalMinutes % 60;
+            return sign + h + 'h ' + String(m).padStart(2, '0') + 'm';
+        };
+        window.formatHoursHm = function (hours, signed = false) {
+            return window.formatMinutesHm(Math.round(Number(hours || 0) * 60), signed);
+        };
+    </script>
+
     <!-- Pre-Render Theme Initialization (Prevents FOUC) -->
     <script>
         (function () {

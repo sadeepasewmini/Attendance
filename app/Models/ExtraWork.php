@@ -101,11 +101,7 @@ class ExtraWork extends Model
 
     public function getFormattedDurationAttribute(): string
     {
-        $totalMinutes = (int) round(((float) $this->duration_hours) * 60);
-        $hours = intdiv($totalMinutes, 60);
-        $minutes = $totalMinutes % 60;
-
-        return sprintf('%02dh %02dm', $hours, $minutes);
+        return format_hours_hm($this->duration_hours);
     }
 
     public function getHoursWorkedAttribute(): float
