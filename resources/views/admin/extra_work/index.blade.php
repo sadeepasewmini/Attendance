@@ -31,19 +31,19 @@
 
         <div class="bg-white p-3.5 sm:p-5 rounded-2xl border border-[#DDE4E9] shadow-sm">
             <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-sky-700">Approved Remote</span>
-            <p class="text-xl sm:text-2xl font-black text-sky-700 mt-1">{{ number_format($stats['approved_remote_hours'], 1) }} hrs</p>
+            <p class="text-xl sm:text-2xl font-black text-sky-700 mt-1">{{ format_hours_hm($stats['approved_remote_hours']) }}</p>
             <span class="text-[10px] sm:text-[11px] text-slate-400">Verified work-from-home</span>
         </div>
 
         <div class="bg-white p-3.5 sm:p-5 rounded-2xl border border-[#DDE4E9] shadow-sm">
             <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-purple-700">Approved Overtime</span>
-            <p class="text-xl sm:text-2xl font-black text-purple-700 mt-1">{{ number_format($stats['approved_overtime_hours'], 1) }} hrs</p>
+            <p class="text-xl sm:text-2xl font-black text-purple-700 mt-1">{{ format_hours_hm($stats['approved_overtime_hours']) }}</p>
             <span class="text-[10px] sm:text-[11px] text-slate-400">Shift extensions</span>
         </div>
 
         <div class="bg-white p-3.5 sm:p-5 rounded-2xl border border-[#DDE4E9] shadow-sm">
             <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-emerald-700">Total Extra Work</span>
-            <p class="text-xl sm:text-2xl font-black text-emerald-700 mt-1">{{ number_format($stats['total_approved_hours'], 1) }} hrs</p>
+            <p class="text-xl sm:text-2xl font-black text-emerald-700 mt-1">{{ format_hours_hm($stats['total_approved_hours']) }}</p>
             <span class="text-[10px] sm:text-[11px] text-slate-400">Approved total hours</span>
         </div>
     </div>
@@ -172,8 +172,13 @@
                             </td>
 
                             <!-- Office Attendance Link -->
+                            @php
+                                $hasOfficeLog = $work->attendance
+                                    && ! empty($work->attendance->check_in)
+                                    && ($work->attendance->work_location ?? 'office') !== 'remote';
+                            @endphp
                             <td class="px-4 py-3.5 align-middle whitespace-nowrap w-48">
-                                @if($work->attendance)
+                                @if($hasOfficeLog)
                                     <div class="bg-[#F4F6F8] border border-[#DDE4E9] rounded-xl px-2.5 py-1.5 w-[180px]">
                                         <div class="flex items-center justify-between text-[10px] font-bold text-slate-700">
                                             <span class="flex items-center gap-1">🏢 Office Check</span>
@@ -187,7 +192,7 @@
                                                 &rarr;
                                                 {{ $work->attendance->check_out ? \Carbon\Carbon::parse($work->attendance->check_out)->format('h:i A') : '--' }}
                                             </span>
-                                            <span class="font-bold text-slate-800">{{ number_format($work->attendance->working_hours, 1) }}h</span>
+                                            <span class="font-bold text-slate-800">{{ format_hours_hm($work->attendance->working_hours) }}</span>
                                         </div>
                                     </div>
                                 @else
@@ -377,11 +382,11 @@
                     @endif
 
                     <!-- Office Link if any -->
-                    @if($work->attendance)
+                    @if($work->attendance && ! empty($work->attendance->check_in) && ($work->attendance->work_location ?? 'office') !== 'remote')
                         <div class="bg-[#F4F6F8] border border-[#DDE4E9] rounded-xl px-3 py-2 text-[11px] flex items-center justify-between">
                             <span class="text-slate-600 font-medium">🏢 Office Attendance:</span>
                             <span class="font-mono font-bold text-slate-800">
-                                {{ $work->attendance->check_in ? \Carbon\Carbon::parse($work->attendance->check_in)->format('h:i A') : '--' }} &rarr; {{ $work->attendance->check_out ? \Carbon\Carbon::parse($work->attendance->check_out)->format('h:i A') : '--' }} ({{ number_format($work->attendance->working_hours, 1) }}h)
+                                {{ $work->attendance->check_in ? \Carbon\Carbon::parse($work->attendance->check_in)->format('h:i A') : '--' }} &rarr; {{ $work->attendance->check_out ? \Carbon\Carbon::parse($work->attendance->check_out)->format('h:i A') : '--' }} ({{ format_hours_hm($work->attendance->working_hours) }})
                             </span>
                         </div>
                     @endif

@@ -441,8 +441,14 @@
                                             {{ number_format($officeHours, 1) }}h
                                         </td>
                                         <td class="py-2.5 text-center font-sans">
+                                            @php
+                                                $hasRealOfficeCheckIn = $officeAtt && ! empty($officeAtt->check_in) && ($officeAtt->work_location ?? 'office') !== 'remote';
+                                                $officeCardStatus = ($isWeekend ?? false) && ! $hasRealOfficeCheckIn
+                                                    ? 'Off_day'
+                                                    : ($officeAtt ? ucfirst($officeAtt->status) : 'Present');
+                                            @endphp
                                             <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">
-                                                {{ $officeAtt ? ucfirst($officeAtt->status) : 'Present' }}
+                                                {{ $officeCardStatus }}
                                             </span>
                                         </td>
                                         <td class="py-2.5 text-right font-sans text-[#4B5C66] text-[11px]">
@@ -464,7 +470,7 @@
                                                 {{ \Carbon\Carbon::parse($ew->start_time)->format('g:i A') }} &ndash; {{ \Carbon\Carbon::parse($ew->end_time)->format('g:i A') }}
                                             </td>
                                             <td class="py-2.5 text-right font-bold tabular-nums {{ $ew->status === 'approved' ? 'text-emerald-700' : 'text-amber-700' }}">
-                                                {{ format_hours_hm($ew->duration_hours) }}
+                                                {{ number_format((float) $ew->duration_hours, 1) }}h
                                             </td>
                                             <td class="py-2.5 text-center font-sans">
                                                 <span class="px-2 py-0.5 rounded-full text-[10px] font-bold {{ $sb['bg'] }} {{ $sb['text'] }} border {{ $sb['border'] }}">
@@ -517,10 +523,10 @@
                                             Combined Workforce
                                         </td>
                                         <td class="py-2.5 text-right font-bold text-[#16232B] text-sm tabular-nums">
-                                            {{ format_hours_hm($officeHours + $totalExtraHours) }}
+                                            {{ number_format($officeHours + $totalExtraHours, 1) }}h
                                         </td>
                                         <td colspan="2" class="py-2.5 text-right font-sans text-[10px] text-[#4B5C66]">
-                                            <span>{{ format_hours_hm($officeHours) }} Office + {{ format_hours_hm($totalExtraHours) }} Extra</span>
+                                            <span>{{ number_format($officeHours, 1) }}h Office + {{ number_format($totalExtraHours, 1) }}h Extra</span>
                                         </td>
                                     </tr>
                                 </tbody>
@@ -530,7 +536,7 @@
                         <!-- Rule Notice -->
                         <div class="mt-3 pt-2 border-t border-[#DDE4E9] flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-[10px] text-[#4B5C66]">
                             <span class="flex items-center gap-1.5"><x-icon name="shield-check" class="w-3.5 h-3.5 text-[#4B5C66] shrink-0" /> Extra hours are isolated from normal office attendance</span>
-                            <span class="font-bold text-[#16232B]">{{ $approvedExtraHours > 0 ? format_hours_hm($approvedExtraHours) . ' Approved' : 'Awaiting Approval' }}</span>
+                            <span class="font-bold text-[#16232B]">{{ $approvedExtraHours > 0 ? number_format($approvedExtraHours, 1) . 'h Approved' : 'Awaiting Approval' }}</span>
                         </div>
                     </div>
                 @endforeach
@@ -623,7 +629,21 @@
                 </thead>
                 <tbody class="divide-y divide-[#DDE4E9]">
                     @forelse($recentAttendance as $att)
-                        @php $badge = $att->status_badge; @endphp
+                        @php
+                            $badge = $att->status_badge;
+                            $displayStatus = $att->status;
+                            $displayLabel = $badge['label'] ?? null;
+                            $hasNoOfficeLog = ! $att->check_in && ! $att->check_out && (float) $att->working_hours <= 0;
+                            if ($hasNoOfficeLog && (($att->work_location ?? 'office') === 'remote' || $att->status === 'present')) {
+                                if (! empty($todayHoliday)) {
+                                    $displayStatus = 'holiday';
+                                    $displayLabel = 'Holiday';
+                                } elseif (($isWeekend ?? false) || ($att->attendance_date && \Carbon\Carbon::parse($att->attendance_date)->isWeekend())) {
+                                    $displayStatus = 'off_day';
+                                    $displayLabel = 'Weekend Off';
+                                }
+                            }
+                        @endphp
                         <tr class="hover:bg-[#F4F6F8]/60 transition-colors">
                             
                             <!-- Employee Column -->
@@ -746,7 +766,7 @@
 
                             <!-- Status Chip -->
                             <td class="px-3 sm:px-4 py-3.5 text-center align-middle">
-                                <x-status-chip :status="$att->status" :label="$badge['label'] ?? null" />
+                                <x-status-chip :status="$displayStatus" :label="$displayLabel" />
                             </td>
 
                             <!-- Actions Column -->
