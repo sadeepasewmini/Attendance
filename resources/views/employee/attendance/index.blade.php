@@ -36,7 +36,7 @@
         <x-slot:actions>
             <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 w-full sm:w-auto shrink-0">
                 <div class="px-3 sm:px-3.5 py-2 rounded-xl bg-white/15 backdrop-blur-md border border-white/25 text-white text-xs font-mono min-h-[38px] flex items-center justify-center shrink-0">
-                    <span class="text-white/80 mr-1.5">Total Work:</span> <strong class="text-white font-bold">{{ number_format($stats['total_hours'], 1) }} hrs</strong>
+                    <span class="text-white/80 mr-1.5">Total Work:</span> <strong class="text-white font-bold">{{ format_hours_hm($stats['total_hours']) }}</strong>
                 </div>
                 <a href="{{ route('employee.attendance.monthlySummary') }}" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-[#E4262A] text-xs font-black shadow-md shadow-black/10 transition-all duration-200 hover:scale-105 active:scale-95 border border-white/80 cursor-pointer min-h-[38px] shrink-0">
                     <x-icon name="clipboard-list" class="w-3.5 h-3.5 text-[#E4262A] shrink-0" />
@@ -127,7 +127,7 @@
                 </span>
             </div>
             <div class="mt-2.5 sm:mt-3 min-w-0">
-                <p class="text-xl sm:text-2xl lg:text-3xl font-black font-mono text-[#1F2A33] tabular-nums truncate">{{ number_format($stats['total_hours'], 1) }}h</p>
+                <p class="text-xl sm:text-2xl lg:text-3xl font-black font-mono text-[#1F2A33] tabular-nums truncate">{{ format_hours_hm($stats['total_hours']) }}</p>
                 <span class="block text-[10px] sm:text-[11px] text-[#55626B] font-semibold mt-0.5 truncate">Cumulative Logged</span>
             </div>
         </div>
@@ -321,7 +321,7 @@
                         <!-- Overtime -->
                         <div class="p-2 sm:p-2.5 rounded-lg bg-purple-50/60 border border-purple-100 min-w-0">
                             <span class="text-[9px] sm:text-[10px] text-purple-800 uppercase font-black block truncate">Overtime</span>
-                            <span class="font-mono font-black text-purple-700 text-xs block truncate tabular-nums">{{ $att->overtime_hours > 0 ? '+' . $att->overtime_hours . 'h' : '—' }}</span>
+                            <span class="font-mono font-black text-purple-700 text-xs block truncate tabular-nums">{{ $att->overtime_hours > 0 ? '+' . format_hours_hm($att->overtime_hours) : '—' }}</span>
                         </div>
                     </div>
 
@@ -438,7 +438,7 @@
                                     {{ $att->formatted_duration }}
                                 </td>
                                 <td class="px-4 sm:px-6 py-3.5 sm:py-4 font-mono font-black text-purple-700 text-center align-middle bg-purple-50/30 tabular-nums">
-                                    {{ $att->overtime_hours > 0 ? '+' . $att->overtime_hours . 'h' : '—' }}
+                                    {{ $att->overtime_hours > 0 ? '+' . format_hours_hm($att->overtime_hours) : '—' }}
                                 </td>
                                 <td class="px-4 sm:px-6 py-3.5 sm:py-4 text-center align-middle">
                                     <div class="flex flex-col items-center gap-1.5">

@@ -426,6 +426,24 @@
                 </div>
             </div>
         </div>
+
+        @if(auth()->user()?->role === 'admin')
+            <!-- Monthly Report Email -->
+            @php $isMonthlyReportEmail = request()->routeIs('admin.settings.monthly-report-email*'); @endphp
+            <div class="relative group">
+                <a href="{{ route('admin.settings.monthly-report-email') }}"
+                   class="flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition-all duration-150 {{ $isMonthlyReportEmail ? 'bg-[#C71D21] text-white font-bold shadow-sm' : 'text-[#D3E1E8]/80 hover:text-white hover:bg-white/10' }}"
+                   :class="sidebarCollapsed ? 'justify-center px-0 h-10 w-10 mx-auto' : ''">
+                    <x-icon name="calendar" class="w-4 h-4 shrink-0 {{ $isMonthlyReportEmail ? 'text-white' : 'text-[#D3E1E8]/70 group-hover:text-white' }}" />
+                    <span x-show="!sidebarCollapsed" class="truncate">Monthly Report Email</span>
+                </a>
+                <div x-show="sidebarCollapsed" class="absolute left-full top-1/2 -translate-y-1/2 pl-2.5 hidden group-hover:flex items-center z-50 pointer-events-none" x-cloak>
+                    <div class="relative bg-[#091219] text-white text-xs font-semibold px-2.5 py-1.5 rounded-lg shadow-xl whitespace-nowrap border border-white/10">
+                        <span>Monthly Report Email</span>
+                    </div>
+                </div>
+            </div>
+        @endif
     </div>
 
     {{-- 5. FINANCE & ACCOUNTS (SUPER ADMIN ONLY) --}}

@@ -355,7 +355,7 @@
                                 {{ ucwords(str_replace('_', ' ', $extra->work_type ?? 'Remote Work')) }}
                             </td>
                             <td class="py-3 px-3 font-black text-[#16232B]">
-                                {{ number_format((float) ($extra->duration_hours ?? $extra->hours_worked ?? 0), 1) }} hrs
+                                {{ format_hours_hm($extra->duration_hours ?? $extra->hours_worked ?? 0) }}
                             </td>
                             <td class="py-3 px-3 text-slate-600 max-w-xs truncate" title="{{ $extra->reason ?: ($extra->description ?: ($extra->task_title ?? 'Off-site technical tasks')) }}">
                                 {{ $extra->reason ?: ($extra->description ?: ($extra->task_title ?? 'Off-site technical tasks')) }}

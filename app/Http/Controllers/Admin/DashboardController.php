@@ -81,11 +81,20 @@ class DashboardController extends Controller
             ? min(100.0, round((($presentToday + $lateToday + $halfDayToday) / $totalExpectedToday) * 100, 1))
             : 0;
 
-        // Chart 1: 7-Day Attendance Trend (single grouped query instead of 7 full model collections)
+        // Chart 1: 7-Day Attendance Trend (office check-ins & leaves only; exclude WFH/remote)
         $sevenDaysStartStr = $today->copy()->subDays(6)->toDateString();
         $trendGrouped = Attendance::query()
             ->selectRaw('DATE(attendance_date) as att_date, status, COUNT(*) as cnt')
             ->whereBetween('attendance_date', [$sevenDaysStartStr, $todayDateStr])
+            ->where(function ($q): void {
+                $q->whereNull('work_location')
+                    ->orWhere('work_location', '!=', 'remote');
+            })
+            ->where(function ($q): void {
+                $q->where('status', 'leave')
+                    ->orWhereNotNull('check_in')
+                    ->orWhere('working_hours', '>', 0);
+            })
             ->groupBy('att_date', 'status')
             ->get()
             ->groupBy('att_date');

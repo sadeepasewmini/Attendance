@@ -276,7 +276,7 @@
                                     <span class="text-xs font-bold text-[#16232B] truncate">{{ $pot->employee?->full_name ?? 'Employee' }}</span>
                                 </div>
                                 <p class="text-[11px] text-[#4B5C66] mt-0.5">
-                                    {{ $pot->overtime_hours }} hrs &bull; Date: {{ \Carbon\Carbon::parse($pot->date)->format('M d, Y') }}
+                                    {{ format_hours_hm($pot->overtime_hours) }} &bull; Date: {{ \Carbon\Carbon::parse($pot->date)->format('M d, Y') }}
                                 </p>
                             </div>
                             <div class="flex items-center gap-1.5 shrink-0 self-end sm:self-center">
@@ -441,8 +441,14 @@
                                             {{ number_format($officeHours, 1) }}h
                                         </td>
                                         <td class="py-2.5 text-center font-sans">
+                                            @php
+                                                $hasRealOfficeCheckIn = $officeAtt && ! empty($officeAtt->check_in) && ($officeAtt->work_location ?? 'office') !== 'remote';
+                                                $officeCardStatus = ($isWeekend ?? false) && ! $hasRealOfficeCheckIn
+                                                    ? 'Off_day'
+                                                    : ($officeAtt ? ucfirst($officeAtt->status) : 'Present');
+                                            @endphp
                                             <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">
-                                                {{ $officeAtt ? ucfirst($officeAtt->status) : 'Present' }}
+                                                {{ $officeCardStatus }}
                                             </span>
                                         </td>
                                         <td class="py-2.5 text-right font-sans text-[#4B5C66] text-[11px]">
@@ -464,7 +470,7 @@
                                                 {{ \Carbon\Carbon::parse($ew->start_time)->format('g:i A') }} &ndash; {{ \Carbon\Carbon::parse($ew->end_time)->format('g:i A') }}
                                             </td>
                                             <td class="py-2.5 text-right font-bold tabular-nums {{ $ew->status === 'approved' ? 'text-emerald-700' : 'text-amber-700' }}">
-                                                {{ number_format($ew->duration_hours, 1) }}h
+                                                {{ number_format((float) $ew->duration_hours, 1) }}h
                                             </td>
                                             <td class="py-2.5 text-center font-sans">
                                                 <span class="px-2 py-0.5 rounded-full text-[10px] font-bold {{ $sb['bg'] }} {{ $sb['text'] }} border {{ $sb['border'] }}">
@@ -623,7 +629,21 @@
                 </thead>
                 <tbody class="divide-y divide-[#DDE4E9]">
                     @forelse($recentAttendance as $att)
-                        @php $badge = $att->status_badge; @endphp
+                        @php
+                            $badge = $att->status_badge;
+                            $displayStatus = $att->status;
+                            $displayLabel = $badge['label'] ?? null;
+                            $hasNoOfficeLog = ! $att->check_in && ! $att->check_out && (float) $att->working_hours <= 0;
+                            if ($hasNoOfficeLog && (($att->work_location ?? 'office') === 'remote' || $att->status === 'present')) {
+                                if (! empty($todayHoliday)) {
+                                    $displayStatus = 'holiday';
+                                    $displayLabel = 'Holiday';
+                                } elseif (($isWeekend ?? false) || ($att->attendance_date && \Carbon\Carbon::parse($att->attendance_date)->isWeekend())) {
+                                    $displayStatus = 'off_day';
+                                    $displayLabel = 'Weekend Off';
+                                }
+                            }
+                        @endphp
                         <tr class="hover:bg-[#F4F6F8]/60 transition-colors">
                             
                             <!-- Employee Column -->
@@ -740,13 +760,13 @@
                             <td class="px-3 sm:px-4 py-3.5 text-center align-middle font-mono text-xs font-semibold text-[#16232B]">
                                 {{ $att->check_in ? $att->formatted_duration : '—' }}
                                 @if($att->overtime_hours > 0)
-                                    <span class="block text-[10px] font-bold text-purple-700 mt-0.5">+{{ $att->overtime_hours }}h OT</span>
+                                    <span class="block text-[10px] font-bold text-purple-700 mt-0.5">+{{ format_hours_hm($att->overtime_hours) }} OT</span>
                                 @endif
                             </td>
 
                             <!-- Status Chip -->
                             <td class="px-3 sm:px-4 py-3.5 text-center align-middle">
-                                <x-status-chip :status="$att->status" :label="$badge['label'] ?? null" />
+                                <x-status-chip :status="$displayStatus" :label="$displayLabel" />
                             </td>
 
                             <!-- Actions Column -->
@@ -908,15 +928,15 @@
                 </div>
                 <div class="p-3.5 rounded-xl border border-[#DDE4E9] bg-[#F4F6F8]">
                     <span class="text-[10px] font-bold uppercase tracking-wider text-[#4B5C66]">Office Hours</span>
-                    <p class="text-xl font-black text-[#16232B] tabular-nums mt-0.5">{{ number_format($dashboardMonthlySummary['office_hours'] ?? 0, 1) }}h</p>
+                    <p class="text-xl font-black text-[#16232B] tabular-nums mt-0.5">{{ format_hours_hm($dashboardMonthlySummary['office_hours'] ?? 0) }}</p>
                 </div>
                 <div class="p-3.5 rounded-xl border border-[#DDE4E9] bg-[#F4F6F8]">
                     <span class="text-[10px] font-bold uppercase tracking-wider text-[#4B5C66]">Extra Hours</span>
-                    <p class="text-xl font-black text-[#16232B] tabular-nums mt-0.5">{{ number_format($dashboardMonthlySummary['extra_hours'] ?? 0, 1) }}h</p>
+                    <p class="text-xl font-black text-[#16232B] tabular-nums mt-0.5">{{ format_hours_hm($dashboardMonthlySummary['extra_hours'] ?? 0) }}</p>
                 </div>
                 <div class="p-3.5 rounded-xl border border-[#DDE4E9] bg-[#F4F6F8]">
                     <span class="text-[10px] font-bold uppercase tracking-wider text-[#4B5C66]">Overtime Hours</span>
-                    <p class="text-xl font-black text-[#16232B] tabular-nums mt-0.5">{{ number_format($dashboardMonthlySummary['overtime_hours'] ?? 0, 1) }}h</p>
+                    <p class="text-xl font-black text-[#16232B] tabular-nums mt-0.5">{{ format_hours_hm($dashboardMonthlySummary['overtime_hours'] ?? 0) }}</p>
                 </div>
                 <div class="p-3.5 rounded-xl border border-[#DDE4E9] bg-[#F4F6F8]">
                     <span class="text-[10px] font-bold uppercase tracking-wider text-[#4B5C66]">Attendance Rate</span>

@@ -305,7 +305,7 @@
                                 <p class="text-xs font-bold text-[#16232B] truncate">{{ $extra->employee?->full_name ?? 'N/A' }}</p>
                                 <p class="text-[11px] text-[#4B5C66]">
                                     {{ \Carbon\Carbon::parse($extra->work_date)->format('M d, Y') }} &bull; 
-                                    {{ number_format((float) ($extra->duration_hours ?? $extra->hours_worked ?? 0), 1) }} hrs &bull; {{ ucwords(str_replace('_', ' ', $extra->work_type ?? 'Remote Work')) }}
+                                    {{ format_hours_hm($extra->duration_hours ?? $extra->hours_worked ?? 0) }} &bull; {{ ucwords(str_replace('_', ' ', $extra->work_type ?? 'Remote Work')) }}
                                 </p>
                             </div>
                             <span class="shrink-0 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider {{ $extra->status === 'approved' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : ($extra->status === 'rejected' ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-amber-50 text-amber-700 border border-amber-200') }}">

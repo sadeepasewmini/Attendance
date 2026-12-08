@@ -9,9 +9,12 @@ use App\Models\LeaveRequest;
 use App\Models\Overtime;
 use App\Models\Shift;
 use App\Services\AttendanceAnalyticsService;
+use App\Services\MonthlySummaryPdfService;
 use App\Services\WorkTimeClassificationService;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ReportController extends Controller
@@ -277,7 +280,10 @@ class ReportController extends Controller
             'month' => $rangeInfo['month'],
             'parsedDate' => $rangeInfo['parsedDate'],
             'totalWorkingDaysInMonth' => $data['working_days'],
+            'totalCalendarDays' => $data['total_calendar_days'] ?? ($data['working_days'] + $data['weekend_days'] + ($data['holiday_weekdays'] ?? 0)),
             'totalWeekendDaysInMonth' => $data['weekend_days'],
+            'nonHolidayWeekends' => $data['non_holiday_weekends'] ?? ($data['weekend_days'] - ($data['weekend_holidays'] ?? 0)),
+            'weekendHolidays' => $data['weekend_holidays'] ?? 0,
             'totalHolidaysInMonth' => $data['total_holidays'] ?? 0,
             'totalHolidayWeekdaysInMonth' => $data['holiday_weekdays'] ?? 0,
             'holidayMap' => $data['holiday_map'] ?? [],
@@ -298,6 +304,9 @@ class ReportController extends Controller
             'totalAbsentDaysAll' => $data['total_absent_days_all'],
             'totalLeaveDaysAll' => $data['total_leave_days_all'],
             'totalOffDaysWorkedAll' => $data['total_off_days_worked_all'] ?? 0,
+            'uniqueOffDaysWorked' => $data['unique_off_days_worked'] ?? 0,
+            'employeeOffDayWorkRecords' => $data['employee_off_day_work_records'] ?? ($data['total_off_days_worked_all'] ?? 0),
+            'totalHolidayDaysWorkedAll' => $data['total_holiday_days_worked_all'] ?? 0,
             'totalOffDayHoursAll' => $data['total_off_day_hours_all'] ?? 0.0,
             'employeesWithOffDayWork' => $data['employees_with_off_day_work'] ?? 0,
             'totalCumulativeHours' => $data['total_regular_office_hours_all'],
@@ -341,6 +350,8 @@ class ReportController extends Controller
                 'Employee Name',
                 'Shift',
                 'Working Days',
+                'Weekend Off-Days',
+                'Holiday Weekdays',
                 'Total Holidays',
                 'Expected Hours',
                 'Regular Office Days',
@@ -352,6 +363,7 @@ class ReportController extends Controller
                 'Remote Work Hours',
                 'Scheduled Off Days',
                 'Off Days Worked',
+                'Holiday Days Worked',
                 'Off-Day Work Hours',
                 'Off-Day Work %',
                 'Combined Productive Hours',
@@ -367,20 +379,23 @@ class ReportController extends Controller
                     $emp->full_name,
                     $row['shift_name'],
                     $row['working_days'],
+                    $data['weekend_days'] ?? 0,
+                    $data['holiday_weekdays'] ?? 0,
                     $row['total_holidays'] ?? 0,
-                    number_format($row['expected_hours'], 1),
+                    format_hours_hm($row['expected_hours']),
                     $row['regular_office_days'] ?? $row['days_worked'],
-                    number_format($row['regular_office_hours'], 2),
+                    format_hours_hm($row['regular_office_hours']),
                     $row['ot_days'] ?? 0,
-                    number_format($row['total_overtime'], 2),
+                    format_hours_hm($row['total_overtime']),
                     $row['night_days'],
                     $row['remote_days'] ?? 0,
-                    number_format($row['remote_work_hours'], 2),
+                    format_hours_hm($row['remote_work_hours']),
                     $row['scheduled_off_days'] ?? 0,
                     $row['off_days_worked'] ?? 0,
-                    number_format($row['off_day_hours'] ?? 0, 2),
+                    $row['holiday_days_worked'] ?? 0,
+                    format_hours_hm($row['off_day_hours'] ?? 0),
                     number_format($row['off_day_work_percentage'] ?? 0, 1).'%',
-                    number_format($row['combined_total_hours'], 2),
+                    format_hours_hm($row['combined_total_hours']),
                     $row['days_leave'],
                     $row['days_late'],
                     number_format($row['attendance_percentage'] ?? 0, 1).'%',
@@ -392,6 +407,46 @@ class ReportController extends Controller
             'Content-Type' => 'text/csv; charset=UTF-8',
             'Content-Disposition' => "attachment; filename=\"{$filename}\"",
         ]);
+    }
+
+    /**
+     * Export Monthly / Custom Range Work Summary as a 2-page A4 PDF report.
+     */
+    public function exportMonthlyPdf(Request $request, MonthlySummaryPdfService $pdfService): Response
+    {
+        $rangeInfo = $this->resolveDateRange($request);
+        $search = $request->get('search');
+        $shiftId = $request->get('shift_id') ? (int) $request->get('shift_id') : null;
+
+        $payload = $pdfService->build(
+            $rangeInfo['startDate'],
+            $rangeInfo['endDate'],
+            $rangeInfo['rangeLabel'],
+            $search,
+            $shiftId
+        );
+
+        $logoPath = public_path('images/inscript-logo-official.png');
+        $logoBase64 = file_exists($logoPath)
+            ? 'data:image/png;base64,'.base64_encode((string) file_get_contents($logoPath))
+            : null;
+
+        $pdf = Pdf::loadView('admin.reports.monthly-pdf', array_merge($payload, [
+            'logoBase64' => $logoBase64,
+        ]))->setPaper('a4', 'portrait');
+
+        $startStr = $rangeInfo['startDate']->toDateString();
+        $endStr = $rangeInfo['endDate']->toDateString();
+
+        if ($payload['isFullMonth']) {
+            $filename = 'monthly-work-summary-'.$rangeInfo['startDate']->format('Y-m').'.pdf';
+        } elseif ($startStr === $endStr) {
+            $filename = "work-summary-{$startStr}.pdf";
+        } else {
+            $filename = "work-summary-{$startStr}_to_{$endStr}.pdf";
+        }
+
+        return $pdf->download($filename);
     }
 
     public function export(Request $request): StreamedResponse

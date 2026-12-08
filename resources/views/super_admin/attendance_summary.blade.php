@@ -221,10 +221,10 @@
                             <!-- Work Hours & OT -->
                             <td class="py-3 px-3 text-right">
                                 <div class="space-y-0.5">
-                                    <span class="font-black text-[#16232B]">{{ $att->total_hours > 0 ? number_format($att->total_hours, 1).'h' : '0.0h' }}</span>
+                                    <span class="font-black text-[#16232B]">{{ $att->total_hours > 0 ? format_hours_hm($att->total_hours) : '0h 00m' }}</span>
                                     @if($att->overtime_hours > 0)
                                         <span class="block text-[10px] font-black text-purple-700">
-                                            +{{ number_format($att->overtime_hours, 2) }}h OT
+                                            +{{ format_hours_hm($att->overtime_hours) }} OT
                                         </span>
                                     @endif
                                 </div>

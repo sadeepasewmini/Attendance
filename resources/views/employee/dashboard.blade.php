@@ -58,7 +58,7 @@
             'state' => $state,
             'holiday_name' => $holidayObj?->name,
             'hours' => $hoursWorked > 0
-                ? number_format($hoursWorked, 1) . 'h'
+                ? format_hours_hm($hoursWorked)
                 : ($state === 'holiday' ? 'Holiday' : ($state === 'off_day' ? 'Off' : ($isPast ? '0h' : '—'))),
         ];
     }
@@ -293,19 +293,19 @@
 
                     <div class="p-3 rounded-xl bg-[#FBF8F5] border border-[#EADFD8]">
                         <span class="text-[10px] font-black uppercase tracking-wider text-[#55626B] block">Office Hours</span>
-                        <p class="text-lg font-black text-[#1F2A33] font-mono tabular-nums mt-0.5">{{ number_format($employeeMonthlySummary['office_hours'], 1) }}h</p>
-                        <span class="text-[10px] text-purple-700 font-bold block mt-0.5">+{{ number_format($employeeMonthlySummary['overtime_hours'], 1) }}h OT</span>
+                        <p class="text-lg font-black text-[#1F2A33] font-mono tabular-nums mt-0.5">{{ format_hours_hm($employeeMonthlySummary['office_hours']) }}</p>
+                        <span class="text-[10px] text-purple-700 font-bold block mt-0.5">+{{ format_hours_hm($employeeMonthlySummary['overtime_hours']) }} OT</span>
                     </div>
 
                     <div class="p-3 rounded-xl bg-[#FBF8F5] border border-[#EADFD8]">
                         <span class="text-[10px] font-black uppercase tracking-wider text-[#55626B] block">Remote &amp; Extra</span>
-                        <p class="text-lg font-black text-[#032E42] font-mono tabular-nums mt-0.5">+{{ number_format($employeeMonthlySummary['extra_hours'], 1) }}h</p>
+                        <p class="text-lg font-black text-[#032E42] font-mono tabular-nums mt-0.5">+{{ format_hours_hm($employeeMonthlySummary['extra_hours']) }}</p>
                         <span class="text-[10px] text-[#55626B] block mt-0.5">Approved ledger</span>
                     </div>
 
                     <div class="p-3 rounded-xl bg-[#FDE8E8] border border-[#FAC7C7]">
                         <span class="text-[10px] font-black uppercase tracking-wider text-[#9F1619] block">Grand Total Productive</span>
-                        <p class="text-lg font-black text-[#C71D21] font-mono tabular-nums mt-0.5">{{ number_format($employeeMonthlySummary['grand_total_hours'], 1) }}h</p>
+                        <p class="text-lg font-black text-[#C71D21] font-mono tabular-nums mt-0.5">{{ format_hours_hm($employeeMonthlySummary['grand_total_hours']) }}</p>
                         <span class="text-[10px] text-[#9F1619] font-bold block mt-0.5">{{ $employeeMonthlySummary['grand_hours_pct'] }}% of target</span>
                     </div>
                 </div>
@@ -434,10 +434,10 @@
                     <div class="p-3.5 rounded-xl bg-[#FBF8F5] border border-[#EADFD8]">
                         <span class="text-[10px] font-black uppercase tracking-wider text-[#55626B] block">Hours Worked</span>
                         <p class="text-xl sm:text-2xl font-black text-[#1F2A33] font-mono tabular-nums mt-0.5">
-                            {{ number_format($employeeMonthlySummary['office_hours'], 1) }}<span class="text-xs font-normal">h</span>
+                            {{ format_hours_hm($employeeMonthlySummary['office_hours']) }}
                         </p>
                         <span class="text-[10px] text-[#55626B] block mt-0.5 tabular-nums">
-                            Target: {{ number_format($employeeMonthlySummary['expected_hours'], 1) }}h
+                            Target: {{ format_hours_hm($employeeMonthlySummary['expected_hours']) }}
                         </span>
                     </div>
 
@@ -456,16 +456,16 @@
                     <div class="p-3.5 rounded-xl bg-[#FBF8F5] border border-[#EADFD8]">
                         <span class="text-[10px] font-black uppercase tracking-wider text-[#55626B] block">Approved OT</span>
                         <p class="text-xl sm:text-2xl font-black text-[#1E4E8C] font-mono tabular-nums mt-0.5">
-                            {{ number_format($monthlyOvertime, 1) }}<span class="text-xs font-normal">h</span>
+                            {{ format_hours_hm($monthlyOvertime) }}
                         </p>
                         <span class="text-[10px] text-[#55626B] block mt-0.5 tabular-nums">
-                            Total: {{ number_format($totalOvertime, 1) }}h
+                            Total: {{ format_hours_hm($totalOvertime) }}
                         </span>
                     </div>
                 </div>
 
                 <div class="mt-4 pt-3 border-t border-[#EADFD8]/60 flex items-center justify-between text-xs text-[#55626B]">
-                    <span>Remote/Extra: <strong class="text-[#1F2A33] font-bold tabular-nums">+{{ number_format($employeeMonthlySummary['extra_hours'], 1) }}h</strong></span>
+                    <span>Remote/Extra: <strong class="text-[#1F2A33] font-bold tabular-nums">+{{ format_hours_hm($employeeMonthlySummary['extra_hours']) }}</strong></span>
                     <a href="{{ route('employee.attendance.monthlySummary') }}" class="font-bold text-[#C71D21] hover:underline">
                         Time card &rarr;
                     </a>

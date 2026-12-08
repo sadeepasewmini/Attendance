@@ -30,28 +30,28 @@
             <!-- Regular Office Hours -->
             <div class="bg-white rounded-2xl p-4 border border-[#DDE4E9] shadow-xs">
                 <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Regular Hours</span>
-                <div class="text-2xl font-black text-[#16232B] mt-1">{{ number_format($monthlySummary['regular_office_hours'] ?? 0, 1) }}h</div>
+                <div class="text-2xl font-black text-[#16232B] mt-1">{{ format_hours_hm($monthlySummary['regular_office_hours'] ?? 0) }}</div>
                 <div class="text-[10px] text-slate-400 mt-0.5">Office working hours</div>
             </div>
 
             <!-- Overtime Hours -->
             <div class="bg-white rounded-2xl p-4 border border-[#DDE4E9] shadow-xs">
                 <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Overtime Hours</span>
-                <div class="text-2xl font-black text-purple-600 mt-1">{{ number_format($monthlySummary['overtime_hours'] ?? 0, 1) }}h</div>
+                <div class="text-2xl font-black text-purple-600 mt-1">{{ format_hours_hm($monthlySummary['overtime_hours'] ?? 0) }}</div>
                 <div class="text-[10px] text-slate-400 mt-0.5">Approved office OT</div>
             </div>
 
             <!-- Remote Work Hours -->
             <div class="bg-white rounded-2xl p-4 border border-[#DDE4E9] shadow-xs">
                 <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Remote Hours</span>
-                <div class="text-2xl font-black text-blue-600 mt-1">{{ number_format($monthlySummary['remote_hours'] ?? 0, 1) }}h</div>
+                <div class="text-2xl font-black text-blue-600 mt-1">{{ format_hours_hm($monthlySummary['remote_hours'] ?? 0) }}</div>
                 <div class="text-[10px] text-slate-400 mt-0.5">Approved remote work</div>
             </div>
 
             <!-- Total Productive Hours -->
             <div class="bg-white rounded-2xl p-4 border border-[#DDE4E9] shadow-xs">
                 <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Grand Total Hours</span>
-                <div class="text-2xl font-black text-emerald-600 mt-1">{{ number_format($monthlySummary['grand_total_hours'] ?? 0, 1) }}h</div>
+                <div class="text-2xl font-black text-emerald-600 mt-1">{{ format_hours_hm($monthlySummary['grand_total_hours'] ?? 0) }}</div>
                 <div class="text-[10px] text-slate-400 mt-0.5">Combined work time</div>
             </div>
 

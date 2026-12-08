@@ -305,14 +305,8 @@
                             <span class="block text-[9px] font-bold uppercase tracking-wider text-slate-400">Duration</span>
                             <span class="font-black text-slate-900 text-xs font-mono">{{ $att->formatted_duration }}</span>
                             @if($att->overtime_hours > 0)
-                                @php
-                                    $otTotalMinutes = (int) round((float) $att->overtime_hours * 60);
-                                    $otH = intdiv($otTotalMinutes, 60);
-                                    $otM = $otTotalMinutes % 60;
-                                    $otText = ($otH > 0 && $otM > 0) ? "{$otH}h {$otM}m" : (($otH > 0) ? "{$otH}h" : "{$otM}m");
-                                @endphp
                                 <span class="inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded-md text-[9px] font-black text-purple-700 bg-purple-50 border border-purple-200 mt-0.5 block w-max">
-                                    +{{ $otText }} OT
+                                    +{{ format_hours_hm($att->overtime_hours) }} OT
                                 </span>
                             @endif
                         </div>
@@ -518,7 +512,7 @@
                                                 data-employee-avatar="{{ $att->employee?->avatar_url }}"
                                                 data-employee-initials="{{ $att->employee ? mb_strtoupper(mb_substr($att->employee->full_name, 0, 1)) : '?' }}"
                                                 data-check-out="{{ $att->check_out ? $att->check_out->format('h:i A') : '' }}"
-                                                data-worked-duration="{{ $att->formatted_working_hours ?: ($att->working_hours > 0 ? number_format($att->working_hours, 1) . 'h' : '0m') }}"
+                                                data-worked-duration="{{ $att->formatted_working_hours ?: ($att->working_hours > 0 ? format_hours_hm($att->working_hours) : '0h 00m') }}"
                                                 data-new-status="Present &bull; In progress"
                                                 data-success-toast="{{ $att->employee?->first_name ?? $att->employee?->full_name ?? 'Employee' }}'s shift is active again"
                                                 class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 font-black text-xs border border-amber-200 shadow-2xs transition-all active:scale-95 cursor-pointer whitespace-nowrap shrink-0" 
@@ -782,14 +776,8 @@
                             <td class="px-6 py-4 font-mono text-center align-middle">
                                 <span class="font-black text-slate-900 text-xs">{{ $att->formatted_duration }}</span>
                                 @if($att->overtime_hours > 0)
-                                    @php
-                                        $otTotalMinutes = (int) round((float) $att->overtime_hours * 60);
-                                        $otH = intdiv($otTotalMinutes, 60);
-                                        $otM = $otTotalMinutes % 60;
-                                        $otText = ($otH > 0 && $otM > 0) ? "{$otH}h {$otM}m" : (($otH > 0) ? "{$otH}h" : "{$otM}m");
-                                    @endphp
                                     <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-black text-purple-700 bg-purple-50 border border-purple-200 mt-0.5 block w-max mx-auto">
-                                        +{{ $otText }} OT
+                                        +{{ format_hours_hm($att->overtime_hours) }} OT
                                     </span>
                                 @endif
                             </td>
@@ -890,7 +878,7 @@
                                                         data-employee-avatar="{{ $att->employee?->avatar_url }}"
                                                         data-employee-initials="{{ $att->employee ? mb_strtoupper(mb_substr($att->employee->full_name, 0, 1)) : '?' }}"
                                                         data-check-out="{{ $att->check_out ? $att->check_out->format('h:i A') : '' }}"
-                                                        data-worked-duration="{{ $att->formatted_working_hours ?: ($att->working_hours > 0 ? number_format($att->working_hours, 1) . 'h' : '0m') }}"
+                                                        data-worked-duration="{{ $att->formatted_working_hours ?: ($att->working_hours > 0 ? format_hours_hm($att->working_hours) : '0h 00m') }}"
                                                         data-new-status="Present &bull; In progress"
                                                         data-success-toast="{{ $att->employee?->first_name ?? $att->employee?->full_name ?? 'Employee' }}'s shift is active again"
                                                         class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 font-black text-[11px] border border-amber-200 shadow-2xs transition-all hover:scale-105 active:scale-95 cursor-pointer whitespace-nowrap shrink-0" 

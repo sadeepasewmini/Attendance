@@ -22,6 +22,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(FinanceSettings::class, fn () => new FinanceSettings);
 
         require_once app_path('Helpers/FinanceHelper.php');
+        require_once app_path('Helpers/DurationHelper.php');
     }
 
     /**
