@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Collection;
 
 class ExtraWork extends Model
 {
@@ -46,6 +47,35 @@ class ExtraWork extends Model
     public function attendance(): BelongsTo
     {
         return $this->belongsTo(Attendance::class);
+    }
+
+    /**
+     * Hydrate the attendance relation by (employee_id, work_date) when attendance_id is missing.
+     *
+     * @param  Collection<int, self>  $works
+     */
+    public static function hydrateMissingAttendances(Collection $works): void
+    {
+        $missing = $works->filter(
+            fn (self $work): bool => ! $work->attendance && $work->employee_id && $work->work_date
+        );
+
+        if ($missing->isEmpty()) {
+            return;
+        }
+
+        $dateMap = Attendance::query()
+            ->whereIn('employee_id', $missing->pluck('employee_id')->unique())
+            ->whereIn('attendance_date', $missing->map(fn (self $w): string => $w->work_date->toDateString())->unique())
+            ->get()
+            ->keyBy(fn (Attendance $att): string => $att->employee_id.'|'.$att->attendance_date->toDateString());
+
+        foreach ($missing as $work) {
+            $matched = $dateMap->get($work->employee_id.'|'.$work->work_date->toDateString());
+            if ($matched) {
+                $work->setRelation('attendance', $matched);
+            }
+        }
     }
 
     public function actionedByUser(): BelongsTo

@@ -113,4 +113,81 @@ class DashboardChartExcludesWfhTest extends TestCase
             Carbon::setTestNow();
         }
     }
+
+    public function test_attendance_index_shows_weekend_off_for_weekend_remote_work_and_present_only_for_office_checkin(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin', 'status' => 'active']);
+        $shift = Shift::first() ?? Shift::create([
+            'name' => 'Day Shift',
+            'type' => 'day',
+            'start_time' => '09:00:00',
+            'end_time' => '17:00:00',
+            'status' => 'active',
+        ]);
+
+        $remoteUser = User::factory()->create(['role' => 'employee', 'status' => 'active']);
+        $remoteEmp = Employee::create([
+            'user_id' => $remoteUser->id,
+            'employee_id' => 'EMP-SAT-REM-'.uniqid(),
+            'full_name' => 'Saturday Remote Employee',
+            'email' => $remoteUser->email,
+            'assigned_shift_id' => $shift->id,
+            'status' => 'active',
+            'joining_date' => '2026-01-01',
+            'job_position' => 'Web Dev',
+        ]);
+
+        Attendance::create([
+            'employee_id' => $remoteEmp->id,
+            'shift_id' => $shift->id,
+            'attendance_date' => '2026-12-05',
+            'status' => 'present',
+            'work_location' => 'remote',
+            'regular_hours' => 0.0,
+            'working_hours' => 0.0,
+        ]);
+
+        $remoteOnlyResponse = $this->actingAs($admin)->get(route('admin.attendance.index', [
+            'employee_id' => $remoteEmp->id,
+            'date' => '2026-12-05',
+        ]));
+
+        $remoteOnlyResponse->assertOk();
+        $remoteOnlyResponse->assertSee('Saturday Remote Employee');
+        $remoteOnlyResponse->assertSee('Weekend&nbsp;Off', false);
+        $remoteOnlyResponse->assertDontSee('>Present</span>', false);
+
+        $officeUser = User::factory()->create(['role' => 'employee', 'status' => 'active']);
+        $officeEmp = Employee::create([
+            'user_id' => $officeUser->id,
+            'employee_id' => 'EMP-SAT-OFF-'.uniqid(),
+            'full_name' => 'Saturday Office Employee',
+            'email' => $officeUser->email,
+            'assigned_shift_id' => $shift->id,
+            'status' => 'active',
+            'joining_date' => '2026-01-01',
+            'job_position' => 'Web Dev',
+        ]);
+
+        Attendance::create([
+            'employee_id' => $officeEmp->id,
+            'shift_id' => $shift->id,
+            'attendance_date' => '2026-12-05',
+            'check_in' => '09:00:00',
+            'check_out' => '13:00:00',
+            'status' => 'present',
+            'work_location' => 'office',
+            'regular_hours' => 4.0,
+            'working_hours' => 4.0,
+        ]);
+
+        $officeResponse = $this->actingAs($admin)->get(route('admin.attendance.index', [
+            'employee_id' => $officeEmp->id,
+            'date' => '2026-12-05',
+        ]));
+
+        $officeResponse->assertOk();
+        $officeResponse->assertSee('Saturday Office Employee');
+        $officeResponse->assertSee('>Present</span>', false);
+    }
 }

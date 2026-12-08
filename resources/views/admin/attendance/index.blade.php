@@ -207,11 +207,20 @@
             @forelse($attendances as $att)
                 @php
                     $attHoliday = ($holidayMap ?? [])[$att->attendance_date->toDateString()] ?? null;
-                    $isWorkedOnHoliday = $attHoliday && ($att->check_in || in_array($att->status, ['present', 'late', 'half_day', 'off_day_work'], true));
-                    $effectiveStatus = ($attHoliday && !$isWorkedOnHoliday && in_array($att->status, ['absent', 'holiday'], true)) ? 'holiday' : $att->status;
-                    $badge = $effectiveStatus === 'holiday'
-                        ? ['label' => 'Holiday', 'color' => 'bg-purple-50 text-purple-700 border-purple-200', 'icon' => '🎉']
-                        : $att->status_badge;
+                    $hasRealOfficeCheckIn = ! empty($att->check_in) && ($att->work_location ?? 'office') !== 'remote';
+                    $isWorkedOnHoliday = $attHoliday && ($hasRealOfficeCheckIn || in_array($att->status, ['late', 'half_day', 'off_day_work'], true));
+                    if ($attHoliday && ! $isWorkedOnHoliday && in_array($att->status, ['absent', 'holiday', 'present'], true)) {
+                        $effectiveStatus = 'holiday';
+                    } elseif ($att->attendance_date && $att->attendance_date->isWeekend() && ! $hasRealOfficeCheckIn && $att->status !== 'leave') {
+                        $effectiveStatus = 'off_day';
+                    } else {
+                        $effectiveStatus = $att->status;
+                    }
+                    $badge = match ($effectiveStatus) {
+                        'holiday' => ['label' => 'Holiday', 'color' => 'bg-purple-50 text-purple-700 border-purple-200', 'icon' => '🎉'],
+                        'off_day' => ['label' => 'Weekend Off', 'color' => 'bg-slate-100 text-slate-700 border-slate-200', 'icon' => '⚪'],
+                        default => $att->status_badge,
+                    };
                 @endphp
                 <div class="bg-white rounded-2xl border border-[#DDE4E9] p-3.5 sm:p-4 shadow-2xs hover:border-red-200 transition-all space-y-3">
                     
@@ -598,11 +607,20 @@
                     @forelse($attendances as $att)
                         @php
                             $attHoliday = ($holidayMap ?? [])[$att->attendance_date->toDateString()] ?? null;
-                            $isWorkedOnHoliday = $attHoliday && ($att->check_in || in_array($att->status, ['present', 'late', 'half_day', 'off_day_work'], true));
-                            $effectiveStatus = ($attHoliday && !$isWorkedOnHoliday && in_array($att->status, ['absent', 'holiday'], true)) ? 'holiday' : $att->status;
-                            $badge = $effectiveStatus === 'holiday'
-                                ? ['label' => 'Holiday', 'color' => 'bg-purple-50 text-purple-700 border-purple-200', 'icon' => '🎉']
-                                : $att->status_badge;
+                            $hasRealOfficeCheckIn = ! empty($att->check_in) && ($att->work_location ?? 'office') !== 'remote';
+                            $isWorkedOnHoliday = $attHoliday && ($hasRealOfficeCheckIn || in_array($att->status, ['late', 'half_day', 'off_day_work'], true));
+                            if ($attHoliday && ! $isWorkedOnHoliday && in_array($att->status, ['absent', 'holiday', 'present'], true)) {
+                                $effectiveStatus = 'holiday';
+                            } elseif ($att->attendance_date && $att->attendance_date->isWeekend() && ! $hasRealOfficeCheckIn && $att->status !== 'leave') {
+                                $effectiveStatus = 'off_day';
+                            } else {
+                                $effectiveStatus = $att->status;
+                            }
+                            $badge = match ($effectiveStatus) {
+                                'holiday' => ['label' => 'Holiday', 'color' => 'bg-purple-50 text-purple-700 border-purple-200', 'icon' => '🎉'],
+                                'off_day' => ['label' => 'Weekend Off', 'color' => 'bg-slate-100 text-slate-700 border-slate-200', 'icon' => '⚪'],
+                                default => $att->status_badge,
+                            };
                         @endphp
                         <tr class="hover:bg-red-50/20 transition-colors group">
                             <!-- Date Column -->

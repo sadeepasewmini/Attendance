@@ -182,7 +182,7 @@
                                     <div class="bg-[#F4F6F8] border border-[#DDE4E9] rounded-xl px-2.5 py-1.5 w-[180px]">
                                         <div class="flex items-center justify-between text-[10px] font-bold text-slate-700">
                                             <span class="flex items-center gap-1">🏢 Office Check</span>
-                                            <span class="px-1.5 py-0.5 rounded text-[9px] {{ $work->attendance->status === 'present' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-700' }}">
+                                            <span class="px-1.5 py-0.5 rounded text-[9px] {{ $work->attendance->status === 'present' ? 'bg-emerald-100 text-emerald-800' : ($work->attendance->status === 'late' ? 'bg-amber-100 text-amber-800' : 'bg-slate-200 text-slate-700') }}">
                                                 {{ ucfirst($work->attendance->status) }}
                                             </span>
                                         </div>
