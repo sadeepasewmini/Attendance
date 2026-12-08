@@ -43,6 +43,7 @@ class ExtraWorkController extends Controller
         }
 
         $extraWorks = $query->paginate(15)->withQueryString();
+        ExtraWork::hydrateMissingAttendances($extraWorks->getCollection());
         $employees = Employee::where('status', 'active')->orderBy('full_name')->get();
 
         $stats = [
