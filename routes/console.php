@@ -24,3 +24,8 @@ Schedule::command('report:send-monthly')
     ->dailyAt($scheduledTime)
     ->timezone($tz)
     ->withoutOverlapping();
+
+Schedule::command('finance:auto-lock-periods')
+    ->dailyAt('00:15')
+    ->timezone($tz)
+    ->withoutOverlapping();

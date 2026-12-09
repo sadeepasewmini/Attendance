@@ -16,7 +16,7 @@
         badge="Account Center • {{ strtoupper(auth()->user()->role) }} PROFILE"
     >
         <x-slot:actions>
-            <div class="flex flex-col xs:flex-row items-stretch xs:items-center gap-2 w-full sm:w-auto">
+            <div class="flex flex-col xs:flex-row xs:flex-wrap items-stretch xs:items-center gap-2 w-full sm:w-auto">
                 <a href="#personal-info" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold backdrop-blur-md border border-white/25 transition-all text-center min-h-[42px] sm:min-h-0 shrink-0">
                     <x-icon name="user" class="w-3.5 h-3.5 text-white shrink-0" />
                     <span>Personal Info</span>

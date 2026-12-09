@@ -820,21 +820,26 @@ class FinanceSynchronizationService
     /**
      * Lock/finalize an accounting period and its monthly P&L statement.
      */
-    public function lockStatement(MonthlyPlStatement $statement, int $userId): void
+    public function lockStatement(MonthlyPlStatement $statement, int $userId, string $reason = 'Statement finalized and period locked by Super Admin'): void
     {
-        DB::transaction(function () use ($statement, $userId) {
-            $statement->update([
+        DB::transaction(function () use ($statement, $userId, $reason) {
+            $lockedStatement = MonthlyPlStatement::whereKey($statement->id)->lockForUpdate()->first();
+            if (! $lockedStatement || $lockedStatement->status === 'finalized') {
+                return;
+            }
+
+            $lockedStatement->update([
                 'status' => 'finalized',
                 'finalized_by' => $userId,
                 'finalized_at' => now(),
             ]);
 
-            $periodKey = sprintf('%04d-%02d', $statement->year, $statement->month);
+            $periodKey = sprintf('%04d-%02d', $lockedStatement->year, $lockedStatement->month);
             AccountingPeriod::updateOrCreate(
                 ['period_key' => $periodKey],
                 [
-                    'year' => $statement->year,
-                    'month' => $statement->month,
+                    'year' => $lockedStatement->year,
+                    'month' => $lockedStatement->month,
                     'is_locked' => true,
                     'locked_at' => now(),
                     'locked_by' => $userId,
@@ -842,20 +847,22 @@ class FinanceSynchronizationService
             );
 
             PlAuditLog::create([
-                'statement_id' => $statement->id,
+                'statement_id' => $lockedStatement->id,
                 'action' => 'locked',
-                'reason' => 'Statement finalized and period locked by Super Admin',
+                'old_value' => 'unlocked',
+                'new_value' => 'locked',
+                'reason' => $reason,
                 'user_id' => $userId,
-                'ip_address' => request()->ip(),
+                'ip_address' => request()?->ip(),
             ]);
 
             FinanceAuditLog::log(
                 actionType: 'period_locked',
                 module: 'pl_statement',
-                recordId: $statement->id,
+                recordId: $lockedStatement->id,
                 recordType: MonthlyPlStatement::class,
-                newValue: ['status' => 'finalized', 'year' => $statement->year, 'month' => $statement->month],
-                reason: 'Period locked'
+                newValue: ['status' => 'finalized', 'year' => $lockedStatement->year, 'month' => $lockedStatement->month],
+                reason: $reason
             );
         });
     }
@@ -865,40 +872,56 @@ class FinanceSynchronizationService
      */
     public function reopenStatement(MonthlyPlStatement $statement, int $userId, string $reason): void
     {
-        DB::transaction(function () use ($statement, $userId, $reason) {
-            $statement->update([
+        $cleanReason = trim($reason);
+
+        DB::transaction(function () use ($statement, $userId, $cleanReason) {
+            $lockedStatement = MonthlyPlStatement::whereKey($statement->id)->lockForUpdate()->first();
+            if (! $lockedStatement) {
+                return;
+            }
+
+            $periodKey = sprintf('%04d-%02d', $lockedStatement->year, $lockedStatement->month);
+            $period = AccountingPeriod::where('period_key', $periodKey)->lockForUpdate()->first();
+
+            $wasLocked = $lockedStatement->status === 'finalized' || (bool) ($period?->is_locked);
+            if (! $wasLocked) {
+                return;
+            }
+
+            $lockedStatement->update([
                 'status' => 'draft',
                 'reopened_by' => $userId,
                 'reopened_at' => now(),
-                'reopen_reason' => $reason,
+                'reopen_reason' => $cleanReason,
             ]);
 
-            $periodKey = sprintf('%04d-%02d', $statement->year, $statement->month);
-            $period = AccountingPeriod::where('period_key', $periodKey)->first();
             if ($period) {
                 $period->update([
                     'is_locked' => false,
                     'reopened_at' => now(),
                     'reopened_by' => $userId,
-                    'reopen_reason' => $reason,
+                    'reopen_reason' => $cleanReason,
                 ]);
             }
 
             PlAuditLog::create([
-                'statement_id' => $statement->id,
+                'statement_id' => $lockedStatement->id,
                 'action' => 'reopened',
-                'reason' => $reason,
+                'old_value' => 'locked',
+                'new_value' => 'unlocked',
+                'reason' => $cleanReason,
                 'user_id' => $userId,
-                'ip_address' => request()->ip(),
+                'ip_address' => request()?->ip(),
             ]);
 
             FinanceAuditLog::log(
                 actionType: 'period_reopened',
                 module: 'pl_statement',
-                recordId: $statement->id,
+                recordId: $lockedStatement->id,
                 recordType: MonthlyPlStatement::class,
-                newValue: ['status' => 'draft', 'year' => $statement->year, 'month' => $statement->month],
-                reason: $reason
+                oldValue: ['status' => 'finalized', 'year' => $lockedStatement->year, 'month' => $lockedStatement->month],
+                newValue: ['status' => 'draft', 'year' => $lockedStatement->year, 'month' => $lockedStatement->month],
+                reason: $cleanReason
             );
         });
     }

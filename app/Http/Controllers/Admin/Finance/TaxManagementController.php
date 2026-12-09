@@ -85,7 +85,7 @@ class TaxManagementController extends Controller
             'taxable_profit' => (float) ($currentAssessment?->taxable_profit ?? 0),
             'tax_payable' => (float) ($currentAssessment?->final_tax_payable ?? $currentAssessment?->estimated_tax_payable ?? 0),
             'tax_paid' => (float) ($currentAssessment?->tax_payments ?? 0),
-            'tax_credits' => (float) ($currentAssessment?->tax_credits ?? 0),
+            'tax_credits' => (float) ($currentAssessment?->effective_tax_credits ?? 0),
             'outstanding_tax' => (float) ($currentAssessment?->outstanding_tax ?? 0),
             'months_recorded' => $annualAccounting['months_recorded'],
         ];

@@ -6,6 +6,7 @@
         $currencyCode = finance_currency_code();
         $corporateTaxRate = (float) ($activeCorporateTaxRate ?? finance_setting('corporate_tax_rate', 30.00));
         $orgLabels = \App\Models\Finance\TaxRateRule::ORGANIZATION_TYPES;
+        $nextPaymentSeq = str_pad((string) (\App\Models\Finance\TaxPayment::count() + 1), 3, '0', STR_PAD_LEFT);
     @endphp
 
     <div
@@ -21,8 +22,24 @@
             selectedAssessmentId: null,
             selectedAssessmentObj: null,
             selectedInstalmentId: null,
-            selectedInstalmentObj: null
+            selectedInstalmentObj: null,
+            nextSeq: '{{ $nextPaymentSeq }}',
+            paymentDate: '{{ date('Y-m-d') }}',
+            autoPaymentRef: 'IRD-PAY-{{ date('Y') }}-{{ $nextPaymentSeq }}',
+            autoReceiptNo: 'REC-{{ date('Y') }}-{{ $nextPaymentSeq }}',
+            refTouched: false,
+            receiptTouched: false,
+            syncTaxRefs() {
+                const yr = (this.paymentDate || '{{ date('Y-m-d') }}').slice(0, 4);
+                if (!this.refTouched) {
+                    this.autoPaymentRef = `IRD-PAY-${yr}-${this.nextSeq}`;
+                }
+                if (!this.receiptTouched) {
+                    this.autoReceiptNo = `REC-${yr}-${this.nextSeq}`;
+                }
+            }
         }"
+        x-effect="if (paymentModal) { syncTaxRefs(); }"
     >
         <!-- Page Banner -->
         <x-page-banner
@@ -166,7 +183,7 @@
                                 </td>
                                 <td class="py-3.5 px-4 text-right font-bold text-white font-mono tabular-nums">{{ money((float) ($ass->final_tax_payable ?? $ass->estimated_tax_payable)) }}</td>
                                 <td class="py-3.5 px-4 text-right font-bold text-emerald-400 font-mono tabular-nums">{{ money((float) $ass->tax_payments) }}</td>
-                                <td class="py-3.5 px-4 text-right font-medium text-teal-300 font-mono tabular-nums">{{ money((float) $ass->tax_credits) }}</td>
+                                <td class="py-3.5 px-4 text-right font-medium text-teal-300 font-mono tabular-nums">{{ money((float) $ass->effective_tax_credits) }}</td>
                                 <td class="py-3.5 px-4 text-right font-black {{ $ass->outstanding_tax > 0 ? 'text-amber-400' : 'text-[#718794]' }} font-mono tabular-nums">
                                     {{ money((float) $ass->outstanding_tax) }}
                                 </td>
@@ -545,14 +562,14 @@
         @endif
 
         <!-- MODAL: RECORD TAX PAYMENT -->
-        <div x-show="paymentModal" @keydown.escape.window="paymentModal = false" @pointerdown="if ($event.target === $el) $el.dataset.bd = '1'; else delete $el.dataset.bd;" @click.self="if ($el.dataset.bd === '1') { delete $el.dataset.bd; paymentModal = false; }" class="fixed inset-0 z-50 overflow-y-auto bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4" x-cloak>
-            <div class="bg-[#12202b] rounded-2xl max-w-md w-full p-6 shadow-2xl border border-[rgba(255,255,255,0.12)] space-y-4 text-white">
+        <div x-show="paymentModal" @keydown.escape.window="paymentModal = false" @pointerdown="if ($event.target === $el) $el.dataset.bd = '1'; else delete $el.dataset.bd;" @click.self="if ($el.dataset.bd === '1') { delete $el.dataset.bd; paymentModal = false; }" class="fixed inset-0 z-50 overflow-y-auto bg-slate-950/80 backdrop-blur-sm flex items-end md:items-center justify-center p-0 md:p-4" x-cloak>
+            <div class="bg-[#12202b] rounded-t-2xl md:rounded-2xl md:max-w-md w-full p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] md:p-6 max-h-[90dvh] overflow-y-auto shadow-2xl border border-[rgba(255,255,255,0.12)] space-y-4 text-white">
                 <h3 class="text-base font-black text-white pb-2 border-b border-[rgba(255,255,255,0.08)]">Record Tax Payment to IRD</h3>
                 <form :action="'{{ url('admin/finance/tax') }}/' + selectedAssessmentId + '/payment'" method="POST" class="space-y-3">
                     @csrf
                     <div>
                         <label class="block text-xs font-bold text-[#A9C4D5] mb-1">Payment Date *</label>
-                        <input type="date" name="payment_date" value="{{ date('Y-m-d') }}" required class="w-full text-xs font-semibold rounded-xl border-[rgba(255,255,255,0.12)] bg-[#0f1b24] text-white p-2.5">
+                        <input type="date" name="payment_date" x-model="paymentDate" @change="syncTaxRefs()" required class="w-full text-xs font-semibold rounded-xl border-[rgba(255,255,255,0.12)] bg-[#0f1b24] text-white p-2.5">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-[#A9C4D5] mb-1">Payment Amount ({{ $currencyCode }}) *</label>
@@ -560,7 +577,7 @@
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-[#A9C4D5] mb-1">Challan / Payment Reference *</label>
-                        <input type="text" name="payment_reference" required placeholder="e.g. IRD-PAY-2026-Q1-019" class="w-full text-xs font-semibold rounded-xl border-[rgba(255,255,255,0.12)] bg-[#0f1b24] text-white p-2.5">
+                        <input type="text" name="payment_reference" x-model="autoPaymentRef" @input="refTouched = true" required placeholder="e.g. IRD-PAY-2026-Q1-019" class="w-full text-xs font-semibold rounded-xl border-[rgba(255,255,255,0.12)] bg-[#0f1b24] text-white p-2.5">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-[#A9C4D5] mb-1">Payment Method *</label>
@@ -572,7 +589,7 @@
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-[#A9C4D5] mb-1">Receipt Number</label>
-                        <input type="text" name="receipt_number" placeholder="e.g. REC-8021" class="w-full text-xs font-semibold rounded-xl border-[rgba(255,255,255,0.12)] bg-[#0f1b24] text-white p-2.5">
+                        <input type="text" name="receipt_number" x-model="autoReceiptNo" @input="receiptTouched = true" placeholder="e.g. REC-8021" class="w-full text-xs font-semibold rounded-xl border-[rgba(255,255,255,0.12)] bg-[#0f1b24] text-white p-2.5">
                     </div>
                     <div class="flex items-center justify-end gap-2 pt-2 border-t border-[rgba(255,255,255,0.08)]">
                         <button type="button" @click="paymentModal = false" class="px-4 py-2 rounded-xl text-xs font-bold text-[#A9C4D5] hover:bg-[#14262F] cursor-pointer">Cancel</button>

@@ -217,7 +217,7 @@
             aside, header, .no-print, [x-cloak] {
                 display: none !important;
             }
-            body, .h-full, .min-h-screen {
+            body, .h-full, .h-dvh, .min-h-screen {
                 background: #ffffff !important;
                 color: #000000 !important;
                 height: auto !important;
@@ -259,7 +259,7 @@
         }
     </style>
 </head>
-<body class="h-full antialiased text-[var(--ink,#1F2A33)] bg-[var(--bg,#FBF8F5)] flex selection:bg-[var(--accent,#C71D21)] selection:text-white overflow-x-hidden max-w-full" 
+<body class="h-dvh antialiased text-[var(--ink,#1F2A33)] bg-[var(--bg,#FBF8F5)] flex selection:bg-[var(--accent,#C71D21)] selection:text-white overflow-x-hidden max-w-full" 
       x-data="{ 
           mobileNavOpen: false,
           sidebarOpen: false, 
@@ -270,28 +270,59 @@
                   localStorage.setItem('sidebar_collapsed', this.sidebarCollapsed);
               }
           },
+          openDrawer() {
+              this.sidebarOpen = true;
+              this.$nextTick(() => {
+                  const closeBtn = this.$refs.sidebarDrawer?.querySelector('button, a');
+                  if (closeBtn) closeBtn.focus();
+              });
+          },
+          closeDrawer() {
+              this.sidebarOpen = false;
+              this.$nextTick(() => this.$refs.mobileMenuBtn?.focus());
+          },
+          trapDrawerFocus(e) {
+              if (!this.sidebarOpen || window.innerWidth >= 1024 || !this.$refs.sidebarDrawer) return;
+              const focusables = Array.from(this.$refs.sidebarDrawer.querySelectorAll('a[href], button:not([disabled]), input, select, [tabindex]:not([tabindex=-1])'))
+                  .filter(el => el.offsetParent !== null);
+              if (!focusables.length) return;
+              const first = focusables[0];
+              const last = focusables[focusables.length - 1];
+              if (e.shiftKey && document.activeElement === first) {
+                  e.preventDefault();
+                  last.focus();
+              } else if (!e.shiftKey && document.activeElement === last) {
+                  e.preventDefault();
+                  first.focus();
+              }
+          },
           userDropdown: false, 
           notifDropdown: false 
-      }">
+      }"
+      @keydown.escape.window="if (sidebarOpen) closeDrawer()"
+      x-effect="if (window.innerWidth < 1024) { document.body.classList.toggle('overflow-hidden', sidebarOpen); }">
 
     <!-- Mobile Sidebar Backdrop -->
     <div x-show="sidebarOpen" 
          x-cloak
-         @click="sidebarOpen = false" 
+         @click="closeDrawer()" 
          x-transition:enter="transition-opacity ease-out duration-300"
          x-transition:enter-start="opacity-0"
          x-transition:enter-end="opacity-100"
          x-transition:leave="transition-opacity ease-in duration-200"
          x-transition:leave-start="opacity-100"
          x-transition:leave-end="opacity-0"
-         class="mobile-sidebar-backdrop fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-sm lg:hidden">
+         class="mobile-sidebar-backdrop fixed inset-0 z-[65] bg-slate-900/50 backdrop-blur-sm lg:hidden">
     </div>
 
     <!-- SIDEBAR (Modern Collapsible Floating Card Style Matching User Screenshot) -->
-    <aside :class="[
+    <aside x-ref="sidebarDrawer"
+           @keydown.tab="trapDrawerFocus($event)"
+           :aria-modal="(sidebarOpen && window.innerWidth < 1024) ? 'true' : null"
+           :class="[
         sidebarOpen ? 'translate-x-0' : '-translate-x-full',
         sidebarCollapsed ? 'w-72 max-w-[85vw] lg:w-20' : '{{ $isFinancePortal ? 'w-[240px] max-w-[85vw] lg:w-[240px]' : ($isStaffUser ? 'w-[230px] max-w-[85vw] lg:w-[230px]' : ($isAdminUser ? 'w-[250px] max-w-[85vw] lg:w-[250px]' : 'w-72 max-w-[85vw]')) }}'
-    ]" class="desktop-sidebar fixed inset-y-0 left-0 z-40 lg:z-[45] {{ $isFinancePortal ? 'bg-[#091219] text-[#E8EEF1] border-r border-[#24404D]' : ($isAdminUser ? 'bg-[#032E42] text-white border-r border-[#032E42]' : 'bg-white text-slate-700 border-r border-slate-200/90') }} transition-all duration-300 ease-in-out lg:translate-x-0 lg:relative flex flex-col shadow-sm shrink-0 overflow-hidden lg:overflow-visible">
+    ]" class="desktop-sidebar fixed inset-y-0 left-0 z-[70] lg:z-[45] {{ $isFinancePortal ? 'bg-[#091219] text-[#E8EEF1] border-r border-[#24404D]' : ($isAdminUser ? 'bg-[#032E42] text-white border-r border-[#032E42]' : 'bg-white text-slate-700 border-r border-slate-200/90') }} transition-all duration-300 ease-in-out lg:translate-x-0 lg:relative flex flex-col shadow-sm shrink-0 overflow-hidden lg:overflow-visible">
 
         <!-- Protruding Toggle Button on Right Edge (Desktop Only) -->
         <button @click.stop="toggleSidebar()" 
@@ -333,7 +364,7 @@
                 </div>
             </div>
 
-            <button type="button" @click="sidebarOpen = false" class="lg:hidden {{ $isFinancePortal ? 'text-[#9DB1BB] hover:text-white hover:bg-[#14262F]' : ($isAdminUser ? 'text-white/60 hover:text-white hover:bg-white/10' : 'text-slate-400 hover:text-slate-700 hover:bg-slate-100') }} p-1.5 rounded-xl transition-colors" title="Close Sidebar" aria-label="Close Sidebar" x-show="!sidebarCollapsed">
+            <button type="button" @click="closeDrawer()" class="lg:hidden min-w-[44px] min-h-[44px] flex items-center justify-center {{ $isFinancePortal ? 'text-[#9DB1BB] hover:text-white hover:bg-[#14262F]' : ($isAdminUser ? 'text-white/60 hover:text-white hover:bg-white/10' : 'text-slate-400 hover:text-slate-700 hover:bg-slate-100') }} p-1.5 rounded-xl transition-colors" title="Close Sidebar" aria-label="Close Sidebar" x-show="!sidebarCollapsed">
                 <x-icon name="x" class="w-5 h-5" />
             </button>
         </div>
@@ -446,7 +477,7 @@
                 
                 <!-- Left Title & Mobile Menu -->
                 <div class="flex items-center gap-1.5 sm:gap-2.5 md:gap-3 min-w-0 flex-1">
-                    <button type="button" @click="sidebarOpen = true" class="lg:hidden p-1.5 sm:p-2 {{ $isFinancePortal ? 'text-[#9DB1BB] hover:text-white hover:bg-[#14262F]' : 'text-slate-500 hover:text-slate-800 hover:bg-slate-100' }} rounded-xl transition-colors shrink-0" title="Open Navigation Menu" aria-label="Open Navigation Menu">
+                    <button x-ref="mobileMenuBtn" type="button" @click="openDrawer()" :aria-expanded="sidebarOpen.toString()" class="mobile-menu-toggle lg:hidden min-w-[44px] min-h-[44px] flex items-center justify-center p-1.5 sm:p-2 {{ $isFinancePortal ? 'text-[#9DB1BB] hover:text-white hover:bg-[#14262F]' : 'text-slate-500 hover:text-slate-800 hover:bg-slate-100' }} rounded-xl transition-colors shrink-0" title="Open Navigation Menu" aria-label="Open Navigation Menu">
                         <x-icon name="menu" class="w-5 h-5 sm:w-6 sm:h-6" />
                     </button>
                     <a href="{{ auth()->check() ? auth()->user()->dashboardRoute() : '#' }}" class="lg:hidden flex items-center shrink-0">
@@ -499,9 +530,30 @@
                         })->where('is_read', false)->get();
                     @endphp
 
+                    <!-- Compact Theme Switcher (Tablet & Mobile <lg) -->
+                    <div class="lg:hidden" x-data="{
+                        pref: window.InscriptTheme ? window.InscriptTheme.getResolved() : 'light',
+                        init() {
+                            if (window.InscriptTheme) {
+                                this.pref = window.InscriptTheme.getResolved();
+                                window.addEventListener('inscript:theme-changed', (e) => { this.pref = e.detail.resolved; });
+                            }
+                        },
+                        toggle() {
+                            if (window.InscriptTheme) {
+                                window.InscriptTheme.setPreference(this.pref === 'dark' ? 'light' : 'dark');
+                            }
+                        }
+                    }">
+                        <button type="button" @click="toggle()" class="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-2xl {{ $isFinancePortal ? 'text-[#9DB1BB] hover:text-[#F2B84B] hover:bg-[#14262F]' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-100' }} transition-colors cursor-pointer" :title="pref === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'" aria-label="Toggle Theme">
+                            <svg x-show="pref === 'dark'" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+                            <svg x-show="pref !== 'dark'" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                        </button>
+                    </div>
+
                     <!-- Notifications Dropdown -->
                     <div class="relative" x-data="{ open: false }" @click.outside="open = false" @keydown.escape.window="open = false">
-                        <button @click="open = !open" type="button" class="relative p-2 sm:p-3 {{ $isFinancePortal ? 'text-[#9DB1BB] hover:text-[#F2B84B] hover:bg-[#14262F]' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-100' }} rounded-2xl transition-all duration-150 cursor-pointer select-none" title="Notifications" aria-label="Notifications" :aria-expanded="open.toString()">
+                        <button @click="open = !open" type="button" class="relative max-lg:min-w-[44px] max-lg:min-h-[44px] flex items-center justify-center p-2 sm:p-3 {{ $isFinancePortal ? 'text-[#9DB1BB] hover:text-[#F2B84B] hover:bg-[#14262F]' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-100' }} rounded-2xl transition-all duration-150 cursor-pointer select-none" title="Notifications" aria-label="Notifications" :aria-expanded="open.toString()">
                             <x-icon name="bell" class="w-5 h-5 pointer-events-none" />
                             @if($unreadNotifs->count() > 0)
                                 <span class="absolute top-1.5 right-1.5 sm:top-2 sm:right-2 w-4 h-4 {{ $isFinancePortal ? 'bg-[#F2B84B] text-[#1A1200]' : 'bg-[#E4262A] text-white' }} text-[10px] font-black rounded-full flex items-center justify-center animate-pulse pointer-events-none">
@@ -570,7 +622,7 @@
 
                     <!-- User Profile Dropdown Menu -->
                     <div class="relative" x-data="{ open: false }" @click.outside="open = false" @keydown.escape.window="open = false">
-                        <button @click="open = !open" type="button" class="flex items-center gap-1 sm:gap-2.5 p-1 sm:p-1.5 rounded-2xl {{ $isFinancePortal ? 'hover:bg-[#14262F] border border-transparent hover:border-[#24404D]' : 'hover:bg-slate-100 border border-transparent hover:border-slate-200' }} transition-all duration-150 cursor-pointer select-none" title="User Menu" aria-label="User Menu" :aria-expanded="open.toString()">
+                        <button @click="open = !open" type="button" class="max-lg:min-w-[44px] max-lg:min-h-[44px] flex items-center justify-center gap-1 sm:gap-2.5 p-1 sm:p-1.5 rounded-2xl {{ $isFinancePortal ? 'hover:bg-[#14262F] border border-transparent hover:border-[#24404D]' : 'hover:bg-slate-100 border border-transparent hover:border-slate-200' }} transition-all duration-150 cursor-pointer select-none" title="User Menu" aria-label="User Menu" :aria-expanded="open.toString()">
                             <img src="{{ auth()->user()->avatar_url }}" alt="{{ auth()->user()->name }}" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl object-cover ring-2 {{ $isFinancePortal ? 'ring-[#F2B84B]/40' : 'ring-red-100' }} shadow-xs pointer-events-none">
                             <div class="hidden lg:block text-left pointer-events-none">
                                 <span class="block text-xs font-extrabold {{ $isFinancePortal ? 'text-[#E8EEF1]' : 'text-slate-900' }} tracking-tight leading-tight">{{ auth()->user()->name }}</span>

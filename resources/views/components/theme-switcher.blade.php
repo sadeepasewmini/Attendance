@@ -22,7 +22,7 @@
     role="group"
     aria-label="Application theme switcher"
     style="backdrop-filter: blur(18px) saturate(160%); -webkit-backdrop-filter: blur(18px) saturate(160%);"
-    class="fixed right-1.5 sm:right-3 top-1/2 -translate-y-1/2 z-[75] no-print flex flex-col items-center gap-1 p-1 sm:p-1.5 rounded-full border border-white/60 dark:border-white/15 bg-white/45 dark:bg-slate-900/45 shadow-[0_8px_30px_rgba(15,23,42,0.14),inset_0_1px_1px_rgba(255,255,255,0.8)] dark:shadow-[0_8px_30px_rgba(0,0,0,0.5),inset_0_1px_1px_rgba(255,255,255,0.14)] transition-all duration-200"
+    class="hidden lg:flex fixed right-1.5 sm:right-3 top-1/2 -translate-y-1/2 z-[75] no-print flex-col items-center gap-1 p-1 sm:p-1.5 rounded-full border border-white/60 dark:border-white/15 bg-white/45 dark:bg-slate-900/45 shadow-[0_8px_30px_rgba(15,23,42,0.14),inset_0_1px_1px_rgba(255,255,255,0.8)] dark:shadow-[0_8px_30px_rgba(0,0,0,0.5),inset_0_1px_1px_rgba(255,255,255,0.14)] transition-all duration-200"
 >
     <!-- Light Mode (Sun) -->
     <button

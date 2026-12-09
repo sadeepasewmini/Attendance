@@ -65,4 +65,11 @@ class TaxAssessment extends Model
     {
         return $this->hasMany(TaxPayment::class, 'assessment_id');
     }
+
+    public function getEffectiveTaxCreditsAttribute(): float
+    {
+        $paymentWhtCredits = (float) $this->payments()->sum('wht_ait_credit');
+
+        return round((float) $this->tax_credits + $paymentWhtCredits, 2);
+    }
 }
