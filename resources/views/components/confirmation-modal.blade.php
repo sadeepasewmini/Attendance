@@ -19,7 +19,7 @@
         x-transition:leave="transition-opacity ease-in duration-150"
         x-transition:leave-start="opacity-100"
         x-transition:leave-end="opacity-0"
-        class="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto confirm-modal-backdrop"
+        class="fixed inset-0 z-50 flex items-end md:items-center justify-center p-0 md:p-6 overflow-y-auto confirm-modal-backdrop"
         style="background-color: rgba(10, 20, 30, 0.55); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);"
         @pointerdown="backdropPointerDown = ($event.target === $el)"
         @click.self="if(backdropPointerDown && !loading) { backdropPointerDown = false; close(); } else { backdropPointerDown = false; }"
@@ -40,7 +40,7 @@
             aria-labelledby="confirm-modal-title"
             aria-describedby="confirm-modal-desc"
             tabindex="-1"
-            class="relative w-full max-w-[420px] mx-4 sm:mx-auto bg-white dark:bg-[#14262F] rounded-[20px] shadow-[0_24px_60px_rgba(0,0,0,0.28)] p-[28px] border-x border-b border-slate-200/80 dark:border-[#24404D] text-slate-800 dark:text-[#E8EEF1] focus:outline-hidden confirm-modal-card"
+            class="relative w-full md:max-w-[420px] md:mx-auto bg-white dark:bg-[#14262F] rounded-t-2xl md:rounded-[20px] shadow-[0_24px_60px_rgba(0,0,0,0.28)] p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] md:p-[28px] max-h-[90dvh] overflow-y-auto border-x border-b border-slate-200/80 dark:border-[#24404D] text-slate-800 dark:text-[#E8EEF1] focus:outline-hidden confirm-modal-card"
             :class="cardBorderClass"
         >
             <!-- 1. TOP CIRCULAR ICON (56px, centered) -->

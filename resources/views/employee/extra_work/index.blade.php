@@ -400,8 +400,8 @@
     </div>
 
     <!-- MODAL: SUBMIT EXTRA WORK (Touch-friendly, Vertically Stacked on Mobile) -->
-    <div id="submitExtraWorkModal" class="{{ $errors->any() ? '' : 'hidden' }} fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 md:p-6 overflow-y-auto">
-        <div class="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 md:p-8 max-w-lg w-full shadow-2xl border border-slate-200 animate-in fade-in zoom-in duration-200 my-auto max-h-[92vh] flex flex-col">
+    <div id="submitExtraWorkModal" class="{{ $errors->any() ? '' : 'hidden' }} fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end md:items-center justify-center p-0 md:p-6 overflow-y-auto">
+        <div class="bg-white rounded-t-2xl md:rounded-3xl p-4 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:p-6 md:p-8 md:max-w-lg w-full shadow-2xl border border-slate-200 animate-in fade-in zoom-in duration-200 md:my-auto max-h-[90dvh] overflow-y-auto flex flex-col">
             
             <!-- Modal Header -->
             <div class="flex items-start justify-between pb-3 sm:pb-4 border-b border-slate-100 shrink-0 gap-2">

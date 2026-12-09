@@ -483,8 +483,8 @@
         </div>
 
         <!-- MODAL: PRE-SAVE CONFIRMATION & IMPACT SUMMARY -->
-        <div x-show="showConfirmModal" @keydown.escape.window="showConfirmModal = false" @pointerdown="if ($event.target === $el) $el.dataset.bd = '1'; else delete $el.dataset.bd;" @click.self="if ($el.dataset.bd === '1') { delete $el.dataset.bd; showConfirmModal = false; }" class="fixed inset-0 z-50 overflow-y-auto bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4" x-cloak>
-            <div class="bg-[#12202b] rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-[rgba(255,255,255,0.12)] space-y-5 text-white">
+        <div x-show="showConfirmModal" @keydown.escape.window="showConfirmModal = false" @pointerdown="if ($event.target === $el) $el.dataset.bd = '1'; else delete $el.dataset.bd;" @click.self="if ($el.dataset.bd === '1') { delete $el.dataset.bd; showConfirmModal = false; }" class="fixed inset-0 z-50 overflow-y-auto bg-slate-950/80 backdrop-blur-sm flex items-end md:items-center justify-center p-0 md:p-4" x-cloak>
+            <div class="bg-[#12202b] rounded-t-2xl md:rounded-2xl md:max-w-lg w-full p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] md:p-6 max-h-[90dvh] overflow-y-auto shadow-2xl border border-[rgba(255,255,255,0.12)] space-y-5 text-white">
                 <div class="flex items-center gap-3 pb-3 border-b border-[rgba(255,255,255,0.08)]">
                     <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0">
                         <x-icon name="alert-triangle" class="w-5 h-5" />
@@ -507,8 +507,9 @@
                             <div>Corporate Tax: <strong class="text-white" x-text="taxRate + '%'"></strong></div>
                             <div>EPF Employee: <strong class="text-white" x-text="empEpf + '%'"></strong></div>
                             <div>EPF Employer: <strong class="text-white" x-text="emprEpf + '%'"></strong></div>
-                            <div>Shortfall Penalty: <strong class="text-white" x-text="penalty + '%'"></strong></div>
+                            <div>ETF Employee: <strong class="text-white" x-text="empEtf + '%'"></strong></div>
                             <div>ETF Employer: <strong class="text-white" x-text="emprEtf + '%'"></strong></div>
+                            <div>Shortfall Penalty: <strong class="text-white" x-text="penalty + '%'"></strong></div>
                         </div>
                     </div>
 

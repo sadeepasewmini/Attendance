@@ -229,6 +229,7 @@ Route::middleware(['auth', 'role:admin', 'super_admin.readonly'])->prefix('admin
         Route::post('/pnl/{statement}/lock', [ProfitLossController::class, 'lock'])->name('pnl.lock');
         Route::post('/pnl/{statement}/reopen', [ProfitLossController::class, 'reopen'])->name('pnl.reopen');
         Route::get('/pnl/{statement}/export', [ProfitLossController::class, 'export'])->name('pnl.export');
+        Route::get('/pnl/{statement}/pdf', [ProfitLossController::class, 'exportPdf'])->name('pnl.pdf');
 
         // 7. Income Management
         Route::get('/income', [IncomeController::class, 'index'])->name('income.index');

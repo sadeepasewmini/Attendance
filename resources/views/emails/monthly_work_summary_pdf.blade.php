@@ -422,7 +422,13 @@
       <td style="vertical-align: middle;">
         <div class="eyebrow">INSCRIPT (PRIVATE) LIMITED &bull; Workforce Operations</div>
         <div class="banner-title">Monthly Work Summary</div>
-        <div class="banner-sub">{{ $monthLabel }} &bull; {{ $periodFormatted }}</div>
+        @php
+          $showBothPeriod = ! empty($periodFormatted)
+              && ! str_contains((string) $monthLabel, '-')
+              && ! str_contains((string) $monthLabel, '–')
+              && ! str_contains((string) $monthLabel, '—');
+        @endphp
+        <div class="banner-sub">{{ $showBothPeriod ? "{$monthLabel} • {$periodFormatted}" : ($periodFormatted ?: $monthLabel) }}</div>
       </td>
       <td style="text-align: right; vertical-align: middle;">
         <span class="pill-automated">Automated Report</span>

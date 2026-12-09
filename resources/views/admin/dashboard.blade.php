@@ -18,7 +18,7 @@
         badge="Admin Analytics &bull; Operations Console"
     >
         <x-slot:actions>
-            <div class="flex flex-col xs:flex-row items-stretch xs:items-center gap-2 w-full sm:w-auto">
+            <div class="flex flex-col xs:flex-row xs:flex-wrap items-stretch xs:items-center gap-2 w-full sm:w-auto">
                 <a href="{{ route('admin.reports.export', ['type' => 'attendance']) }}" class="w-full xs:w-auto xs:flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold backdrop-blur-md border border-white/25 transition-all duration-200 hover:border-white/40 cursor-pointer shadow-xs active:scale-95 text-center shrink-0" title="Export Current Attendance CSV">
                     <x-icon name="download" class="w-3.5 h-3.5 text-white shrink-0" />
                     <span class="whitespace-nowrap">Export CSV</span>
@@ -949,8 +949,8 @@
 </div>
 
 <!-- QUICK CLOCK MODAL (Preserved Form & Logic) -->
-<div id="quickClockModal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl border border-[#DDE4E9] shadow-2xl max-w-md w-full p-6 space-y-4">
+<div id="quickClockModal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-end md:items-center justify-center p-0 md:p-4">
+    <div class="bg-white rounded-t-2xl md:rounded-2xl border border-[#DDE4E9] shadow-2xl md:max-w-md w-full p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] md:p-6 max-h-[90dvh] overflow-y-auto space-y-4">
         <div class="flex items-center justify-between pb-3 border-b border-[#DDE4E9]">
             <h3 class="text-base font-extrabold text-[#16232B] flex items-center gap-2">
                 <x-icon name="clock" class="w-4 h-4 text-[#C71D21]" />

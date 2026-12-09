@@ -6,7 +6,7 @@
     'badge' => null,
 ])
 
-<div {{ $attributes->merge(['class' => 'bg-white rounded-2xl p-4 sm:p-5 border border-[#EADFD8] shadow-xs flex flex-col justify-between transition-shadow hover:shadow-md']) }}>
+<div {{ $attributes->merge(['class' => 'bg-white rounded-2xl p-4 sm:p-5 border border-[#EADFD8] shadow-xs flex flex-col justify-between transition-shadow hover:shadow-md min-w-0']) }}>
     <div class="flex items-center justify-between gap-2 mb-2">
         <span class="text-[11px] font-black uppercase tracking-wider text-[#55626B] truncate">{{ $title }}</span>
         @if($icon)

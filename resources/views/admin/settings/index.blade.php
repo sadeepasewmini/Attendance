@@ -10,7 +10,7 @@
         />
 
         <!-- Settings Navigation Tabs -->
-        <div class="flex items-center gap-2 border-b border-[#DDE4E9] pb-3">
+        <div class="flex flex-wrap items-center gap-2 border-b border-[#DDE4E9] pb-3">
             <a href="{{ route('admin.settings.index') }}" 
                class="px-4 py-2 rounded-xl text-xs font-bold transition-all bg-[#032E42] text-white shadow-xs flex items-center gap-2">
                 <x-icon name="sliders" class="w-3.5 h-3.5 text-[#E4262A]" />
@@ -29,7 +29,7 @@
                 </a>
             @endif
         </div>
-<form action="{{ route('admin.settings.update') }}" method="POST" class="bg-white p-8 rounded-2xl border border-[#DDE4E9] shadow-sm space-y-6">
+<form action="{{ route('admin.settings.update') }}" method="POST" class="bg-white p-4 sm:p-6 lg:p-8 rounded-2xl border border-[#DDE4E9] shadow-sm space-y-6">
             @csrf
 
             <!-- Company Profile -->
