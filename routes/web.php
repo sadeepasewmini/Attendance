@@ -60,6 +60,9 @@ use App\Models\Employee;
 use App\Models\LeaveRequest;
 use App\Models\LeaveType;
 use App\Models\User;
+use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
 
 // CRITICAL REQUIREMENT: Public Sign Up is completely disabled
@@ -76,7 +79,21 @@ Route::get('/', function () {
 });
 
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:20,1');
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
+
+// CSP Violation Reporting endpoint (throttled, size-limited, no auth)
+Route::post('/csp-report', function (Request $request) {
+    $content = (string) $request->getContent();
+    if (strlen($content) > 4096) {
+        return response()->noContent(413);
+    }
+    Log::info('CSP violation report', [
+        'ip' => $request->ip(),
+        'report' => json_decode($content, true) ?? $content,
+    ]);
+
+    return response()->noContent();
+})->middleware('throttle:30,1')->withoutMiddleware([VerifyCsrfToken::class])->name('csp.report');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 // Password Reset & Email OTP Routes
@@ -87,7 +104,7 @@ Route::middleware('guest')->group(function () {
     Route::post('/verify-otp', [PasswordResetController::class, 'verifyOtp'])->name('password.otp.verify')->middleware('throttle:10,1');
     Route::post('/resend-otp', [PasswordResetController::class, 'resendOtp'])->name('password.otp.resend')->middleware('throttle:6,1');
     Route::get('/reset-password/{token}', [PasswordResetController::class, 'showResetPassword'])->name('password.reset');
-    Route::post('/reset-password', [PasswordResetController::class, 'resetPassword'])->name('password.update')->middleware('throttle:6,1');
+    Route::post('/reset-password', [PasswordResetController::class, 'resetPassword'])->name('password.update')->middleware('throttle:10,1');
     Route::get('/reset-password-success', [PasswordResetController::class, 'showResetSuccess'])->name('password.success');
 
     // Secure Single-Use Invitation Acceptance

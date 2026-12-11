@@ -19,8 +19,9 @@ class TaskDashboardController extends Controller
     public function index(Request $request): View
     {
         $user = $request->user();
-        $metrics = $this->analyticsService->getSummaryMetrics($user, $request->all());
-        $chartData = $this->analyticsService->getChartData($user, $request->all());
+        $filters = $request->only(['project_id', 'status', 'priority', 'assigned_to', 'search', 'month']);
+        $metrics = $this->analyticsService->getSummaryMetrics($user, $filters);
+        $chartData = $this->analyticsService->getChartData($user, $filters);
 
         // Fetch recent / urgent tasks
         $taskQuery = Task::with(['project', 'assignee']);

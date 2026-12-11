@@ -179,9 +179,21 @@
 </div>
 
 <style>
-    [data-role="super_admin"] .confirm-item-box,
-    [data-role="super_admin"] .confirm-impact-box,
-    [data-role="super_admin"] .confirm-details-box {
+    @media (min-width: 768px) {
+        .confirm-modal-shell {
+            max-width: 440px;
+            margin-left: auto;
+            margin-right: auto;
+            border-radius: 20px;
+            padding: 1.75rem;
+        }
+    }
+    html.dark[data-role="super_admin"] .confirm-item-box,
+    html.dark[data-role="super_admin"] .confirm-impact-box,
+    html.dark[data-role="super_admin"] .confirm-details-box,
+    html[data-theme="dark"][data-role="super_admin"] .confirm-item-box,
+    html[data-theme="dark"][data-role="super_admin"] .confirm-impact-box,
+    html[data-theme="dark"][data-role="super_admin"] .confirm-details-box {
         background-color: rgba(13, 27, 36, 0.72) !important;
         border-color: var(--border, #24404D) !important;
     }

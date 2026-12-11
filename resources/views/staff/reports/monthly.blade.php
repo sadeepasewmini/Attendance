@@ -1596,7 +1596,6 @@
 
     <!-- Chart.js Registration -->
     @push('scripts')
-    <script src="{{ asset('js/chart.umd.min.js') }}"></script>
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             const empNames = {!! json_encode($chartEmployeeNames) !!};

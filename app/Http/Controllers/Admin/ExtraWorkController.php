@@ -117,8 +117,14 @@ class ExtraWorkController extends Controller
             ->with('success', 'Extra work record created successfully.');
     }
 
-    public function updateStatus(Request $request, ExtraWork $extraWork): RedirectResponse
+    public function updateStatus(Request $request, int|string $extraWork): RedirectResponse
     {
+        $extraWork = ExtraWork::find($extraWork);
+        if (! $extraWork) {
+            return redirect()->route('admin.extra-work.index')
+                ->with('error', 'This extra work record no longer exists (it may have already been deleted).');
+        }
+
         $validated = $request->validate([
             'status' => 'required|in:approved,rejected',
             'admin_notes' => 'nullable|string|max:1000',
@@ -151,8 +157,14 @@ class ExtraWorkController extends Controller
             ->with('success', "Extra work record has been {$validated['status']}.");
     }
 
-    public function destroy(ExtraWork $extraWork): RedirectResponse
+    public function destroy(int|string $extra_work): RedirectResponse
     {
+        $extraWork = ExtraWork::find($extra_work);
+        if (! $extraWork) {
+            return redirect()->route('admin.extra-work.index')
+                ->with('info', 'This extra work record was already deleted.');
+        }
+
         $extraWork->delete();
 
         return redirect()->route('admin.extra-work.index')

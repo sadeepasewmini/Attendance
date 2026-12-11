@@ -198,7 +198,7 @@
                         <span>Payroll &amp; Office Shortfall Reduction Rule</span>
                     </h3>
                     <p class="text-xs text-[#9DB1BB]">
-                        When actual office attendance hours are less than required office hours for the month, the specified penalty percentage is deducted from additional earnings (OT + Weekend + Remote + Night). Basic salary is never affected.
+                        When actual office attendance hours are less than required office hours for the month, the specified penalty percentage is deducted from additional earnings (OT + Weekend + Remote + Night + Holiday). Basic salary is never affected.
                     </p>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
@@ -236,6 +236,13 @@
                                 Default Night Work Daily Rate (<span x-text="currCode"></span>) *
                             </label>
                             <input type="number" step="0.01" name="default_overnight_hourly_rate" value="{{ old('default_overnight_hourly_rate', $settings['default_overnight_hourly_rate'] ?? 750.00) }}" required class="w-full text-xs font-semibold rounded-xl border-[rgba(255,255,255,0.12)] bg-[#0f1b24] text-white p-2.5 focus:border-teal-400">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-[#A9C4D5] mb-1">
+                                Default Holiday Work Daily Rate (<span x-text="currCode"></span>) *
+                            </label>
+                            <input type="number" step="0.01" name="default_holiday_daily_rate" value="{{ old('default_holiday_daily_rate', $settings['default_holiday_daily_rate'] ?? 5000.00) }}" required class="w-full text-xs font-semibold rounded-xl border-[rgba(255,255,255,0.12)] bg-[#0f1b24] text-white p-2.5 focus:border-teal-400">
                         </div>
                     </div>
 

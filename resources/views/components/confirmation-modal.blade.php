@@ -303,6 +303,19 @@
 </div>
 
 <style>
+@media (min-width: 768px) {
+    .confirm-modal-backdrop {
+        align-items: center;
+        padding: 1.5rem;
+    }
+    .confirm-modal-card {
+        max-width: 420px;
+        margin-left: auto;
+        margin-right: auto;
+        border-radius: 20px;
+        padding: 28px;
+    }
+}
 /* PREFERS REDUCED MOTION */
 @media (prefers-reduced-motion: reduce) {
     .confirm-modal-backdrop,
@@ -647,13 +660,21 @@ function confirmationModalHandler() {
                 try {
                     const form = this.targetForm;
                     const formData = new FormData(form);
-                    const url = form.action;
+                    const rawAction = form.getAttribute('action') || form.action;
+                    let url = rawAction;
+                    try {
+                        const parsed = new URL(rawAction, window.location.href);
+                        if (parsed.hostname === window.location.hostname) {
+                            url = parsed.pathname + parsed.search;
+                        }
+                    } catch (e) {}
                     const method = (form.method || 'POST').toUpperCase();
 
                     // Try fetch to capture JSON message for toast
                     const response = await fetch(url, {
                         method: method,
                         body: formData,
+                        credentials: 'same-origin',
                         headers: {
                             'X-Requested-With': 'XMLHttpRequest',
                             'Accept': 'application/json',
@@ -713,7 +734,11 @@ function confirmationModalHandler() {
                         return;
                     }
                 } catch (err) {
-                    // If network fails, display error and fall back or allow retry
+                    if (err instanceof TypeError && this.targetForm) {
+                        HTMLFormElement.prototype.submit.call(this.targetForm);
+                        return;
+                    }
+                    // If network fails, display error and allow retry
                     this.errorMessage = err?.message || 'Network error occurred. Please try again.';
                     this.loading = false;
                     return;

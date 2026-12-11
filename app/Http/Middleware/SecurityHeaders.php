@@ -28,10 +28,12 @@ class SecurityHeaders
         $response->headers->remove('Server');
 
         $response->headers->set('X-Content-Type-Options', 'nosniff');
-        $response->headers->set('X-Frame-Options', (string) config('security.x_frame_options', 'SAMEORIGIN'));
+        $response->headers->set('X-Frame-Options', (string) config('security.x_frame_options', 'DENY'));
         $response->headers->set('Referrer-Policy', (string) config('security.referrer_policy', 'strict-origin-when-cross-origin'));
         $response->headers->set('Permissions-Policy', (string) config('security.permissions_policy'));
         $response->headers->set('Cross-Origin-Resource-Policy', (string) config('security.cross_origin_resource_policy', 'same-origin'));
+        $response->headers->set('Cross-Origin-Opener-Policy', (string) config('security.cross_origin_opener_policy', 'same-origin'));
+        $response->headers->set('X-Permitted-Cross-Domain-Policies', (string) config('security.x_permitted_cross_domain_policies', 'none'));
 
         $isHttps = $request->isSecure()
             || strtolower((string) $request->headers->get('X-Forwarded-Proto')) === 'https';
@@ -52,7 +54,7 @@ class SecurityHeaders
                 ."font-src 'self' https://fonts.gstatic.com data:; "
                 ."img-src 'self' data: blob:; "
                 ."connect-src 'self'; "
-                ."frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self';";
+                ."frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self';";
             $response->headers->set('Content-Security-Policy', $strictLoginCsp);
         } else {
             $cspEnforced = trim((string) config('security.csp_enforced', ''));
@@ -66,13 +68,16 @@ class SecurityHeaders
             }
         }
 
-        // Prevent browser/proxy caching of authenticated HTML pages
-        if ($request->user() && $response->isSuccessful()) {
-            $contentType = (string) $response->headers->get('Content-Type', '');
-            if ($contentType === '' || str_contains($contentType, 'text/html')) {
-                $response->headers->set('Cache-Control', 'no-store, no-cache, must-revalidate, private');
-                $response->headers->set('Pragma', 'no-cache');
-            }
+        // Prevent browser/proxy caching of authenticated HTML pages and sensitive downloads
+        $contentType = (string) $response->headers->get('Content-Type', '');
+        $contentDisposition = strtolower((string) $response->headers->get('Content-Disposition', ''));
+        $isSensitiveDownload = str_contains($contentDisposition, 'attachment')
+            || str_contains($contentType, 'application/pdf')
+            || str_contains($contentType, 'text/csv');
+
+        if ($isSensitiveDownload || ($request->user() && $response->isSuccessful() && ($contentType === '' || str_contains($contentType, 'text/html')))) {
+            $response->headers->set('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+            $response->headers->set('Pragma', 'no-cache');
         }
 
         return $response;

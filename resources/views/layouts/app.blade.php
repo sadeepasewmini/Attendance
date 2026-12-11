@@ -244,6 +244,15 @@
             overflow-x: clip;
             max-width: 100vw;
         }
+        body {
+            height: 100vh;
+            height: 100dvh;
+        }
+        @media (min-width: 1024px) {
+            .desktop-sidebar {
+                height: 100%;
+            }
+        }
         /* Global touchpad, trackpad, touch & pointer interaction normalization */
         a, button, summary, [role="button"], input[type="button"], input[type="submit"], input[type="reset"], select, label[for] {
             touch-action: manipulation;
