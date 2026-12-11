@@ -528,9 +528,11 @@
                                             ? 'bg-amber-50/40 border-amber-200 hover:border-amber-400 hover:shadow-md' 
                                             : ($record->status === 'half_day' 
                                                 ? 'bg-purple-50/40 border-purple-200 hover:border-purple-400 hover:shadow-md' 
-                                                : ($record->status === 'leave'
-                                                    ? 'bg-blue-50/40 border-blue-200 hover:border-blue-400'
-                                                    : 'bg-rose-50/40 border-rose-200 hover:border-rose-400'))))
+                                                : ($record->status === 'holiday_worked'
+                                                    ? 'bg-teal-50/60 border-teal-300 hover:border-teal-400 hover:shadow-md'
+                                                    : ($record->status === 'leave' || $record->status === 'wfh'
+                                                        ? 'bg-blue-50/40 border-blue-200 hover:border-blue-400'
+                                                        : 'bg-rose-50/40 border-rose-200 hover:border-rose-400')))))
                                     : ($holidayObj
                                         ? $holidayTileClass
                                         : ($hasExtra
@@ -579,6 +581,14 @@
                                             @elseif($record->status === 'leave')
                                                 <span class="px-1.5 py-0.5 rounded-md text-[9px] font-black uppercase tracking-tight bg-blue-100 text-blue-900 border border-blue-300/80">
                                                     Leave
+                                                </span>
+                                            @elseif($record->status === 'wfh')
+                                                <span class="px-1.5 py-0.5 rounded-md text-[9px] font-black uppercase tracking-tight bg-blue-100 text-blue-900 border border-blue-300/80">
+                                                    WFH
+                                                </span>
+                                            @elseif($record->status === 'holiday_worked')
+                                                <span class="px-1.5 py-0.5 rounded-md text-[9px] font-black uppercase tracking-tight bg-teal-100 text-teal-900 border border-teal-300/80 inline-flex items-center gap-0.5">
+                                                    <span class="text-amber-500">&#9733;</span> HW
                                                 </span>
                                             @elseif($record->status === 'off_day_work')
                                                 <span class="px-1.5 py-0.5 rounded-md text-[9px] font-black uppercase tracking-tight bg-indigo-100 text-indigo-900 border border-indigo-300/80">

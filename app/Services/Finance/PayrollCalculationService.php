@@ -176,8 +176,11 @@ class PayrollCalculationService
                 $wfhAttendanceDates = Attendance::where('employee_id', $employee->id)
                     ->whereYear('attendance_date', $date->year)
                     ->whereMonth('attendance_date', $date->month)
-                    ->whereIn('work_location', ['remote', 'remote_work', 'wfh'])
-                    ->whereIn('status', ['present', 'late', 'half_day'])
+                    ->where(function ($q) {
+                        $q->whereIn('work_location', ['remote', 'remote_work', 'wfh'])
+                            ->orWhere('status', 'wfh');
+                    })
+                    ->whereIn('status', ['present', 'late', 'half_day', 'wfh'])
                     ->pluck('attendance_date')
                     ->map(fn ($d) => Carbon::parse($d)->toDateString())
                     ->toArray();

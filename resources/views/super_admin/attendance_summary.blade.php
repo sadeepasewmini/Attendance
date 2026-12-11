@@ -31,6 +31,8 @@
                 <option value="absent" {{ request('status') === 'absent' ? 'selected' : '' }}>Absent</option>
                 <option value="half_day" {{ request('status') === 'half_day' ? 'selected' : '' }}>Half Day</option>
                 <option value="leave" {{ request('status') === 'leave' ? 'selected' : '' }}>On Leave</option>
+                <option value="wfh" {{ request('status') === 'wfh' ? 'selected' : '' }}>Work From Home (WFH)</option>
+                <option value="holiday_worked" {{ request('status') === 'holiday_worked' ? 'selected' : '' }}>⭐ Holiday Worked</option>
             </select>
 
             <div class="relative">

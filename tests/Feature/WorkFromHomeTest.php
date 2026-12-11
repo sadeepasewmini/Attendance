@@ -91,7 +91,7 @@ class WorkFromHomeTest extends TestCase
         $existingAtt->refresh();
 
         $this->assertEquals('approved', $wfh->status);
-        $this->assertEquals('present', $existingAtt->status);
+        $this->assertEquals('wfh', $existingAtt->status);
         $this->assertEquals('remote', $existingAtt->work_location);
         $this->assertEquals(1, Attendance::where('employee_id', $employee->id)->whereDate('attendance_date', $workDate)->count());
 

@@ -50,6 +50,8 @@ class DashboardController extends Controller
         $halfDayToday = $todayAttendances->where('status', 'half_day')->count();
         $leaveToday = $todayAttendances->where('status', 'leave')->count();
         $offDayToday = $todayAttendances->where('status', 'off_day')->count();
+        $wfhToday = $todayAttendances->where('status', 'wfh')->count();
+        $holidayWorkedToday = $todayAttendances->where('status', 'holiday_worked')->count();
         $isWeekend = $today->isWeekend();
         $todayHoliday = Holiday::getHolidayForDate($todayDateStr);
 
@@ -131,8 +133,9 @@ class DashboardController extends Controller
             'late' => $lateToday,
             'absent' => $absentToday,
             'leave' => $leaveToday,
-            'half_day' => $halfDayToday,
             'off_day' => $offDayToday,
+            'wfh' => $wfhToday,
+            'holiday_worked' => $holidayWorkedToday,
         ];
 
         // Chart 4: Overtime Trend (last 7 days, single grouped query)

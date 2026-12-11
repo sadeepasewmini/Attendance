@@ -591,6 +591,8 @@
                     <option value="late" {{ request('status') === 'late' ? 'selected' : '' }}>Late</option>
                     <option value="absent" {{ request('status') === 'absent' ? 'selected' : '' }}>Absent</option>
                     <option value="leave" {{ request('status') === 'leave' ? 'selected' : '' }}>On Leave</option>
+                    <option value="wfh" {{ request('status') === 'wfh' ? 'selected' : '' }}>Work From Home (WFH)</option>
+                    <option value="holiday_worked" {{ request('status') === 'holiday_worked' ? 'selected' : '' }}>⭐ Holiday Worked</option>
                     <option value="off_day" {{ request('status') === 'off_day' ? 'selected' : '' }}>Weekend Off</option>
                 </select>
 
@@ -1117,16 +1119,18 @@
             statusPieChart = new Chart(pieEl, {
                 type: 'doughnut',
                 data: {
-                    labels: ['Present', 'Late', 'Absent', 'Leave', 'Off Day'],
+                    labels: ['Present', 'Late', 'Absent', 'Leave', 'Off Day', 'WFH', 'Holiday Worked'],
                     datasets: [{
                         data: [
                             {{ $statusDistribution['present'] ?? 0 }},
                             {{ $statusDistribution['late'] ?? 0 }},
                             {{ $statusDistribution['absent'] ?? 0 }},
                             {{ $statusDistribution['leave'] ?? 0 }},
-                            {{ $statusDistribution['off_day'] ?? 0 }}
+                            {{ $statusDistribution['off_day'] ?? 0 }},
+                            {{ $statusDistribution['wfh'] ?? 0 }},
+                            {{ $statusDistribution['holiday_worked'] ?? 0 }}
                         ],
-                        backgroundColor: ['#14683A', '#7A4A00', '#9F1619', '#1E4E8C', '#55626B'],
+                        backgroundColor: ['#14683A', '#7A4A00', '#9F1619', '#1E4E8C', '#55626B', '#2563EB', '#0F766E'],
                         borderWidth: 2,
                         borderColor: isDarkTheme() ? '#142832' : '#FFFFFF'
                     }]

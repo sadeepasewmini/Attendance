@@ -160,7 +160,9 @@
                     <option value="half_day" {{ request('status') === 'half_day' ? 'selected' : '' }}>Half Day</option>
                     <option value="leave" {{ request('status') === 'leave' ? 'selected' : '' }}>Approved Leave</option>
                     <option value="holiday" {{ request('status') === 'holiday' ? 'selected' : '' }}>Holiday</option>
+                    <option value="holiday_worked" {{ request('status') === 'holiday_worked' ? 'selected' : '' }}>⭐ Holiday Worked</option>
                     <option value="off_day" {{ request('status') === 'off_day' ? 'selected' : '' }}>Weekend Off</option>
+                    <option value="wfh" {{ request('status') === 'wfh' ? 'selected' : '' }}>Work From Home (WFH)</option>
                 </select>
             </div>
 
@@ -377,14 +379,14 @@
 
             <div class="w-full max-w-full overflow-x-auto relative isolate" style="scrollbar-width: thin;">
                 <table class="w-full text-left text-xs min-w-[760px]">
-                    <thead class="bg-slate-50/90 text-slate-500 font-extrabold uppercase tracking-wider border-b border-slate-200">
+                    <thead class="bg-slate-50/90 dark:bg-[#10232C] text-slate-500 dark:text-[#9DB1BB] font-extrabold uppercase tracking-wider border-b border-slate-200 dark:border-[#24404D]">
                         <tr>
                             <th class="px-4 sm:px-6 py-3.5 sm:py-4 text-left align-middle min-w-[140px]">Shift Date</th>
                             <th class="px-4 sm:px-6 py-3.5 sm:py-4 text-left align-middle min-w-[130px]">Shift Details</th>
                             <th class="px-4 sm:px-6 py-3.5 sm:py-4 text-left align-middle min-w-[110px]">Check-In</th>
                             <th class="px-4 sm:px-6 py-3.5 sm:py-4 text-left align-middle min-w-[110px]">Check-Out</th>
-                            <th class="px-4 sm:px-6 py-3.5 sm:py-4 text-center align-middle min-w-[110px] bg-slate-100/50">Hours Logged</th>
-                            <th class="px-4 sm:px-6 py-3.5 sm:py-4 text-center align-middle min-w-[90px] bg-purple-50/50 text-purple-900">Overtime</th>
+                            <th class="px-4 sm:px-6 py-3.5 sm:py-4 text-center align-middle min-w-[110px] bg-slate-100/50 dark:bg-[#142832]/80">Hours Logged</th>
+                            <th class="px-4 sm:px-6 py-3.5 sm:py-4 text-center align-middle min-w-[90px] bg-purple-50/50 dark:bg-purple-950/30 text-purple-900 dark:text-purple-300">Overtime</th>
                             <th class="px-4 sm:px-6 py-3.5 sm:py-4 text-center align-middle min-w-[160px]">Status &amp; Late Reason</th>
                         </tr>
                     </thead>

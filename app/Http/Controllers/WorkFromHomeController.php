@@ -287,25 +287,27 @@ class WorkFromHomeController extends Controller
 
         if (! $attendance) {
             $shiftId = $employee?->shift_id ?? Shift::value('id');
+            $isOfficeRemote = $wfh->work_location === 'office_remote';
             $attendance = Attendance::create([
                 'employee_id' => $wfh->employee_id,
                 'shift_id' => $shiftId,
                 'attendance_date' => $dateStr,
-                'work_location' => $wfh->work_location === 'office_remote' ? 'office_remote' : 'remote',
+                'work_location' => $isOfficeRemote ? 'office_remote' : 'remote',
                 'regular_hours' => 0.00,
                 'working_hours' => 0.00,
                 'overtime_hours' => 0.00,
                 'night_hours' => 0.00,
-                'status' => 'present',
+                'status' => $isOfficeRemote ? 'present' : 'wfh',
                 'notes' => 'Approved Work From Home',
                 'created_by' => auth()->id(),
             ]);
         } elseif ($attendance->status === 'absent' && ! $attendance->check_in && ! $attendance->check_out) {
+            $isOfficeRemote = $wfh->work_location === 'office_remote';
             $attendance->update([
-                'work_location' => $wfh->work_location === 'office_remote' ? 'office_remote' : 'remote',
+                'work_location' => $isOfficeRemote ? 'office_remote' : 'remote',
                 'regular_hours' => 0.00,
                 'working_hours' => 0.00,
-                'status' => 'present',
+                'status' => $isOfficeRemote ? 'present' : 'wfh',
                 'notes' => trim(($attendance->notes ? $attendance->notes.' | ' : '').'Approved Work From Home'),
             ]);
         }

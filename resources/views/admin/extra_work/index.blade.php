@@ -174,8 +174,7 @@
                             <!-- Office Attendance Link -->
                             @php
                                 $hasOfficeLog = $work->attendance
-                                    && ! empty($work->attendance->check_in)
-                                    && ($work->attendance->work_location ?? 'office') !== 'remote';
+                                    && ! empty($work->attendance->check_in);
                             @endphp
                             <td class="px-4 py-3.5 align-middle whitespace-nowrap w-48">
                                 @if($hasOfficeLog)

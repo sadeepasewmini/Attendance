@@ -250,7 +250,7 @@
 
             <div class="overflow-x-auto overscroll-x-contain pb-2 scrollbar-thin">
                 <table class="w-full text-left text-xs min-w-[680px]">
-                    <thead class="bg-slate-50/80 text-slate-500 font-bold uppercase tracking-wider border-b border-slate-200">
+                    <thead class="bg-slate-50/80 dark:bg-[#10232C] text-slate-500 dark:text-[#9DB1BB] font-bold uppercase tracking-wider border-b border-slate-200 dark:border-[#24404D]">
                         <tr>
                             <th class="px-4 sm:px-6 py-3.5 sm:py-4 text-left align-middle whitespace-nowrap">Leave Type</th>
                             <th class="px-4 sm:px-6 py-3.5 sm:py-4 text-left align-middle whitespace-nowrap">Duration Dates</th>

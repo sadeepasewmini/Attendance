@@ -108,7 +108,9 @@
                             <option value="half_day" {{ request('status') === 'half_day' ? 'selected' : '' }}>🟡 Half Day</option>
                             <option value="leave" {{ request('status') === 'leave' ? 'selected' : '' }}>🔵 Leave</option>
                             <option value="holiday" {{ request('status') === 'holiday' ? 'selected' : '' }}>🎉 Holiday</option>
+                            <option value="holiday_worked" {{ request('status') === 'holiday_worked' ? 'selected' : '' }}>⭐ Holiday Worked</option>
                             <option value="off_day" {{ request('status') === 'off_day' ? 'selected' : '' }}>⚪ Weekend Off</option>
+                            <option value="wfh" {{ request('status') === 'wfh' ? 'selected' : '' }}>🏠 Work From Home (WFH)</option>
                         </select>
                     </div>
                 </div>
@@ -208,8 +210,10 @@
                 @php
                     $attHoliday = ($holidayMap ?? [])[$att->attendance_date->toDateString()] ?? null;
                     $hasRealOfficeCheckIn = ! empty($att->check_in) && ($att->work_location ?? 'office') !== 'remote';
-                    $isWorkedOnHoliday = $attHoliday && ($hasRealOfficeCheckIn || in_array($att->status, ['late', 'half_day', 'off_day_work'], true));
-                    if ($attHoliday && ! $isWorkedOnHoliday && in_array($att->status, ['absent', 'holiday', 'present'], true)) {
+                    $isWorkedOnHoliday = $attHoliday && ($hasRealOfficeCheckIn || in_array($att->status, ['late', 'half_day', 'off_day_work', 'holiday_worked'], true));
+                    if ($att->status === 'holiday_worked' || $isWorkedOnHoliday) {
+                        $effectiveStatus = 'holiday_worked';
+                    } elseif ($attHoliday && in_array($att->status, ['absent', 'holiday', 'present'], true)) {
                         $effectiveStatus = 'holiday';
                     } elseif ($att->attendance_date && $att->attendance_date->isWeekend() && ! $hasRealOfficeCheckIn && $att->status !== 'leave') {
                         $effectiveStatus = 'off_day';
@@ -218,6 +222,7 @@
                     }
                     $badge = match ($effectiveStatus) {
                         'holiday' => ['label' => 'Holiday', 'color' => 'bg-purple-50 text-purple-700 border-purple-200', 'icon' => '🎉'],
+                        'holiday_worked' => ['label' => 'Holiday Worked', 'color' => 'bg-teal-50 text-teal-800 border-teal-300', 'icon' => '★'],
                         'off_day' => ['label' => 'Weekend Off', 'color' => 'bg-slate-100 text-slate-700 border-slate-200', 'icon' => '⚪'],
                         default => $att->status_badge,
                     };
@@ -239,14 +244,9 @@
                         </div>
                         <div class="flex flex-col items-end gap-1 shrink-0">
                             <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-black border shadow-2xs whitespace-nowrap shrink-0 {{ $badge['color'] }}" style="white-space: nowrap !important;">
-                                <span class="shrink-0">{{ $badge['icon'] }}</span>
+                                <span class="shrink-0 {{ $badge['icon'] === '★' ? 'text-amber-500' : '' }}">{{ $badge['icon'] }}</span>
                                 <span class="whitespace-nowrap" style="white-space: nowrap !important;">{!! str_replace(' ', '&nbsp;', $effectiveStatus === 'holiday' ? 'HOLIDAY' : $badge['label']) !!}</span>
                             </span>
-                            @if($isWorkedOnHoliday)
-                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 whitespace-nowrap">
-                                    🎉 HOLIDAY WORK
-                                </span>
-                            @endif
                         </div>
                     </div>
 
@@ -475,6 +475,14 @@
                                 <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 font-bold text-xs border border-[#DDE4E9] whitespace-nowrap shrink-0" style="white-space: nowrap !important;">
                                     Weekend&nbsp;Off
                                 </span>
+                            @elseif(!$att->check_in && $att->status === 'wfh')
+                                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 font-bold text-xs border border-blue-200 whitespace-nowrap shrink-0" title="Approved Work From Home" style="white-space: nowrap !important;">
+                                    WFH
+                                </span>
+                            @elseif(!$att->check_in && $att->status === 'holiday_worked')
+                                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-teal-50 text-teal-800 font-bold text-xs border border-teal-300 whitespace-nowrap shrink-0" title="Holiday Worked" style="white-space: nowrap !important;">
+                                    <span class="text-amber-500">&#9733;</span>&nbsp;Holiday&nbsp;Worked
+                                </span>
                             @elseif(!$att->check_in)
                                 <form action="{{ route('admin.attendance.quickClock') }}" method="POST" class="inline">
                                     @csrf
@@ -608,8 +616,10 @@
                         @php
                             $attHoliday = ($holidayMap ?? [])[$att->attendance_date->toDateString()] ?? null;
                             $hasRealOfficeCheckIn = ! empty($att->check_in) && ($att->work_location ?? 'office') !== 'remote';
-                            $isWorkedOnHoliday = $attHoliday && ($hasRealOfficeCheckIn || in_array($att->status, ['late', 'half_day', 'off_day_work'], true));
-                            if ($attHoliday && ! $isWorkedOnHoliday && in_array($att->status, ['absent', 'holiday', 'present'], true)) {
+                            $isWorkedOnHoliday = $attHoliday && ($hasRealOfficeCheckIn || in_array($att->status, ['late', 'half_day', 'off_day_work', 'holiday_worked'], true));
+                            if ($att->status === 'holiday_worked' || $isWorkedOnHoliday) {
+                                $effectiveStatus = 'holiday_worked';
+                            } elseif ($attHoliday && in_array($att->status, ['absent', 'holiday', 'present'], true)) {
                                 $effectiveStatus = 'holiday';
                             } elseif ($att->attendance_date && $att->attendance_date->isWeekend() && ! $hasRealOfficeCheckIn && $att->status !== 'leave') {
                                 $effectiveStatus = 'off_day';
@@ -618,6 +628,7 @@
                             }
                             $badge = match ($effectiveStatus) {
                                 'holiday' => ['label' => 'Holiday', 'color' => 'bg-purple-50 text-purple-700 border-purple-200', 'icon' => '🎉'],
+                                'holiday_worked' => ['label' => 'Holiday Worked', 'color' => 'bg-teal-50 text-teal-800 border-teal-300', 'icon' => '★'],
                                 'off_day' => ['label' => 'Weekend Off', 'color' => 'bg-slate-100 text-slate-700 border-slate-200', 'icon' => '⚪'],
                                 default => $att->status_badge,
                             };
@@ -812,14 +823,9 @@
                             <td class="min-w-[130px] px-5 py-3.5 text-center align-middle whitespace-nowrap">
                                 <div class="inline-flex flex-col items-center gap-1">
                                     <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-black border shadow-2xs whitespace-nowrap shrink-0 {{ $badge['color'] }}" style="white-space: nowrap !important;">
-                                        <span class="shrink-0">{{ $badge['icon'] }}</span>
+                                        <span class="shrink-0 {{ $badge['icon'] === '★' ? 'text-amber-500' : '' }}">{{ $badge['icon'] }}</span>
                                         <span class="whitespace-nowrap" style="white-space: nowrap !important;">{!! str_replace(' ', '&nbsp;', $effectiveStatus === 'holiday' ? 'HOLIDAY' : $badge['label']) !!}</span>
                                     </span>
-                                    @if($isWorkedOnHoliday)
-                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 whitespace-nowrap" title="Worked during {{ $attHoliday->name }}">
-                                            🎉 HOLIDAY WORK
-                                        </span>
-                                    @endif
                                 </div>
                             </td>
 
@@ -860,6 +866,14 @@
                                     @elseif(!$att->check_in && $att->status === 'off_day')
                                         <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 font-bold text-[11px] border border-[#DDE4E9] whitespace-nowrap shrink-0" title="Non-working weekend day" style="white-space: nowrap !important;">
                                             Weekend&nbsp;Off
+                                        </span>
+                                    @elseif(!$att->check_in && $att->status === 'wfh')
+                                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 font-bold text-[11px] border border-blue-200 whitespace-nowrap shrink-0" title="Approved Work From Home" style="white-space: nowrap !important;">
+                                            WFH
+                                        </span>
+                                    @elseif(!$att->check_in && $att->status === 'holiday_worked')
+                                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-teal-50 text-teal-800 font-bold text-[11px] border border-teal-300 whitespace-nowrap shrink-0" title="Holiday Worked" style="white-space: nowrap !important;">
+                                            <span class="text-amber-500">&#9733;</span>&nbsp;Holiday&nbsp;Worked
                                         </span>
                                     @elseif(!$att->check_in)
                                         <form action="{{ route('admin.attendance.quickClock') }}" method="POST" class="inline">

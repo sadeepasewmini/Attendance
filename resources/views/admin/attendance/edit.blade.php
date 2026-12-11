@@ -59,7 +59,9 @@
                         <option value="half_day">🟡 Half Day</option>
                         <option value="leave">🔵 Leave</option>
                         <option value="holiday">🎉 Holiday</option>
+                        <option value="holiday_worked">⭐ Holiday Worked</option>
                         <option value="off_day">⚪ Off Day</option>
+                        <option value="wfh">🏠 Work From Home (WFH)</option>
                     </select>
                 </div>
 

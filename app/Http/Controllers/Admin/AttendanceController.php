@@ -115,6 +115,8 @@ class AttendanceController extends Controller
             'check_in' => 'nullable|date_format:Y-m-d\TH:i',
             'check_out' => 'nullable|date_format:Y-m-d\TH:i',
             'break_duration' => 'nullable|integer|min:0',
+            'status' => 'nullable|in:present,late,absent,half_day,leave,holiday,off_day,wfh,holiday_worked',
+            'work_location' => 'nullable|in:office,remote',
             'notes' => 'nullable|string|max:500',
         ]);
 
@@ -137,17 +139,44 @@ class AttendanceController extends Controller
             return back()->withErrors(['attendance_date' => 'An attendance record already exists for this employee on '.$attendanceDate->toDateString().'. Please edit that record instead.'])->withInput();
         }
 
+        $workLocation = $request->get('work_location', 'office');
+        $requestedStatus = $validated['status'] ?? null;
+
+        if ($requestedStatus === 'wfh') {
+            $workLocation = 'remote';
+            $metrics['status'] = 'wfh';
+            $metrics['regular_hours'] = 0.00;
+            $metrics['overtime_hours'] = 0.00;
+            $metrics['night_hours'] = 0.00;
+            $metrics['late_minutes'] = 0;
+            $metrics['early_departure_minutes'] = 0;
+        } elseif ($requestedStatus === 'holiday_worked') {
+            $workedHours = 0.00;
+            if ($checkIn && $checkOut) {
+                $end = $checkOut->lessThan($checkIn) ? $checkIn->copy()->addMinute() : $checkOut;
+                $netMins = max(0, (int) round($checkIn->diffInMinutes($end)) - (int) ($breakMinutes ?? 0));
+                $workedHours = round($netMins / 60, 2);
+            }
+            $metrics['status'] = 'holiday_worked';
+            $metrics['regular_hours'] = 0.00;
+            $metrics['overtime_hours'] = 0.00;
+            $metrics['night_hours'] = 0.00;
+            $metrics['late_minutes'] = 0;
+            $metrics['early_departure_minutes'] = 0;
+            $holidayWorkedHours = $workedHours;
+        }
+
         $att = Attendance::create([
             'employee_id' => $employee->id,
             'shift_id' => $shift->id,
-            'work_location' => $request->get('work_location', 'office'),
+            'work_location' => $workLocation,
             'worked_day_shift' => $shift->type === 'day',
             'worked_night_shift' => $shift->type === 'night',
             'attendance_date' => $attendanceDate->toDateString(),
             'check_in' => $checkIn,
             'check_out' => $checkOut,
             'regular_hours' => $metrics['regular_hours'],
-            'working_hours' => $metrics['regular_hours'],
+            'working_hours' => $requestedStatus === 'holiday_worked' ? ($holidayWorkedHours ?? 0.00) : $metrics['regular_hours'],
             'break_duration' => $metrics['break_duration'],
             'overtime_hours' => $metrics['overtime_hours'],
             'night_hours' => $metrics['night_hours'],
@@ -206,8 +235,10 @@ class AttendanceController extends Controller
             'shift_id' => 'required|exists:shifts,id',
             'check_in' => 'nullable|date_format:Y-m-d\TH:i',
             'check_out' => 'nullable|date_format:Y-m-d\TH:i',
-            'status' => 'required|in:present,late,absent,half_day,leave,holiday,off_day',
+            'status' => 'required|in:present,late,absent,half_day,leave,holiday,off_day,wfh,holiday_worked',
             'break_duration' => 'nullable|integer|min:0',
+            'status' => 'nullable|in:present,late,absent,half_day,leave,holiday,off_day,wfh,holiday_worked',
+            'work_location' => 'nullable|in:office,remote',
             'notes' => 'nullable|string|max:500',
             'recalculate' => 'nullable|boolean',
             'work_location' => 'nullable|in:office,remote',
@@ -220,7 +251,30 @@ class AttendanceController extends Controller
         $breakMinutes = $validated['break_duration'] ?? $attendance->break_duration;
         $workLocation = $request->get('work_location', $attendance->work_location ?? 'office');
 
-        if ($checkIn) {
+        if ($validated['status'] === 'wfh') {
+            $status = 'wfh';
+            $workLocation = 'remote';
+            $regularHours = 0.00;
+            $workingHours = 0.00;
+            $overtimeHours = 0.00;
+            $nightHours = 0.00;
+            $lateMinutes = 0;
+            $earlyDeparture = 0;
+        } elseif ($validated['status'] === 'holiday_worked') {
+            $status = 'holiday_worked';
+            $regularHours = 0.00;
+            $overtimeHours = 0.00;
+            $nightHours = 0.00;
+            $lateMinutes = 0;
+            $earlyDeparture = 0;
+            if ($checkIn && $checkOut) {
+                $end = $checkOut->lessThan($checkIn) ? $checkIn->copy()->addMinute() : $checkOut;
+                $netMins = max(0, (int) round($checkIn->diffInMinutes($end)) - (int) ($breakMinutes ?? 0));
+                $workingHours = round($netMins / 60, 2);
+            } else {
+                $workingHours = (float) ($attendance->working_hours ?? 0.00);
+            }
+        } elseif ($checkIn) {
             $metrics = $this->attendanceService->calculateMetrics($shift, $attendanceDate, $checkIn, $checkOut, $breakMinutes, $workLocation);
             $status = $metrics['status'];
             $regularHours = $metrics['regular_hours'];

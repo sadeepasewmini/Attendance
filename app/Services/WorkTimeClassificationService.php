@@ -375,6 +375,8 @@ class WorkTimeClassificationService
         $totalAttRegHours = 0.0;
         $totalAttOtHours = 0.0;
         $totalAttRemoteHours = 0.0;
+        $holidayWorkedDates = [];
+        $holidayWorkedHoursTotal = 0.0;
 
         // Off-day work tracking: map of distinct off-date strings => details
         $offDatesWorkedMap = [];
@@ -389,7 +391,66 @@ class WorkTimeClassificationService
                 $att->worked_night_shift
             );
 
-            if ($att->check_in && $att->check_out) {
+            if ($att->status === 'wfh') {
+                $hasExtraWfhOnDate = in_array($dateKey, $approvedWfhDates, true);
+                $remoteHoursForWfh = 0.00;
+                if (! $hasExtraWfhOnDate) {
+                    if ($att->check_in && $att->check_out) {
+                        $c = $this->classifyInterval(
+                            $att->attendance_date,
+                            Carbon::parse($att->check_in),
+                            Carbon::parse($att->check_out),
+                            'remote',
+                            $effectiveShift,
+                            $att->break_duration
+                        );
+                        $remoteHoursForWfh = (float) ($c['remote_hours'] ?? 0.0);
+                    } else {
+                        $remoteHoursForWfh = 8.00;
+                    }
+                }
+                $c = [
+                    'regular_hours' => 0.00,
+                    'overtime_hours' => 0.00,
+                    'night_hours' => 0.00,
+                    'night_days' => 0,
+                    'is_night_day' => false,
+                    'remote_hours' => $remoteHoursForWfh,
+                    'total_hours' => $remoteHoursForWfh,
+                    'late_minutes' => 0,
+                    'early_departure_minutes' => 0,
+                    'status' => 'wfh',
+                ];
+            } elseif ($att->status === 'holiday_worked') {
+                $hwHours = 0.00;
+                if ($att->check_in && $att->check_out) {
+                    $cIn = Carbon::parse($att->check_in);
+                    $cOut = Carbon::parse($att->check_out);
+                    if ($cOut->lessThan($cIn)) {
+                        $cOut = $cIn->copy()->addMinute();
+                    }
+                    $netMins = max(0, (int) round($cIn->diffInMinutes($cOut)) - (int) ($att->break_duration ?? 0));
+                    $hwHours = round($netMins / 60, 2);
+                } else {
+                    $hwHours = round((float) ($att->working_hours ?? 0.0), 2);
+                }
+                if (! isset($holidayWorkedDates[$dateKey])) {
+                    $holidayWorkedDates[$dateKey] = true;
+                    $holidayWorkedHoursTotal = round($holidayWorkedHoursTotal + $hwHours, 2);
+                }
+                $c = [
+                    'regular_hours' => 0.00,
+                    'overtime_hours' => 0.00,
+                    'night_hours' => 0.00,
+                    'night_days' => 0,
+                    'is_night_day' => false,
+                    'remote_hours' => 0.00,
+                    'total_hours' => $hwHours,
+                    'late_minutes' => 0,
+                    'early_departure_minutes' => 0,
+                    'status' => 'holiday_worked',
+                ];
+            } elseif ($att->check_in && $att->check_out) {
                 $c = $this->classifyInterval(
                     $att->attendance_date,
                     Carbon::parse($att->check_in),
@@ -440,10 +501,10 @@ class WorkTimeClassificationService
                     }
                 }
             } else {
-                if (($att->work_location ?? 'office') !== 'remote') {
+                if (($att->work_location ?? 'office') !== 'remote' && ! in_array($att->status, ['wfh', 'holiday_worked'], true)) {
                     $totalAttRegHours += $c['regular_hours'];
                     $totalAttOtHours += $c['overtime_hours'];
-                } else {
+                } elseif ($att->status === 'wfh' || ($att->work_location ?? 'office') === 'remote') {
                     $totalAttRemoteHours += $c['remote_hours'];
                 }
             }
@@ -532,13 +593,17 @@ class WorkTimeClassificationService
             return (! $d->isWeekend() && ! in_array($d->toDateString(), $holidayDateStrings)) && ($ew->work_type === 'remote_work' || in_array($ew->work_location, ['remote', 'office_remote'], true));
         })->map(fn ($ew) => Carbon::parse($ew->work_date)->toDateString());
 
-        $scheduledRemoteAttDates = $attendances->whereIn('work_location', ['remote', 'office_remote'])->filter(function ($a) use ($holidayDateStrings) {
+        $scheduledRemoteAttDates = $attendances->filter(function ($a) use ($holidayDateStrings) {
             $d = Carbon::parse($a->attendance_date);
+            $isWfhRecord = $a->status === 'wfh' || in_array($a->work_location, ['remote', 'office_remote'], true);
 
-            return ! $d->isWeekend() && ! in_array($d->toDateString(), $holidayDateStrings);
+            return $isWfhRecord && ! $d->isWeekend() && ! in_array($d->toDateString(), $holidayDateStrings);
         })->map(fn ($a) => Carbon::parse($a->attendance_date)->toDateString());
 
-        $remoteWorkDays = $remoteExtraDates->merge($scheduledRemoteAttDates)->unique()->count();
+        $remoteWorkDays = collect($remoteExtraDates->all())
+            ->merge($scheduledRemoteAttDates->all())
+            ->unique()
+            ->count();
 
         // Pending Extra Work requests (displayed separately)
         $pendingExtraOtHours = round((float) $extraWorks->where('status', 'pending')->where('work_type', 'overtime')->sum('duration_hours'), 2);
@@ -586,7 +651,7 @@ class WorkTimeClassificationService
             // "Night Shift must be an explicitly authorized, manually confirmed attendance classification.
             // Never automatically register Night Shift based on working hours or check-in/check-out times."
             $attHasNight = false;
-            if ($att && ($att->work_location ?? 'office') !== 'remote') {
+            if ($att && ($att->work_location ?? 'office') !== 'remote' && $att->status !== 'wfh') {
                 if ($att->is_night_shift || $att->worked_night_shift) {
                     $attHasNight = true;
                 }
@@ -617,7 +682,10 @@ class WorkTimeClassificationService
             $holidayObj = $holidayMap[$dateStr] ?? null;
             $isHolidayDay = $holidayObj !== null;
 
-            if ($hasOffDayWork) {
+            if ($att && $att->status === 'holiday_worked') {
+                $status = 'holiday_worked';
+                $notes = ($att->notes) ? $att->notes : ($holidayObj ? "Holiday Worked: {$holidayObj->name}" : 'Holiday Worked');
+            } elseif ($hasOffDayWork) {
                 $status = 'off_day_work';
                 $notes = ($att && $att->notes) ? $att->notes : ($isHolidayDay ? "Holiday Work: {$holidayObj->name}" : 'Off-Day Work');
             } elseif ($isOffDay) {
@@ -658,8 +726,8 @@ class WorkTimeClassificationService
                 'holiday_name' => $holidayObj?->name,
                 'holiday_type' => $holidayObj?->type,
                 'is_off_day' => $isOffDay,
-                'is_off_day_work' => $hasOffDayWork,
-                'is_holiday_work' => $hasOffDayWork && $isHolidayDay,
+                'is_off_day_work' => $hasOffDayWork || ($att && $att->status === 'holiday_worked'),
+                'is_holiday_work' => ($hasOffDayWork && $isHolidayDay) || ($att && $att->status === 'holiday_worked'),
                 'status' => $status,
                 'check_in' => $att?->formatted_check_in,
                 'check_out' => $att?->formatted_check_out,
@@ -752,6 +820,8 @@ class WorkTimeClassificationService
             'days_absent' => $daysAbsent,
             'days_leave' => $daysLeave,
             'days_off' => $daysOff,
+            'holiday_worked_days' => count($holidayWorkedDates),
+            'holiday_worked_hours' => $holidayWorkedHoursTotal,
             // Off-Day Work Metrics
             'scheduled_off_days' => $scheduledOffDaysCount,
             'off_days_worked' => $offDaysWorked,
