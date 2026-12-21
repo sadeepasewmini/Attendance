@@ -35,9 +35,14 @@
                 $state = 'holiday';
             } elseif ($att->status === 'absent') {
                 $state = 'absent';
-            } elseif ($att->check_out || in_array($att->status, ['present', 'late', 'half_day'], true)) {
+            } elseif (in_array($att->status, ['wfh', 'hybrid'], true)) {
                 $state = 'completed';
-            } elseif ($isToday && $att->check_in) {
+                if ($hoursWorked <= 0 && $att->status === 'wfh') {
+                    $hoursWorked = 8.0;
+                }
+            } elseif ($att->check_out || in_array($att->status, ['present', 'late', 'half_day', 'holiday_worked'], true)) {
+                $state = 'completed';
+            } elseif ($isToday) {
                 $state = 'today';
             }
         } elseif ($holidayObj && !$isWeekend) {
@@ -79,11 +84,11 @@
 
 <div class="space-y-6 w-full max-w-full min-w-0">
 
-    <!-- TWO-COLUMN WORKDAY GRID (Desktop: 7 cols left / 5 cols right, Stacked on Mobile) -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    <!-- ROW 1: WORKDAY OVERVIEW (Desktop: 7/8 cols left + 5/4 cols right, Matched Height) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
         
-        <!-- LEFT COLUMN (Personal Greeting, This Week, Leave Balance, Task/Project Activity) -->
-        <div class="lg:col-span-7 xl:col-span-8 space-y-6 min-w-0">
+        <!-- LEFT COLUMN (Greeting + This Week) -->
+        <div class="lg:col-span-7 xl:col-span-8 flex flex-col gap-6 min-w-0">
 
             <!-- 1. GREETING CARD -->
             <div class="bg-white rounded-2xl border border-[#EADFD8] p-5 sm:p-6 shadow-xs relative overflow-hidden">
@@ -91,7 +96,7 @@
                     <div class="min-w-0 flex-1">
                         <div class="flex items-center gap-2 mb-1.5 flex-wrap">
                             <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-[#FDE8E8] text-[#9F1619] border border-[#EADFD8]">
-                                <span class="w-1.5 h-1.5 rounded-full bg-[#C71D21] animate-ping"></span>
+                                <span class="w-1.5 h-1.5 rounded-full bg-[#C71D21]"></span>
                                 <span>My Workday</span>
                             </span>
                             <span class="text-xs font-semibold text-[#55626B]">
@@ -153,117 +158,55 @@
                 <div class="grid grid-cols-7 gap-1 sm:gap-2.5">
                     @foreach($weekDays as $wd)
                         @php
-                            $cellClass = 'bg-[#FBF8F5] text-[#55626B] border-[#EADFD8]';
+                            $cellClass = 'bg-[#FBF8F5] text-[#55626B] border-[#EADFD8] dark:bg-slate-800/70 dark:text-slate-300 dark:border-slate-700';
                             if ($wd['state'] === 'completed') {
-                                $cellClass = 'bg-[#DDF3E6] text-[#14683A] border-[#C3EAD2]';
+                                $cellClass = 'bg-[#DDF3E6] text-[#14683A] border-[#C3EAD2] dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-700/60';
                             } elseif ($wd['state'] === 'holiday') {
-                                $cellClass = 'bg-indigo-50 text-indigo-800 border-indigo-200';
+                                $cellClass = 'bg-indigo-50 text-indigo-800 border-indigo-200 dark:bg-indigo-950/60 dark:text-indigo-300 dark:border-indigo-700/60';
                             } elseif ($wd['state'] === 'today') {
-                                $cellClass = 'bg-[#032E42] text-white border-[#032E42] shadow-sm';
+                                $cellClass = 'bg-[#032E42] text-white border-[#032E42] shadow-sm dark:bg-[#C71D21] dark:text-white dark:border-[#C71D21]';
                             } elseif ($wd['state'] === 'off_day') {
-                                $cellClass = 'bg-[#F1F5F6] text-[#50626B] border-[#D5E0E3]';
+                                $cellClass = 'bg-[#F1F5F6] text-[#50626B] border-[#D5E0E3] dark:bg-slate-800/90 dark:text-slate-400 dark:border-slate-700';
                             } elseif ($wd['state'] === 'absent') {
-                                $cellClass = 'bg-[#FDE3E3] text-[#9F1619] border-[#FAC7C7]';
+                                $cellClass = 'bg-[#FDE3E3] text-[#9F1619] border-[#FAC7C7] dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-700/60';
                             }
                         @endphp
                         <div class="p-1 sm:p-2 md:p-3 rounded-lg sm:rounded-xl border flex flex-col items-center justify-between text-center min-h-[68px] sm:min-h-[88px] transition-all {{ $cellClass }}" title="{{ $wd['holiday_name'] ? 'Holiday: ' . $wd['holiday_name'] : $wd['full_date'] }}">
-                            <span class="text-[9px] sm:text-[11px] font-black uppercase tracking-wider {{ $wd['state'] === 'today' ? 'text-slate-200' : 'text-[#55626B]' }}">
+                            <span class="text-[9px] sm:text-[11px] font-black uppercase tracking-wider {{ $wd['state'] === 'today' ? 'text-slate-200' : 'text-[#55626B] dark:text-slate-400' }}">
                                 {{ $wd['name'] }}
                             </span>
-                            <span class="text-sm sm:text-base md:text-xl font-black font-mono tabular-nums my-0.5 {{ $wd['state'] === 'today' ? 'text-white' : '' }}">
+                            <span class="text-sm sm:text-base md:text-xl font-black font-mono tabular-nums my-0.5 {{ $wd['state'] === 'today' ? 'text-white' : 'dark:text-slate-100' }}">
                                 {{ $wd['date'] }}
                             </span>
                             <span class="text-[9px] sm:text-[11px] font-bold tabular-nums {{ $wd['state'] === 'today' ? 'text-slate-200' : '' }}">
-                                {{ !empty($wd['holiday_name']) && $wd['state'] === 'completed' ? $wd['hours'] . ' 🎉' : $wd['hours'] }}
+                                {{ $wd['hours'] }}
                             </span>
                         </div>
                     @endforeach
                 </div>
 
-                <div class="mt-3.5 pt-3 border-t border-[#EADFD8]/60 flex items-center justify-between text-xs text-[#55626B] flex-wrap gap-2">
+                <div class="mt-3.5 pt-3 border-t border-[#EADFD8]/60 dark:border-slate-700/60 flex items-center justify-between text-xs text-[#55626B] dark:text-slate-400 flex-wrap gap-2">
                     <div class="flex items-center flex-wrap gap-3">
                         <span class="inline-flex items-center gap-1.5 text-[11px]">
-                            <span class="w-2.5 h-2.5 rounded-full bg-[#DDF3E6] border border-[#C3EAD2]"></span> Completed
+                            <span class="w-2.5 h-2.5 rounded-full bg-[#DDF3E6] border border-[#C3EAD2] dark:bg-emerald-500/40 dark:border-emerald-400"></span> Completed
                         </span>
                         <span class="inline-flex items-center gap-1.5 text-[11px]">
-                            <span class="w-2.5 h-2.5 rounded-full bg-[#032E42]"></span> Today
+                            <span class="w-2.5 h-2.5 rounded-full bg-[#032E42] dark:bg-[#C71D21]"></span> Today
                         </span>
                         <span class="inline-flex items-center gap-1.5 text-[11px]">
-                            <span class="w-2.5 h-2.5 rounded-full bg-indigo-100 border border-indigo-300"></span> Holiday
+                            <span class="w-2.5 h-2.5 rounded-full bg-indigo-100 border border-indigo-300 dark:bg-indigo-500/40 dark:border-indigo-400"></span> Holiday
                         </span>
                         <span class="inline-flex items-center gap-1.5 text-[11px]">
-                            <span class="w-2.5 h-2.5 rounded-full bg-[#F1F5F6] border border-[#D5E0E3]"></span> Off Day
+                            <span class="w-2.5 h-2.5 rounded-full bg-[#F1F5F6] border border-[#D5E0E3] dark:bg-slate-600 dark:border-slate-500"></span> Off Day
                         </span>
                     </div>
-                    <span class="font-bold text-[#1F2A33]">
+                    <span class="font-bold text-[#1F2A33] dark:text-slate-200">
                         Target: {{ $employeeMonthlySummary['working_days'] ?? 20 }} working days this month{{ ($employeeMonthlySummary['holiday_weekdays'] ?? 0) > 0 ? ' (' . $employeeMonthlySummary['holiday_weekdays'] . ' holiday off)' : '' }}
                     </span>
                 </div>
             </div>
 
-            <!-- 3. "LEAVE BALANCE" CARD -->
-            <div class="bg-white rounded-2xl border border-[#EADFD8] p-5 sm:p-6 shadow-xs">
-                <div class="flex items-center justify-between gap-2 mb-4">
-                    <div>
-                        <h3 class="text-sm sm:text-base font-extrabold text-[#1F2A33] flex items-center gap-2">
-                            <x-icon name="calendar-days" class="w-4 h-4 text-[#C71D21]" />
-                            <span>Leave balance</span>
-                        </h3>
-                        <p class="text-xs text-[#55626B] mt-0.5">Annual quota and remaining balance for this cycle</p>
-                    </div>
-                    <span class="text-xs font-black text-[#1F2A33] tabular-nums">
-                        {{ $remainingLeave }} of {{ $totalQuota }} days available
-                    </span>
-                </div>
-
-                <!-- Primary Progress Bar in Brand Red -->
-                @php
-                    $leavePct = $totalQuota > 0 ? min(100, round(($remainingLeave / $totalQuota) * 100)) : 0;
-                @endphp
-                <div class="w-full bg-[#FBF8F5] border border-[#EADFD8] rounded-full h-2.5 overflow-hidden mb-4">
-                    <div class="bg-[#C71D21] h-full rounded-full transition-all duration-500" style="width: {{ $leavePct }}%"></div>
-                </div>
-
-                <!-- 3 Category Leave Badges -->
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <!-- Annual -->
-                    <div class="p-3 rounded-xl bg-[#FBF8F5] border border-[#EADFD8]">
-                        <span class="text-[10px] font-black uppercase tracking-wider text-[#55626B] block">Annual Leave</span>
-                        <p class="text-lg font-extrabold text-[#1F2A33] font-mono tabular-nums mt-0.5">
-                            {{ $employee->annual_leave_quota }} <span class="text-xs font-medium text-[#55626B]">Days</span>
-                        </p>
-                        <span class="text-[11px] text-[#55626B] block mt-0.5 font-medium">Standard paid leave</span>
-                    </div>
-
-                    <!-- Sick / Medical -->
-                    <div class="p-3 rounded-xl bg-[#FBF8F5] border border-[#EADFD8]">
-                        <span class="text-[10px] font-black uppercase tracking-wider text-[#55626B] block">Sick / Medical</span>
-                        <p class="text-lg font-extrabold text-[#1F2A33] font-mono tabular-nums mt-0.5">
-                            {{ $employee->sick_leave_quota }} <span class="text-xs font-medium text-[#55626B]">Days</span>
-                        </p>
-                        <span class="text-[11px] text-[#55626B] block mt-0.5 font-medium">Medical certified</span>
-                    </div>
-
-                    <!-- Casual -->
-                    <div class="p-3 rounded-xl bg-[#FBF8F5] border border-[#EADFD8]">
-                        <span class="text-[10px] font-black uppercase tracking-wider text-[#55626B] block">Casual Leave</span>
-                        <p class="text-lg font-extrabold text-[#1F2A33] font-mono tabular-nums mt-0.5">
-                            {{ $employee->casual_leave_quota }} <span class="text-xs font-medium text-[#55626B]">Days</span>
-                        </p>
-                        <span class="text-[11px] text-[#55626B] block mt-0.5 font-medium">Personal exigencies</span>
-                    </div>
-                </div>
-
-                <div class="mt-4 pt-3 border-t border-[#EADFD8]/60 flex items-center justify-between text-xs text-[#55626B]">
-                    <span>Used so far: <strong class="text-[#1F2A33] font-bold tabular-nums">{{ $usedLeave }} days</strong></span>
-                    <a href="{{ route('employee.leave.index') }}" class="font-bold text-[#C71D21] hover:underline flex items-center gap-1">
-                        <span>Apply for leave</span>
-                        <span>&rarr;</span>
-                    </a>
-                </div>
-            </div>
-
-            <!-- PERSONAL MONTHLY WORK SUMMARY -->
+            <!-- 3. PERSONAL MONTHLY WORK SUMMARY -->
             <div class="bg-white rounded-2xl border border-[#EADFD8] p-5 sm:p-6 shadow-xs">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#EADFD8]">
                     <div>
@@ -311,7 +254,96 @@
                 </div>
             </div>
 
-            <!-- 4. ACTIVE TASKS & PROJECTS CARD (Preserved) -->
+        </div>
+
+        <!-- RIGHT COLUMN (Punch Card + This Month) -->
+        <div class="lg:col-span-5 xl:col-span-4 flex flex-col gap-6 min-w-0">
+
+            <!-- 1. PUNCH CARD (Desktop view - shown above lg) -->
+            <div class="hidden lg:block">
+                @include('employee.partials.clock-card')
+            </div>
+
+            <!-- 2. "THIS MONTH" CARD -->
+            <div class="bg-white rounded-2xl border border-[#EADFD8] p-5 sm:p-6 shadow-xs flex-1 flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between gap-2 mb-4">
+                        <div>
+                            <h3 class="text-sm sm:text-base font-extrabold text-[#1F2A33] flex items-center gap-2">
+                                <x-icon name="bar-chart-3" class="w-4 h-4 text-[#C71D21]" />
+                                <span>This month</span>
+                            </h3>
+                            <p class="text-xs text-[#55626B] mt-0.5">{{ $employeeMonthlySummary['label'] }} performance metrics</p>
+                        </div>
+                        <a href="{{ route('employee.attendance.monthlySummary') }}" class="text-xs font-bold text-[#C71D21] hover:underline shrink-0">
+                            Summary &rarr;
+                        </a>
+                    </div>
+
+                    <!-- 4 Metrics Grid -->
+                    <div class="grid grid-cols-2 gap-3">
+                        <!-- Attendance % -->
+                        <div class="p-3.5 rounded-xl bg-[#FBF8F5] border border-[#EADFD8]">
+                            <span class="text-[10px] font-black uppercase tracking-wider text-[#55626B] block">Attendance</span>
+                            <p class="text-xl sm:text-2xl font-black text-[#1F2A33] font-mono tabular-nums mt-0.5">
+                                {{ $employeeMonthlySummary['completion_pct'] }}%
+                            </p>
+                            <span class="text-[10px] text-[#55626B] block mt-0.5 tabular-nums">
+                                {{ $employeeMonthlySummary['days_worked'] }} / {{ $employeeMonthlySummary['working_days'] }} days
+                            </span>
+                        </div>
+
+                        <!-- Hours Worked -->
+                        <div class="p-3.5 rounded-xl bg-[#FBF8F5] border border-[#EADFD8]">
+                            <span class="text-[10px] font-black uppercase tracking-wider text-[#55626B] block">Hours Worked</span>
+                            <p class="text-xl sm:text-2xl font-black text-[#1F2A33] font-mono tabular-nums mt-0.5">
+                                {{ format_hours_hm($employeeMonthlySummary['office_hours']) }}
+                            </p>
+                            <span class="text-[10px] text-[#55626B] block mt-0.5 tabular-nums">
+                                Target: {{ format_hours_hm($employeeMonthlySummary['expected_hours']) }}
+                            </span>
+                        </div>
+
+                        <!-- Late Count -->
+                        <div class="p-3.5 rounded-xl bg-[#FBF8F5] border border-[#EADFD8]">
+                            <span class="text-[10px] font-black uppercase tracking-wider text-[#55626B] block">Late Count</span>
+                            <p class="text-xl sm:text-2xl font-black text-[#7A4A00] font-mono tabular-nums mt-0.5">
+                                {{ $employeeMonthlySummary['days_late'] }}
+                            </p>
+                            <span class="text-[10px] text-[#55626B] block mt-0.5">
+                                {{ $employeeMonthlySummary['punctuality_rate'] }}% on time
+                            </span>
+                        </div>
+
+                        <!-- Approved Overtime -->
+                        <div class="p-3.5 rounded-xl bg-[#FBF8F5] border border-[#EADFD8]">
+                            <span class="text-[10px] font-black uppercase tracking-wider text-[#55626B] block">Approved OT</span>
+                            <p class="text-xl sm:text-2xl font-black text-[#1E4E8C] font-mono tabular-nums mt-0.5">
+                                {{ format_hours_hm($monthlyOvertime) }}
+                            </p>
+                            <span class="text-[10px] text-[#55626B] block mt-0.5 tabular-nums">
+                                Total: {{ format_hours_hm($totalOvertime) }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4 pt-3 border-t border-[#EADFD8]/60 flex items-center justify-between text-xs text-[#55626B]">
+                    <span>Remote/Extra: <strong class="text-[#1F2A33] font-bold tabular-nums">+{{ format_hours_hm($employeeMonthlySummary['extra_hours']) }}</strong></span>
+                    <a href="{{ route('employee.attendance.monthlySummary') }}" class="font-bold text-[#C71D21] hover:underline">
+                        Time card &rarr;
+                    </a>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ROW 2: TASKS & PROJECTS + LEAVE BALANCE -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- LEFT: ACTIVE TASKS & PROJECTS CARD -->
+        <div class="lg:col-span-7 xl:col-span-8 min-w-0">
             <div class="bg-white rounded-2xl border border-[#EADFD8] p-5 sm:p-6 shadow-xs">
                 <div class="flex items-center justify-between pb-3 border-b border-[#EADFD8] gap-2">
                     <div>
@@ -394,218 +426,206 @@
 
         </div>
 
-        <!-- RIGHT COLUMN (Punch Card, This Month, My Requests) -->
-        <div class="lg:col-span-5 xl:col-span-4 space-y-6 min-w-0">
+        <!-- RIGHT: LEAVE BALANCE -->
+        <div class="lg:col-span-5 xl:col-span-4 min-w-0">
 
-            <!-- 1. PUNCH CARD (Desktop view - shown above lg) -->
-            <div class="hidden lg:block">
-                @include('employee.partials.clock-card')
-            </div>
-
-            <!-- 2. "THIS MONTH" CARD -->
+            <!-- LEAVE BALANCE -->
             <div class="bg-white rounded-2xl border border-[#EADFD8] p-5 sm:p-6 shadow-xs">
-                <div class="flex items-center justify-between gap-2 mb-4">
-                    <div>
+                <div class="flex items-start justify-between gap-2 mb-4">
+                    <div class="min-w-0">
                         <h3 class="text-sm sm:text-base font-extrabold text-[#1F2A33] flex items-center gap-2">
-                            <x-icon name="bar-chart-3" class="w-4 h-4 text-[#C71D21]" />
-                            <span>This month</span>
+                            <x-icon name="calendar-days" class="w-4 h-4 text-[#C71D21]" />
+                            <span>Leave balance</span>
                         </h3>
-                        <p class="text-xs text-[#55626B] mt-0.5">{{ $employeeMonthlySummary['label'] }} performance metrics</p>
+                        <p class="text-xs text-[#55626B] mt-0.5">Annual quota and remaining balance</p>
                     </div>
-                    <a href="{{ route('employee.attendance.monthlySummary') }}" class="text-xs font-bold text-[#C71D21] hover:underline shrink-0">
-                        Summary &rarr;
-                    </a>
+                    <span class="text-xs font-black text-[#1F2A33] tabular-nums shrink-0">
+                        {{ $remainingLeave }} / {{ $totalQuota }} days
+                    </span>
                 </div>
 
-                <!-- 4 Metrics Grid -->
-                <div class="grid grid-cols-2 gap-3">
-                    <!-- Attendance % -->
-                    <div class="p-3.5 rounded-xl bg-[#FBF8F5] border border-[#EADFD8]">
-                        <span class="text-[10px] font-black uppercase tracking-wider text-[#55626B] block">Attendance</span>
-                        <p class="text-xl sm:text-2xl font-black text-[#1F2A33] font-mono tabular-nums mt-0.5">
-                            {{ $employeeMonthlySummary['completion_pct'] }}%
+                <!-- Primary Progress Bar in Brand Red -->
+                @php
+                    $leavePct = $totalQuota > 0 ? min(100, round(($remainingLeave / $totalQuota) * 100)) : 0;
+                @endphp
+                <div class="w-full bg-[#FBF8F5] border border-[#EADFD8] rounded-full h-2.5 overflow-hidden mb-4">
+                    <div class="bg-[#C71D21] h-full rounded-full transition-all duration-500" style="width: {{ $leavePct }}%"></div>
+                </div>
+
+                <!-- 3 Category Leave Badges -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    <!-- Annual -->
+                    <div class="p-2.5 rounded-xl bg-[#FBF8F5] border border-[#EADFD8] min-w-0">
+                        <span class="text-[10px] font-black uppercase tracking-wider text-[#55626B] block truncate">Annual</span>
+                        <p class="text-base sm:text-lg font-extrabold text-[#1F2A33] font-mono tabular-nums mt-0.5">
+                            {{ $employee->annual_leave_quota }} <span class="text-[11px] font-medium text-[#55626B]">Days</span>
                         </p>
-                        <span class="text-[10px] text-[#55626B] block mt-0.5 tabular-nums">
-                            {{ $employeeMonthlySummary['days_worked'] }} / {{ $employeeMonthlySummary['working_days'] }} days
-                        </span>
+                        <span class="text-[10px] text-[#55626B] block mt-0.5 leading-tight">Paid leave</span>
                     </div>
 
-                    <!-- Hours Worked -->
-                    <div class="p-3.5 rounded-xl bg-[#FBF8F5] border border-[#EADFD8]">
-                        <span class="text-[10px] font-black uppercase tracking-wider text-[#55626B] block">Hours Worked</span>
-                        <p class="text-xl sm:text-2xl font-black text-[#1F2A33] font-mono tabular-nums mt-0.5">
-                            {{ format_hours_hm($employeeMonthlySummary['office_hours']) }}
+                    <!-- Sick / Medical -->
+                    <div class="p-2.5 rounded-xl bg-[#FBF8F5] border border-[#EADFD8] min-w-0">
+                        <span class="text-[10px] font-black uppercase tracking-wider text-[#55626B] block truncate">Sick</span>
+                        <p class="text-base sm:text-lg font-extrabold text-[#1F2A33] font-mono tabular-nums mt-0.5">
+                            {{ $employee->sick_leave_quota }} <span class="text-[11px] font-medium text-[#55626B]">Days</span>
                         </p>
-                        <span class="text-[10px] text-[#55626B] block mt-0.5 tabular-nums">
-                            Target: {{ format_hours_hm($employeeMonthlySummary['expected_hours']) }}
-                        </span>
+                        <span class="text-[10px] text-[#55626B] block mt-0.5 leading-tight">Medical</span>
                     </div>
 
-                    <!-- Late Count -->
-                    <div class="p-3.5 rounded-xl bg-[#FBF8F5] border border-[#EADFD8]">
-                        <span class="text-[10px] font-black uppercase tracking-wider text-[#55626B] block">Late Count</span>
-                        <p class="text-xl sm:text-2xl font-black text-[#7A4A00] font-mono tabular-nums mt-0.5">
-                            {{ $employeeMonthlySummary['days_late'] }}
+                    <!-- Casual -->
+                    <div class="p-2.5 rounded-xl bg-[#FBF8F5] border border-[#EADFD8] min-w-0">
+                        <span class="text-[10px] font-black uppercase tracking-wider text-[#55626B] block truncate">Casual</span>
+                        <p class="text-base sm:text-lg font-extrabold text-[#1F2A33] font-mono tabular-nums mt-0.5">
+                            {{ $employee->casual_leave_quota }} <span class="text-[11px] font-medium text-[#55626B]">Days</span>
                         </p>
-                        <span class="text-[10px] text-[#55626B] block mt-0.5">
-                            {{ $employeeMonthlySummary['punctuality_rate'] }}% on time
-                        </span>
-                    </div>
-
-                    <!-- Approved Overtime -->
-                    <div class="p-3.5 rounded-xl bg-[#FBF8F5] border border-[#EADFD8]">
-                        <span class="text-[10px] font-black uppercase tracking-wider text-[#55626B] block">Approved OT</span>
-                        <p class="text-xl sm:text-2xl font-black text-[#1E4E8C] font-mono tabular-nums mt-0.5">
-                            {{ format_hours_hm($monthlyOvertime) }}
-                        </p>
-                        <span class="text-[10px] text-[#55626B] block mt-0.5 tabular-nums">
-                            Total: {{ format_hours_hm($totalOvertime) }}
-                        </span>
+                        <span class="text-[10px] text-[#55626B] block mt-0.5 leading-tight">Exigencies</span>
                     </div>
                 </div>
 
                 <div class="mt-4 pt-3 border-t border-[#EADFD8]/60 flex items-center justify-between text-xs text-[#55626B]">
-                    <span>Remote/Extra: <strong class="text-[#1F2A33] font-bold tabular-nums">+{{ format_hours_hm($employeeMonthlySummary['extra_hours']) }}</strong></span>
-                    <a href="{{ route('employee.attendance.monthlySummary') }}" class="font-bold text-[#C71D21] hover:underline">
-                        Time card &rarr;
+                    <span>Used so far: <strong class="text-[#1F2A33] font-bold tabular-nums">{{ $usedLeave }} days</strong></span>
+                    <a href="{{ route('employee.leave.index') }}" class="font-bold text-[#C71D21] hover:underline flex items-center gap-1">
+                        <span>Apply for leave</span>
+                        <span>&rarr;</span>
                     </a>
                 </div>
             </div>
+        </div>
+    </div>
 
-            <!-- 3. "UPCOMING HOLIDAYS" CARD (Read-Only) -->
-            <div class="bg-white rounded-2xl border border-[#EADFD8] p-5 sm:p-6 shadow-xs">
-                <div class="flex items-center justify-between gap-2 mb-4">
-                    <div>
-                        <h3 class="text-sm sm:text-base font-extrabold text-[#1F2A33] flex items-center gap-2">
-                            <x-icon name="calendar" class="w-4 h-4 text-indigo-600" />
-                            <span>Upcoming Holidays</span>
-                        </h3>
-                        <p class="text-xs text-[#55626B] mt-0.5">Scheduled public, company &amp; special holidays</p>
-                    </div>
-                    @if(\Illuminate\Support\Facades\Route::has('employee.holidays.index'))
-                        <a href="{{ route('employee.holidays.index') }}" class="text-xs font-bold text-[#C71D21] hover:underline shrink-0">
-                            View all &rarr;
-                        </a>
-                    @endif
-                </div>
-
-                <div class="space-y-2.5">
-                    @if(isset($upcomingHolidays) && $upcomingHolidays->isNotEmpty())
-                        @foreach($upcomingHolidays->take(4) as $holiday)
-                            <div class="p-3 rounded-xl border border-[#EADFD8] bg-[#FBF8F5] flex items-start justify-between gap-2.5">
-                                <div class="min-w-0 flex-1">
-                                    <p class="text-xs font-extrabold text-[#1F2A33] truncate">{{ $holiday->name }}</p>
-                                    <p class="text-[11px] text-[#55626B] font-mono mt-0.5">
-                                        {{ $holiday->start_date->format('d M Y') }}@if($holiday->end_date && !$holiday->end_date->isSameDay($holiday->start_date)) &ndash; {{ $holiday->end_date->format('d M Y') }}@endif
-                                    </p>
-                                    <span class="inline-block text-[10px] font-bold text-[#55626B] mt-1">
-                                        {{ $holiday->duration }} {{ $holiday->duration === 1 ? 'Day' : 'Days' }}
-                                    </span>
-                                </div>
-                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold border shrink-0 {{ $holiday->type_badge_color }}">
-                                    {{ $holiday->type_label }}
-                                </span>
-                            </div>
-                        @endforeach
-                    @else
-                        <div class="text-center py-5 px-4 bg-[#FBF8F5] rounded-xl border border-dashed border-[#EADFD8]">
-                            <p class="text-xs font-bold text-[#1F2A33]">No upcoming holidays</p>
-                            <p class="text-[11px] text-[#55626B] mt-0.5">Scheduled holidays will appear here once published.</p>
-                        </div>
-                    @endif
-                </div>
+    <!-- ROW 3: UPCOMING HOLIDAYS (Full-Width Horizontal Grid) -->
+    <div class="bg-white rounded-2xl border border-[#EADFD8] p-5 sm:p-6 shadow-xs">
+        <div class="flex items-center justify-between gap-2 mb-4">
+            <div>
+                <h3 class="text-sm sm:text-base font-extrabold text-[#1F2A33] flex items-center gap-2">
+                    <x-icon name="calendar" class="w-4 h-4 text-indigo-600" />
+                    <span>Upcoming Holidays</span>
+                </h3>
+                <p class="text-xs text-[#55626B] mt-0.5">Scheduled public, company &amp; special holidays</p>
             </div>
-
-            <!-- 4. "MY REQUESTS" CARD (Latest Leave and Extra-Work Requests with Pending/Approved Chips) -->
-            <div class="bg-white rounded-2xl border border-[#EADFD8] p-5 sm:p-6 shadow-xs">
-                <div class="flex items-center justify-between gap-2 mb-4">
-                    <div>
-                        <h3 class="text-sm sm:text-base font-extrabold text-[#1F2A33] flex items-center gap-2">
-                            <x-icon name="file-text" class="w-4 h-4 text-[#C71D21]" />
-                            <span>My requests</span>
-                        </h3>
-                        <p class="text-xs text-[#55626B] mt-0.5">Recent leave and extra work submissions</p>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <button type="button" 
-                                onclick="document.getElementById('dashboardExtraWorkModal').classList.remove('hidden')" 
-                                class="text-xs font-bold text-[#C71D21] hover:underline cursor-pointer">
-                            + Extra
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Combined Recent Requests List -->
-                <div class="space-y-2.5">
-                    @php
-                        $hasRequests = ($recentLeaves && $recentLeaves->isNotEmpty()) || ($recentExtraWorks && $recentExtraWorks->isNotEmpty());
-                    @endphp
-
-                    @if($hasRequests)
-                        <!-- Recent Leaves -->
-                        @foreach($recentLeaves->take(3) as $leave)
-                            <div class="p-3 rounded-xl border border-[#EADFD8] bg-[#FBF8F5] flex items-center justify-between gap-2">
-                                <div class="min-w-0 flex-1">
-                                    <div class="flex items-center gap-1.5 truncate">
-                                        <x-icon name="calendar-days" class="w-3.5 h-3.5 text-[#C71D21] shrink-0" />
-                                        <span class="text-xs font-bold text-[#1F2A33] truncate">
-                                            {{ $leave->leaveType->name ?? 'Leave Request' }}
-                                        </span>
-                                    </div>
-                                    <p class="text-[11px] text-[#55626B] font-mono mt-0.5 tabular-nums">
-                                        {{ $leave->start_date->format('M d') }} @if($leave->start_date != $leave->end_date) &rarr; {{ $leave->end_date->format('M d') }} @endif
-                                        <span class="text-slate-400">({{ $leave->days }} {{ Str::plural('day', $leave->days) }})</span>
-                                    </p>
-                                </div>
-                                <x-status-chip :status="$leave->status" />
-                            </div>
-                        @endforeach
-
-                        <!-- Recent Extra Work -->
-                        @foreach($recentExtraWorks->take(2) as $extra)
-                            <div class="p-3 rounded-xl border border-[#EADFD8] bg-[#FBF8F5] flex items-center justify-between gap-2">
-                                <div class="min-w-0 flex-1">
-                                    <div class="flex items-center gap-1.5 truncate">
-                                        <x-icon name="house" class="w-3.5 h-3.5 text-[#032E42] shrink-0" />
-                                        <span class="text-xs font-bold text-[#1F2A33] truncate">
-                                            {{ $extra->work_type === 'remote_work' ? 'Remote Work' : 'Extra Overtime' }}
-                                        </span>
-                                    </div>
-                                    <p class="text-[11px] text-[#55626B] font-mono mt-0.5 tabular-nums">
-                                        {{ \Carbon\Carbon::parse($extra->work_date)->format('M d') }} &bull; {{ $extra->formatted_duration }}
-                                    </p>
-                                </div>
-                                <x-status-chip :status="$extra->status" />
-                            </div>
-                        @endforeach
-                    @else
-                        <!-- Friendly Empty State -->
-                        <div class="text-center py-6 px-4 bg-[#FBF8F5] rounded-xl border border-dashed border-[#EADFD8]">
-                            <div class="w-10 h-10 rounded-full bg-white border border-[#EADFD8] text-[#55626B] flex items-center justify-center mx-auto mb-2">
-                                <x-icon name="inbox" class="w-5 h-5 text-[#55626B]" />
-                            </div>
-                            <p class="text-xs font-bold text-[#1F2A33]">No pending requests</p>
-                            <p class="text-[11px] text-[#55626B] mt-0.5">Need time off or worked outside hours?</p>
-                            <div class="mt-3 flex items-center justify-center gap-2">
-                                <a href="{{ route('employee.leave.index') }}" class="px-2.5 py-1 rounded-lg bg-white border border-[#EADFD8] text-[11px] font-bold text-[#C71D21] hover:bg-[#FDE8E8]">
-                                    Apply Leave
-                                </a>
-                                <button type="button" onclick="document.getElementById('dashboardExtraWorkModal').classList.remove('hidden')" class="px-2.5 py-1 rounded-lg bg-white border border-[#EADFD8] text-[11px] font-bold text-[#1F2A33] hover:bg-slate-100 cursor-pointer">
-                                    + Extra Work
-                                </button>
-                            </div>
-                        </div>
-                    @endif
-                </div>
-
-                <div class="mt-4 pt-3 border-t border-[#EADFD8]/60 flex items-center justify-between text-xs text-[#55626B]">
-                    <a href="{{ route('employee.leave.index') }}" class="font-bold text-[#C71D21] hover:underline">All Leaves &rarr;</a>
-                    <a href="{{ route('employee.extra-work.index') }}" class="font-bold text-[#55626B] hover:text-[#1F2A33] hover:underline">All Extra Work &rarr;</a>
-                </div>
-            </div>
-
+            @if(\Illuminate\Support\Facades\Route::has('employee.holidays.index'))
+                <a href="{{ route('employee.holidays.index') }}" class="text-xs font-bold text-[#C71D21] hover:underline shrink-0">
+                    View all &rarr;
+                </a>
+            @endif
         </div>
 
+        @if(isset($upcomingHolidays) && $upcomingHolidays->isNotEmpty())
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                @foreach($upcomingHolidays->take(3) as $holiday)
+                    <div class="p-3.5 rounded-xl border border-[#EADFD8] bg-[#FBF8F5] flex items-start justify-between gap-2.5">
+                        <div class="min-w-0 flex-1">
+                            <p class="text-xs font-extrabold text-[#1F2A33] truncate">{{ $holiday->name }}</p>
+                            <p class="text-[11px] text-[#55626B] font-mono mt-0.5">
+                                {{ $holiday->start_date->format('d M Y') }}@if($holiday->end_date && !$holiday->end_date->isSameDay($holiday->start_date)) &ndash; {{ $holiday->end_date->format('d M Y') }}@endif
+                            </p>
+                            <span class="inline-block text-[10px] font-bold text-[#55626B] mt-1">
+                                {{ $holiday->duration }} {{ $holiday->duration === 1 ? 'Day' : 'Days' }}
+                            </span>
+                        </div>
+                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold border shrink-0 {{ $holiday->type_badge_color }}">
+                            {{ $holiday->type_label }}
+                        </span>
+                    </div>
+                @endforeach
+            </div>
+        @else
+            <div class="text-center py-5 px-4 bg-[#FBF8F5] rounded-xl border border-dashed border-[#EADFD8]">
+                <p class="text-xs font-bold text-[#1F2A33]">No upcoming holidays</p>
+                <p class="text-[11px] text-[#55626B] mt-0.5">Scheduled holidays will appear here once published.</p>
+            </div>
+        @endif
+    </div>
+
+    <!-- MODAL: REQUEST ADVANCE LATE ARRIVAL -->
+    <div id="dashboardLateArrivalModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto">
+        <div class="bg-white rounded-t-2xl sm:rounded-2xl p-5 sm:p-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] max-w-lg w-full max-h-[92dvh] overflow-y-auto shadow-2xl border border-[#EADFD8]">
+            <div class="flex items-center justify-between pb-3.5 border-b border-[#EADFD8]">
+                <div class="min-w-0 pr-2">
+                    <h3 class="text-base sm:text-lg font-black text-[#1F2A33]">Request Late Arrival</h3>
+                    <p class="text-xs text-[#55626B] mt-0.5">Notify Admin before 09:00 AM. Actual check-in time still determines late minutes.</p>
+                </div>
+                <button type="button" onclick="document.getElementById('dashboardLateArrivalModal').classList.add('hidden')" class="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-[#55626B] hover:text-[#1F2A33] cursor-pointer shrink-0">
+                    <x-icon name="x" class="w-5 h-5" />
+                </button>
+            </div>
+            <form action="{{ route('employee.late-arrival-requests.store') }}" method="POST" enctype="multipart/form-data" class="space-y-3.5 mt-4">
+                @csrf
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-[#1F2A33] mb-1">Attendance Date *</label>
+                        <input type="date" name="attendance_date" value="{{ old('attendance_date', date('Y-m-d')) }}" min="{{ date('Y-m-d') }}" required class="w-full px-3 py-2.5 sm:py-2 bg-[#FBF8F5] border border-[#EADFD8] rounded-xl text-base sm:text-xs font-semibold min-h-[44px] sm:min-h-0">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-[#1F2A33] mb-1">Expected Arrival Time *</label>
+                        <input type="time" name="expected_arrival_time" value="{{ old('expected_arrival_time', '09:30') }}" required class="w-full px-3 py-2.5 sm:py-2 bg-[#FBF8F5] border border-[#EADFD8] rounded-xl text-base sm:text-xs font-mono font-bold min-h-[44px] sm:min-h-0">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-[#1F2A33] mb-1">Reason Category *</label>
+                    <select name="reason_category" required class="w-full px-3 py-2.5 sm:py-2 bg-[#FBF8F5] border border-[#EADFD8] rounded-xl text-base sm:text-xs font-semibold min-h-[44px] sm:min-h-0">
+                        @foreach(\App\Models\LateArrivalRequest::REASON_CATEGORIES as $cat)
+                            <option value="{{ $cat }}" {{ old('reason_category') === $cat ? 'selected' : '' }}>{{ $cat }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-[#1F2A33] mb-1">Additional Explanation <span class="font-normal text-[#55626B]">(required if Other)</span></label>
+                    <textarea name="reason_explanation" rows="2" placeholder="Provide details about your expected delay" class="w-full px-3 py-2.5 sm:py-2 bg-[#FBF8F5] border border-[#EADFD8] rounded-xl text-base sm:text-xs">{{ old('reason_explanation') }}</textarea>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-[#1F2A33] mb-1">Supporting Attachment <span class="font-normal text-[#55626B]">(optional)</span></label>
+                    <input type="file" name="attachment" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" class="w-full px-3 py-2 bg-[#FBF8F5] border border-[#EADFD8] rounded-xl text-xs">
+                </div>
+                <div class="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2 pt-2 border-t border-[#EADFD8]">
+                    <button type="button" onclick="document.getElementById('dashboardLateArrivalModal').classList.add('hidden')" class="w-full sm:w-auto px-4 py-2.5 sm:py-2 rounded-xl border border-[#EADFD8] text-xs font-bold text-[#55626B] cursor-pointer min-h-[44px] sm:min-h-0">Cancel</button>
+                    <button type="submit" class="w-full sm:w-auto px-4 py-2.5 sm:py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold cursor-pointer min-h-[44px] sm:min-h-0">Submit Late Request</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: SUBMIT FULL-DAY WFH FROM DASHBOARD -->
+    <div id="dashboardWfhModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto">
+        <div class="bg-white rounded-t-2xl sm:rounded-2xl p-5 sm:p-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] max-w-lg w-full max-h-[92dvh] overflow-y-auto shadow-2xl border border-[#EADFD8]">
+            <div class="flex items-center justify-between pb-3.5 border-b border-[#EADFD8]">
+                <div class="min-w-0 pr-2">
+                    <h3 class="text-base sm:text-lg font-black text-[#1F2A33]">Submit Work From Home (WFH)</h3>
+                    <p class="text-xs text-[#55626B] mt-0.5">Normal scheduled hours (09:00 AM – 05:00 PM) completed from home</p>
+                </div>
+                <button type="button" onclick="document.getElementById('dashboardWfhModal').classList.add('hidden')" class="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-[#55626B] hover:text-[#1F2A33] cursor-pointer shrink-0">
+                    <x-icon name="x" class="w-5 h-5" />
+                </button>
+            </div>
+            <form action="{{ route('work-from-home.store') }}" method="POST" class="space-y-3.5 mt-4">
+                @csrf
+                <input type="hidden" name="wfh_mode" value="full_day">
+                <input type="hidden" name="day_type" value="full_day">
+                <input type="hidden" name="work_location" value="remote">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-[#1F2A33] mb-1">Working Date *</label>
+                        <input type="date" name="work_date" value="{{ date('Y-m-d') }}" required class="w-full px-3 py-2.5 sm:py-2 bg-[#FBF8F5] border border-[#EADFD8] rounded-xl text-base sm:text-xs font-semibold min-h-[44px] sm:min-h-0">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-[#1F2A33] mb-1">Start Time (Fixed)</label>
+                        <input type="time" name="start_time" value="09:00" readonly required class="w-full px-3 py-2.5 sm:py-2 bg-slate-100 border border-[#EADFD8] rounded-xl text-base sm:text-xs font-mono font-bold cursor-not-allowed min-h-[44px] sm:min-h-0">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-[#1F2A33] mb-1">End Time (Fixed • 8h)</label>
+                        <input type="time" name="end_time" value="17:00" readonly required class="w-full px-3 py-2.5 sm:py-2 bg-slate-100 border border-[#EADFD8] rounded-xl text-base sm:text-xs font-mono font-bold cursor-not-allowed min-h-[44px] sm:min-h-0">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-[#1F2A33] mb-1">Reason <span class="font-normal text-[#55626B]">(optional)</span></label>
+                    <textarea name="reason" rows="2" placeholder="Optional note for Full-Day WFH" class="w-full px-3 py-2.5 sm:py-2 bg-[#FBF8F5] border border-[#EADFD8] rounded-xl text-base sm:text-xs"></textarea>
+                </div>
+                <div class="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2 pt-2 border-t border-[#EADFD8]">
+                    <button type="button" onclick="document.getElementById('dashboardWfhModal').classList.add('hidden')" class="w-full sm:w-auto px-4 py-2.5 sm:py-2 rounded-xl border border-[#EADFD8] text-xs font-bold text-[#55626B] cursor-pointer min-h-[44px] sm:min-h-0">Cancel</button>
+                    <button type="submit" class="w-full sm:w-auto px-4 py-2.5 sm:py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer min-h-[44px] sm:min-h-0">Submit WFH Request</button>
+                </div>
+            </form>
+        </div>
     </div>
 
     <!-- MODAL: ADD EXTRA WORK FROM DASHBOARD (Preserved) -->
@@ -638,27 +658,37 @@
 
                 <!-- Work Type (Radio selection) -->
                 <div>
-                    <label class="block text-xs font-bold text-[#1F2A33] uppercase tracking-wider mb-2">Work Type *</label>
+                    <label class="block text-xs font-bold text-[#1F2A33] uppercase tracking-wider mb-2">Additional Work Type *</label>
                     <div class="grid grid-cols-1 xs:grid-cols-2 gap-2.5 sm:gap-3">
-                        <label class="flex items-center gap-3 p-3 sm:p-3.5 rounded-xl border border-[#EADFD8] cursor-pointer hover:border-[#C71D21] has-checked:border-[#C71D21] has-checked:bg-[#FDE8E8]/50 transition-all min-h-[48px]">
-                            <input type="radio" name="work_type" value="remote_work" checked class="text-[#C71D21] focus:ring-[#C71D21]">
+                        <label class="flex items-center gap-3 p-3 rounded-xl border border-[#EADFD8] cursor-pointer hover:border-teal-500 has-checked:border-teal-600 has-checked:bg-teal-50/40 transition-all min-h-[48px]">
+                            <input type="radio" name="work_type" value="after_hours_remote" checked class="text-teal-600 focus:ring-teal-600">
                             <div class="min-w-0">
-                                <p class="text-xs font-bold text-[#1F2A33] flex items-center gap-1.5 truncate">
-                                    <x-icon name="house" class="w-3.5 h-3.5 text-[#55626B] shrink-0" />
-                                    <span>Remote Work</span>
-                                </p>
-                                <p class="text-[10px] text-[#55626B] truncate">Work from home</p>
+                                <p class="text-xs font-bold text-[#1F2A33] truncate">After-Hours Remote (AHR)</p>
+                                <p class="text-[10px] text-[#55626B] truncate">Home after office hours</p>
                             </div>
                         </label>
 
-                        <label class="flex items-center gap-3 p-3 sm:p-3.5 rounded-xl border border-[#EADFD8] cursor-pointer hover:border-[#C71D21] has-checked:border-[#C71D21] has-checked:bg-[#FDE8E8]/50 transition-all min-h-[48px]">
-                            <input type="radio" name="work_type" value="overtime" class="text-[#C71D21] focus:ring-[#C71D21]">
+                        <label class="flex items-center gap-3 p-3 rounded-xl border border-[#EADFD8] cursor-pointer hover:border-orange-500 has-checked:border-orange-600 has-checked:bg-orange-50/40 transition-all min-h-[48px]">
+                            <input type="radio" name="work_type" value="overtime" class="text-orange-600 focus:ring-orange-600">
                             <div class="min-w-0">
-                                <p class="text-xs font-bold text-[#1F2A33] flex items-center gap-1.5 truncate">
-                                    <x-icon name="clock" class="w-3.5 h-3.5 text-[#55626B] shrink-0" />
-                                    <span>Overtime</span>
-                                </p>
-                                <p class="text-[10px] text-[#55626B] truncate">Shift extension</p>
+                                <p class="text-xs font-bold text-[#1F2A33] truncate">Overtime (OT)</p>
+                                <p class="text-[10px] text-[#55626B] truncate">Office after 5:00 PM</p>
+                            </div>
+                        </label>
+
+                        <label class="flex items-center gap-3 p-3 rounded-xl border border-[#EADFD8] cursor-pointer hover:border-amber-500 has-checked:border-amber-600 has-checked:bg-amber-50/40 transition-all min-h-[48px]">
+                            <input type="radio" name="work_type" value="weekend_remote" class="text-amber-600 focus:ring-amber-600">
+                            <div class="min-w-0">
+                                <p class="text-xs font-bold text-[#1F2A33] truncate">Weekend Remote (WR)</p>
+                                <p class="text-[10px] text-[#55626B] truncate">Sat/Sun from home</p>
+                            </div>
+                        </label>
+
+                        <label class="flex items-center gap-3 p-3 rounded-xl border border-[#EADFD8] cursor-pointer hover:border-orange-600 has-checked:border-orange-700 has-checked:bg-orange-50/50 transition-all min-h-[48px]">
+                            <input type="radio" name="work_type" value="weekend_office" class="text-orange-700 focus:ring-orange-700">
+                            <div class="min-w-0">
+                                <p class="text-xs font-bold text-[#1F2A33] truncate">Weekend Office (WO)</p>
+                                <p class="text-[10px] text-[#55626B] truncate">Sat/Sun at office</p>
                             </div>
                         </label>
                     </div>

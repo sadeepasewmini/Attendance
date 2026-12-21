@@ -17,7 +17,7 @@
         badge="Task Tracker & Projects • REPORTING & ANALYTICS"
     >
         <x-slot:actions>
-            <div class="flex flex-col xs:flex-row items-stretch xs:items-center gap-2 w-full sm:w-auto">
+            <div class="flex flex-col xs:flex-row xs:flex-wrap items-stretch xs:items-center gap-2 w-full sm:w-auto">
                 <a href="{{ route('tasktracker.reports.monthly-summary') }}" 
                    class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold backdrop-blur-md border border-white/25 transition-all duration-200 hover:border-white/40 cursor-pointer min-h-[42px] sm:min-h-0 text-center shrink-0">
                     <x-icon name="table-2" class="w-3.5 h-3.5 text-white shrink-0" />

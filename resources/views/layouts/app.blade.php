@@ -12,6 +12,11 @@
     $themeService = app(\App\Services\ThemeService::class);
     $initialThemePreference = auth()->check() ? $themeService->getUserPreference(auth()->user()) : 'system';
     $hasExplicitTheme = auth()->check() && $themeService->hasExplicitPreference(auth()->user());
+    $brandCompanyName = $isFinancePortal
+        ? \App\Models\Finance\FinanceSetting::get('tax_company_name', \App\Models\Setting::get('company_name', 'INSCRIPT (PVT) LTD'))
+        : \App\Models\Setting::get('company_name', 'INSCRIPT (PVT) LTD');
+    $brandWebsiteUrl = \App\Models\Setting::get('company_website', 'https://inscript.lk') ?: 'https://inscript.lk';
+    $brandWebsiteLabel = parse_url($brandWebsiteUrl, PHP_URL_HOST) ?: $brandWebsiteUrl;
 @endphp
 <!DOCTYPE html>
 <html lang="en" class="h-full" data-role="{{ $activeRole }}" data-theme-pref="{{ $initialThemePreference }}">
@@ -19,7 +24,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@hasSection('title')@yield('title')@elseif(isset($title)){{ $title }} | INSCRIPT (PVT) LTD@elseif(isset($header)){{ strip_tags($header) }} | INSCRIPT (PVT) LTD@else Attendance Management | INSCRIPT (PVT) LTD @endif</title>
+    <title>@hasSection('title')@yield('title')@elseif(isset($title)){{ $title }} | {{ $brandCompanyName }}@elseif(isset($header)){{ strip_tags($header) }} | {{ $brandCompanyName }}@else Attendance Management | {{ $brandCompanyName }} @endif</title>
     <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
     <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('images/inscript-favicon.png') }}">
     <link rel="apple-touch-icon" href="{{ asset('images/inscript-favicon.png') }}">
@@ -186,20 +191,24 @@
             letter-spacing: -0.015em;
         }
 
-        /* Custom Scrollbar for sleek Inscript clean Red & White theme */
+        /* Custom Scrollbar for sleek Inscript clean theme (light & dark) */
         ::-webkit-scrollbar {
             width: 6px;
             height: 6px;
         }
         ::-webkit-scrollbar-track {
-            background: #F1F5F9;
+            background: transparent;
         }
         ::-webkit-scrollbar-thumb {
-            background: #CBD5E1;
+            background: rgba(148, 163, 184, 0.45);
             border-radius: 9999px;
         }
         ::-webkit-scrollbar-thumb:hover {
-            background: #E4262A;
+            background: var(--accent, #E4262A);
+        }
+        html.dark ::-webkit-scrollbar-thumb,
+        [data-theme="dark"] ::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.28);
         }
 
         .glass-card {
@@ -217,7 +226,7 @@
             aside, header, .no-print, [x-cloak] {
                 display: none !important;
             }
-            body, .h-full, .min-h-screen {
+            body, .h-full, .h-dvh, .min-h-screen {
                 background: #ffffff !important;
                 color: #000000 !important;
                 height: auto !important;
@@ -244,6 +253,15 @@
             overflow-x: clip;
             max-width: 100vw;
         }
+        body {
+            height: 100vh;
+            height: 100dvh;
+        }
+        @media (min-width: 1024px) {
+            .desktop-sidebar {
+                height: 100%;
+            }
+        }
         /* Global touchpad, trackpad, touch & pointer interaction normalization */
         a, button, summary, [role="button"], input[type="button"], input[type="submit"], input[type="reset"], select, label[for] {
             touch-action: manipulation;
@@ -259,7 +277,7 @@
         }
     </style>
 </head>
-<body class="h-full antialiased text-[var(--ink,#1F2A33)] bg-[var(--bg,#FBF8F5)] flex selection:bg-[var(--accent,#C71D21)] selection:text-white overflow-x-hidden max-w-full" 
+<body class="h-dvh antialiased text-[var(--ink,#1F2A33)] bg-[var(--bg,#FBF8F5)] flex selection:bg-[var(--accent,#C71D21)] selection:text-white overflow-x-hidden max-w-full" 
       x-data="{ 
           mobileNavOpen: false,
           sidebarOpen: false, 
@@ -270,33 +288,64 @@
                   localStorage.setItem('sidebar_collapsed', this.sidebarCollapsed);
               }
           },
+          openDrawer() {
+              this.sidebarOpen = true;
+              this.$nextTick(() => {
+                  const closeBtn = this.$refs.sidebarDrawer?.querySelector('button, a');
+                  if (closeBtn) closeBtn.focus();
+              });
+          },
+          closeDrawer() {
+              this.sidebarOpen = false;
+              this.$nextTick(() => this.$refs.mobileMenuBtn?.focus());
+          },
+          trapDrawerFocus(e) {
+              if (!this.sidebarOpen || window.innerWidth >= 1024 || !this.$refs.sidebarDrawer) return;
+              const focusables = Array.from(this.$refs.sidebarDrawer.querySelectorAll('a[href], button:not([disabled]), input, select, [tabindex]:not([tabindex=-1])'))
+                  .filter(el => el.offsetParent !== null);
+              if (!focusables.length) return;
+              const first = focusables[0];
+              const last = focusables[focusables.length - 1];
+              if (e.shiftKey && document.activeElement === first) {
+                  e.preventDefault();
+                  last.focus();
+              } else if (!e.shiftKey && document.activeElement === last) {
+                  e.preventDefault();
+                  first.focus();
+              }
+          },
           userDropdown: false, 
           notifDropdown: false 
-      }">
+      }"
+      @keydown.escape.window="if (sidebarOpen) closeDrawer()"
+      x-effect="if (window.innerWidth < 1024) { document.body.classList.toggle('overflow-hidden', sidebarOpen); }">
 
     <!-- Mobile Sidebar Backdrop -->
     <div x-show="sidebarOpen" 
          x-cloak
-         @click="sidebarOpen = false" 
+         @click="closeDrawer()" 
          x-transition:enter="transition-opacity ease-out duration-300"
          x-transition:enter-start="opacity-0"
          x-transition:enter-end="opacity-100"
          x-transition:leave="transition-opacity ease-in duration-200"
          x-transition:leave-start="opacity-100"
          x-transition:leave-end="opacity-0"
-         class="mobile-sidebar-backdrop fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-sm lg:hidden">
+         class="mobile-sidebar-backdrop fixed inset-0 z-[65] bg-slate-900/50 backdrop-blur-sm lg:hidden">
     </div>
 
     <!-- SIDEBAR (Modern Collapsible Floating Card Style Matching User Screenshot) -->
-    <aside :class="[
+    <aside x-ref="sidebarDrawer"
+           @keydown.tab="trapDrawerFocus($event)"
+           :aria-modal="(sidebarOpen && window.innerWidth < 1024) ? 'true' : null"
+           :class="[
         sidebarOpen ? 'translate-x-0' : '-translate-x-full',
         sidebarCollapsed ? 'w-72 max-w-[85vw] lg:w-20' : '{{ $isFinancePortal ? 'w-[240px] max-w-[85vw] lg:w-[240px]' : ($isStaffUser ? 'w-[230px] max-w-[85vw] lg:w-[230px]' : ($isAdminUser ? 'w-[250px] max-w-[85vw] lg:w-[250px]' : 'w-72 max-w-[85vw]')) }}'
-    ]" class="desktop-sidebar fixed inset-y-0 left-0 z-40 lg:z-[45] {{ $isFinancePortal ? 'bg-[#091219] text-[#E8EEF1] border-r border-[#24404D]' : ($isAdminUser ? 'bg-[#032E42] text-white border-r border-[#032E42]' : 'bg-white text-slate-700 border-r border-slate-200/90') }} transition-all duration-300 ease-in-out lg:translate-x-0 lg:relative flex flex-col shadow-sm shrink-0 overflow-hidden lg:overflow-visible">
+    ]" class="desktop-sidebar fixed inset-y-0 left-0 z-[70] lg:z-[45] {{ $isFinancePortal ? 'bg-[#091219] text-[#E8EEF1] border-r border-[#24404D]' : ($isAdminUser ? 'bg-[#032E42] text-white border-r border-[#032E42]' : ($isEmployeeUser ? 'bg-[#032E42] text-white border-r border-[#032E42]' : 'bg-white text-slate-700 border-r border-slate-200/90')) }} transition-all duration-300 ease-in-out lg:translate-x-0 lg:relative flex flex-col shadow-sm shrink-0 overflow-hidden lg:overflow-visible">
 
         <!-- Protruding Toggle Button on Right Edge (Desktop Only) -->
         <button @click.stop="toggleSidebar()" 
                 type="button"
-                class="hidden lg:flex absolute -right-3.5 top-[3.25rem] w-7 h-7 {{ $isFinancePortal ? 'bg-[#091219] hover:bg-[#14262F] border border-[#24404D] text-[#F2B84B] shadow-md shadow-black/50' : ($isAdminUser ? 'bg-[#032E42] hover:bg-[#043850] border border-white/20 text-[#D3E1E8] shadow-md shadow-black/30' : 'bg-white hover:bg-slate-50 border border-slate-200/90 text-slate-600 shadow-slate-300/40') }} rounded-full shadow-md items-center justify-center hover:scale-110 active:scale-95 transition-all z-[60] cursor-pointer"
+                class="hidden lg:flex absolute -right-3.5 top-[3.25rem] w-7 h-7 {{ $isFinancePortal ? 'bg-[#091219] hover:bg-[#14262F] border border-[#24404D] text-[#F2B84B] shadow-md shadow-black/50' : ($isAdminUser ? 'bg-[#032E42] hover:bg-[#043850] border border-white/20 text-[#D3E1E8] shadow-md shadow-black/30' : ($isEmployeeUser ? 'bg-[#032E42] hover:bg-[#043850] border border-white/20 text-[#D3E1E8] shadow-md shadow-black/30' : 'bg-white hover:bg-slate-50 border border-slate-200/90 text-slate-600 shadow-slate-300/40')) }} rounded-full shadow-md items-center justify-center hover:scale-110 active:scale-95 transition-all z-[60] cursor-pointer"
                 :title="sidebarCollapsed ? 'Expand Sidebar' : 'Collapse Sidebar'"
                 :aria-label="sidebarCollapsed ? 'Expand Sidebar' : 'Collapse Sidebar'">
             <svg class="w-3.5 h-3.5 transition-transform duration-300 shrink-0 pointer-events-none"
@@ -312,7 +361,7 @@
             <!-- Expanded Logo (Transparent background, adaptive Day & Night wordmark with preserved IN mark) -->
             <a href="{{ auth()->check() ? auth()->user()->dashboardRoute() : '#' }}" class="flex items-center group" x-show="!sidebarCollapsed">
                 <div class="flex flex-col">
-                    <x-inscript-logo class="h-6 sm:h-7 w-auto group-hover:scale-102 transition-transform {{ ($isFinancePortal || $isAdminUser) ? 'text-white' : 'text-[#010101] dark:text-white' }}" />
+                    <x-inscript-logo class="h-6 sm:h-7 w-auto group-hover:scale-102 transition-transform {{ ($isFinancePortal || $isAdminUser || $isEmployeeUser) ? 'text-white' : 'text-[#010101] dark:text-white' }}" />
                     @if($isFinancePortal)
                         <span class="text-[10px] font-bold text-[#F2B84B] uppercase tracking-wider mt-1">Finance portal, Super Admin</span>
                     @endif
@@ -328,29 +377,29 @@
                 <div class="absolute left-full top-1/2 -translate-y-1/2 pl-2.5 hidden group-hover:flex items-center z-50 pointer-events-none">
                     <div class="relative bg-slate-900 text-white text-xs font-semibold px-3 py-1.5 rounded-xl shadow-xl whitespace-nowrap flex items-center gap-1.5">
                         <div class="absolute -left-1 top-1/2 -translate-y-1/2 w-2 h-2 bg-slate-900 rotate-45"></div>
-                        <span>INSCRIPT (PVT) LTD</span>
+                        <span>{{ $brandCompanyName }}</span>
                     </div>
                 </div>
             </div>
 
-            <button type="button" @click="sidebarOpen = false" class="lg:hidden {{ $isFinancePortal ? 'text-[#9DB1BB] hover:text-white hover:bg-[#14262F]' : ($isAdminUser ? 'text-white/60 hover:text-white hover:bg-white/10' : 'text-slate-400 hover:text-slate-700 hover:bg-slate-100') }} p-1.5 rounded-xl transition-colors" title="Close Sidebar" aria-label="Close Sidebar" x-show="!sidebarCollapsed">
+            <button type="button" @click="closeDrawer()" class="lg:hidden min-w-[44px] min-h-[44px] flex items-center justify-center {{ $isFinancePortal ? 'text-[#9DB1BB] hover:text-white hover:bg-[#14262F]' : ($isAdminUser || $isEmployeeUser ? 'text-white/70 hover:text-white hover:bg-white/10' : 'text-slate-400 hover:text-slate-700 hover:bg-slate-100') }} p-1.5 rounded-xl transition-colors" title="Close Sidebar" aria-label="Close Sidebar" x-show="!sidebarCollapsed">
                 <x-icon name="x" class="w-5 h-5" />
             </button>
         </div>
 
         <!-- User Profile Card (Exactly Matching User Screenshot) -->
         <div class="flex items-center gap-3 transition-all shrink-0 relative group"
-             :class="sidebarCollapsed ? 'p-1.5 mx-auto bg-transparent border-0 justify-center' : '{{ $isFinancePortal ? 'px-3.5 py-3 mx-3 my-1 rounded-2xl bg-[#14262F] border border-[#24404D]' : ($isAdminUser ? 'px-3.5 py-3 mx-3 my-1 rounded-2xl bg-white/10 border border-white/10' : 'px-3.5 py-3 mx-3 my-1 rounded-2xl bg-slate-50/80 border border-slate-100/90') }}'">
+             :class="sidebarCollapsed ? 'p-1.5 mx-auto bg-transparent border-0 justify-center' : '{{ $isFinancePortal ? 'px-3.5 py-3 mx-3 my-1 rounded-2xl bg-[#14262F] border border-[#24404D]' : ($isAdminUser || $isEmployeeUser ? 'px-3.5 py-3 mx-3 my-1 rounded-2xl bg-white/10 border border-white/10' : 'px-3.5 py-3 mx-3 my-1 rounded-2xl bg-slate-50/80 border border-slate-100/90') }}'">
             <div class="relative shrink-0 mx-auto lg:mx-0">
                 <!-- Circular Avatar with Soft Halo Ring -->
-                <div class="p-0.5 rounded-full {{ $isFinancePortal ? 'bg-[#F2B84B]/20 ring-2 ring-[#F2B84B]/40' : ($isAdminUser ? 'bg-white/20 ring-2 ring-white/30' : 'bg-rose-100 ring-2 ring-rose-200/80') }} shadow-2xs">
+                <div class="p-0.5 rounded-full {{ $isFinancePortal ? 'bg-[#F2B84B]/20 ring-2 ring-[#F2B84B]/40' : ($isAdminUser || $isEmployeeUser ? 'bg-white/20 ring-2 ring-white/30' : 'bg-rose-100 ring-2 ring-rose-200/80') }} shadow-2xs">
                     <img src="{{ auth()->user()->avatar_url }}" alt="{{ auth()->user()->name }}" class="w-9 h-9 rounded-full object-cover">
                 </div>
                 <span class="w-2.5 h-2.5 rounded-full absolute bottom-0 right-0 bg-emerald-500 shadow-xs"></span>
             </div>
             
             <div class="min-w-0 flex-1" x-show="!sidebarCollapsed" x-transition>
-                <p class="text-xs font-black {{ $isFinancePortal ? 'text-[#E8EEF1]' : ($isAdminUser ? 'text-white' : 'text-slate-900') }} truncate tracking-tight">
+                <p class="text-xs font-black {{ $isFinancePortal ? 'text-[#E8EEF1]' : ($isAdminUser || $isEmployeeUser ? 'text-white' : 'text-slate-900') }} truncate tracking-tight">
                     {{ auth()->user()->name }}
                 </p>
                 @if($isFinancePortal)
@@ -360,7 +409,7 @@
                 @elseif($isStaffUser)
                     <span class="text-[10px] text-[#0F766E] font-semibold block truncate">Staff Monitor</span>
                 @else
-                    <span class="text-[10px] text-[#55626B] font-semibold block truncate">Employee</span>
+                    <span class="text-[10px] text-[#C8BEB8] font-semibold block truncate">Employee</span>
                 @endif
             </div>
 
@@ -389,14 +438,14 @@
         </div>
 
         <!-- Sidebar Bottom Settings & Sign Out -->
-        <div class="p-3 border-t space-y-1 shrink-0 {{ $isFinancePortal ? 'border-[#24404D] bg-[#091219]' : ($isAdminUser ? 'border-white/10 bg-[#032E42]' : 'border-slate-100 bg-slate-50/50') }}">
+        <div class="p-3 border-t space-y-1 shrink-0 {{ $isFinancePortal ? 'border-[#24404D] bg-[#091219]' : ($isAdminUser ? 'border-white/10 bg-[#032E42]' : ($isEmployeeUser ? 'border-white/10 bg-[#032E42]' : 'border-slate-100 bg-slate-50/50')) }}">
             <!-- Settings / Account Link -->
             <div class="relative group">
                 <a href="{{ route('profile.edit') }}" 
-                   class="flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition-all duration-150 {{ $isFinancePortal ? 'text-[#9DB1BB] hover:text-white hover:bg-white/10' : ($isAdminUser ? 'text-[#D3E1E8]/80 hover:text-white hover:bg-white/10' : 'text-slate-500 hover:bg-slate-100/80 hover:text-slate-900') }}"
+                   class="flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition-all duration-150 {{ $isFinancePortal ? 'text-[#9DB1BB] hover:text-white hover:bg-white/10' : ($isAdminUser ? 'text-[#D3E1E8]/80 hover:text-white hover:bg-white/10' : ($isEmployeeUser ? 'text-[#D3E1E8]/80 hover:text-white hover:bg-white/10' : 'text-slate-500 hover:bg-slate-100/80 hover:text-slate-900')) }}"
                    :class="sidebarCollapsed ? 'justify-center px-0 h-10 w-10 mx-auto' : ''"
                    title="Account & Profile">
-                    <x-icon name="user-round" class="w-4 h-4 shrink-0 {{ $isFinancePortal || $isAdminUser ? 'text-[#D3E1E8]/70 group-hover:text-white' : 'text-slate-400 group-hover:text-slate-700' }}" />
+                    <x-icon name="user-round" class="w-4 h-4 shrink-0 {{ $isFinancePortal || $isAdminUser || $isEmployeeUser ? 'text-[#D3E1E8]/70 group-hover:text-white' : 'text-slate-400 group-hover:text-slate-700' }}" />
                     <span x-show="!sidebarCollapsed" class="truncate">Account Profile</span>
                 </a>
                 <div x-show="sidebarCollapsed" class="absolute left-full top-1/2 -translate-y-1/2 pl-2.5 hidden group-hover:flex items-center z-50 pointer-events-none" x-cloak>
@@ -412,7 +461,7 @@
                 <form action="{{ route('logout') }}" method="POST">
                     @csrf
                     <button type="submit" 
-                            class="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold {{ $isFinancePortal || $isAdminUser ? 'text-rose-400 hover:bg-white/10 hover:text-rose-300' : 'text-rose-600 hover:bg-rose-50 hover:text-rose-700' }} transition-all duration-150 cursor-pointer"
+                            class="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold {{ $isFinancePortal || $isAdminUser || $isEmployeeUser ? 'text-rose-400 hover:bg-white/10 hover:text-rose-300' : 'text-rose-600 hover:bg-rose-50 hover:text-rose-700' }} transition-all duration-150 cursor-pointer"
                             :class="sidebarCollapsed ? 'justify-center px-0 h-10 w-10 mx-auto' : ''"
                             title="Sign Out">
                         <x-icon name="log-out" class="w-4 h-4 shrink-0 text-rose-500" />
@@ -427,11 +476,11 @@
                 </div>
             </div>
 
-            <!-- Inscript branding line (Expanded only) -->
-            <div x-show="!sidebarCollapsed" class="pt-2 px-3 {{ $isFinancePortal ? 'border-t border-[#24404D] text-[#9DB1BB]' : ($isAdminUser ? 'border-t border-white/10 text-[#D3E1E8]/60' : 'border-t border-slate-200/60 text-slate-400') }} flex items-center justify-between text-[10px]">
-                <span class="font-bold {{ $isFinancePortal ? 'text-[#E8EEF1]' : ($isAdminUser ? 'text-[#D3E1E8]' : 'text-slate-600') }}">INSCRIPT (PVT) LTD</span>
-                <a href="https://inscript.lk" target="_blank" rel="noopener noreferrer" class="{{ $isFinancePortal ? 'hover:text-[#F2B84B]' : ($isAdminUser ? 'hover:text-white' : 'hover:text-[#E4262A]') }} transition-colors font-mono">
-                    inscript.lk &nearr;
+            <!-- Company branding line (Expanded only) -->
+            <div x-show="!sidebarCollapsed" class="pt-2 px-3 {{ $isFinancePortal ? 'border-t border-[#24404D] text-[#9DB1BB]' : ($isAdminUser ? 'border-t border-white/10 text-[#D3E1E8]/60' : ($isEmployeeUser ? 'border-t border-white/10 text-[#D3E1E8]/60' : 'border-t border-slate-200/60 text-slate-400')) }} flex items-center justify-between text-[10px]">
+                <span class="font-bold truncate {{ $isFinancePortal ? 'text-[#E8EEF1]' : ($isAdminUser || $isEmployeeUser ? 'text-white' : 'text-slate-600') }}">{{ $brandCompanyName }}</span>
+                <a href="{{ $brandWebsiteUrl }}" target="_blank" rel="noopener noreferrer" class="{{ $isFinancePortal ? 'hover:text-[#F2B84B]' : ($isAdminUser || $isEmployeeUser ? 'hover:text-white' : 'hover:text-[#E4262A]') }} transition-colors font-mono shrink-0">
+                    {{ $brandWebsiteLabel }} &nearr;
                 </a>
             </div>
         </div>
@@ -441,12 +490,12 @@
     <div class="flex-1 flex flex-col min-w-0 h-full overflow-hidden {{ $isFinancePortal ? 'bg-[#0D1B24]' : '' }}">
         
         <!-- MODERN TOPBAR -->
-        <header class="h-16 sm:h-20 lg:h-24 shrink-0 {{ $isFinancePortal ? 'bg-[#091219] border-b border-[#24404D] text-[#E8EEF1]' : 'bg-white border-b border-slate-200' }} sticky top-0 z-40 px-3.5 sm:px-4 md:px-5 lg:px-8 xl:px-10 flex items-center transition-all duration-200 w-full max-w-full">
+        <header class="h-16 sm:h-[68px] lg:h-[74px] shrink-0 {{ $isFinancePortal ? 'bg-[#091219] border-b border-[#24404D] text-[#E8EEF1]' : 'bg-white border-b border-slate-200/80 shadow-[0_1px_2px_rgba(15,23,42,0.04)]' }} sticky top-0 z-40 px-3.5 sm:px-5 lg:px-8 flex items-center transition-all duration-200 w-full max-w-full">
             <div class="w-full flex items-center justify-between gap-2 sm:gap-3 md:gap-4">
                 
                 <!-- Left Title & Mobile Menu -->
                 <div class="flex items-center gap-1.5 sm:gap-2.5 md:gap-3 min-w-0 flex-1">
-                    <button type="button" @click="sidebarOpen = true" class="lg:hidden p-1.5 sm:p-2 {{ $isFinancePortal ? 'text-[#9DB1BB] hover:text-white hover:bg-[#14262F]' : 'text-slate-500 hover:text-slate-800 hover:bg-slate-100' }} rounded-xl transition-colors shrink-0" title="Open Navigation Menu" aria-label="Open Navigation Menu">
+                    <button x-ref="mobileMenuBtn" type="button" @click="openDrawer()" :aria-expanded="sidebarOpen.toString()" class="mobile-menu-toggle lg:hidden min-w-[44px] min-h-[44px] flex items-center justify-center p-1.5 sm:p-2 {{ $isFinancePortal ? 'text-[#9DB1BB] hover:text-white hover:bg-[#14262F]' : 'text-slate-500 hover:text-slate-800 hover:bg-slate-100' }} rounded-xl transition-colors shrink-0" title="Open Navigation Menu" aria-label="Open Navigation Menu">
                         <x-icon name="menu" class="w-5 h-5 sm:w-6 sm:h-6" />
                     </button>
                     <a href="{{ auth()->check() ? auth()->user()->dashboardRoute() : '#' }}" class="lg:hidden flex items-center shrink-0">
@@ -474,7 +523,7 @@
                                 <p class="text-xs text-[#50626B] font-medium mt-0.5 truncate hidden sm:block">You can view and export everything here. Admins make any changes.</p>
                             @else
                                 <p class="text-xs sm:text-sm {{ $isFinancePortal ? 'text-[#9DB1BB]' : 'text-slate-500' }} hidden xl:flex items-center gap-2 mt-0.5 min-w-0">
-                                    <span class="font-medium {{ $isFinancePortal ? 'text-[#E8EEF1]' : 'text-slate-600' }} truncate">INSCRIPT (PVT) LTD &bull; {{ $isFinancePortal ? 'Finance & Treasury Command' : 'Attendance Command' }}</span>
+                                    <span class="font-medium {{ $isFinancePortal ? 'text-[#E8EEF1]' : 'text-slate-600' }} truncate">{{ $brandCompanyName }} &bull; {{ $isFinancePortal ? 'Finance' : 'Attendance' }}</span>
                                     <span class="text-slate-300">&bull;</span>
                                     <span class="font-mono {{ $isFinancePortal ? 'text-[#9DB1BB]' : 'text-slate-500' }} font-semibold shrink-0">{{ \Carbon\Carbon::now()->format('l, M d, Y') }}</span>
                                 </p>
@@ -488,7 +537,7 @@
                     
                     <!-- Live Clock Pill -->
                     <div class="hidden xl:flex items-center gap-2 px-3.5 py-1.5 rounded-2xl {{ $isFinancePortal ? 'bg-[#14262F] border border-[#24404D] text-[#E8EEF1]' : 'bg-slate-50 hover:bg-white border border-slate-200 text-slate-700' }} font-mono shadow-2xs transition-colors">
-                        <span class="w-2.5 h-2.5 rounded-full bg-[#F2B84B] animate-pulse"></span>
+                        <span class="w-2 h-2 rounded-full bg-[#F2B84B]"></span>
                         <span id="topbarLiveClock" class="font-bold {{ $isFinancePortal ? 'text-[#F2B84B]' : 'text-slate-900' }}">{{ \Carbon\Carbon::now()->format('h:i A') }}</span>
                         <span class="text-[10px] {{ $isFinancePortal ? 'text-[#9DB1BB]' : 'text-slate-400' }} uppercase font-sans font-bold hidden 2xl:inline">SLST (UTC+5:30)</span>
                     </div>
@@ -499,15 +548,66 @@
                         })->where('is_read', false)->get();
                     @endphp
 
+                    <!-- Compact Theme Switcher (Tablet & Mobile <lg) -->
+                    <div class="lg:hidden" x-data="{
+                        pref: window.InscriptTheme ? window.InscriptTheme.getResolved() : 'light',
+                        init() {
+                            if (window.InscriptTheme) {
+                                this.pref = window.InscriptTheme.getResolved();
+                                window.addEventListener('inscript:theme-changed', (e) => { this.pref = e.detail.resolved; });
+                            }
+                        },
+                        toggle() {
+                            if (window.InscriptTheme) {
+                                window.InscriptTheme.setPreference(this.pref === 'dark' ? 'light' : 'dark');
+                            }
+                        }
+                    }">
+                        <button type="button" @click="toggle()" class="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-2xl {{ $isFinancePortal ? 'text-[#9DB1BB] hover:text-[#F2B84B] hover:bg-[#14262F]' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-100' }} transition-colors cursor-pointer" :title="pref === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'" aria-label="Toggle Theme">
+                            <svg x-show="pref === 'dark'" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+                            <svg x-show="pref !== 'dark'" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                        </button>
+                    </div>
+
                     <!-- Notifications Dropdown -->
-                    <div class="relative" x-data="{ open: false }" @click.outside="open = false" @keydown.escape.window="open = false">
-                        <button @click="open = !open" type="button" class="relative p-2 sm:p-3 {{ $isFinancePortal ? 'text-[#9DB1BB] hover:text-[#F2B84B] hover:bg-[#14262F]' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-100' }} rounded-2xl transition-all duration-150 cursor-pointer select-none" title="Notifications" aria-label="Notifications" :aria-expanded="open.toString()">
+                    @php
+                        $initialNotifsPayload = $unreadNotifs->map(fn ($n) => [
+                            'id' => $n->id,
+                            'title' => $n->title,
+                            'message' => $n->message,
+                            'created_at_human' => $n->created_at?->diffForHumans() ?? 'Just now',
+                            'read_url' => route('notifications.read', $n),
+                        ])->values();
+                    @endphp
+                    <div class="relative"
+                         x-data="{
+                            open: false,
+                            count: {{ $unreadNotifs->count() }},
+                            items: @js($initialNotifsPayload),
+                            csrf: @js(csrf_token()),
+                            syncUrl: @js(route('notifications.summary')),
+                            async refresh() {
+                                try {
+                                    const res = await fetch(this.syncUrl, { headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' } });
+                                    if (!res.ok) return;
+                                    const payload = await res.json();
+                                    this.count = Number(payload.count ?? 0);
+                                    this.items = Array.isArray(payload.notifications) ? payload.notifications : [];
+                                } catch (_) {}
+                            },
+                            init() {
+                                window.addEventListener('focus', () => this.refresh());
+                                window.addEventListener('inscript:notifications-refresh', () => this.refresh());
+                                setInterval(() => { if (!document.hidden) this.refresh(); }, 30000);
+                            }
+                         }"
+                         @click.outside="open = false"
+                         @keydown.escape.window="open = false">
+                        <button @click="open = !open; if (open) refresh();" type="button" class="relative max-lg:min-w-[44px] max-lg:min-h-[44px] flex items-center justify-center p-2 sm:p-3 {{ $isFinancePortal ? 'text-[#9DB1BB] hover:text-[#F2B84B] hover:bg-[#14262F]' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-100' }} rounded-2xl transition-all duration-150 cursor-pointer select-none" title="Notifications" aria-label="Notifications" :aria-expanded="open.toString()">
                             <x-icon name="bell" class="w-5 h-5 pointer-events-none" />
-                            @if($unreadNotifs->count() > 0)
-                                <span class="absolute top-1.5 right-1.5 sm:top-2 sm:right-2 w-4 h-4 {{ $isFinancePortal ? 'bg-[#F2B84B] text-[#1A1200]' : 'bg-[#E4262A] text-white' }} text-[10px] font-black rounded-full flex items-center justify-center animate-pulse pointer-events-none">
-                                    {{ $unreadNotifs->count() }}
-                                </span>
-                            @endif
+                            <template x-if="count > 0">
+                                <span x-text="count" class="absolute top-1.5 right-1.5 sm:top-2 sm:right-2 w-4 h-4 {{ $isFinancePortal ? 'bg-[#F2B84B] text-[#1A1200]' : 'bg-[#E4262A] text-white' }} text-[10px] font-black rounded-full flex items-center justify-center animate-pulse pointer-events-none"></span>
+                            </template>
                         </button>
 
                         <div x-show="open" 
@@ -522,34 +622,35 @@
                             <div class="p-4 {{ $isFinancePortal ? 'bg-[#091219] border-b border-[#24404D]' : 'bg-slate-50 border-b border-slate-100' }} flex items-center justify-between">
                                 <div class="flex items-center gap-2">
                                     <h3 class="text-sm font-black {{ $isFinancePortal ? 'text-[#E8EEF1]' : 'text-slate-900' }} tracking-tight">Notifications</h3>
-                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold {{ $isFinancePortal ? 'bg-[#F2B84B]/20 text-[#F2B84B] border border-[#F2B84B]/30' : 'bg-red-50 text-[#E4262A] border border-red-200' }}">{{ $unreadNotifs->count() }} new</span>
+                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold {{ $isFinancePortal ? 'bg-[#F2B84B]/20 text-[#F2B84B] border border-[#F2B84B]/30' : 'bg-red-50 text-[#E4262A] border border-red-200' }}"><span x-text="count"></span> new</span>
                                 </div>
-                                @if($unreadNotifs->count() > 0)
+                                <template x-if="count > 0">
                                     <form action="{{ route('notifications.readAll') }}" method="POST">
                                         @csrf
                                         <button type="submit" class="text-xs {{ $isFinancePortal ? 'text-[#F2B84B]' : 'text-[#E4262A]' }} hover:underline font-bold">Mark all read</button>
                                     </form>
-                                @endif
+                                </template>
                             </div>
                             <div class="max-h-80 overflow-y-auto divide-y {{ $isFinancePortal ? 'divide-[#24404D]' : 'divide-slate-100' }}">
-                                @forelse($unreadNotifs as $notif)
+                                <template x-for="notif in items" :key="notif.id">
                                     <div class="p-4 {{ $isFinancePortal ? 'hover:bg-[#091219]/60' : 'hover:bg-slate-50' }} transition-colors flex items-start gap-3 group">
                                         <div class="w-8 h-8 rounded-xl {{ $isFinancePortal ? 'bg-[#F2B84B]/15 text-[#F2B84B] border border-[#F2B84B]/30' : 'bg-red-50 text-[#E4262A] border border-red-200' }} flex items-center justify-center shrink-0 mt-0.5 group-hover:scale-105 transition-transform">
                                             <x-icon name="bell" class="w-4 h-4" />
                                         </div>
                                         <div class="flex-1 min-w-0">
-                                            <p class="text-xs font-bold {{ $isFinancePortal ? 'text-[#E8EEF1]' : 'text-slate-900' }}">{{ $notif->title }}</p>
-                                            <p class="text-xs {{ $isFinancePortal ? 'text-[#9DB1BB]' : 'text-slate-600' }} mt-0.5 leading-relaxed">{{ $notif->message }}</p>
+                                            <p class="text-xs font-bold {{ $isFinancePortal ? 'text-[#E8EEF1]' : 'text-slate-900' }}" x-text="notif.title"></p>
+                                            <p class="text-xs {{ $isFinancePortal ? 'text-[#9DB1BB]' : 'text-slate-600' }} mt-0.5 leading-relaxed" x-text="notif.message"></p>
                                             <div class="mt-2 flex items-center justify-between">
-                                                <span class="text-[10px] {{ $isFinancePortal ? 'text-[#9DB1BB]' : 'text-slate-400' }} font-mono">{{ $notif->created_at->diffForHumans() }}</span>
-                                                <form action="{{ route('notifications.read', $notif) }}" method="POST">
-                                                    @csrf
+                                                <span class="text-[10px] {{ $isFinancePortal ? 'text-[#9DB1BB]' : 'text-slate-400' }} font-mono" x-text="notif.created_at_human"></span>
+                                                <form :action="notif.read_url" method="POST">
+                                                    <input type="hidden" name="_token" :value="csrf">
                                                     <button type="submit" class="text-[11px] {{ $isFinancePortal ? 'text-[#F2B84B]' : 'text-[#E4262A]' }} hover:underline font-semibold">Mark read</button>
                                                 </form>
                                             </div>
                                         </div>
                                     </div>
-                                @empty
+                                </template>
+                                <template x-if="items.length === 0">
                                     <div class="p-8 text-center text-slate-400 text-xs">
                                         <div class="w-12 h-12 rounded-2xl {{ $isFinancePortal ? 'bg-[#091219] text-[#9DB1BB]' : 'bg-slate-100 text-slate-400' }} flex items-center justify-center mx-auto mb-2">
                                             <x-icon name="bell-off" class="w-6 h-6 {{ $isFinancePortal ? 'text-[#9DB1BB]' : 'text-slate-400' }}" />
@@ -557,7 +658,7 @@
                                         <p class="font-bold {{ $isFinancePortal ? 'text-[#E8EEF1]' : 'text-slate-700' }}">No new notifications</p>
                                         <p class="{{ $isFinancePortal ? 'text-[#9DB1BB]' : 'text-slate-400' }} text-[11px] mt-0.5">You're all caught up with attendance and shift alerts!</p>
                                     </div>
-                                @endforelse
+                                </template>
                             </div>
                             <div class="p-3 {{ $isFinancePortal ? 'bg-[#091219] border-t border-[#24404D]' : 'bg-slate-50 border-t border-slate-100' }} text-center">
                                 <a href="{{ route('notifications.index') }}" class="text-xs font-bold {{ $isFinancePortal ? 'text-[#F2B84B]' : 'text-[#E4262A]' }} hover:underline flex items-center justify-center gap-1">
@@ -570,7 +671,7 @@
 
                     <!-- User Profile Dropdown Menu -->
                     <div class="relative" x-data="{ open: false }" @click.outside="open = false" @keydown.escape.window="open = false">
-                        <button @click="open = !open" type="button" class="flex items-center gap-1 sm:gap-2.5 p-1 sm:p-1.5 rounded-2xl {{ $isFinancePortal ? 'hover:bg-[#14262F] border border-transparent hover:border-[#24404D]' : 'hover:bg-slate-100 border border-transparent hover:border-slate-200' }} transition-all duration-150 cursor-pointer select-none" title="User Menu" aria-label="User Menu" :aria-expanded="open.toString()">
+                        <button @click="open = !open" type="button" class="max-lg:min-w-[44px] max-lg:min-h-[44px] flex items-center justify-center gap-1 sm:gap-2.5 p-1 sm:p-1.5 rounded-2xl {{ $isFinancePortal ? 'hover:bg-[#14262F] border border-transparent hover:border-[#24404D]' : 'hover:bg-slate-100 border border-transparent hover:border-slate-200' }} transition-all duration-150 cursor-pointer select-none" title="User Menu" aria-label="User Menu" :aria-expanded="open.toString()">
                             <img src="{{ auth()->user()->avatar_url }}" alt="{{ auth()->user()->name }}" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl object-cover ring-2 {{ $isFinancePortal ? 'ring-[#F2B84B]/40' : 'ring-red-100' }} shadow-xs pointer-events-none">
                             <div class="hidden lg:block text-left pointer-events-none">
                                 <span class="block text-xs font-extrabold {{ $isFinancePortal ? 'text-[#E8EEF1]' : 'text-slate-900' }} tracking-tight leading-tight">{{ auth()->user()->name }}</span>
@@ -628,44 +729,54 @@
         @include('layouts.partials.mobile-top-nav')
 
         <!-- SCROLLABLE PAGE CONTENT AREA -->
-        <div class="flex-1 min-w-0 overflow-y-auto overflow-x-hidden {{ $isFinancePortal ? 'bg-[#0D1B24] text-[#E8EEF1]' : 'bg-[#F8FAFC]' }}">
+        <div id="app-main-scroll" class="flex-1 min-w-0 overflow-y-auto overflow-x-hidden {{ $isFinancePortal ? 'bg-[#0D1B24] text-[#E8EEF1]' : 'bg-[#F8FAFC]' }}">
             <!-- FLASH NOTIFICATIONS -->
             @if(session('success') || session('error') || $errors->any())
-                <div class="px-4 sm:px-10 pt-4 sm:pt-6">
-                    <div class="w-full">
+                <div class="px-3.5 sm:px-6 lg:px-8 pt-3 sm:pt-4">
+                    <div class="w-full space-y-2.5">
                         @if(session('success'))
-                            <div class="mb-4 rounded-2xl bg-emerald-50 border border-emerald-200 p-4 text-sm text-emerald-800 flex items-center justify-between shadow-xs">
-                                <div class="flex items-center gap-3">
-                                    <div class="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold shadow-xs">
+                            <div x-data="{ show: true }"
+                                 x-init="setTimeout(() => show = false, 5000)"
+                                 x-show="show"
+                                 x-transition.opacity.duration.300ms
+                                 role="status"
+                                 class="rounded-2xl bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30 px-4 py-3 text-sm text-emerald-800 dark:text-emerald-200 flex items-center justify-between gap-3 shadow-xs">
+                                <div class="flex items-center gap-3 min-w-0">
+                                    <div class="w-7 h-7 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-xs">
                                         <x-icon name="check" class="w-4 h-4 text-white" />
                                     </div>
-                                    <span class="font-semibold text-emerald-900">{{ session('success') }}</span>
+                                    <span class="font-semibold text-emerald-900 dark:text-emerald-100 truncate">{{ session('success') }}</span>
                                 </div>
-                                <button type="button" onclick="this.parentElement.remove()" class="text-emerald-500 hover:text-emerald-800 text-lg font-bold p-1">&times;</button>
+                                <button type="button" @click="show = false" aria-label="Dismiss notification" class="text-emerald-500 hover:text-emerald-800 dark:hover:text-emerald-200 text-lg font-bold p-1 shrink-0">&times;</button>
                             </div>
                         @endif
 
                         @if(session('error'))
-                            <div class="mb-4 rounded-2xl bg-red-50 border border-red-200 p-4 text-sm text-red-800 flex items-center justify-between shadow-xs">
-                                <div class="flex items-center gap-3">
-                                    <div class="w-8 h-8 rounded-xl bg-[#E4262A] text-white flex items-center justify-center font-bold shadow-xs">
+                            <div x-data="{ show: true }"
+                                 x-init="setTimeout(() => show = false, 5000)"
+                                 x-show="show"
+                                 x-transition.opacity.duration.300ms
+                                 role="alert"
+                                 class="rounded-2xl bg-red-50 dark:bg-red-500/15 border border-red-200 dark:border-red-500/30 px-4 py-3 text-sm text-red-800 dark:text-red-200 flex items-center justify-between gap-3 shadow-xs">
+                                <div class="flex items-center gap-3 min-w-0">
+                                    <div class="w-7 h-7 rounded-lg bg-[#E4262A] text-white flex items-center justify-center shrink-0 shadow-xs">
                                         <x-icon name="alert-circle" class="w-4 h-4 text-white" />
                                     </div>
-                                    <span class="font-semibold text-red-900">{{ session('error') }}</span>
+                                    <span class="font-semibold text-red-900 dark:text-red-100 truncate">{{ session('error') }}</span>
                                 </div>
-                                <button type="button" onclick="this.parentElement.remove()" class="text-red-500 hover:text-red-800 text-lg font-bold p-1">&times;</button>
+                                <button type="button" @click="show = false" aria-label="Dismiss error" class="text-red-500 hover:text-red-800 dark:hover:text-red-200 text-lg font-bold p-1 shrink-0">&times;</button>
                             </div>
                         @endif
 
                         @if($errors->any())
-                            <div class="mb-4 rounded-2xl bg-red-50 border border-red-200 p-4 text-sm text-red-800 shadow-xs">
-                                <p class="font-bold flex items-center gap-2 mb-2 text-red-900">
-                                    <span class="w-5 h-5 rounded-lg bg-[#E4262A] text-white inline-flex items-center justify-center text-xs font-bold">
+                            <div role="alert" class="rounded-2xl bg-red-50 dark:bg-red-500/15 border border-red-200 dark:border-red-500/30 px-4 py-3.5 text-sm text-red-800 dark:text-red-200 shadow-xs">
+                                <p class="font-bold flex items-center gap-2 mb-1.5 text-red-900 dark:text-red-100">
+                                    <span class="w-5 h-5 rounded-md bg-[#E4262A] text-white inline-flex items-center justify-center text-xs font-bold shrink-0">
                                         <x-icon name="alert-triangle" class="w-3.5 h-3.5 text-white" />
                                     </span>
                                     Please address the following errors:
                                 </p>
-                                <ul class="list-disc list-inside text-xs space-y-1 ml-5 text-red-700">
+                                <ul class="list-disc list-inside text-xs space-y-1 ml-6 text-red-700 dark:text-red-200">
                                     @foreach($errors->all() as $err)
                                         <li>{{ $err }}</li>
                                     @endforeach
@@ -677,8 +788,8 @@
             @endif
 
             <!-- MAIN PAGE CONTENT -->
-            <main class="flex-1 min-w-0 max-w-full px-3.5 sm:px-6 lg:px-8 xl:px-10 py-4 sm:py-6 lg:py-8">
-                <div class="w-full max-w-full min-w-0 space-y-6">
+            <main class="flex-1 min-w-0 max-w-full px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6">
+                <div class="w-full max-w-full min-w-0 space-y-5">
                     @if(isset($slot) && !empty((string)$slot))
                         {{ $slot }}
                     @else
@@ -863,6 +974,69 @@
             window.addEventListener('inscript:theme-changed', function (e) {
                 syncChartsWithTheme(e.detail.resolved);
             });
+        })();
+
+        // Preserve scroll position across same-page form updates & refreshes
+        (function () {
+            const STORAGE_KEY = 'inscript_same_page_scroll';
+            const getScrollEl = () => document.getElementById('app-main-scroll');
+
+            window.inscriptSaveScrollState = function (targetPath) {
+                try {
+                    const el = getScrollEl();
+                    sessionStorage.setItem(STORAGE_KEY, JSON.stringify({
+                        path: targetPath || window.location.pathname,
+                        scrollTop: el ? el.scrollTop : 0,
+                        windowY: window.scrollY || 0,
+                        ts: Date.now(),
+                    }));
+                } catch (e) {}
+            };
+
+            document.addEventListener('submit', function (e) {
+                const form = e.target;
+                if (!(form instanceof HTMLFormElement) || form.hasAttribute('data-no-scroll-restore')) {
+                    return;
+                }
+                const action = form.getAttribute('action') || window.location.href;
+                let actionPath = window.location.pathname;
+                try {
+                    actionPath = new URL(action, window.location.origin).pathname;
+                } catch (err) {}
+                const method = (form.getAttribute('method') || 'GET').toUpperCase();
+                if (method !== 'GET' || actionPath === window.location.pathname) {
+                    window.inscriptSaveScrollState(window.location.pathname);
+                }
+            }, true);
+
+            const restoreScroll = function () {
+                try {
+                    const raw = sessionStorage.getItem(STORAGE_KEY);
+                    if (!raw) return;
+                    const data = JSON.parse(raw);
+                    if (!data || data.path !== window.location.pathname || (Date.now() - (data.ts || 0)) > 15000) {
+                        return;
+                    }
+                    sessionStorage.removeItem(STORAGE_KEY);
+                    const apply = () => {
+                        const el = getScrollEl();
+                        if (el && typeof data.scrollTop === 'number') {
+                            el.scrollTop = data.scrollTop;
+                        }
+                        if (typeof data.windowY === 'number' && data.windowY > 0) {
+                            window.scrollTo(0, data.windowY);
+                        }
+                    };
+                    apply();
+                    requestAnimationFrame(() => requestAnimationFrame(apply));
+                } catch (e) {}
+            };
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', restoreScroll);
+            } else {
+                restoreScroll();
+            }
         })();
     </script>
 

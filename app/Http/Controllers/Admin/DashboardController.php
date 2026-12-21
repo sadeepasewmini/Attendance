@@ -7,6 +7,7 @@ use App\Models\Attendance;
 use App\Models\Employee;
 use App\Models\ExtraWork;
 use App\Models\Holiday;
+use App\Models\LateArrivalRequest;
 use App\Models\LeaveRequest;
 use App\Models\Overtime;
 use App\Models\Shift;
@@ -50,6 +51,9 @@ class DashboardController extends Controller
         $halfDayToday = $todayAttendances->where('status', 'half_day')->count();
         $leaveToday = $todayAttendances->where('status', 'leave')->count();
         $offDayToday = $todayAttendances->where('status', 'off_day')->count();
+        $wfhToday = $todayAttendances->where('status', 'wfh')->count();
+        $hybridToday = $todayAttendances->where('status', 'hybrid')->count();
+        $holidayWorkedToday = $todayAttendances->where('status', 'holiday_worked')->count();
         $isWeekend = $today->isWeekend();
         $todayHoliday = Holiday::getHolidayForDate($todayDateStr);
 
@@ -131,8 +135,10 @@ class DashboardController extends Controller
             'late' => $lateToday,
             'absent' => $absentToday,
             'leave' => $leaveToday,
-            'half_day' => $halfDayToday,
             'off_day' => $offDayToday,
+            'wfh' => $wfhToday,
+            'hybrid' => $hybridToday,
+            'holiday_worked' => $holidayWorkedToday,
         ];
 
         // Chart 4: Overtime Trend (last 7 days, single grouped query)
@@ -175,6 +181,22 @@ class DashboardController extends Controller
             ->get();
         $pendingExtraWorksCount = ExtraWork::where('status', 'pending')->count();
 
+        $additionalWorkTypes = ['after_hours_remote', 'after_hours_office', 'weekend_remote', 'weekend_office', 'overtime', 'night_work', 'weekend'];
+        $todayAdditionalWorks = $todayExtraWorks->whereIn('work_type', $additionalWorkTypes);
+        $ahrTodayCount = $todayAdditionalWorks->where('work_type', 'after_hours_remote')->where('status', 'approved')->count();
+        $ahoTodayCount = $todayAdditionalWorks->where('work_type', 'after_hours_office')->where('status', 'approved')->count();
+        $wrTodayCount = $todayAdditionalWorks->where('work_type', 'weekend_remote')->where('status', 'approved')->count();
+        $woTodayCount = $todayAdditionalWorks->where('work_type', 'weekend_office')->where('status', 'approved')->count();
+        $pendingAdditionalWorkCount = ExtraWork::additionalWork()->where('status', 'pending')->count();
+        $approvedAdditionalHoursToday = round((float) $todayAdditionalWorks->where('status', 'approved')->sum('duration_hours'), 2);
+        $pendingLateArrivalCount = LateArrivalRequest::where('status', 'pending')->count();
+        $recentLateArrivalRequests = LateArrivalRequest::with('employee')
+            ->whereHas('employee')
+            ->orderByRaw("CASE WHEN status = 'pending' THEN 0 ELSE 1 END")
+            ->latest('created_at')
+            ->take(5)
+            ->get();
+
         // Active Month for Monthly Work Summary on Dashboard (defaults to current month, e.g. October)
         $selectedMonth = $request->get('month', $today->format('Y-m'));
         $dashboardMonthlySummary = $this->classificationService->getDashboardMonthlySummary($selectedMonth);
@@ -191,6 +213,9 @@ class DashboardController extends Controller
             'halfDayToday',
             'leaveToday',
             'offDayToday',
+            'wfhToday',
+            'hybridToday',
+            'holidayWorkedToday',
             'isWeekend',
             'todayHoliday',
             'dayShiftEmployees',
@@ -216,6 +241,14 @@ class DashboardController extends Controller
             'todayAttendancesByEmployee',
             'todayExtraWorks',
             'pendingExtraWorksCount',
+            'ahrTodayCount',
+            'ahoTodayCount',
+            'wrTodayCount',
+            'woTodayCount',
+            'pendingAdditionalWorkCount',
+            'approvedAdditionalHoursToday',
+            'pendingLateArrivalCount',
+            'recentLateArrivalRequests',
             'dashboardMonthlySummary',
             'taskMetrics'
         ));

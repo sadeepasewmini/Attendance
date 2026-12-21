@@ -158,7 +158,7 @@
 
             <!-- Users Table -->
             <div class="bg-white rounded-2xl border border-[#DDE4E9] shadow-2xs overflow-visible">
-                <div class="overflow-x-auto md:overflow-visible">
+                <div class="overflow-x-auto table-sticky-first">
                     <table class="w-full text-left border-collapse">
                         <thead>
                             <tr class="bg-[#F4F6F8]/75 border-b border-[#DDE4E9]/80 text-[10px] uppercase font-black tracking-wider text-slate-500">
@@ -459,7 +459,7 @@
 
             <!-- Invitations Table -->
             <div class="bg-white rounded-2xl border border-[#DDE4E9] shadow-2xs overflow-visible">
-                <div class="overflow-x-auto md:overflow-visible">
+                <div class="overflow-x-auto table-sticky-first">
                     <table class="w-full text-left border-collapse">
                         <thead>
                             <tr class="bg-[#F4F6F8]/75 border-b border-[#DDE4E9]/80 text-[10px] uppercase font-black tracking-wider text-slate-500">

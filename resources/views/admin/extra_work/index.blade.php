@@ -16,35 +16,59 @@
         </x-slot:actions>
     </x-page-banner>
 
-    <!-- STATS CARDS -->
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
-        <div class="bg-white p-3.5 sm:p-5 rounded-2xl border {{ $stats['pending_count'] > 0 ? 'border-amber-300 ring-2 ring-amber-100 bg-amber-50/20' : 'border-[#DDE4E9]' }} shadow-sm">
+    <!-- STATS CARDS (Remote & Extra Work Dashboard) -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3 mb-6">
+        <div class="bg-white p-3.5 rounded-2xl border border-[#DDE4E9] shadow-sm">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Total Requests</span>
+            <p class="text-xl font-black text-slate-800 mt-1 tabular-nums">{{ $stats['total_count'] ?? 0 }}</p>
+            <span class="text-[10px] text-slate-400">All extra work</span>
+        </div>
+
+        <div class="bg-white p-3.5 rounded-2xl border {{ $stats['pending_count'] > 0 ? 'border-amber-300 ring-2 ring-amber-100 bg-amber-50/20' : 'border-[#DDE4E9]' }} shadow-sm">
             <div class="flex items-center justify-between">
-                <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-amber-700">Pending Review</span>
+                <span class="text-[10px] font-bold uppercase tracking-wider text-amber-700">Pending</span>
                 @if($stats['pending_count'] > 0)
                     <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
                 @endif
             </div>
-            <p class="text-xl sm:text-2xl font-black text-amber-700 mt-1">{{ $stats['pending_count'] }}</p>
-            <span class="text-[10px] sm:text-[11px] text-slate-400">Awaiting admin decision</span>
+            <p class="text-xl font-black text-amber-700 mt-1 tabular-nums">{{ $stats['pending_count'] }}</p>
+            <span class="text-[10px] text-slate-400">Awaiting review</span>
         </div>
 
-        <div class="bg-white p-3.5 sm:p-5 rounded-2xl border border-[#DDE4E9] shadow-sm">
-            <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-sky-700">Approved Remote</span>
-            <p class="text-xl sm:text-2xl font-black text-sky-700 mt-1">{{ format_hours_hm($stats['approved_remote_hours']) }}</p>
-            <span class="text-[10px] sm:text-[11px] text-slate-400">Verified work-from-home</span>
+        <div class="bg-white p-3.5 rounded-2xl border border-[#DDE4E9] shadow-sm">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-700">Approved</span>
+            <p class="text-xl font-black text-emerald-700 mt-1 tabular-nums">{{ $stats['approved_count'] ?? 0 }}</p>
+            <span class="text-[10px] text-slate-400">Confirmed entries</span>
         </div>
 
-        <div class="bg-white p-3.5 sm:p-5 rounded-2xl border border-[#DDE4E9] shadow-sm">
-            <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-purple-700">Approved Overtime</span>
-            <p class="text-xl sm:text-2xl font-black text-purple-700 mt-1">{{ format_hours_hm($stats['approved_overtime_hours']) }}</p>
-            <span class="text-[10px] sm:text-[11px] text-slate-400">Shift extensions</span>
+        <div class="bg-white p-3.5 rounded-2xl border border-teal-200 shadow-sm">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-teal-700">AHR (Remote)</span>
+            <p class="text-xl font-black text-teal-700 mt-1 tabular-nums">{{ format_hours_hm($stats['ahr_hours'] ?? 0) }}</p>
+            <span class="text-[10px] text-slate-400">After-hours home</span>
         </div>
 
-        <div class="bg-white p-3.5 sm:p-5 rounded-2xl border border-[#DDE4E9] shadow-sm">
-            <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-emerald-700">Total Extra Work</span>
-            <p class="text-xl sm:text-2xl font-black text-emerald-700 mt-1">{{ format_hours_hm($stats['total_approved_hours']) }}</p>
-            <span class="text-[10px] sm:text-[11px] text-slate-400">Approved total hours</span>
+        <div class="bg-white p-3.5 rounded-2xl border border-orange-200 shadow-sm">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-orange-700">Overtime (OT)</span>
+            <p class="text-xl font-black text-orange-700 mt-1 tabular-nums">{{ format_hours_hm($stats['aho_hours'] ?? 0) }}</p>
+            <span class="text-[10px] text-slate-400">After-hours office OT</span>
+        </div>
+
+        <div class="bg-white p-3.5 rounded-2xl border border-amber-200 shadow-sm">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-amber-700">WR (Weekend)</span>
+            <p class="text-xl font-black text-amber-700 mt-1 tabular-nums">{{ format_hours_hm($stats['wr_hours'] ?? 0) }}</p>
+            <span class="text-[10px] text-slate-400">Weekend remote</span>
+        </div>
+
+        <div class="bg-white p-3.5 rounded-2xl border border-orange-300 shadow-sm">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-orange-800">WO (Weekend)</span>
+            <p class="text-xl font-black text-orange-800 mt-1 tabular-nums">{{ format_hours_hm($stats['wo_hours'] ?? 0) }}</p>
+            <span class="text-[10px] text-slate-400">Weekend office</span>
+        </div>
+
+        <div class="bg-white p-3.5 rounded-2xl border border-[#DDE4E9] shadow-sm">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-700">Total Hours</span>
+            <p class="text-xl font-black text-emerald-700 mt-1 tabular-nums">{{ format_hours_hm($stats['total_approved_hours']) }}</p>
+            <span class="text-[10px] text-slate-400">Approved additional</span>
         </div>
     </div>
 
@@ -70,9 +94,11 @@
                 <label class="block text-[10px] sm:text-[11px] font-bold uppercase text-slate-400 mb-1.5">Work Type</label>
                 <select name="work_type" class="w-full px-3 py-2 bg-[#F4F6F8] border border-[#DDE4E9] rounded-xl text-xs font-medium text-slate-700 focus:bg-white focus:ring-2 focus:ring-red-500/20">
                     <option value="">All Work Types</option>
-                    <option value="remote_work" {{ request('work_type') === 'remote_work' ? 'selected' : '' }}>🏠 Remote Work</option>
-                    <option value="overtime" {{ request('work_type') === 'overtime' ? 'selected' : '' }}>⚡ Overtime</option>
-                    <option value="night_work" {{ request('work_type') === 'night_work' ? 'selected' : '' }}>🌙 Night Work</option>
+                    <option value="after_hours_remote" {{ request('work_type') === 'after_hours_remote' ? 'selected' : '' }}>After-Hours Remote (AHR)</option>
+                    <option value="overtime" {{ request('work_type') === 'overtime' ? 'selected' : '' }}>Overtime (OT)</option>
+                    <option value="weekend_remote" {{ request('work_type') === 'weekend_remote' ? 'selected' : '' }}>Weekend Remote (WR)</option>
+                    <option value="weekend_office" {{ request('work_type') === 'weekend_office' ? 'selected' : '' }}>Weekend Office (WO)</option>
+                    <option value="night_work" {{ request('work_type') === 'night_work' ? 'selected' : '' }}>Night Work (NIGHT)</option>
                 </select>
             </div>
 
@@ -83,6 +109,7 @@
                     <option value="pending" {{ request('status') === 'pending' ? 'selected' : '' }}>⏳ Pending Review</option>
                     <option value="approved" {{ request('status') === 'approved' ? 'selected' : '' }}>✓ Approved</option>
                     <option value="rejected" {{ request('status') === 'rejected' ? 'selected' : '' }}>✕ Rejected</option>
+                    <option value="cancelled" {{ request('status') === 'cancelled' ? 'selected' : '' }}>Cancelled</option>
                 </select>
             </div>
 
@@ -174,8 +201,7 @@
                             <!-- Office Attendance Link -->
                             @php
                                 $hasOfficeLog = $work->attendance
-                                    && ! empty($work->attendance->check_in)
-                                    && ($work->attendance->work_location ?? 'office') !== 'remote';
+                                    && ! empty($work->attendance->check_in);
                             @endphp
                             <td class="px-4 py-3.5 align-middle whitespace-nowrap w-48">
                                 @if($hasOfficeLog)
@@ -252,15 +278,11 @@
                                         </form>
 
                                         <!-- Quick Reject -->
-                                        <form action="{{ route('admin.extra-work.updateStatus', $work) }}" method="POST" onsubmit="let r = prompt('Please enter the reason for rejecting this extra work record (required for the employee to see):'); if (!r || !r.trim()) return false; this.querySelector('input[name=admin_notes]').value = r.trim(); return true;">
-                                            @csrf
-                                            @method('PATCH')
-                                            <input type="hidden" name="status" value="rejected">
-                                            <input type="hidden" name="admin_notes" value="">
-                                            <button type="submit" class="min-h-[44px] px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition-colors cursor-pointer inline-flex items-center justify-center" title="Reject Record">
-                                                Reject
-                                            </button>
-                                        </form>
+                                        <button type="button"
+                                                onclick="openRejectExtraWorkModal(@js(route('admin.extra-work.updateStatus', $work)), @js($work->employee?->full_name ?? 'Employee'), @js(($work->employee?->employee_id ?? 'EMP') . ' • ' . $work->formatted_duration))"
+                                                class="min-h-[44px] px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition-colors cursor-pointer inline-flex items-center justify-center" title="Reject Record">
+                                            Reject
+                                        </button>
                                     @elseif($work->status === 'rejected')
                                         <form action="{{ route('admin.extra-work.updateStatus', $work) }}" method="POST">
                                             @csrf
@@ -416,15 +438,11 @@
                                 </button>
                             </form>
 
-                            <form action="{{ route('admin.extra-work.updateStatus', $work) }}" method="POST" class="flex-1" onsubmit="let r = prompt('Please enter the reason for rejecting this extra work record (required for the employee to see):'); if (!r || !r.trim()) return false; this.querySelector('input[name=admin_notes]').value = r.trim(); return true;">
-                                @csrf
-                                @method('PATCH')
-                                <input type="hidden" name="status" value="rejected">
-                                <input type="hidden" name="admin_notes" value="">
-                                <button type="submit" class="w-full min-h-[44px] py-1.5 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition-colors cursor-pointer text-center">
-                                    Reject
-                                </button>
-                            </form>
+                            <button type="button"
+                                    onclick="openRejectExtraWorkModal(@js(route('admin.extra-work.updateStatus', $work)), @js($work->employee?->full_name ?? 'Employee'), @js(($work->employee?->employee_id ?? 'EMP') . ' • ' . $work->formatted_duration))"
+                                    class="flex-1 w-full min-h-[44px] py-1.5 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition-colors cursor-pointer text-center">
+                                Reject
+                            </button>
                         @elseif($work->status === 'rejected')
                             <form action="{{ route('admin.extra-work.updateStatus', $work) }}" method="POST" class="flex-1">
                                 @csrf
@@ -507,8 +525,21 @@
                     </select>
                 </div>
 
-                <!-- Date, Work Location & Work Type -->
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <!-- Additional Work Type (Full Width for Readability) -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Additional Work Type *</label>
+                    <select name="work_type" required class="w-full px-3.5 py-2.5 bg-[#F4F6F8] border border-[#DDE4E9] rounded-xl text-xs font-medium focus:bg-white focus:ring-2 focus:ring-red-500/20"
+                        onchange="const loc = document.getElementById('admin_ew_work_location'); if (this.value === 'after_hours_remote' || this.value === 'weekend_remote') { loc.value = 'remote'; } else { loc.value = 'office'; }">
+                        <option value="after_hours_remote">After-Hours Remote (AHR)</option>
+                        <option value="overtime">Overtime (OT)</option>
+                        <option value="weekend_remote">Weekend Remote (WR)</option>
+                        <option value="weekend_office">Weekend Office (WO)</option>
+                        <option value="night_work">Night Work (NIGHT)</option>
+                    </select>
+                </div>
+
+                <!-- Date & Work Location -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Work Date *</label>
                         <input type="date" name="work_date" value="{{ date('Y-m-d') }}" required class="w-full px-3.5 py-2.5 bg-[#F4F6F8] border border-[#DDE4E9] rounded-xl text-xs font-medium focus:bg-white focus:ring-2 focus:ring-red-500/20">
@@ -516,18 +547,9 @@
 
                     <div>
                         <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Location *</label>
-                        <select name="work_location" required class="w-full px-3.5 py-2.5 bg-[#F4F6F8] border border-[#DDE4E9] rounded-xl text-xs font-medium focus:bg-white focus:ring-2 focus:ring-red-500/20">
-                            <option value="office">🏢 Physical Office</option>
+                        <select id="admin_ew_work_location" name="work_location" required class="w-full px-3.5 py-2.5 bg-[#F4F6F8] border border-[#DDE4E9] rounded-xl text-xs font-medium focus:bg-white focus:ring-2 focus:ring-red-500/20">
                             <option value="remote">🏠 Remote / Home</option>
-                        </select>
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Work Type *</label>
-                        <select name="work_type" required class="w-full px-3.5 py-2.5 bg-[#F4F6F8] border border-[#DDE4E9] rounded-xl text-xs font-medium focus:bg-white focus:ring-2 focus:ring-red-500/20">
-                            <option value="remote_work">🏠 Remote Work</option>
-                            <option value="overtime">⚡ Overtime (5-7 PM)</option>
-                            <option value="night_work">🌙 Night Work (7PM+)</option>
+                            <option value="office">🏢 Physical Office</option>
                         </select>
                     </div>
                 </div>
@@ -577,4 +599,135 @@
             </form>
         </div>
     </div>
+
+    <!-- Reject Extra Work Reason Modal -->
+    <div id="rejectExtraWorkModal"
+         class="fixed inset-0 z-[80] hidden flex items-end md:items-center justify-center p-0 md:p-4 overflow-y-auto"
+         style="background-color: rgba(10, 20, 30, 0.58); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="rejectExtraWorkTitle">
+        <div class="relative w-full md:max-w-[440px] mx-auto bg-white dark:bg-[#14262F] rounded-t-2xl md:rounded-[20px] border border-slate-200/80 dark:border-[#24404D] border-t-[5px] border-t-[#E4262A] shadow-[0_24px_60px_rgba(0,0,0,0.35)] p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] md:p-7 max-h-[90dvh] overflow-y-auto">
+            <div class="w-14 h-14 rounded-full mx-auto mb-3.5 flex items-center justify-center bg-rose-50 dark:bg-rose-500/15 text-[#E4262A] ring-8 ring-rose-50/70 dark:ring-rose-500/10">
+                <x-icon name="x-circle" class="w-6 h-6" />
+            </div>
+
+            <h3 id="rejectExtraWorkTitle" class="text-lg font-black text-center text-slate-900 dark:text-white tracking-tight">
+                Reject Extra Work?
+            </h3>
+            <p class="mt-1.5 text-xs text-center text-slate-500 dark:text-[#9DB1BB]">
+                Please provide a rejection reason. This will be visible to the employee.
+            </p>
+
+            <!-- Employee Summary Card -->
+            <div class="mt-4 rounded-xl border border-slate-200 dark:border-[#24404D] bg-slate-50 dark:bg-[#0D1B24] px-3.5 py-2.5 flex items-center gap-3">
+                <div id="rejectExtraWorkAvatar" class="w-9 h-9 rounded-lg bg-[#032E42] text-white font-black text-sm flex items-center justify-center shrink-0">
+                    E
+                </div>
+                <div class="min-w-0">
+                    <p id="rejectExtraWorkEmpName" class="text-xs font-bold text-slate-900 dark:text-white truncate">Employee</p>
+                    <p id="rejectExtraWorkEmpMeta" class="text-[11px] text-slate-500 dark:text-[#9DB1BB] truncate">EMP &bull; 0h 00m</p>
+                </div>
+            </div>
+
+            <form id="rejectExtraWorkForm" method="POST" action="" class="mt-4 space-y-3" onsubmit="return submitRejectExtraWorkForm(this);">
+                @csrf
+                @method('PATCH')
+                <input type="hidden" name="status" value="rejected">
+
+                <div>
+                    <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-[#9DB1BB] mb-1.5">Quick Reasons</span>
+                    <div class="flex flex-wrap gap-1.5">
+                        @foreach(['Not pre-approved', 'Insufficient details', 'Outside approved hours', 'Duplicate entry'] as $presetReason)
+                            <button type="button"
+                                    onclick="setRejectExtraWorkReason(@js($presetReason))"
+                                    class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-slate-200 dark:border-[#24404D] bg-slate-50 dark:bg-[#0D1B24] text-slate-600 dark:text-[#D3E1E8] hover:border-[#E4262A]/50 hover:text-[#E4262A] transition-colors cursor-pointer">
+                                {{ $presetReason }}
+                            </button>
+                        @endforeach
+                    </div>
+                </div>
+
+                <div>
+                    <label for="rejectExtraWorkReasonInput" class="block text-xs font-bold text-slate-700 dark:text-[#E8EEF1] mb-1.5">
+                        Rejection Reason <span class="text-[#E4262A]">*</span>
+                    </label>
+                    <textarea id="rejectExtraWorkReasonInput"
+                              name="admin_notes"
+                              rows="3"
+                              maxlength="1000"
+                              required
+                              placeholder="Explain why this extra work submission is being rejected..."
+                              oninput="document.getElementById('rejectExtraWorkError').classList.add('hidden')"
+                              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-[#24404D] bg-slate-50 dark:bg-[#0D1B24] text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:bg-white dark:focus:bg-[#0B1920] focus:outline-hidden focus:ring-2 focus:ring-[#E4262A]/20 focus:border-[#E4262A]"></textarea>
+                    <p id="rejectExtraWorkError" class="hidden mt-1 text-[11px] font-semibold text-[#E4262A]">
+                        Please enter a rejection reason before submitting.
+                    </p>
+                </div>
+
+                <div class="pt-2 flex flex-col-reverse sm:flex-row gap-2.5">
+                    <button type="button"
+                            onclick="closeRejectExtraWorkModal()"
+                            class="w-full sm:flex-1 min-h-[44px] px-4 py-2.5 rounded-xl border border-slate-200 dark:border-[#24404D] bg-white dark:bg-transparent text-slate-700 dark:text-[#E8EEF1] hover:bg-slate-50 dark:hover:bg-white/5 text-xs font-bold transition-colors cursor-pointer">
+                        Cancel
+                    </button>
+                    <button type="submit"
+                            id="rejectExtraWorkSubmitBtn"
+                            class="w-full sm:flex-1 min-h-[44px] px-4 py-2.5 rounded-xl bg-[#E4262A] hover:bg-[#C71D21] text-white text-xs font-bold shadow-sm transition-colors cursor-pointer">
+                        Reject Record
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function openRejectExtraWorkModal(actionUrl, employeeName, employeeMeta) {
+            const modal = document.getElementById('rejectExtraWorkModal');
+            const form = document.getElementById('rejectExtraWorkForm');
+            const input = document.getElementById('rejectExtraWorkReasonInput');
+            const err = document.getElementById('rejectExtraWorkError');
+            const submitBtn = document.getElementById('rejectExtraWorkSubmitBtn');
+
+            form.action = actionUrl;
+            input.value = '';
+            err.classList.add('hidden');
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Reject Record';
+
+            document.getElementById('rejectExtraWorkEmpName').textContent = employeeName || 'Employee';
+            document.getElementById('rejectExtraWorkEmpMeta').textContent = employeeMeta || '';
+            document.getElementById('rejectExtraWorkAvatar').textContent = (employeeName || 'E').trim().charAt(0).toUpperCase();
+
+            modal.classList.remove('hidden');
+            setTimeout(() => input.focus(), 50);
+        }
+
+        function closeRejectExtraWorkModal() {
+            document.getElementById('rejectExtraWorkModal').classList.add('hidden');
+        }
+
+        function setRejectExtraWorkReason(text) {
+            const input = document.getElementById('rejectExtraWorkReasonInput');
+            input.value = text;
+            document.getElementById('rejectExtraWorkError').classList.add('hidden');
+            input.focus();
+        }
+
+        function submitRejectExtraWorkForm(form) {
+            const input = document.getElementById('rejectExtraWorkReasonInput');
+            const err = document.getElementById('rejectExtraWorkError');
+            const submitBtn = document.getElementById('rejectExtraWorkSubmitBtn');
+
+            if (!input.value || !input.value.trim()) {
+                err.classList.remove('hidden');
+                input.focus();
+                return false;
+            }
+            input.value = input.value.trim();
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Rejecting…';
+            return true;
+        }
+    </script>
 </x-app-layout>

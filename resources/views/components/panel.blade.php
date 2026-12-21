@@ -5,7 +5,7 @@
     'icon' => null,
 ])
 
-<div {{ $attributes->merge(['class' => 'bg-white rounded-2xl border border-[#EADFD8] shadow-xs overflow-hidden']) }}>
+<div {{ $attributes->merge(['class' => 'bg-white rounded-2xl border border-[#EADFD8] shadow-xs overflow-hidden min-w-0 max-w-full']) }}>
     @if($title || $action || isset($header))
         <div class="px-4 sm:px-6 py-4 border-b border-[#EADFD8] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             @if(isset($header))

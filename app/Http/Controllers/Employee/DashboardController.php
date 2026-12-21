@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Attendance;
 use App\Models\ExtraWork;
 use App\Models\Holiday;
+use App\Models\LateArrivalRequest;
 use App\Models\Overtime;
 use App\Models\Setting;
 use App\Services\AttendanceService;
@@ -90,12 +91,27 @@ class DashboardController extends Controller
             ->get();
 
         $todayExtraWorks = ExtraWork::where('employee_id', $employee->id)
+            ->additionalWork()
             ->whereDate('work_date', $todayStr)
             ->get();
 
         $recentExtraWorks = ExtraWork::where('employee_id', $employee->id)
+            ->additionalWork()
             ->latest('work_date')
             ->take(5)
+            ->get();
+
+        $recentWfhRequests = ExtraWork::where('employee_id', $employee->id)
+            ->scheduledWfh()
+            ->latest('work_date')
+            ->take(5)
+            ->get();
+
+        $recentLateArrivalRequests = LateArrivalRequest::with('actionedByUser')
+            ->where('employee_id', $employee->id)
+            ->latest('attendance_date')
+            ->latest('id')
+            ->take(6)
             ->get();
 
         $allowWebClock = (bool) Setting::get('allow_employee_web_clock', '1');
@@ -103,6 +119,34 @@ class DashboardController extends Controller
         // Active Month for Personal Monthly Work Summary on Dashboard (defaults to current month, e.g. October)
         $selectedMonth = $request->get('month', $today->format('Y-m'));
         $employeeMonthlySummary = $this->classificationService->getEmployeeDashboardMonthlySummary($employee, $selectedMonth);
+
+        $selectedMonthStart = Carbon::parse((strlen($selectedMonth) === 7 ? $selectedMonth.'-01' : $selectedMonth))->startOfMonth();
+        $selectedMonthEnd = $selectedMonthStart->copy()->endOfMonth();
+        $approvedMonthWfhRecords = ExtraWork::where('employee_id', $employee->id)
+            ->scheduledWfh()
+            ->where('status', 'approved')
+            ->whereBetween('work_date', [$selectedMonthStart->toDateString(), $selectedMonthEnd->toDateString()])
+            ->orderBy('work_date')
+            ->get();
+
+        $wfhDaysCount = $approvedMonthWfhRecords
+            ->where('work_type', 'remote_work')
+            ->map(fn ($r) => $r->work_date->toDateString())
+            ->unique()
+            ->count();
+        $hybridDaysCount = $approvedMonthWfhRecords
+            ->where('work_type', 'hybrid')
+            ->map(fn ($r) => $r->work_date->toDateString())
+            ->unique()
+            ->count();
+
+        $monthlyWfhSummary = [
+            'wfh_days' => max($wfhDaysCount, (int) ($employeeMonthlySummary['full_day_wfh_days'] ?? 0)),
+            'hybrid_days' => max($hybridDaysCount, (int) ($employeeMonthlySummary['hybrid_days'] ?? 0)),
+            'remote_hours' => max((float) $approvedMonthWfhRecords->sum('duration_hours'), (float) ($employeeMonthlySummary['scheduled_remote_hours'] ?? $employeeMonthlySummary['remote_hours'] ?? 0)),
+            'pending_count' => ExtraWork::where('employee_id', $employee->id)->scheduledWfh()->where('status', 'pending')->count(),
+            'approved_dates' => $approvedMonthWfhRecords->map(fn ($r) => $r->work_date->format('M d'))->unique()->values()->all(),
+        ];
 
         // Integrated Task Tracker Widget Data
         $assignedTasks = $employee->tasks()
@@ -119,12 +163,25 @@ class DashboardController extends Controller
             ->take(4)
             ->get();
 
+        $todayDateForTasks = Carbon::today()->toDateString();
+        $taskStatsAgg = $employee->tasks()
+            ->has('project')
+            ->selectRaw(
+                "COUNT(*) as total_assigned,
+                SUM(CASE WHEN tasks.status = 'in_progress' THEN 1 ELSE 0 END) as in_progress,
+                SUM(CASE WHEN tasks.status NOT IN ('completed', 'cancelled') AND DATE(tasks.due_date) = ? THEN 1 ELSE 0 END) as due_today,
+                SUM(CASE WHEN tasks.status NOT IN ('completed', 'cancelled') AND tasks.due_date IS NOT NULL AND tasks.due_date < ? THEN 1 ELSE 0 END) as overdue,
+                SUM(CASE WHEN tasks.status = 'completed' THEN 1 ELSE 0 END) as completed",
+                [$todayDateForTasks, $todayDateForTasks]
+            )
+            ->first();
+
         $taskStats = [
-            'total_assigned' => $employee->tasks()->has('project')->count(),
-            'in_progress' => $employee->tasks()->has('project')->where('status', 'in_progress')->count(),
-            'due_today' => $employee->tasks()->has('project')->whereNotIn('status', ['completed', 'cancelled'])->whereDate('due_date', Carbon::today())->count(),
-            'overdue' => $employee->tasks()->has('project')->whereNotIn('status', ['completed', 'cancelled'])->whereNotNull('due_date')->where('due_date', '<', Carbon::today())->count(),
-            'completed' => $employee->tasks()->has('project')->where('status', 'completed')->count(),
+            'total_assigned' => (int) ($taskStatsAgg->total_assigned ?? 0),
+            'in_progress' => (int) ($taskStatsAgg->in_progress ?? 0),
+            'due_today' => (int) ($taskStatsAgg->due_today ?? 0),
+            'overdue' => (int) ($taskStatsAgg->overdue ?? 0),
+            'completed' => (int) ($taskStatsAgg->completed ?? 0),
         ];
 
         // Holiday Calendar Integration
@@ -147,6 +204,9 @@ class DashboardController extends Controller
             'recentOvertimes',
             'todayExtraWorks',
             'recentExtraWorks',
+            'recentWfhRequests',
+            'recentLateArrivalRequests',
+            'monthlyWfhSummary',
             'allowWebClock',
             'todayStr',
             'employeeMonthlySummary',

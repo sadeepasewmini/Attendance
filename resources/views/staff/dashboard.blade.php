@@ -1,5 +1,5 @@
 <x-app-layout>
-    <x-slot name="header">Monitoring Console &bull; Staff Monitoring Dashboard</x-slot>
+    <x-slot name="header">Staff Monitoring</x-slot>
 
     @php
         // Compute "Needs a look" records from today's attendance & active leaves
@@ -27,7 +27,7 @@
         $totalNeedsLook = $needsLookLate->count() + $needsLookAbsent->count() + $needsLookMissingOut->count();
     @endphp
 
-    <div class="space-y-6 w-full max-w-full overflow-hidden min-w-0" x-data="{
+    <div class="space-y-5 w-full max-w-full overflow-hidden min-w-0" x-data="{
         viewMode: 'cards',
         search: '',
         init() {
@@ -37,8 +37,8 @@
         }
     }">
         <!-- 1. STAFF HEADER: TODAY'S ROSTER + READ-ONLY PILL -->
-        <div class="bg-white rounded-2xl border border-[#D5E0E3] p-5 sm:p-6 shadow-xs relative overflow-hidden">
-            <div class="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-[#0F766E] via-[#0F766E]/70 to-[#032E42]"></div>
+        <div class="bg-[var(--surface)] rounded-2xl border border-[var(--border)] p-5 sm:p-6 shadow-xs relative overflow-hidden">
+            <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-[#0F766E] via-[#0F766E]/70 to-[#032E42]"></div>
             
             <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                 <div class="min-w-0">
@@ -48,21 +48,21 @@
                             <x-icon name="eye" class="w-3.5 h-3.5 text-[#0F766E] shrink-0" />
                             <span>Read-only view</span>
                         </span>
-                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-black tracking-wider uppercase bg-[#F1F5F6] text-[#50626B] border border-[#D5E0E3]">
-                            <span class="w-2 h-2 rounded-full bg-[#0F766E] animate-ping"></span>
-                            <span>Staff Supervisory Console</span>
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold tracking-wide uppercase bg-[var(--surface-secondary)] text-[var(--muted)] border border-[var(--border)]">
+                            <span class="w-1.5 h-1.5 rounded-full bg-[#0F766E]"></span>
+                            <span>Staff Monitoring</span>
                         </span>
-                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs text-[#50626B] bg-[#F1F5F6] border border-[#D5E0E3]">
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs text-[var(--muted)] bg-[var(--surface-secondary)] border border-[var(--border)]">
                             <x-icon name="calendar-range" class="w-3.5 h-3.5 text-[#0F766E] shrink-0" />
-                            <span>Shift Date: <strong class="text-[#12303A] font-sans font-bold">{{ \Carbon\Carbon::now()->format('l, F d, Y') }}</strong></span>
+                            <span>Shift Date: <strong class="text-[var(--ink)] font-sans font-bold">{{ \Carbon\Carbon::now()->format('l, F d, Y') }}</strong></span>
                         </span>
                     </div>
 
-                    <h1 class="text-xl sm:text-2xl lg:text-3xl font-black text-[#12303A] tracking-tight font-display flex items-center gap-2">
-                        <span>Monitoring Console</span>
-                        <span class="text-sm font-semibold text-[#50626B] font-sans">&bull; Today's roster</span>
+                    <h1 class="text-xl sm:text-2xl lg:text-3xl font-black text-[var(--ink)] tracking-tight font-display flex items-center gap-2">
+                        <span>Staff Monitoring</span>
+                        <span class="text-sm font-semibold text-[var(--muted)] font-sans">&bull; Today's roster</span>
                     </h1>
-                    <p class="text-xs sm:text-sm text-[#50626B] mt-1 max-w-3xl font-medium">
+                    <p class="text-xs sm:text-sm text-[var(--muted)] mt-1 max-w-3xl font-medium">
                         You can view and export everything here. Admins make any changes.
                     </p>
                 </div>
@@ -272,7 +272,7 @@
                             <!-- Tab: Night (20:00 to 05:00) -->
                             <a href="{{ route('staff.dashboard', array_merge(request()->query(), ['shift_type' => 'night'])) }}" 
                                class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1 {{ $shiftFilter === 'night' ? 'bg-white text-[#0F766E] shadow-2xs' : 'text-[#50626B] hover:text-[#12303A]' }}">
-                                <span>🌙 Night (20:00–05:00)</span>
+                                <span>Night (20:00–05:00)</span>
                             </a>
                         </div>
                     </div>
@@ -373,7 +373,7 @@
                                         <span class="text-[10px] uppercase font-bold text-[#50626B] block">Shift</span>
                                         @if($att->shift)
                                             <span class="font-semibold text-[#12303A] flex items-center gap-1">
-                                                <span>{{ $att->shift->type === 'night' ? '🌙 Night' : '🌞 Day' }}</span>
+                                                <span>{{ $att->shift->type === 'night' ? 'Night' : 'Day' }}</span>
                                                 <span class="text-[10px] text-[#50626B] font-mono">({{ $att->shift->start_time ? substr($att->shift->start_time, 0, 5) : '09:00' }}–{{ $att->shift->end_time ? substr($att->shift->end_time, 0, 5) : '18:00' }})</span>
                                             </span>
                                         @else
@@ -388,7 +388,7 @@
                                         <span class="text-[10px] uppercase font-bold text-[#50626B] block">Check In</span>
                                         <span class="font-mono font-bold text-[#12303A]">{{ $att->check_in ? \Carbon\Carbon::parse($att->check_in)->format('h:i A') : '--:--' }}</span>
                                         @if($att->late_minutes > 0)
-                                            <span class="text-[10px] text-amber-700 block font-semibold">+{{ $att->late_minutes }}m late</span>
+                                            <span class="text-[10px] text-amber-700 block font-semibold">+{{ format_minutes_hm($att->late_minutes) }} late</span>
                                         @endif
                                     </div>
                                     <div>
@@ -443,7 +443,7 @@
                                             <td class="py-3.5 px-4 sm:px-6 align-middle font-medium text-[#12303A]">
                                                 @if($att->shift)
                                                     <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[11px] font-semibold {{ $att->shift->type === 'night' ? 'bg-indigo-50 text-indigo-700 border border-indigo-200' : 'bg-amber-50 text-amber-800 border border-amber-200' }}">
-                                                        <span>{{ $att->shift->type === 'night' ? '🌙' : '🌞' }}</span>
+                                                        <span>{{ $att->shift->type === 'night' ? 'Night' : 'Day' }}</span>
                                                         <span>{{ $att->shift->name }}</span>
                                                         @if($att->shift->type === 'night')
                                                             <span class="text-[9px] font-normal text-indigo-500">(overnight)</span>
@@ -474,7 +474,7 @@
                                                     <span class="font-bold text-[#12303A]">{{ \Carbon\Carbon::parse($att->check_out)->format('h:i A') }}</span>
                                                 @elseif($att->check_in)
                                                     <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 bg-[#DDF3E6] px-2 py-0.5 rounded-full">
-                                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                                                         <span>On shift</span>
                                                     </span>
                                                 @else
@@ -650,7 +650,7 @@
                         <x-icon name="clipboard-list" class="w-4 h-4 text-[#0F766E]" />
                         <span>Workforce Monthly Summary &bull; {{ $dashboardMonthlySummary['label'] }}</span>
                     </h3>
-                    <p class="text-xs text-[#50626B] mt-0.5">Aggregated shifts, office hours, and remote work performance</p>
+                    <p class="text-xs text-[#50626B] mt-0.5">Monthly shifts, office hours, and remote work</p>
                 </div>
                 <div class="flex items-center gap-2">
                     <a href="{{ route('staff.reports.monthly', ['month' => $dashboardMonthlySummary['month']]) }}" class="px-3 py-1.5 rounded-xl bg-[#0F766E] text-white text-xs font-bold hover:bg-[#0B5C55] transition-colors">

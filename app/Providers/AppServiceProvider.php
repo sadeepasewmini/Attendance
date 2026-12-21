@@ -3,14 +3,17 @@
 namespace App\Providers;
 
 use App\Models\Employee;
+use App\Models\Finance\Invoice;
 use App\Models\Holiday;
 use App\Models\User;
 use App\Policies\HolidayPolicy;
+use App\Policies\InvoicePolicy;
 use App\Services\Finance\FinanceSettings;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\Rules\Password;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -32,6 +35,12 @@ class AppServiceProvider extends ServiceProvider
     {
         Schema::defaultStringLength(191);
 
+        Password::defaults(function () {
+            $rule = Password::min(12)->mixedCase()->numbers();
+
+            return app()->isProduction() ? $rule->uncompromised() : $rule;
+        });
+
         // Blade money formatting directive
         Blade::directive('money', function ($expression) {
             return "<?php echo money({$expression}); ?>";
@@ -50,6 +59,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('view-holidays', fn (User $user) => in_array($user->role, ['admin', 'super_admin', 'staff', 'employee'], true));
 
         Gate::policy(Holiday::class, HolidayPolicy::class);
+        Gate::policy(Invoice::class, InvoicePolicy::class);
 
         // Finance Portal Gate - Exclusively for Super Admin
         Gate::define('viewFinance', fn (User $user) => $user->isSuperAdmin());

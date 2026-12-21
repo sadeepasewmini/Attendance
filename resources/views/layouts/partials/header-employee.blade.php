@@ -44,22 +44,50 @@
                 </div>
 
                 <!-- Notifications Dropdown -->
-                <div class="relative" x-data="{ notifOpen: false }" @click.outside="notifOpen = false" @keydown.escape.window="notifOpen = false">
-                    <button @click="notifOpen = !notifOpen" 
+                @php
+                    $empNotifsPayload = $unreadNotifs->map(fn ($n) => [
+                        'id' => $n->id,
+                        'title' => $n->title,
+                        'message' => $n->message,
+                        'created_at_human' => $n->created_at?->diffForHumans() ?? 'Just now',
+                    ])->values();
+                @endphp
+                <div class="relative"
+                     x-data="{
+                        notifOpen: false,
+                        count: {{ $unreadNotifsCount }},
+                        items: @js($empNotifsPayload),
+                        syncUrl: @js(route('notifications.summary')),
+                        async refresh() {
+                            try {
+                                const res = await fetch(this.syncUrl, { headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' } });
+                                if (!res.ok) return;
+                                const payload = await res.json();
+                                this.count = Number(payload.count ?? 0);
+                                this.items = Array.isArray(payload.notifications) ? payload.notifications : [];
+                            } catch (_) {}
+                        },
+                        init() {
+                            window.addEventListener('focus', () => this.refresh());
+                            window.addEventListener('inscript:notifications-refresh', () => this.refresh());
+                            setInterval(() => { if (!document.hidden) this.refresh(); }, 30000);
+                        }
+                     }"
+                     @click.outside="notifOpen = false"
+                     @keydown.escape.window="notifOpen = false">
+                    <button @click="notifOpen = !notifOpen; if (notifOpen) refresh();" 
                             type="button" 
                             class="relative p-2 text-[#55626B] hover:text-[#1F2A33] hover:bg-[#F1F5F6] rounded-full transition-colors cursor-pointer" 
                             title="Notifications" 
                             aria-label="Notifications" 
                             :aria-expanded="notifOpen.toString()">
                         <x-icon name="bell" class="w-5 h-5" />
-                        @if($unreadNotifsCount > 0)
+                        <template x-if="count > 0">
                             <span class="absolute top-1 right-1 flex h-4 w-4">
                                 <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#E4262A] opacity-75"></span>
-                                <span class="relative inline-flex items-center justify-center rounded-full h-4 w-4 bg-[#E4262A] text-white text-[9px] font-black tabular-nums">
-                                    {{ $unreadNotifsCount > 9 ? '9+' : $unreadNotifsCount }}
-                                </span>
+                                <span x-text="count > 9 ? '9+' : count" class="relative inline-flex items-center justify-center rounded-full h-4 w-4 bg-[#E4262A] text-white text-[9px] font-black tabular-nums"></span>
                             </span>
-                        @endif
+                        </template>
                     </button>
 
                     <!-- Notifications Panel -->
@@ -74,30 +102,31 @@
                          class="absolute right-0 top-full mt-2 w-80 sm:w-96 max-w-[calc(100vw-1.5rem)] bg-white rounded-2xl shadow-xl border border-[#EADFD8] py-2 z-50 divide-y divide-slate-100">
                         <div class="px-4 py-2.5 flex items-center justify-between">
                             <span class="text-xs font-black uppercase tracking-wider text-[#1F2A33]">Notifications</span>
-                            @if($unreadNotifsCount > 0)
+                            <template x-if="count > 0">
                                 <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FDE8E8] text-[#9F1619] border border-[#EADFD8]">
-                                    {{ $unreadNotifsCount }} unread
+                                    <span x-text="count"></span> unread
                                 </span>
-                            @endif
+                            </template>
                         </div>
                         <div class="max-h-72 overflow-y-auto divide-y divide-slate-50 text-xs">
-                            @forelse($unreadNotifs as $notif)
+                            <template x-for="notif in items" :key="notif.id">
                                 <div class="p-3.5 hover:bg-[#FBF8F5] transition-colors flex items-start gap-3">
                                     <div class="w-7 h-7 rounded-lg bg-[#FDE8E8] text-[#C71D21] flex items-center justify-center shrink-0 mt-0.5 border border-[#EADFD8]">
-                                        <x-icon name="{{ $notif->icon ?? 'bell' }}" class="w-3.5 h-3.5" />
+                                        <x-icon name="bell" class="w-3.5 h-3.5" />
                                     </div>
                                     <div class="flex-1 min-w-0">
-                                        <p class="font-bold text-[#1F2A33] truncate">{{ $notif->title }}</p>
-                                        <p class="text-[#55626B] text-[11px] line-clamp-2 mt-0.5">{{ $notif->message }}</p>
-                                        <span class="text-[10px] text-slate-400 font-mono mt-1 block">{{ $notif->created_at->diffForHumans() }}</span>
+                                        <p class="font-bold text-[#1F2A33] truncate" x-text="notif.title"></p>
+                                        <p class="text-[#55626B] text-[11px] line-clamp-2 mt-0.5" x-text="notif.message"></p>
+                                        <span class="text-[10px] text-slate-400 font-mono mt-1 block" x-text="notif.created_at_human"></span>
                                     </div>
                                 </div>
-                            @empty
+                            </template>
+                            <template x-if="items.length === 0">
                                 <div class="p-6 text-center text-[#55626B]">
                                     <p class="font-bold text-xs text-[#1F2A33]">All caught up!</p>
                                     <p class="text-[11px] text-[#55626B] mt-0.5">No new notifications right now.</p>
                                 </div>
-                            @endforelse
+                            </template>
                         </div>
                         <div class="p-2.5 bg-[#FBF8F5] text-center">
                             <a href="{{ route('notifications.index') }}" class="text-xs font-bold text-[#C71D21] hover:underline">

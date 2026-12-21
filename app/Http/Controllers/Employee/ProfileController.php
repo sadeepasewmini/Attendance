@@ -38,10 +38,10 @@ class ProfileController extends Controller
         $validated = $request->validate([
             'phone' => 'nullable|string|max:50',
             'address' => 'nullable|string|max:500',
-            'profile_photo' => 'nullable|image|max:2048',
+            'profile_photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'remove_profile_photo' => 'nullable|boolean',
             'current_password' => ['nullable', 'required_with:new_password', 'string'],
-            'new_password' => ['nullable', 'string', Password::min(12)->letters()->numbers(), 'confirmed'],
+            'new_password' => ['nullable', 'string', Password::defaults(), 'confirmed'],
         ], [
             'new_password.min' => 'The new password must be at least 12 characters.',
             'new_password.letters' => 'The new password must contain at least one letter.',

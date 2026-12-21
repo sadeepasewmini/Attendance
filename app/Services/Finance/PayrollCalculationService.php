@@ -69,6 +69,7 @@ class PayrollCalculationService
             $defaultWeekendRate = (float) FinanceSetting::get('default_weekend_daily_rate', 5000.00);
             $defaultWfhRate = (float) FinanceSetting::get('default_wfh_daily_allowance', 2000.00);
             $defaultNightRate = (float) FinanceSetting::get('default_overnight_hourly_rate', 750.00);
+            $defaultHolidayRate = (float) FinanceSetting::get('default_holiday_daily_rate', 5000.00);
             $penaltyPercent = (float) FinanceSetting::get('office_reduction_penalty_percent', 50.00);
             $epfRate = (float) FinanceSetting::get('employee_epf_rate', 8.00);
             $employerEpfRate = (float) FinanceSetting::get('employer_epf_rate', 12.00);
@@ -119,7 +120,7 @@ class PayrollCalculationService
                 $extraOtHours = (float) ExtraWork::where('employee_id', $employee->id)
                     ->whereYear('work_date', $date->year)
                     ->whereMonth('work_date', $date->month)
-                    ->where('work_type', 'overtime')
+                    ->whereIn('work_type', ['overtime', 'after_hours_office'])
                     ->where('status', 'approved')
                     ->whereNull('attendance_id')
                     ->sum('duration_hours');
@@ -154,7 +155,7 @@ class PayrollCalculationService
                     ->whereMonth('work_date', $date->month)
                     ->where('status', 'approved')
                     ->where(function ($q) {
-                        $q->where('work_type', 'weekend')
+                        $q->whereIn('work_type', ['weekend', 'weekend_remote', 'weekend_office'])
                             ->orWhere(function ($sub) {
                                 if (DB::connection()->getDriverName() === 'sqlite') {
                                     $sub->whereRaw("strftime('%w', work_date) IN ('0', '6')");
@@ -175,8 +176,11 @@ class PayrollCalculationService
                 $wfhAttendanceDates = Attendance::where('employee_id', $employee->id)
                     ->whereYear('attendance_date', $date->year)
                     ->whereMonth('attendance_date', $date->month)
-                    ->whereIn('work_location', ['remote', 'remote_work', 'wfh'])
-                    ->whereIn('status', ['present', 'late', 'half_day'])
+                    ->where(function ($q) {
+                        $q->whereIn('work_location', ['remote', 'remote_work', 'wfh', 'office_remote'])
+                            ->orWhereIn('status', ['wfh', 'hybrid']);
+                    })
+                    ->whereIn('status', ['present', 'late', 'half_day', 'wfh', 'hybrid'])
                     ->pluck('attendance_date')
                     ->map(fn ($d) => Carbon::parse($d)->toDateString())
                     ->toArray();
@@ -186,8 +190,8 @@ class PayrollCalculationService
                     ->whereMonth('work_date', $date->month)
                     ->where('status', 'approved')
                     ->where(function ($q) {
-                        $q->whereIn('work_type', ['remote_work', 'remote'])
-                            ->orWhereIn('work_location', ['remote', 'remote_work', 'wfh']);
+                        $q->whereIn('work_type', ['remote_work', 'remote', 'hybrid'])
+                            ->whereNotIn('work_type', ['after_hours_remote', 'after_hours_office', 'weekend_remote', 'weekend_office', 'overtime', 'night_work', 'weekend']);
                     })
                     ->pluck('work_date')
                     ->map(fn ($d) => Carbon::parse($d)->toDateString())
@@ -223,6 +227,43 @@ class PayrollCalculationService
                 $nightRate = $salary->overnight_hourly_rate ?: $defaultNightRate;
                 $calcNightAmount = round($nightDays * $nightRate, 2);
 
+                // 7. Calculate Holiday Work Days
+                $holidayAttendanceDates = ! empty($holidays)
+                    ? Attendance::where('employee_id', $employee->id)
+                        ->whereYear('attendance_date', $date->year)
+                        ->whereMonth('attendance_date', $date->month)
+                        ->whereIn('status', ['present', 'late', 'half_day'])
+                        ->where(function ($q) {
+                            $q->where('working_hours', '>', 0)
+                                ->orWhere('regular_hours', '>', 0)
+                                ->orWhereNotNull('check_in');
+                        })
+                        ->pluck('attendance_date')
+                        ->map(fn ($d) => Carbon::parse($d)->toDateString())
+                        ->filter(fn ($d) => in_array($d, $holidays, true))
+                        ->toArray()
+                    : [];
+
+                $extraHolidayDates = ExtraWork::where('employee_id', $employee->id)
+                    ->whereYear('work_date', $date->year)
+                    ->whereMonth('work_date', $date->month)
+                    ->where('status', 'approved')
+                    ->get()
+                    ->filter(function ($e) use ($holidays) {
+                        $dStr = Carbon::parse($e->work_date)->toDateString();
+
+                        return $e->work_type === 'holiday' || in_array($dStr, $holidays, true);
+                    })
+                    ->map(fn ($e) => Carbon::parse($e->work_date)->toDateString())
+                    ->toArray();
+
+                $holidayDays = (float) count(array_unique(array_merge($holidayAttendanceDates, $extraHolidayDates)));
+                $empHolidayOverride = FinanceSetting::get("employee_holiday_daily_rate_{$employee->id}");
+                $holidayRate = ($empHolidayOverride !== null && $empHolidayOverride !== '')
+                    ? (float) $empHolidayOverride
+                    : $defaultHolidayRate;
+                $calcHolidayAmount = round($holidayDays * $holidayRate, 2);
+
                 // Check for authorized manual adjustments for this employee and month
                 $adjustments = SalaryAdjustment::where('employee_id', $employee->id)
                     ->whereYear('payroll_month', $date->year)
@@ -234,15 +275,15 @@ class PayrollCalculationService
                 $wfhAdj = (float) $adjustments->where('component', 'wfh')->sum('difference');
                 $nightAdj = (float) $adjustments->where('component', 'overnight')->sum('difference');
                 $bonusAdj = (float) $adjustments->whereIn('component', ['bonus', 'allowance'])->sum('difference');
-                $manualDeductionAdj = (float) $adjustments->where('component', 'deduction')->sum('difference');
+                $manualDeductionAdj = (float) $adjustments->where('component', 'deduction')->sum(fn ($adj) => abs((float) $adj->difference));
 
                 $preOt = max(0.0, round($calcOtAmount + $otAdj, 2));
                 $preWeekend = max(0.0, round($calcWeekendAmount + $weekendAdj, 2));
                 $preWfh = max(0.0, round($calcWfhAllowance + $wfhAdj, 2));
                 $preNight = max(0.0, round($calcNightAmount + $nightAdj, 2));
 
-                // Step 1: Total Additional Pay = OT Pay + Weekend Work Pay + Night Work Pay + WFH Pay
-                $totalAdditionalEarnings = round($preOt + $preWeekend + $preWfh + $preNight, 2);
+                // Step 1: Total Additional Pay = OT Pay + Weekend Work Pay + Night Work Pay + WFH Pay + Holiday Work Pay
+                $totalAdditionalEarnings = round($preOt + $preWeekend + $preWfh + $preNight + $calcHolidayAmount, 2);
 
                 // Step 2 & 3: Check office working hours and calculate Adjusted Additional Pay
                 $isOfficeReduced = false;
@@ -454,14 +495,19 @@ class PayrollCalculationService
         $wfhAdj = (float) $adjustments->where('component', 'wfh')->sum('difference');
         $nightAdj = (float) $adjustments->where('component', 'overnight')->sum('difference');
         $bonusAdj = (float) $adjustments->whereIn('component', ['bonus', 'allowance'])->sum('difference');
-        $manualDeductionAdj = (float) $adjustments->where('component', 'deduction')->sum('difference');
+        $manualDeductionAdj = (float) $adjustments->where('component', 'deduction')->sum(fn ($adj) => abs((float) $adj->difference));
 
         $preOt = max(0.0, round(((float) $item->calculated_ot_amount) + $otAdj, 2));
         $preWeekend = max(0.0, round(((float) $item->calculated_weekend_amount) + $weekendAdj, 2));
         $preWfh = max(0.0, round(((float) $item->calculated_wfh_allowance) + $wfhAdj, 2));
         $preNight = max(0.0, round(((float) $item->calculated_overnight_amount) + $nightAdj, 2));
+        $preservedHoliday = max(0.0, round(
+            (float) $item->total_additional_earnings
+            - ((float) $item->calculated_ot_amount + (float) $item->calculated_weekend_amount + (float) $item->calculated_wfh_allowance + (float) $item->calculated_overnight_amount),
+            2
+        ));
 
-        $totalAdditional = round($preOt + $preWeekend + $preWfh + $preNight, 2);
+        $totalAdditional = round($preOt + $preWeekend + $preWfh + $preNight + $preservedHoliday, 2);
 
         $isOfficeReduced = false;
         $officeDeduction = 0.00;

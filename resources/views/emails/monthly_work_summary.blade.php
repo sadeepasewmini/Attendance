@@ -12,7 +12,7 @@
           <tr>
             <td style="background-color:#1F2430; padding:22px 24px; border-bottom:4px solid #E5262B;">
               <div style="font-size:11px; font-weight:bold; letter-spacing:1px; text-transform:uppercase; color:#FCA5A5; margin-bottom:4px;">
-                INSCRIPT (PRIVATE) LIMITED{{ $isTestSend ? ' &bull; TEST SEND' : '' }}
+                INSCRIPT (PRIVATE) LIMITED{!! $isTestSend ? ' &bull; TEST SEND' : '' !!}
               </div>
               <h1 style="margin:0; font-size:20px; color:#FFFFFF; font-weight:bold;">
                 Monthly Work Summary &mdash; {{ $monthLabel }}
@@ -61,9 +61,12 @@
                     </div>
                   </td>
                   <td width="50%" style="background-color:#F8FAFC; border:1px solid #E2E8F0; border-radius:8px; padding:12px;">
-                    <div style="font-size:10px; font-weight:bold; text-transform:uppercase; color:#64748B;">Night / Off-Day Work</div>
+                    <div style="font-size:10px; font-weight:bold; text-transform:uppercase; color:#64748B;">Night &amp; Off-Day Work (Team Total)</div>
                     <div style="font-size:14px; font-weight:bold; color:#1F2430; margin-top:4px;">
-                      {{ $summaryData['total_night_days_all'] ?? 0 }} Night Days &bull; {{ format_hours_hm($summaryData['total_off_day_hours_all'] ?? 0) }} Off-Day
+                      {{ $summaryData['total_night_days_all'] ?? 0 }} Night Shifts &bull; {{ format_hours_hm($summaryData['total_off_day_hours_all'] ?? 0) }} Off-Day Hrs
+                    </div>
+                    <div style="font-size:10px; color:#64748B; margin-top:3px;">
+                      Sum across all {{ $summaryData['total_workforce'] ?? 0 }} employees (per-staff breakdown in attached report)
                     </div>
                   </td>
                 </tr>

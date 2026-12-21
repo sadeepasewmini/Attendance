@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Employee;
 use App\Models\Overtime;
 use App\Models\Shift;
+use App\Services\ActionableNotificationService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 
@@ -62,7 +63,7 @@ class OvertimeController extends Controller
             'status' => 'required|in:approved,pending,rejected',
         ]);
 
-        Overtime::create([
+        $overtime = Overtime::create([
             'employee_id' => $validated['employee_id'],
             'shift_id' => $validated['shift_id'],
             'date' => $validated['date'],
@@ -73,6 +74,19 @@ class OvertimeController extends Controller
             'status' => $validated['status'],
             'actioned_by' => auth()->id(),
         ]);
+
+        if ($validated['status'] === 'pending') {
+            $emp = Employee::find($validated['employee_id']);
+            $empName = $emp?->full_name ?? 'Employee';
+            app(ActionableNotificationService::class)->notifyApprovers(
+                'overtime',
+                $overtime->id,
+                'overtime_submitted',
+                "New Overtime Request: {$empName}",
+                "{$empName} has a pending overtime record for ".Carbon::parse($validated['date'])->format('M d, Y').'.',
+                'clock'
+            );
+        }
 
         return redirect()->route('admin.overtime.index')->with('success', 'Overtime record created successfully.');
     }
@@ -88,11 +102,25 @@ class OvertimeController extends Controller
             'actioned_by' => auth()->id(),
         ]);
 
+        app(ActionableNotificationService::class)->completeRequestNotifications(
+            'overtime',
+            $overtime->id,
+            $overtime->employee,
+            $overtime->date ? Carbon::parse($overtime->date)->format('M d, Y') : null
+        );
+
         return redirect()->route('admin.overtime.index')->with('success', 'Overtime status updated to '.$validated['status']);
     }
 
     public function destroy(Overtime $overtime)
     {
+        app(ActionableNotificationService::class)->completeRequestNotifications(
+            'overtime',
+            $overtime->id,
+            $overtime->employee,
+            $overtime->date ? Carbon::parse($overtime->date)->format('M d, Y') : null
+        );
+
         $overtime->delete();
 
         return redirect()->route('admin.overtime.index')->with('success', 'Overtime record deleted successfully.');

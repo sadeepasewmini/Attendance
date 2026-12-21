@@ -422,7 +422,13 @@
       <td style="vertical-align: middle;">
         <div class="eyebrow">INSCRIPT (PRIVATE) LIMITED &bull; Workforce Operations</div>
         <div class="banner-title">Monthly Work Summary</div>
-        <div class="banner-sub">{{ $monthLabel }} &bull; {{ $periodFormatted }}</div>
+        @php
+          $showBothPeriod = ! empty($periodFormatted)
+              && ! str_contains((string) $monthLabel, '-')
+              && ! str_contains((string) $monthLabel, '–')
+              && ! str_contains((string) $monthLabel, '—');
+        @endphp
+        <div class="banner-sub">{{ $showBothPeriod ? "{$monthLabel} • {$periodFormatted}" : ($periodFormatted ?: $monthLabel) }}</div>
       </td>
       <td style="text-align: right; vertical-align: middle;">
         <span class="pill-automated">Automated Report</span>
@@ -526,6 +532,7 @@
           $otHrs = (float) ($row['total_overtime'] ?? 0);
           $nightDays = (int) ($row['night_days'] ?? 0);
           $remoteHrs = (float) ($row['remote_work_hours'] ?? 0);
+          $ahrHrs = (float) ($row['ahr_hours'] ?? 0);
           $offDaysWorked = (int) ($row['off_days_worked'] ?? 0);
           $offDayHrs = (float) ($row['off_day_hours'] ?? 0);
           $combinedHrs = (float) ($row['combined_total_hours'] ?? 0);
@@ -538,6 +545,7 @@
               || $otHrs > 0
               || $nightDays > 0
               || $remoteHrs > 0
+              || $ahrHrs > 0
               || $offDaysWorked > 0
               || $offDayHrs > 0
               || $combinedHrs > 0
@@ -560,7 +568,7 @@
             <td>{!! $regHrs > 0 ? format_hours_hm($regHrs) : '<span class="dash">&mdash;</span>' !!}</td>
             <td>{!! $otHrs > 0 ? format_hours_hm($otHrs) : '<span class="dash">&mdash;</span>' !!}</td>
             <td>{!! $nightDays > 0 ? $nightDays : '<span class="dash">&mdash;</span>' !!}</td>
-            <td>{!! $remoteHrs > 0 ? format_hours_hm($remoteHrs) : '<span class="dash">&mdash;</span>' !!}</td>
+            <td>{!! $remoteHrs > 0 ? format_hours_hm($remoteHrs) : '<span class="dash">&mdash;</span>' !!}@if($ahrHrs > 0)<br><span style="font-size: 8px; color: #0F766E;">AHR: +{{ format_hours_hm($ahrHrs) }}</span>@endif</td>
             <td>{!! $offDaysWorked > 0 ? $offDaysWorked.'d' : '<span class="dash">&mdash;</span>' !!}</td>
             <td>{!! $offDayHrs > 0 ? format_hours_hm($offDayHrs) : '<span class="dash">&mdash;</span>' !!}</td>
             <td class="col-combined">{!! $combinedHrs > 0 ? format_hours_hm($combinedHrs) : '<span class="dash">&mdash;</span>' !!}</td>

@@ -10,7 +10,7 @@
         />
 
         <!-- Settings Navigation Tabs -->
-        <div class="flex items-center gap-2 border-b border-[#DDE4E9] pb-3">
+        <div class="flex flex-wrap items-center gap-2 border-b border-[#DDE4E9] pb-3">
             <a href="{{ route('admin.settings.index') }}" 
                class="px-4 py-2 rounded-xl text-xs font-bold transition-all text-slate-600 hover:text-slate-900 hover:bg-slate-100 flex items-center gap-2">
                 <x-icon name="sliders" class="w-3.5 h-3.5 text-slate-400" />

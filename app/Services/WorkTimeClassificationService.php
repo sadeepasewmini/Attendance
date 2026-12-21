@@ -340,7 +340,7 @@ class WorkTimeClassificationService
         $daysLate = $scheduledAttendances->where('status', 'late')->count();
         $daysHalfDay = $scheduledAttendances->where('status', 'half_day')->count();
         $approvedWfhDates = $extraWorks->where('status', 'approved')
-            ->filter(fn ($ew) => $ew->work_type === 'remote_work' || in_array($ew->work_location, ['remote', 'office_remote'], true))
+            ->filter(fn ($ew) => in_array($ew->work_type, ['remote_work', 'hybrid'], true))
             ->map(fn ($ew) => Carbon::parse($ew->work_date)->toDateString())
             ->unique()
             ->values()
@@ -375,6 +375,8 @@ class WorkTimeClassificationService
         $totalAttRegHours = 0.0;
         $totalAttOtHours = 0.0;
         $totalAttRemoteHours = 0.0;
+        $holidayWorkedDates = [];
+        $holidayWorkedHoursTotal = 0.0;
 
         // Off-day work tracking: map of distinct off-date strings => details
         $offDatesWorkedMap = [];
@@ -389,7 +391,91 @@ class WorkTimeClassificationService
                 $att->worked_night_shift
             );
 
-            if ($att->check_in && $att->check_out) {
+            if ($att->status === 'wfh') {
+                $hasExtraWfhOnDate = in_array($dateKey, $approvedWfhDates, true);
+                $remoteHoursForWfh = 0.00;
+                if (! $hasExtraWfhOnDate) {
+                    if ($att->check_in && $att->check_out) {
+                        $c = $this->classifyInterval(
+                            $att->attendance_date,
+                            Carbon::parse($att->check_in),
+                            Carbon::parse($att->check_out),
+                            'remote',
+                            $effectiveShift,
+                            $att->break_duration
+                        );
+                        $remoteHoursForWfh = (float) ($c['remote_hours'] ?? 0.0);
+                    } else {
+                        $remoteHoursForWfh = 8.00;
+                    }
+                }
+                $c = [
+                    'regular_hours' => 0.00,
+                    'overtime_hours' => 0.00,
+                    'night_hours' => 0.00,
+                    'night_days' => 0,
+                    'is_night_day' => false,
+                    'remote_hours' => $remoteHoursForWfh,
+                    'total_hours' => $remoteHoursForWfh,
+                    'late_minutes' => 0,
+                    'early_departure_minutes' => 0,
+                    'status' => 'wfh',
+                ];
+            } elseif ($att->status === 'hybrid') {
+                $hybridOfficeHours = 0.00;
+                if ($att->check_in && $att->check_out) {
+                    $cIn = Carbon::parse($att->check_in);
+                    $cOut = Carbon::parse($att->check_out);
+                    if ($cOut->lessThan($cIn)) {
+                        $cOut = $cIn->copy()->addMinute();
+                    }
+                    $netMins = max(0, (int) round($cIn->diffInMinutes($cOut)) - (int) ($att->break_duration ?? 0));
+                    $hybridOfficeHours = round($netMins / 60, 2);
+                } else {
+                    $hybridOfficeHours = round((float) ($att->regular_hours ?? $att->working_hours ?? 0.0), 2);
+                }
+                $c = [
+                    'regular_hours' => $hybridOfficeHours,
+                    'overtime_hours' => 0.00,
+                    'night_hours' => 0.00,
+                    'night_days' => 0,
+                    'is_night_day' => false,
+                    'remote_hours' => 0.00,
+                    'total_hours' => $hybridOfficeHours,
+                    'late_minutes' => 0,
+                    'early_departure_minutes' => 0,
+                    'status' => 'hybrid',
+                ];
+            } elseif ($att->status === 'holiday_worked') {
+                $hwHours = 0.00;
+                if ($att->check_in && $att->check_out) {
+                    $cIn = Carbon::parse($att->check_in);
+                    $cOut = Carbon::parse($att->check_out);
+                    if ($cOut->lessThan($cIn)) {
+                        $cOut = $cIn->copy()->addMinute();
+                    }
+                    $netMins = max(0, (int) round($cIn->diffInMinutes($cOut)) - (int) ($att->break_duration ?? 0));
+                    $hwHours = round($netMins / 60, 2);
+                } else {
+                    $hwHours = round((float) ($att->working_hours ?? 0.0), 2);
+                }
+                if (! isset($holidayWorkedDates[$dateKey])) {
+                    $holidayWorkedDates[$dateKey] = true;
+                    $holidayWorkedHoursTotal = round($holidayWorkedHoursTotal + $hwHours, 2);
+                }
+                $c = [
+                    'regular_hours' => 0.00,
+                    'overtime_hours' => 0.00,
+                    'night_hours' => 0.00,
+                    'night_days' => 0,
+                    'is_night_day' => false,
+                    'remote_hours' => 0.00,
+                    'total_hours' => $hwHours,
+                    'late_minutes' => 0,
+                    'early_departure_minutes' => 0,
+                    'status' => 'holiday_worked',
+                ];
+            } elseif ($att->check_in && $att->check_out) {
                 $c = $this->classifyInterval(
                     $att->attendance_date,
                     Carbon::parse($att->check_in),
@@ -440,10 +526,12 @@ class WorkTimeClassificationService
                     }
                 }
             } else {
-                if (($att->work_location ?? 'office') !== 'remote') {
+                if ($att->status === 'hybrid') {
+                    $totalAttRegHours += $c['regular_hours'];
+                } elseif (($att->work_location ?? 'office') !== 'remote' && ! in_array($att->status, ['wfh', 'holiday_worked'], true)) {
                     $totalAttRegHours += $c['regular_hours'];
                     $totalAttOtHours += $c['overtime_hours'];
-                } else {
+                } elseif ($att->status === 'wfh' || ($att->work_location ?? 'office') === 'remote') {
                     $totalAttRemoteHours += $c['remote_hours'];
                 }
             }
@@ -496,8 +584,8 @@ class WorkTimeClassificationService
         $regularOfficeHours = round($totalAttRegHours, 2);
         $attendanceOtHours = round($totalAttOtHours, 2);
 
-        // 2. Overtime Hours (Office 5:00 PM - 7:00 PM on working days from attendance + approved extra_work OT at office + manual OT)
-        $approvedExtraOtHours = round((float) $extraWorks->where('status', 'approved')->where('work_type', 'overtime')->where('work_location', '!=', 'remote')->filter(function ($ew) use ($holidayDateStrings) {
+        // 2. Overtime Hours (Office 5:00 PM - 7:00 PM on working days from attendance + approved extra_work OT / AHO at office + manual OT)
+        $approvedExtraOtHours = round((float) $extraWorks->where('status', 'approved')->whereIn('work_type', ['overtime', 'after_hours_office'])->where('work_location', '!=', 'remote')->filter(function ($ew) use ($holidayDateStrings) {
             $d = Carbon::parse($ew->work_date);
 
             return ! $d->isWeekend() && ! in_array($d->toDateString(), $holidayDateStrings);
@@ -511,44 +599,81 @@ class WorkTimeClassificationService
 
         $totalApprovedOtHours = round($totalAttOtHours + $approvedExtraOtHours + $manualOtHours, 2);
 
-        // 3. Remote Work Hours (strictly Remote / Home on working days, approved)
-        $approvedRemoteFromType = (float) $extraWorks->where('status', 'approved')->where('work_type', 'remote_work')->filter(function ($ew) use ($holidayDateStrings) {
+        // 3. Scheduled Remote Work Hours (Full-Day WFH, Half-Day WFH, Hybrid remote intervals on working days, approved)
+        $approvedScheduledRemote = (float) $extraWorks->where('status', 'approved')->whereIn('work_type', ['remote_work', 'hybrid'])->filter(function ($ew) use ($holidayDateStrings) {
             $d = Carbon::parse($ew->work_date);
 
             return ! $d->isWeekend() && ! in_array($d->toDateString(), $holidayDateStrings);
         })->sum('duration_hours');
 
-        $approvedRemoteFromLoc = (float) $extraWorks->where('status', 'approved')->whereIn('work_location', ['remote', 'office_remote'])->where('work_type', '!=', 'remote_work')->filter(function ($ew) use ($holidayDateStrings) {
+        $scheduledRemoteHours = round($approvedScheduledRemote + $totalAttRemoteHours, 2);
+
+        // Separated Scheduled WFH / Hybrid Day Counts
+        $approvedScheduledWfhExtras = $extraWorks->where('status', 'approved')->filter(function ($ew) use ($holidayDateStrings) {
             $d = Carbon::parse($ew->work_date);
 
-            return ! $d->isWeekend() && ! in_array($d->toDateString(), $holidayDateStrings);
-        })->sum('duration_hours');
+            return ! $d->isWeekend() && ! in_array($d->toDateString(), $holidayDateStrings) && in_array($ew->work_type, ['remote_work', 'hybrid'], true);
+        });
 
-        $approvedRemoteHours = round($approvedRemoteFromType + $approvedRemoteFromLoc + $totalAttRemoteHours, 2);
-
-        $remoteExtraDates = $extraWorks->where('status', 'approved')->filter(function ($ew) use ($holidayDateStrings) {
-            $d = Carbon::parse($ew->work_date);
-
-            return (! $d->isWeekend() && ! in_array($d->toDateString(), $holidayDateStrings)) && ($ew->work_type === 'remote_work' || in_array($ew->work_location, ['remote', 'office_remote'], true));
-        })->map(fn ($ew) => Carbon::parse($ew->work_date)->toDateString());
-
-        $scheduledRemoteAttDates = $attendances->whereIn('work_location', ['remote', 'office_remote'])->filter(function ($a) use ($holidayDateStrings) {
+        $fullDayWfhExtraDates = $approvedScheduledWfhExtras->where('work_type', 'remote_work')->where('day_type', '!=', 'half_day')->map(fn ($ew) => Carbon::parse($ew->work_date)->toDateString());
+        $halfDayWfhDates = $approvedScheduledWfhExtras->where('work_type', 'remote_work')->where('day_type', 'half_day')->map(fn ($ew) => Carbon::parse($ew->work_date)->toDateString())->unique()->values();
+        $hybridExtraDates = $approvedScheduledWfhExtras->where('work_type', 'hybrid')->map(fn ($ew) => Carbon::parse($ew->work_date)->toDateString());
+        $hybridAttDates = $attendances->filter(function ($a) use ($holidayDateStrings) {
             $d = Carbon::parse($a->attendance_date);
 
-            return ! $d->isWeekend() && ! in_array($d->toDateString(), $holidayDateStrings);
+            return $a->status === 'hybrid' && ! $d->isWeekend() && ! in_array($d->toDateString(), $holidayDateStrings);
+        })->map(fn ($a) => Carbon::parse($a->attendance_date)->toDateString());
+        $hybridDays = collect($hybridExtraDates->all())->merge($hybridAttDates->all())->unique()->count();
+
+        $standaloneWfhAttDates = $attendances->filter(function ($a) use ($holidayDateStrings) {
+            $d = Carbon::parse($a->attendance_date);
+
+            return $a->status === 'wfh' && ! $d->isWeekend() && ! in_array($d->toDateString(), $holidayDateStrings);
         })->map(fn ($a) => Carbon::parse($a->attendance_date)->toDateString());
 
-        $remoteWorkDays = $remoteExtraDates->merge($scheduledRemoteAttDates)->unique()->count();
+        $fullDayWfhDays = collect($fullDayWfhExtraDates->all())
+            ->merge($standaloneWfhAttDates->all())
+            ->diff($halfDayWfhDates->all())
+            ->diff(collect($hybridExtraDates->all())->merge($hybridAttDates->all())->all())
+            ->unique()
+            ->count();
+        $halfDayWfhDays = $halfDayWfhDates->count();
+
+        // 4. Separated Additional Work Categories (AHR, AHO, WR, WO — approved only)
+        $approvedAhrExtras = $extraWorks->where('status', 'approved')->where('work_type', 'after_hours_remote');
+        $ahrHours = round((float) $approvedAhrExtras->sum('duration_hours'), 2);
+        $ahrDays = $approvedAhrExtras->map(fn ($ew) => Carbon::parse($ew->work_date)->toDateString())->unique()->count();
+
+        $approvedAhoExtras = $extraWorks->where('status', 'approved')->where('work_type', 'after_hours_office');
+        $ahoHours = round((float) $approvedAhoExtras->sum('duration_hours'), 2);
+        $ahoDays = $approvedAhoExtras->map(fn ($ew) => Carbon::parse($ew->work_date)->toDateString())->unique()->count();
+
+        $approvedWrExtras = $extraWorks->where('status', 'approved')->where('work_type', 'weekend_remote');
+        $wrHours = round((float) $approvedWrExtras->sum('duration_hours'), 2);
+        $wrDays = $approvedWrExtras->map(fn ($ew) => Carbon::parse($ew->work_date)->toDateString())->unique()->count();
+
+        $approvedWoExtras = $extraWorks->where('status', 'approved')->where('work_type', 'weekend_office');
+        $woHours = round((float) $approvedWoExtras->sum('duration_hours'), 2);
+        $woDays = $approvedWoExtras->map(fn ($ew) => Carbon::parse($ew->work_date)->toDateString())->unique()->count();
+
+        $totalAdditionalWorkHours = round($ahrHours + $approvedExtraOtHours + $totalOffDayHours, 2);
+
+        $approvedRemoteHours = $scheduledRemoteHours;
+        $remoteWorkDays = collect($approvedScheduledWfhExtras->map(fn ($ew) => Carbon::parse($ew->work_date)->toDateString())->all())
+            ->merge($standaloneWfhAttDates->all())
+            ->merge($hybridAttDates->all())
+            ->unique()
+            ->count();
 
         // Pending Extra Work requests (displayed separately)
-        $pendingExtraOtHours = round((float) $extraWorks->where('status', 'pending')->where('work_type', 'overtime')->sum('duration_hours'), 2);
+        $pendingExtraOtHours = round((float) $extraWorks->where('status', 'pending')->whereIn('work_type', ['overtime', 'after_hours_office', 'weekend_office'])->sum('duration_hours'), 2);
         $pendingExtraNightHours = 0.00; // Night work hours must NOT be calculated
-        $pendingRemoteHours = round((float) $extraWorks->where('status', 'pending')->where('work_type', 'remote_work')->sum('duration_hours'), 2);
-        $totalPendingExtraHours = round($pendingExtraOtHours + $pendingRemoteHours, 2);
+        $pendingRemoteHours = round((float) $extraWorks->where('status', 'pending')->whereIn('work_type', ['remote_work', 'hybrid', 'after_hours_remote', 'weekend_remote'])->sum('duration_hours'), 2);
+        $totalPendingExtraHours = round((float) $extraWorks->where('status', 'pending')->sum('duration_hours'), 2);
         $totalPendingExtraCount = $extraWorks->where('status', 'pending')->count();
 
-        // Combined Productive Hours (sum of Regular + OT + Remote + Off-Day Work, NO double-counting, Night Work is counted in days)
-        $grandTotalHours = round($regularOfficeHours + $totalApprovedOtHours + $approvedRemoteHours + $totalOffDayHours, 2);
+        // Combined Productive Hours (sum of Regular + OT + Scheduled Remote + AHR + Off-Day Work, NO double-counting)
+        $grandTotalHours = round($regularOfficeHours + $totalApprovedOtHours + $scheduledRemoteHours + $ahrHours + $totalOffDayHours, 2);
 
         $completionPct = $workingDaysCount > 0 ? round(($daysWorked / $workingDaysCount) * 100, 1) : 0;
         $hoursPct = $expectedHours > 0 ? round(($regularOfficeHours / $expectedHours) * 100, 1) : 0;
@@ -577,8 +702,10 @@ class WorkTimeClassificationService
             $dayRegHours = $isOffDay ? 0.00 : ($c ? $c['regular_hours'] : ($att ? (float) $att->regular_hours : 0.00));
             $dayAttOt = $isOffDay ? 0.00 : ($c ? $c['overtime_hours'] : ($att ? (float) $att->overtime_hours : 0.00));
             $dayAttRemote = $isOffDay ? 0.00 : ($c ? $c['remote_hours'] : 0.00);
-            $dayApprovedExtraOt = $isOffDay ? 0.00 : (float) $dayExtras->where('status', 'approved')->where('work_type', 'overtime')->where('work_location', '!=', 'remote')->sum('duration_hours');
-            $dayApprovedRemote = $isOffDay ? 0.00 : (float) $dayExtras->where('status', 'approved')->filter(fn ($ew) => $ew->work_type === 'remote_work' || $ew->work_location === 'remote')->sum('duration_hours');
+            $dayApprovedExtraOt = $isOffDay ? 0.00 : (float) $dayExtras->where('status', 'approved')->whereIn('work_type', ['overtime', 'after_hours_office'])->where('work_location', '!=', 'remote')->sum('duration_hours');
+            $dayApprovedRemote = $isOffDay ? 0.00 : (float) $dayExtras->where('status', 'approved')->whereIn('work_type', ['remote_work', 'hybrid'])->sum('duration_hours');
+            $dayAhrHours = round((float) $dayExtras->where('status', 'approved')->where('work_type', 'after_hours_remote')->sum('duration_hours'), 2);
+            $dayAhoHours = round((float) $dayExtras->where('status', 'approved')->where('work_type', 'after_hours_office')->sum('duration_hours'), 2);
 
             $manualDayOt = $isOffDay ? 0.00 : (float) $manualOvertimes->where('date', $dateStr)->where('work_location', '!=', 'remote')->sum('overtime_hours');
 
@@ -586,7 +713,7 @@ class WorkTimeClassificationService
             // "Night Shift must be an explicitly authorized, manually confirmed attendance classification.
             // Never automatically register Night Shift based on working hours or check-in/check-out times."
             $attHasNight = false;
-            if ($att && ($att->work_location ?? 'office') !== 'remote') {
+            if ($att && ($att->work_location ?? 'office') !== 'remote' && $att->status !== 'wfh') {
                 if ($att->is_night_shift || $att->worked_night_shift) {
                     $attHasNight = true;
                 }
@@ -607,17 +734,20 @@ class WorkTimeClassificationService
                 $totalNightDays++;
             }
 
-            $dayPendingOt = (float) $dayExtras->where('status', 'pending')->where('work_type', 'overtime')->sum('duration_hours');
-            $dayPendingRemote = (float) $dayExtras->where('status', 'pending')->where('work_type', 'remote_work')->sum('duration_hours');
+            $dayPendingOt = (float) $dayExtras->where('status', 'pending')->whereIn('work_type', ['overtime', 'after_hours_office', 'weekend_office'])->sum('duration_hours');
+            $dayPendingRemote = (float) $dayExtras->where('status', 'pending')->whereIn('work_type', ['remote_work', 'hybrid', 'after_hours_remote', 'weekend_remote'])->sum('duration_hours');
 
             $dayOtHours = round($dayAttOt + $dayApprovedExtraOt + $manualDayOt, 2);
             $dayRemoteHours = round($dayAttRemote + $dayApprovedRemote, 2);
-            $dayTotalHours = $isOffDay ? $dayOffHours : round($dayRegHours + $dayOtHours + $dayRemoteHours, 2);
+            $dayTotalHours = $isOffDay ? $dayOffHours : round($dayRegHours + $dayOtHours + $dayRemoteHours + $dayAhrHours, 2);
 
             $holidayObj = $holidayMap[$dateStr] ?? null;
             $isHolidayDay = $holidayObj !== null;
 
-            if ($hasOffDayWork) {
+            if ($att && $att->status === 'holiday_worked') {
+                $status = 'holiday_worked';
+                $notes = ($att->notes) ? $att->notes : ($holidayObj ? "Holiday Worked: {$holidayObj->name}" : 'Holiday Worked');
+            } elseif ($hasOffDayWork) {
                 $status = 'off_day_work';
                 $notes = ($att && $att->notes) ? $att->notes : ($isHolidayDay ? "Holiday Work: {$holidayObj->name}" : 'Off-Day Work');
             } elseif ($isOffDay) {
@@ -658,8 +788,8 @@ class WorkTimeClassificationService
                 'holiday_name' => $holidayObj?->name,
                 'holiday_type' => $holidayObj?->type,
                 'is_off_day' => $isOffDay,
-                'is_off_day_work' => $hasOffDayWork,
-                'is_holiday_work' => $hasOffDayWork && $isHolidayDay,
+                'is_off_day_work' => $hasOffDayWork || ($att && $att->status === 'holiday_worked'),
+                'is_holiday_work' => ($hasOffDayWork && $isHolidayDay) || ($att && $att->status === 'holiday_worked'),
                 'status' => $status,
                 'check_in' => $att?->formatted_check_in,
                 'check_out' => $att?->formatted_check_out,
@@ -671,6 +801,11 @@ class WorkTimeClassificationService
                 'night_days' => $isNightDay,
                 'is_night_day' => (bool) $isNightDay,
                 'remote_hours' => $dayRemoteHours,
+                'scheduled_remote_hours' => $dayRemoteHours,
+                'ahr_hours' => $dayAhrHours,
+                'aho_hours' => $dayAhoHours,
+                'has_ahr' => $dayAhrHours > 0,
+                'has_aho' => $dayAhoHours > 0,
                 'total_hours' => $dayTotalHours,
                 'pending_ot_hours' => $dayPendingOt,
                 'pending_night_hours' => 0.00,
@@ -752,6 +887,8 @@ class WorkTimeClassificationService
             'days_absent' => $daysAbsent,
             'days_leave' => $daysLeave,
             'days_off' => $daysOff,
+            'holiday_worked_days' => count($holidayWorkedDates),
+            'holiday_worked_hours' => $holidayWorkedHoursTotal,
             // Off-Day Work Metrics
             'scheduled_off_days' => $scheduledOffDaysCount,
             'off_days_worked' => $offDaysWorked,
@@ -779,10 +916,23 @@ class WorkTimeClassificationService
             'night_work_days' => $totalNightDays,
             'remote_hours' => $approvedRemoteHours,
             'remote_work_hours' => $approvedRemoteHours,
+            'scheduled_remote_hours' => $scheduledRemoteHours,
             'remote_work_days' => $remoteWorkDays,
             'remote_days' => $remoteWorkDays,
+            'full_day_wfh_days' => $fullDayWfhDays,
+            'half_day_wfh_days' => $halfDayWfhDays,
+            'hybrid_days' => $hybridDays,
+            'ahr_days' => $ahrDays,
+            'ahr_hours' => $ahrHours,
+            'aho_days' => $ahoDays,
+            'aho_hours' => $ahoHours,
+            'wr_days' => $wrDays,
+            'wr_hours' => $wrHours,
+            'wo_days' => $woDays,
+            'wo_hours' => $woHours,
+            'total_additional_hours' => $totalAdditionalWorkHours,
             'extra_ot_hours' => $approvedExtraOtHours,
-            'total_approved_extra_hours' => round($approvedRemoteHours + $approvedExtraOtHours, 2),
+            'total_approved_extra_hours' => round($approvedRemoteHours + $approvedExtraOtHours + $ahrHours, 2),
             // Pending requests
             'pending_ot_hours' => $pendingExtraOtHours,
             'pending_night_hours' => 0.00,
@@ -1045,6 +1195,19 @@ class WorkTimeClassificationService
             'total_approved_remote_hours_all' => $totalRemoteHours,
             'totalApprovedRemoteHoursAll' => $totalRemoteHours,
             'remote_hours_all' => $totalRemoteHours,
+            'total_scheduled_remote_hours_all' => round($summary->sum('scheduled_remote_hours'), 2),
+            'total_full_day_wfh_days_all' => (int) $summary->sum('full_day_wfh_days'),
+            'total_half_day_wfh_days_all' => (int) $summary->sum('half_day_wfh_days'),
+            'total_hybrid_days_all' => (int) $summary->sum('hybrid_days'),
+            'total_ahr_days_all' => (int) $summary->sum('ahr_days'),
+            'total_ahr_hours_all' => round($summary->sum('ahr_hours'), 2),
+            'total_aho_days_all' => (int) $summary->sum('aho_days'),
+            'total_aho_hours_all' => round($summary->sum('aho_hours'), 2),
+            'total_wr_days_all' => (int) $summary->sum('wr_days'),
+            'total_wr_hours_all' => round($summary->sum('wr_hours'), 2),
+            'total_wo_days_all' => (int) $summary->sum('wo_days'),
+            'total_wo_hours_all' => round($summary->sum('wo_hours'), 2),
+            'total_additional_hours_all' => round($summary->sum('total_additional_hours'), 2),
             'total_approved_extra_ot_hours_all' => round($summary->sum('extra_ot_hours'), 1),
             'totalApprovedExtraOtHoursAll' => round($summary->sum('extra_ot_hours'), 1),
             'total_approved_extra_hours_all' => round($summary->sum('total_approved_extra_hours'), 1),
@@ -1153,6 +1316,15 @@ class WorkTimeClassificationService
             'office_hours' => $wf['total_regular_office_hours_all'],
             'regular_office_hours' => $wf['total_regular_office_hours_all'],
             'remote_hours' => $wf['total_approved_remote_hours_all'],
+            'scheduled_remote_hours' => $wf['total_scheduled_remote_hours_all'] ?? $wf['total_approved_remote_hours_all'],
+            'full_day_wfh_days' => $wf['total_full_day_wfh_days_all'] ?? 0,
+            'half_day_wfh_days' => $wf['total_half_day_wfh_days_all'] ?? 0,
+            'hybrid_days' => $wf['total_hybrid_days_all'] ?? 0,
+            'ahr_hours' => $wf['total_ahr_hours_all'] ?? 0,
+            'aho_hours' => $wf['total_aho_hours_all'] ?? 0,
+            'wr_hours' => $wf['total_wr_hours_all'] ?? 0,
+            'wo_hours' => $wf['total_wo_hours_all'] ?? 0,
+            'additional_hours' => $wf['total_additional_hours_all'] ?? 0,
             'extra_ot_hours' => $wf['total_approved_extra_ot_hours_all'],
             'extra_hours' => $wf['total_approved_extra_hours_all'],
             'pending_extra_count' => $wf['total_pending_extra_count_all'],

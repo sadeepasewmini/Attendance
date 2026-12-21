@@ -22,10 +22,10 @@
             <div class="space-y-1">
                 <div class="flex items-center gap-2">
                     <span class="w-3 h-3 rounded-full bg-[#E4262A]"></span>
-                    <h1 class="text-xl font-black text-slate-900 tracking-tight">INSCRIPT (PVT) LTD</h1>
+                    <h1 class="text-xl font-black text-slate-900 tracking-tight">{{ \App\Models\Setting::get('company_name', 'INSCRIPT (PVT) LTD') }}</h1>
                 </div>
-                <p class="text-xs text-slate-500 font-medium">Hudson Road, Waratanna, Halloluwa, Kandy, Sri Lanka</p>
-                <p class="text-xs text-slate-500 font-medium">Email: info@inscript.lk &bull; Tel: +94 70 7000 101</p>
+                <p class="text-xs text-slate-500 font-medium">{{ \App\Models\Setting::get('company_address', 'Hudson Road, Waratanna, Halloluwa, Kandy, Sri Lanka') }}</p>
+                <p class="text-xs text-slate-500 font-medium">Email: {{ \App\Models\Setting::get('company_email', 'info@inscript.lk') }} &bull; Tel: {{ \App\Models\Setting::get('company_phone', '+94 70 7000 101') }}</p>
             </div>
             <div class="text-left sm:text-right space-y-1">
                 <span class="px-3 py-1 rounded-full text-xs font-black bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-200/80 dark:border-rose-500/30 uppercase tracking-wider inline-block">
@@ -183,10 +183,26 @@
                         @endif
                     </div>
 
+                    @php
+                        $adjustedAdditionalPay = round((float) $item->total_additional_earnings - (float) $item->office_time_deduction_amount, 2);
+                        $bonusAdjustment = round((float) $item->gross_salary - ((float) $item->basic_salary + $adjustedAdditionalPay), 2);
+                    @endphp
+                    @if(abs($bonusAdjustment) >= 0.01)
+                        <div class="flex items-center justify-between py-1">
+                            <div>
+                                <span class="font-bold {{ $bonusAdjustment >= 0 ? 'text-emerald-700' : 'text-rose-600' }}">Bonus / Salary Adjustment</span>
+                                <span class="text-[10px] text-slate-400 block font-normal">Manual payroll adjustment</span>
+                            </div>
+                            <span class="font-bold {{ $bonusAdjustment >= 0 ? 'text-emerald-700' : 'text-rose-600' }}">
+                                {{ $bonusAdjustment >= 0 ? '+' : '−' }}{{ finance_money(abs($bonusAdjustment)) }}
+                            </span>
+                        </div>
+                    @endif
+
                     <div class="pt-3 border-t border-slate-200 flex items-center justify-between font-black">
                         <div>
                             <span class="uppercase text-slate-900 block">Gross Salary (Step 4)</span>
-                            <span class="text-[10px] text-slate-400 font-normal">Basic Salary + Adjusted Additional Pay</span>
+                            <span class="text-[10px] text-slate-400 font-normal">Basic Salary + Adjusted Additional Pay{{ abs($bonusAdjustment) >= 0.01 ? ' + Adjustments' : '' }}</span>
                         </div>
                         <span class="text-sm text-slate-900">{{ finance_money($item->gross_salary) }}</span>
                     </div>

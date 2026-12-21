@@ -146,7 +146,7 @@
                 <div class="flex items-center justify-between gap-2 mb-2">
                     <span class="text-[10px] font-black uppercase tracking-wider text-purple-800 dark:text-purple-300 truncate">Special Holidays</span>
                     <span class="w-7 h-7 rounded-lg bg-purple-50 dark:bg-purple-950/50 text-purple-600 flex items-center justify-center shrink-0">
-                        <x-icon name="sparkles" class="w-4 h-4" />
+                        <x-icon name="calendar-plus" class="w-4 h-4" />
                     </span>
                 </div>
                 <p class="text-2xl sm:text-3xl font-black text-purple-700 dark:text-purple-400 tabular-nums">{{ $stats['special_holidays'] }}</p>
@@ -416,7 +416,7 @@
                 <div class="bg-white dark:bg-slate-800 rounded-2xl border border-[#DDE4E9] dark:border-slate-700 shadow-xs p-5 space-y-3.5">
                     <div class="flex items-center justify-between pb-2.5 border-b border-[#DDE4E9] dark:border-slate-700">
                         <h3 class="text-sm font-black text-slate-900 dark:text-white flex items-center gap-2">
-                            <x-icon name="sparkles" class="w-4 h-4 text-[#C71D21]" />
+                            <x-icon name="calendar" class="w-4 h-4 text-[#C71D21]" />
                             <span>Upcoming Holidays</span>
                         </h3>
                         <span class="text-[11px] font-bold text-slate-500">{{ $upcomingHolidays->count() }} scheduled</span>

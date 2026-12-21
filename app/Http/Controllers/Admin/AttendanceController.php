@@ -9,11 +9,13 @@ use App\Models\EmployeeShift;
 use App\Models\Finance\AccountingPeriod;
 use App\Models\Finance\Payroll;
 use App\Models\Holiday;
+use App\Models\LateArrivalRequest;
 use App\Models\Overtime;
 use App\Models\Shift;
 use App\Services\AttendanceService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 class AttendanceController extends Controller
 {
@@ -88,22 +90,115 @@ class AttendanceController extends Controller
             : Holiday::getHolidayForDate(Carbon::today()->toDateString());
         $activeHolidaysInView = collect($holidayMap)->unique('id')->values();
 
+        // When filtering a specific active holiday date, display virtual Holiday rows for active employees
+        // who have no recorded attendance entry on that date (without writing fake rows to the database).
+        if ($request->filled('date') && $activeFilterHoliday && (! $request->filled('status') || $request->status === 'holiday')) {
+            $filterDateStr = Carbon::parse($request->date)->toDateString();
+            $existingIdsOnDate = Attendance::whereDate('attendance_date', $filterDateStr)
+                ->pluck('employee_id')
+                ->all();
+
+            $missingHolidayEmployeesQuery = Employee::with('shift')
+                ->where('status', 'active')
+                ->whereNotIn('id', $existingIdsOnDate)
+                ->orderBy('full_name');
+
+            if ($request->filled('search')) {
+                $search = $request->search;
+                $missingHolidayEmployeesQuery->where(function ($q) use ($search) {
+                    $q->where('full_name', 'like', "%{$search}%")
+                        ->orWhere('employee_id', 'like', "%{$search}%");
+                });
+            }
+
+            if ($request->filled('employee_id')) {
+                $missingHolidayEmployeesQuery->where('employee_id', $request->employee_id);
+            }
+
+            if ($request->filled('shift_id')) {
+                $shiftFilter = $request->shift_id;
+                $missingHolidayEmployeesQuery->where(function ($q) use ($shiftFilter) {
+                    if (is_numeric($shiftFilter)) {
+                        $q->where('assigned_shift_id', (int) $shiftFilter);
+                    } else {
+                        $q->whereHas('shift', fn ($sq) => $sq->where('type', $shiftFilter));
+                    }
+                });
+            }
+
+            $missingEmployees = $missingHolidayEmployeesQuery->get();
+            if ($missingEmployees->isNotEmpty()) {
+                $realRecords = $attendances->total() > 0 ? $query->get() : collect();
+                $virtualRecords = $missingEmployees->map(function (Employee $emp) use ($filterDateStr, $activeFilterHoliday) {
+                    $isNight = $emp->shift?->type === 'night';
+                    $att = new Attendance([
+                        'employee_id' => $emp->id,
+                        'shift_id' => $emp->assigned_shift_id,
+                        'worked_day_shift' => ! $isNight,
+                        'worked_night_shift' => $isNight,
+                        'attendance_date' => $filterDateStr,
+                        'working_hours' => 0.00,
+                        'break_duration' => 0,
+                        'overtime_hours' => 0.00,
+                        'status' => 'holiday',
+                        'late_minutes' => 0,
+                        'early_departure_minutes' => 0,
+                        'notes' => $activeFilterHoliday->name,
+                    ]);
+                    $att->exists = false;
+                    $att->setRelation('employee', $emp);
+                    if ($emp->shift) {
+                        $att->setRelation('shift', $emp->shift);
+                    }
+
+                    return $att;
+                });
+
+                $combined = $realRecords->concat($virtualRecords);
+                $perPage = 15;
+                $currentPage = LengthAwarePaginator::resolveCurrentPage();
+                $attendances = (new LengthAwarePaginator(
+                    $combined->forPage($currentPage, $perPage)->values(),
+                    $combined->count(),
+                    $perPage,
+                    $currentPage,
+                    ['path' => $request->url()]
+                ))->withQueryString();
+            }
+        }
+
+        $lateArrivalRequestsMap = LateArrivalRequest::whereIn('employee_id', $attendances->getCollection()->pluck('employee_id')->filter()->unique())
+            ->whereBetween('attendance_date', [$minDate, $maxDate])
+            ->where('status', '!=', 'cancelled')
+            ->orderByDesc('id')
+            ->get()
+            ->unique(fn (LateArrivalRequest $r) => $r->employee_id.'_'.$r->attendance_date->toDateString())
+            ->keyBy(fn (LateArrivalRequest $r) => $r->employee_id.'_'.$r->attendance_date->toDateString());
+
         return view('admin.attendance.index', compact(
             'attendances',
             'employees',
             'shifts',
             'holidayMap',
             'activeFilterHoliday',
-            'activeHolidaysInView'
+            'activeHolidaysInView',
+            'lateArrivalRequestsMap'
         ));
     }
 
-    public function create()
+    public function create(Request $request)
     {
         $employees = Employee::where('status', 'active')->orderBy('full_name')->get();
         $shifts = Shift::where('status', 'active')->get();
 
-        return view('admin.attendance.create', compact('employees', 'shifts'));
+        $selectedEmployee = $request->filled('employee_id')
+            ? Employee::with('shift')->find($request->integer('employee_id'))
+            : null;
+        $selectedDate = $request->filled('date')
+            ? Carbon::parse($request->date)
+            : null;
+
+        return view('admin.attendance.create', compact('employees', 'shifts', 'selectedEmployee', 'selectedDate'));
     }
 
     public function store(Request $request)
@@ -115,6 +210,8 @@ class AttendanceController extends Controller
             'check_in' => 'nullable|date_format:Y-m-d\TH:i',
             'check_out' => 'nullable|date_format:Y-m-d\TH:i',
             'break_duration' => 'nullable|integer|min:0',
+            'status' => 'nullable|in:present,late,absent,half_day,leave,holiday,off_day,wfh,hybrid,holiday_worked',
+            'work_location' => 'nullable|in:office,remote,office_remote',
             'notes' => 'nullable|string|max:500',
         ]);
 
@@ -137,17 +234,58 @@ class AttendanceController extends Controller
             return back()->withErrors(['attendance_date' => 'An attendance record already exists for this employee on '.$attendanceDate->toDateString().'. Please edit that record instead.'])->withInput();
         }
 
+        $workLocation = $request->get('work_location', 'office');
+        $requestedStatus = $validated['status'] ?? null;
+
+        if ($requestedStatus === 'wfh') {
+            $workLocation = 'remote';
+            $metrics['status'] = 'wfh';
+            $metrics['regular_hours'] = 0.00;
+            $metrics['overtime_hours'] = 0.00;
+            $metrics['night_hours'] = 0.00;
+            $metrics['late_minutes'] = 0;
+            $metrics['early_departure_minutes'] = 0;
+        } elseif ($requestedStatus === 'hybrid') {
+            $workedHours = 0.00;
+            if ($checkIn && $checkOut) {
+                $end = $checkOut->lessThan($checkIn) ? $checkIn->copy()->addMinute() : $checkOut;
+                $netMins = max(0, (int) round($checkIn->diffInMinutes($end)) - (int) ($breakMinutes ?? 0));
+                $workedHours = round($netMins / 60, 2);
+            }
+            $workLocation = 'office_remote';
+            $metrics['status'] = 'hybrid';
+            $metrics['regular_hours'] = $workedHours;
+            $metrics['overtime_hours'] = 0.00;
+            $metrics['night_hours'] = 0.00;
+            $metrics['late_minutes'] = 0;
+            $metrics['early_departure_minutes'] = 0;
+        } elseif ($requestedStatus === 'holiday_worked') {
+            $workedHours = 0.00;
+            if ($checkIn && $checkOut) {
+                $end = $checkOut->lessThan($checkIn) ? $checkIn->copy()->addMinute() : $checkOut;
+                $netMins = max(0, (int) round($checkIn->diffInMinutes($end)) - (int) ($breakMinutes ?? 0));
+                $workedHours = round($netMins / 60, 2);
+            }
+            $metrics['status'] = 'holiday_worked';
+            $metrics['regular_hours'] = 0.00;
+            $metrics['overtime_hours'] = 0.00;
+            $metrics['night_hours'] = 0.00;
+            $metrics['late_minutes'] = 0;
+            $metrics['early_departure_minutes'] = 0;
+            $holidayWorkedHours = $workedHours;
+        }
+
         $att = Attendance::create([
             'employee_id' => $employee->id,
             'shift_id' => $shift->id,
-            'work_location' => $request->get('work_location', 'office'),
+            'work_location' => $workLocation,
             'worked_day_shift' => $shift->type === 'day',
             'worked_night_shift' => $shift->type === 'night',
             'attendance_date' => $attendanceDate->toDateString(),
             'check_in' => $checkIn,
             'check_out' => $checkOut,
             'regular_hours' => $metrics['regular_hours'],
-            'working_hours' => $metrics['regular_hours'],
+            'working_hours' => $requestedStatus === 'holiday_worked' ? ($holidayWorkedHours ?? 0.00) : $metrics['regular_hours'],
             'break_duration' => $metrics['break_duration'],
             'overtime_hours' => $metrics['overtime_hours'],
             'night_hours' => $metrics['night_hours'],
@@ -206,11 +344,11 @@ class AttendanceController extends Controller
             'shift_id' => 'required|exists:shifts,id',
             'check_in' => 'nullable|date_format:Y-m-d\TH:i',
             'check_out' => 'nullable|date_format:Y-m-d\TH:i',
-            'status' => 'required|in:present,late,absent,half_day,leave,holiday,off_day',
+            'status' => 'required|in:present,late,absent,half_day,leave,holiday,off_day,wfh,hybrid,holiday_worked',
             'break_duration' => 'nullable|integer|min:0',
+            'work_location' => 'nullable|in:office,remote,office_remote',
             'notes' => 'nullable|string|max:500',
             'recalculate' => 'nullable|boolean',
-            'work_location' => 'nullable|in:office,remote',
         ]);
 
         $shift = Shift::findOrFail($validated['shift_id']);
@@ -219,8 +357,50 @@ class AttendanceController extends Controller
         $checkOut = ! empty($validated['check_out']) ? Carbon::parse($validated['check_out']) : null;
         $breakMinutes = $validated['break_duration'] ?? $attendance->break_duration;
         $workLocation = $request->get('work_location', $attendance->work_location ?? 'office');
+        if (! $request->filled('work_location') && in_array($validated['status'], ['present', 'late', 'half_day'], true)) {
+            $workLocation = 'office';
+        }
 
-        if ($checkIn) {
+        if ($validated['status'] === 'wfh') {
+            $status = 'wfh';
+            $workLocation = 'remote';
+            $regularHours = 0.00;
+            $workingHours = 0.00;
+            $overtimeHours = 0.00;
+            $nightHours = 0.00;
+            $lateMinutes = 0;
+            $earlyDeparture = 0;
+        } elseif ($validated['status'] === 'hybrid') {
+            $status = 'hybrid';
+            $workLocation = 'office_remote';
+            $overtimeHours = 0.00;
+            $nightHours = 0.00;
+            $lateMinutes = 0;
+            $earlyDeparture = 0;
+            if ($checkIn && $checkOut) {
+                $end = $checkOut->lessThan($checkIn) ? $checkIn->copy()->addMinute() : $checkOut;
+                $netMins = max(0, (int) round($checkIn->diffInMinutes($end)) - (int) ($breakMinutes ?? 0));
+                $regularHours = round($netMins / 60, 2);
+                $workingHours = $regularHours;
+            } else {
+                $regularHours = (float) ($attendance->regular_hours ?? 0.00);
+                $workingHours = (float) ($attendance->working_hours ?? $regularHours);
+            }
+        } elseif ($validated['status'] === 'holiday_worked') {
+            $status = 'holiday_worked';
+            $regularHours = 0.00;
+            $overtimeHours = 0.00;
+            $nightHours = 0.00;
+            $lateMinutes = 0;
+            $earlyDeparture = 0;
+            if ($checkIn && $checkOut) {
+                $end = $checkOut->lessThan($checkIn) ? $checkIn->copy()->addMinute() : $checkOut;
+                $netMins = max(0, (int) round($checkIn->diffInMinutes($end)) - (int) ($breakMinutes ?? 0));
+                $workingHours = round($netMins / 60, 2);
+            } else {
+                $workingHours = (float) ($attendance->working_hours ?? 0.00);
+            }
+        } elseif ($checkIn) {
             $metrics = $this->attendanceService->calculateMetrics($shift, $attendanceDate, $checkIn, $checkOut, $breakMinutes, $workLocation);
             $status = $metrics['status'];
             $regularHours = $metrics['regular_hours'];

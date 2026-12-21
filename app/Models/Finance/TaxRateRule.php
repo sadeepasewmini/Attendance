@@ -2,12 +2,15 @@
 
 namespace App\Models\Finance;
 
+use App\Models\Finance\Concerns\BelongsToCompany;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class TaxRateRule extends Model
 {
+    use BelongsToCompany;
+
     public const ORGANIZATION_TYPES = [
         'private_limited' => 'Private Limited Company',
         'public_limited' => 'Public Limited Company',
@@ -17,6 +20,7 @@ class TaxRateRule extends Model
     ];
 
     protected $fillable = [
+        'company_id',
         'tax_year',
         'organization_type',
         'business_sector',

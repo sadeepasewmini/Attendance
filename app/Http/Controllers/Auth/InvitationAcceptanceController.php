@@ -78,7 +78,7 @@ class InvitationAcceptanceController extends Controller
             'password' => [
                 'required',
                 'string',
-                PasswordRule::min(12)->letters()->numbers(),
+                PasswordRule::defaults(),
                 'confirmed',
             ],
         ], [

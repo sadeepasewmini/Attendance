@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class FinanceTransaction extends Model
 {
     protected $fillable = [
+        'invoice_id',
         'category_id',
         'type',
         'transaction_date',
@@ -26,6 +27,11 @@ class FinanceTransaction extends Model
         'accounting_month' => 'date',
         'amount' => 'decimal:2',
     ];
+
+    public function invoice(): BelongsTo
+    {
+        return $this->belongsTo(Invoice::class, 'invoice_id');
+    }
 
     public function category(): BelongsTo
     {

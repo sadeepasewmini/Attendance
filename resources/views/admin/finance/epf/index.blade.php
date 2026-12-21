@@ -5,9 +5,11 @@
     @php
         $employeeEpfRate = (float) \App\Models\Finance\FinanceSetting::get('employee_epf_rate', 8.00);
         $employerEpfRate = (float) \App\Models\Finance\FinanceSetting::get('employer_epf_rate', 12.00);
+        $employeeEtfRate = (float) \App\Models\Finance\FinanceSetting::get('employee_etf_rate', 0.00);
         $employerEtfRate = (float) \App\Models\Finance\FinanceSetting::get('employer_etf_rate', 3.00);
         $totalEpfRate = $employeeEpfRate + $employerEpfRate;
-        $totalStatutoryRate = $totalEpfRate + $employerEtfRate;
+        $totalEtfRate = $employeeEtfRate + $employerEtfRate;
+        $totalStatutoryRate = $totalEpfRate + $totalEtfRate;
         $currencyCode = finance_currency_code();
         $currencySymbol = finance_currency_symbol();
 
@@ -15,15 +17,17 @@
         $totalEmployeeEpf = (float) ($currentPayroll->total_employee_epf ?? round($totalGross * ($employeeEpfRate / 100.0), 2));
         $totalEmployerEpf = round($totalGross * ($employerEpfRate / 100.0), 2);
         $totalEpfRemittance = round($totalEmployeeEpf + $totalEmployerEpf, 2);
+        $totalEmployeeEtf = round($totalGross * ($employeeEtfRate / 100.0), 2);
         $totalEmployerEtf = round($totalGross * ($employerEtfRate / 100.0), 2);
-        $totalStatutoryDue = round($totalEpfRemittance + $totalEmployerEtf, 2);
+        $totalEtfRemittance = round($totalEmployeeEtf + $totalEmployerEtf, 2);
+        $totalStatutoryDue = round($totalEpfRemittance + $totalEtfRemittance, 2);
     @endphp
 
     <div class="space-y-6" x-data="{ remittanceModal: false }">
         <!-- Page Banner -->
         <x-page-banner
             title="EPF and ETF Statutory Contributions"
-            subtitle="Statutory contributions calculated on total monthly earnings &bull; EPF: {{ $employeeEpfRate }}% employee + {{ $employerEpfRate }}% employer &bull; ETF: {{ $employerEtfRate }}% employer only"
+            subtitle="Statutory contributions calculated on total monthly earnings &bull; EPF: {{ $employeeEpfRate }}% employee + {{ $employerEpfRate }}% employer &bull; ETF: {{ $employeeEtfRate > 0 ? $employeeEtfRate . '% employee + ' . $employerEtfRate . '% employer' : $employerEtfRate . '% employer only' }}"
             icon="shield-check"
             badge="SUPER ADMIN EXCLUSIVE"
             badgeIcon="shield-check"
@@ -86,16 +90,23 @@
             <!-- 3. ETF Total -->
             <div class="bg-[#14262F] rounded-2xl p-5 border border-[#24404D] shadow-sm">
                 <div class="flex items-center justify-between">
-                    <span class="text-[10px] font-black uppercase text-cyan-400 tracking-wider block">3. ETF Contribution ({{ $employerEtfRate }}%)</span>
-                    <span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-cyan-400/15 text-cyan-300 border border-cyan-400/30">Employer Only</span>
+                    <span class="text-[10px] font-black uppercase text-cyan-400 tracking-wider block">3. ETF Contribution ({{ $totalEtfRate }}%)</span>
+                    <span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-cyan-400/15 text-cyan-300 border border-cyan-400/30">{{ $employeeEtfRate > 0 ? $employeeEtfRate . '% + ' . $employerEtfRate . '%' : 'Employer Only' }}</span>
                 </div>
                 <div class="mt-1 flex items-baseline gap-1">
                     <span class="text-xs font-bold text-cyan-400">{{ $currencyCode }}</span>
                     <span class="text-2xl font-black text-cyan-300 font-mono tabular-nums">
-                        {{ finance_money($totalEmployerEtf, showSymbol: false) }}
+                        {{ finance_money($totalEtfRemittance, showSymbol: false) }}
                     </span>
                 </div>
-                <p class="text-[11px] text-[#9DB1BB] mt-1 font-medium">100% paid by company &bull; Employees pay {{ finance_money(0) }}</p>
+                @if($employeeEtfRate > 0)
+                    <div class="text-[10px] text-[#9DB1BB] mt-1 space-y-0.5">
+                        <div>Employee ({{ $employeeEtfRate }}%): <strong class="text-[#E8EEF1] font-mono">{{ finance_money($totalEmployeeEtf) }}</strong></div>
+                        <div>Employer ({{ $employerEtfRate }}%): <strong class="text-cyan-300 font-mono">{{ finance_money($totalEmployerEtf) }}</strong></div>
+                    </div>
+                @else
+                    <p class="text-[11px] text-[#9DB1BB] mt-1 font-medium">100% paid by company &bull; Employees pay {{ finance_money(0) }}</p>
+                @endif
             </div>
 
             <!-- 4. Total Statutory Liability -->
@@ -231,14 +242,14 @@
                         </h2>
                     </div>
                     <p class="text-xs text-[#9DB1BB] mt-0.5">
-                        Employees' Trust Fund Board Sri Lanka &bull; Total Contribution: {{ $employerEtfRate }}% (100% Employer Company Cost &bull; 0% Employee)
+                        Employees' Trust Fund Board Sri Lanka &bull; Total Contribution: {{ $totalEtfRate }}% ({{ $employeeEtfRate > 0 ? $employerEtfRate . '% Employer • ' . $employeeEtfRate . '% Employee' : '100% Employer Company Cost • 0% Employee' }})
                     </p>
                 </div>
 
                 <div class="flex items-center gap-2 self-start sm:self-auto">
                     <span class="text-xs font-bold text-[#9DB1BB]">Total ETF:</span>
                     <span class="text-sm font-black text-cyan-300 font-mono tabular-nums px-2.5 py-1 rounded-xl bg-[#091219] border border-[#24404D]">
-                        {{ finance_money($totalEmployerEtf) }}
+                        {{ finance_money($totalEtfRemittance) }}
                     </span>
                 </div>
             </div>
@@ -250,9 +261,9 @@
                             <th class="py-3 px-4">Employee ID</th>
                             <th class="py-3 px-4">Employee Full Name</th>
                             <th class="py-3 px-4 text-right">Monthly Earnings ({{ $currencyCode }})</th>
-                            <th class="py-3 px-4 text-center">Employee Share</th>
+                            <th class="py-3 px-4 text-center">Employee Share ({{ (float) $employeeEtfRate }}%)</th>
                             <th class="py-3 px-4 text-right">Employer ETF {{ (float) $employerEtfRate }}% (Company Cost)</th>
-                            <th class="py-3 px-4 text-right">Total ETF Remittance ({{ (float) $employerEtfRate }}%)</th>
+                            <th class="py-3 px-4 text-right">Total ETF Remittance ({{ (float) $totalEtfRate }}%)</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-[#24404D]/60 text-[#E8EEF1]">
@@ -260,7 +271,9 @@
                             @foreach($currentPayroll->items as $item)
                                 @php
                                     $itemGross = (float) $item->gross_salary;
+                                    $itemEmployeeEtf = round($itemGross * ($employeeEtfRate / 100.0), 2);
                                     $itemEtf3 = round($itemGross * ($employerEtfRate / 100.0), 2);
+                                    $itemTotalEtf = round($itemEmployeeEtf + $itemEtf3, 2);
                                 @endphp
                                 <tr class="hover:bg-[#091219]/60 transition-colors">
                                     <td class="py-3 px-4 font-bold text-[#9DB1BB] font-mono">{{ $item->employee->employee_id }}</td>
@@ -269,13 +282,13 @@
                                         {{ finance_money($itemGross) }}
                                     </td>
                                     <td class="py-3 px-4 text-center font-mono text-[11px] text-[#9DB1BB]">
-                                        {{ finance_money(0) }} (0%)
+                                        {{ finance_money($itemEmployeeEtf) }} ({{ (float) $employeeEtfRate }}%)
                                     </td>
                                     <td class="py-3 px-4 text-right font-mono tabular-nums text-cyan-300 font-bold">
                                         {{ finance_money($itemEtf3) }}
                                     </td>
                                     <td class="py-3 px-4 text-right font-mono tabular-nums text-cyan-300 font-black">
-                                        {{ finance_money($itemEtf3) }}
+                                        {{ finance_money($itemTotalEtf) }}
                                     </td>
                                 </tr>
                             @endforeach
@@ -288,13 +301,13 @@
                                     {{ finance_money($totalGross) }}
                                 </td>
                                 <td class="py-3 px-4 text-center text-xs text-[#9DB1BB]">
-                                    {{ finance_money(0) }} (Nil)
+                                    {{ finance_money($totalEmployeeEtf) }}
                                 </td>
                                 <td class="py-3 px-4 text-right font-mono tabular-nums text-xs text-cyan-300">
                                     {{ finance_money($totalEmployerEtf) }}
                                 </td>
                                 <td class="py-3 px-4 text-right font-mono tabular-nums text-sm text-cyan-300">
-                                    {{ finance_money($totalEmployerEtf) }}
+                                    {{ finance_money($totalEtfRemittance) }}
                                 </td>
                             </tr>
                         @else
@@ -357,8 +370,8 @@
         </div>
 
         <!-- MODAL: RECORD REMITTANCE -->
-        <div x-show="remittanceModal" @keydown.escape.window="remittanceModal = false" @pointerdown="if ($event.target === $el) $el.dataset.bd = '1'; else delete $el.dataset.bd;" @click.self="if ($el.dataset.bd === '1') { delete $el.dataset.bd; remittanceModal = false; }" class="fixed inset-0 z-50 overflow-y-auto bg-black/70 backdrop-blur-xs flex items-center justify-center p-4" x-cloak>
-            <div class="bg-[#14262F] rounded-2xl max-w-md w-full p-6 shadow-2xl border border-[#24404D] space-y-4 text-[#E8EEF1]">
+        <div x-show="remittanceModal" @keydown.escape.window="remittanceModal = false" @pointerdown="if ($event.target === $el) $el.dataset.bd = '1'; else delete $el.dataset.bd;" @click.self="if ($el.dataset.bd === '1') { delete $el.dataset.bd; remittanceModal = false; }" class="fixed inset-0 z-50 overflow-y-auto bg-black/70 backdrop-blur-xs flex items-end md:items-center justify-center p-0 md:p-4" x-cloak>
+            <div class="bg-[#14262F] rounded-t-2xl md:rounded-2xl md:max-w-md w-full p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] md:p-6 max-h-[90dvh] overflow-y-auto shadow-2xl border border-[#24404D] space-y-4 text-[#E8EEF1]">
                 <h3 class="text-base font-black text-[#F2B84B]">Record Statutory Remittance Payment</h3>
                 <p class="text-xs text-[#9DB1BB]">Record proof of statutory payment made to the Department of Labour / Central Bank EPF or ETF Board.</p>
                 @php

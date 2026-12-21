@@ -34,17 +34,17 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Monthly Basic Salary ({{ finance_currency_code() }}) *</label>
-                    <input type="number" step="0.01" name="basic_salary" value="{{ old('basic_salary', $salary->basic_salary) }}" required class="w-full text-sm font-black rounded-xl border-slate-200 bg-slate-50 p-2.5 focus:ring-2 focus:ring-[#E4262A]/20 focus:border-[#E4262A]">
+                    <input type="number" step="0.01" name="basic_salary" value="{{ old('basic_salary', $salary->basic_salary) }}" required class="w-full text-sm font-black rounded-xl border border-slate-300 bg-slate-50 p-2.5 focus:outline-hidden focus:ring-2 focus:ring-[#E4262A]/20 focus:border-[#E4262A]">
                 </div>
 
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Effective Date of Revision</label>
-                    <input type="date" name="effective_date" value="{{ old('effective_date', date('Y-m-d')) }}" class="w-full text-xs font-semibold rounded-xl border-slate-200 bg-slate-50 p-2.5">
+                    <input type="date" name="effective_date" value="{{ old('effective_date', date('Y-m-d')) }}" class="w-full text-xs font-semibold rounded-xl border border-slate-300 bg-slate-50 p-2.5 focus:outline-hidden focus:ring-2 focus:ring-[#E4262A]/20 focus:border-[#E4262A]">
                 </div>
 
                 <div class="sm:col-span-2">
                     <label class="block text-xs font-bold text-slate-700 mb-1">Revision Reason / Authority</label>
-                    <input type="text" name="revision_reason" value="{{ old('revision_reason') }}" placeholder="e.g. Annual performance increment or probation confirmation" class="w-full text-xs font-semibold rounded-xl border-slate-200 bg-slate-50 p-2.5">
+                    <input type="text" name="revision_reason" value="{{ old('revision_reason') }}" placeholder="e.g. Annual performance increment or probation confirmation" class="w-full text-xs font-semibold rounded-xl border border-slate-300 bg-slate-50 p-2.5 focus:outline-hidden focus:ring-2 focus:ring-[#E4262A]/20 focus:border-[#E4262A]">
                 </div>
             </div>
         </div>
@@ -62,22 +62,27 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Overtime Hourly Rate ({{ finance_currency_code() }})</label>
-                    <input type="number" step="0.01" name="ot_hourly_rate" value="{{ old('ot_hourly_rate', $salary->ot_hourly_rate ?? $defaultOtRate) }}" class="w-full text-xs font-semibold rounded-xl border-slate-200 bg-slate-50 p-2.5" placeholder="Default: {{ finance_money($defaultOtRate, showSymbol: false) }}">
+                    <input type="number" step="0.01" name="ot_hourly_rate" value="{{ old('ot_hourly_rate', $salary->ot_hourly_rate ?? $defaultOtRate) }}" class="w-full text-xs font-semibold rounded-xl border border-slate-300 bg-slate-50 p-2.5 focus:outline-hidden focus:ring-2 focus:ring-[#E4262A]/20 focus:border-[#E4262A]" placeholder="Default: {{ finance_money($defaultOtRate, showSymbol: false) }}">
                 </div>
 
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Weekend Work Daily Rate ({{ finance_currency_code() }})</label>
-                    <input type="number" step="0.01" name="weekend_daily_rate" value="{{ old('weekend_daily_rate', $salary->weekend_daily_rate ?? $defaultWeekendRate) }}" class="w-full text-xs font-semibold rounded-xl border-slate-200 bg-slate-50 p-2.5" placeholder="Default: {{ finance_money($defaultWeekendRate, showSymbol: false) }}">
+                    <input type="number" step="0.01" name="weekend_daily_rate" value="{{ old('weekend_daily_rate', $salary->weekend_daily_rate ?? $defaultWeekendRate) }}" class="w-full text-xs font-semibold rounded-xl border border-slate-300 bg-slate-50 p-2.5 focus:outline-hidden focus:ring-2 focus:ring-[#E4262A]/20 focus:border-[#E4262A]" placeholder="Default: {{ finance_money($defaultWeekendRate, showSymbol: false) }}">
                 </div>
 
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Work From Home (WFH) Daily Allowance ({{ finance_currency_code() }})</label>
-                    <input type="number" step="0.01" name="wfh_daily_allowance" value="{{ old('wfh_daily_allowance', $salary->wfh_daily_allowance ?? $defaultWfhRate) }}" class="w-full text-xs font-semibold rounded-xl border-slate-200 bg-slate-50 p-2.5" placeholder="Default: {{ finance_money($defaultWfhRate, showSymbol: false) }}">
+                    <input type="number" step="0.01" name="wfh_daily_allowance" value="{{ old('wfh_daily_allowance', $salary->wfh_daily_allowance ?? $defaultWfhRate) }}" class="w-full text-xs font-semibold rounded-xl border border-slate-300 bg-slate-50 p-2.5 focus:outline-hidden focus:ring-2 focus:ring-[#E4262A]/20 focus:border-[#E4262A]" placeholder="Default: {{ finance_money($defaultWfhRate, showSymbol: false) }}">
                 </div>
 
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Night Work Daily Rate ({{ finance_currency_code() }})</label>
-                    <input type="number" step="0.01" name="overnight_hourly_rate" value="{{ old('overnight_hourly_rate', $salary->overnight_hourly_rate ?? $defaultNightRate) }}" class="w-full text-xs font-semibold rounded-xl border-slate-200 bg-slate-50 p-2.5" placeholder="Default: {{ finance_money($defaultNightRate, showSymbol: false) }}">
+                    <input type="number" step="0.01" name="overnight_hourly_rate" value="{{ old('overnight_hourly_rate', $salary->overnight_hourly_rate ?? $defaultNightRate) }}" class="w-full text-xs font-semibold rounded-xl border border-slate-300 bg-slate-50 p-2.5 focus:outline-hidden focus:ring-2 focus:ring-[#E4262A]/20 focus:border-[#E4262A]" placeholder="Default: {{ finance_money($defaultNightRate, showSymbol: false) }}">
+                </div>
+
+                <div class="sm:col-span-2">
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Holiday Work Daily Rate ({{ finance_currency_code() }})</label>
+                    <input type="number" step="0.01" name="holiday_daily_rate" value="{{ old('holiday_daily_rate', $holidayRateOverride ?? ($defaultHolidayRate ?? 5000)) }}" class="w-full text-xs font-semibold rounded-xl border border-slate-300 bg-slate-50 p-2.5 focus:outline-hidden focus:ring-2 focus:ring-[#E4262A]/20 focus:border-[#E4262A]" placeholder="Default: {{ finance_money($defaultHolidayRate ?? 5000, showSymbol: false) }}">
                 </div>
             </div>
         </div>
@@ -92,7 +97,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Payment Method *</label>
-                    <select name="payment_method" required class="w-full text-xs font-semibold rounded-xl border-slate-200 bg-slate-50 p-2.5">
+                    <select name="payment_method" required class="w-full text-xs font-semibold rounded-xl border border-slate-300 bg-slate-50 p-2.5 focus:outline-hidden focus:ring-2 focus:ring-[#E4262A]/20 focus:border-[#E4262A]">
                         <option value="bank_transfer" {{ old('payment_method', $salary->payment_method) === 'bank_transfer' ? 'selected' : '' }}>Bank Transfer (EFT)</option>
                         <option value="cheque" {{ old('payment_method', $salary->payment_method) === 'cheque' ? 'selected' : '' }}>Cheque</option>
                         <option value="cash" {{ old('payment_method', $salary->payment_method) === 'cash' ? 'selected' : '' }}>Cash</option>
@@ -101,22 +106,22 @@
 
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Bank Name</label>
-                    <input type="text" name="bank_name" value="{{ old('bank_name', $salary->bank_name ?? 'Commercial Bank') }}" class="w-full text-xs font-semibold rounded-xl border-slate-200 bg-slate-50 p-2.5">
+                    <input type="text" name="bank_name" value="{{ old('bank_name', $salary->bank_name ?? 'Commercial Bank') }}" class="w-full text-xs font-semibold rounded-xl border border-slate-300 bg-slate-50 p-2.5 focus:outline-hidden focus:ring-2 focus:ring-[#E4262A]/20 focus:border-[#E4262A]">
                 </div>
 
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Branch Name</label>
-                    <input type="text" name="branch_name" value="{{ old('branch_name', $salary->branch_name ?? 'Kandy Branch') }}" class="w-full text-xs font-semibold rounded-xl border-slate-200 bg-slate-50 p-2.5">
+                    <input type="text" name="branch_name" value="{{ old('branch_name', $salary->branch_name ?? 'Kandy Branch') }}" class="w-full text-xs font-semibold rounded-xl border border-slate-300 bg-slate-50 p-2.5 focus:outline-hidden focus:ring-2 focus:ring-[#E4262A]/20 focus:border-[#E4262A]">
                 </div>
 
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Bank Account Number</label>
-                    <input type="text" name="account_number" value="{{ old('account_number', $salary->account_number) }}" class="w-full text-xs font-semibold rounded-xl border-slate-200 bg-slate-50 p-2.5 font-mono">
+                    <input type="text" name="account_number" value="{{ old('account_number', $salary->account_number) }}" class="w-full text-xs font-semibold rounded-xl border border-slate-300 bg-slate-50 p-2.5 font-mono focus:outline-hidden focus:ring-2 focus:ring-[#E4262A]/20 focus:border-[#E4262A]">
                 </div>
 
                 <div class="sm:col-span-2">
                     <label class="block text-xs font-bold text-slate-700 mb-1">Account Holder Name</label>
-                    <input type="text" name="account_name" value="{{ old('account_name', $salary->account_name ?? $employee->full_name) }}" class="w-full text-xs font-semibold rounded-xl border-slate-200 bg-slate-50 p-2.5">
+                    <input type="text" name="account_name" value="{{ old('account_name', $salary->account_name ?? $employee->full_name) }}" class="w-full text-xs font-semibold rounded-xl border border-slate-300 bg-slate-50 p-2.5 focus:outline-hidden focus:ring-2 focus:ring-[#E4262A]/20 focus:border-[#E4262A]">
                 </div>
             </div>
         </div>

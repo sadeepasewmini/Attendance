@@ -32,31 +32,31 @@
             </div>
         </div>
 
-        <!-- 2. Approved Remote Work -->
+        <!-- 2. Approved After-Hours Remote (AHR) + WR -->
         <div class="bg-white p-4 sm:p-5 rounded-2xl border border-[#EADFD8] shadow-xs flex flex-col justify-between hover:shadow-md transition-shadow min-w-0">
             <div class="flex items-center justify-between text-[#032E42] gap-1.5 min-w-0">
-                <span class="text-[10px] sm:text-[11px] font-black uppercase tracking-tight sm:tracking-normal text-[#55626B] whitespace-nowrap">Remote Hours</span>
-                <span class="w-7 h-7 rounded-xl bg-[#FBF8F5] border border-[#EADFD8] text-[#032E42] flex items-center justify-center text-xs sm:text-sm font-bold shrink-0">
-                    <x-icon name="house" class="w-4 h-4 text-[#032E42]" />
+                <span class="text-[10px] sm:text-[11px] font-black uppercase tracking-tight sm:tracking-normal text-[#55626B] whitespace-nowrap">AHR &amp; WR</span>
+                <span class="w-7 h-7 rounded-xl bg-teal-50 border border-teal-200 text-teal-700 flex items-center justify-center text-xs sm:text-sm font-bold shrink-0">
+                    <x-icon name="laptop" class="w-4 h-4 text-teal-700" />
                 </span>
             </div>
             <div class="mt-2.5 sm:mt-3 min-w-0">
-                <p class="text-xl sm:text-2xl lg:text-3xl font-black font-mono text-[#032E42] tabular-nums whitespace-nowrap">+{{ number_format($stats['approved_remote_hours'], 1) }}h</p>
-                <span class="block text-[10px] sm:text-[11px] text-[#55626B] font-bold mt-0.5 truncate">From Home/Remote</span>
+                <p class="text-xl sm:text-2xl lg:text-3xl font-black font-mono text-teal-700 tabular-nums whitespace-nowrap">+{{ number_format(($stats['ahr_hours'] ?? 0) + ($stats['wr_hours'] ?? 0), 1) }}h</p>
+                <span class="block text-[10px] sm:text-[11px] text-[#55626B] font-bold mt-0.5 truncate">AHR {{ number_format($stats['ahr_hours'] ?? 0, 1) }}h &bull; WR {{ number_format($stats['wr_hours'] ?? 0, 1) }}h</span>
             </div>
         </div>
 
-        <!-- 3. Approved Overtime -->
+        <!-- 3. Approved Office Extra (AHO + WO) -->
         <div class="bg-white p-4 sm:p-5 rounded-2xl border border-[#EADFD8] shadow-xs flex flex-col justify-between hover:shadow-md transition-shadow min-w-0">
             <div class="flex items-center justify-between text-[#1E4E8C] gap-1.5 min-w-0">
-                <span class="text-[10px] sm:text-[11px] font-black uppercase tracking-tight sm:tracking-normal text-[#55626B] whitespace-nowrap">Office OT</span>
-                <span class="w-7 h-7 rounded-xl bg-[#E0ECFB] border border-[#C6DEF8] text-[#1E4E8C] flex items-center justify-center text-xs sm:text-sm font-bold shrink-0">
-                    <x-icon name="zap" class="w-4 h-4 text-[#1E4E8C]" />
+                <span class="text-[10px] sm:text-[11px] font-black uppercase tracking-tight sm:tracking-normal text-[#55626B] whitespace-nowrap">OT &amp; WO</span>
+                <span class="w-7 h-7 rounded-xl bg-orange-50 border border-orange-200 text-orange-700 flex items-center justify-center text-xs sm:text-sm font-bold shrink-0">
+                    <x-icon name="zap" class="w-4 h-4 text-orange-700" />
                 </span>
             </div>
             <div class="mt-2.5 sm:mt-3 min-w-0">
-                <p class="text-xl sm:text-2xl lg:text-3xl font-black font-mono text-[#1E4E8C] tabular-nums whitespace-nowrap">+{{ number_format($stats['approved_overtime_hours'], 1) }}h</p>
-                <span class="block text-[10px] sm:text-[11px] text-[#1E4E8C] font-bold mt-0.5 truncate">Approved Overtime</span>
+                <p class="text-xl sm:text-2xl lg:text-3xl font-black font-mono text-orange-700 tabular-nums whitespace-nowrap">+{{ number_format(($stats['aho_hours'] ?? 0) + ($stats['wo_hours'] ?? 0), 1) }}h</p>
+                <span class="block text-[10px] sm:text-[11px] text-orange-700 font-bold mt-0.5 truncate">OT {{ number_format($stats['aho_hours'] ?? 0, 1) }}h &bull; WO {{ number_format($stats['wo_hours'] ?? 0, 1) }}h</span>
             </div>
         </div>
 
@@ -400,8 +400,8 @@
     </div>
 
     <!-- MODAL: SUBMIT EXTRA WORK (Touch-friendly, Vertically Stacked on Mobile) -->
-    <div id="submitExtraWorkModal" class="{{ $errors->any() ? '' : 'hidden' }} fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 md:p-6 overflow-y-auto">
-        <div class="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 md:p-8 max-w-lg w-full shadow-2xl border border-slate-200 animate-in fade-in zoom-in duration-200 my-auto max-h-[92vh] flex flex-col">
+    <div id="submitExtraWorkModal" class="{{ $errors->any() ? '' : 'hidden' }} fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end md:items-center justify-center p-0 md:p-6 overflow-y-auto">
+        <div class="bg-white rounded-t-2xl md:rounded-3xl p-4 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:p-6 md:p-8 md:max-w-lg w-full shadow-2xl border border-slate-200 animate-in fade-in zoom-in duration-200 md:my-auto max-h-[90dvh] overflow-y-auto flex flex-col">
             
             <!-- Modal Header -->
             <div class="flex items-start justify-between pb-3 sm:pb-4 border-b border-slate-100 shrink-0 gap-2">
@@ -489,28 +489,36 @@
                     <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
                         Work Classification <span class="text-[#E4262A]">*</span>
                     </label>
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                        <label class="flex items-center gap-2.5 p-3 rounded-xl sm:rounded-2xl border border-slate-200 cursor-pointer hover:border-red-300 has-checked:border-[#E4262A] has-checked:bg-red-50/30 transition-all min-h-[50px]">
-                            <input type="radio" name="work_type" value="remote_work" {{ old('work_type', 'remote_work') === 'remote_work' ? 'checked' : '' }} class="text-[#E4262A] focus:ring-[#E4262A] w-4 h-4 shrink-0">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <label class="flex items-center gap-2.5 p-3 rounded-xl sm:rounded-2xl border border-slate-200 cursor-pointer hover:border-teal-300 has-checked:border-teal-600 has-checked:bg-teal-50/40 transition-all min-h-[50px]">
+                            <input type="radio" name="work_type" value="after_hours_remote" {{ old('work_type', 'after_hours_remote') === 'after_hours_remote' ? 'checked' : '' }} class="text-teal-600 focus:ring-teal-600 w-4 h-4 shrink-0">
                             <div class="min-w-0">
-                                <p class="text-xs font-bold text-slate-900 truncate">🏠 Remote Work</p>
-                                <p class="text-[10px] text-slate-500 truncate">Home (after 5 PM)</p>
+                                <p class="text-xs font-bold text-slate-900 truncate">After-Hours Remote (AHR)</p>
+                                <p class="text-[10px] text-slate-500 truncate">Home after office hours</p>
                             </div>
                         </label>
 
-                        <label class="flex items-center gap-2.5 p-3 rounded-xl sm:rounded-2xl border border-slate-200 cursor-pointer hover:border-red-300 has-checked:border-[#E4262A] has-checked:bg-red-50/30 transition-all min-h-[50px]">
-                            <input type="radio" name="work_type" value="overtime" {{ old('work_type') === 'overtime' ? 'checked' : '' }} class="text-[#E4262A] focus:ring-[#E4262A] w-4 h-4 shrink-0">
+                        <label class="flex items-center gap-2.5 p-3 rounded-xl sm:rounded-2xl border border-slate-200 cursor-pointer hover:border-orange-300 has-checked:border-orange-600 has-checked:bg-orange-50/40 transition-all min-h-[50px]">
+                            <input type="radio" name="work_type" value="overtime" {{ old('work_type') === 'overtime' ? 'checked' : '' }} class="text-orange-600 focus:ring-orange-600 w-4 h-4 shrink-0">
                             <div class="min-w-0">
-                                <p class="text-xs font-bold text-slate-900 truncate">⚡ Overtime</p>
-                                <p class="text-[10px] text-slate-500 truncate">Office (5PM - 7PM)</p>
+                                <p class="text-xs font-bold text-slate-900 truncate">Overtime (OT)</p>
+                                <p class="text-[10px] text-slate-500 truncate">Office after 5:00 PM</p>
                             </div>
                         </label>
 
-                        <label class="flex items-center gap-2.5 p-3 rounded-xl sm:rounded-2xl border border-slate-200 cursor-pointer hover:border-red-300 has-checked:border-[#E4262A] has-checked:bg-red-50/30 transition-all min-h-[50px]">
-                            <input type="radio" name="work_type" value="night_work" {{ old('work_type') === 'night_work' ? 'checked' : '' }} class="text-[#E4262A] focus:ring-[#E4262A] w-4 h-4 shrink-0">
+                        <label class="flex items-center gap-2.5 p-3 rounded-xl sm:rounded-2xl border border-slate-200 cursor-pointer hover:border-amber-300 has-checked:border-amber-600 has-checked:bg-amber-50/40 transition-all min-h-[50px]">
+                            <input type="radio" name="work_type" value="weekend_remote" {{ old('work_type') === 'weekend_remote' ? 'checked' : '' }} class="text-amber-600 focus:ring-amber-600 w-4 h-4 shrink-0">
                             <div class="min-w-0">
-                                <p class="text-xs font-bold text-slate-900 truncate">🌙 Night Work</p>
-                                <p class="text-[10px] text-slate-500 truncate">Office (7PM+)</p>
+                                <p class="text-xs font-bold text-slate-900 truncate">Weekend Remote (WR)</p>
+                                <p class="text-[10px] text-slate-500 truncate">Sat/Sun from home</p>
+                            </div>
+                        </label>
+
+                        <label class="flex items-center gap-2.5 p-3 rounded-xl sm:rounded-2xl border border-slate-200 cursor-pointer hover:border-orange-400 has-checked:border-orange-700 has-checked:bg-orange-50/50 transition-all min-h-[50px]">
+                            <input type="radio" name="work_type" value="weekend_office" {{ old('work_type') === 'weekend_office' ? 'checked' : '' }} class="text-orange-700 focus:ring-orange-700 w-4 h-4 shrink-0">
+                            <div class="min-w-0">
+                                <p class="text-xs font-bold text-slate-900 truncate">Weekend Office (WO)</p>
+                                <p class="text-[10px] text-slate-500 truncate">Sat/Sun at office</p>
                             </div>
                         </label>
                     </div>

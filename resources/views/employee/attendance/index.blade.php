@@ -160,7 +160,10 @@
                     <option value="half_day" {{ request('status') === 'half_day' ? 'selected' : '' }}>Half Day</option>
                     <option value="leave" {{ request('status') === 'leave' ? 'selected' : '' }}>Approved Leave</option>
                     <option value="holiday" {{ request('status') === 'holiday' ? 'selected' : '' }}>Holiday</option>
+                    <option value="holiday_worked" {{ request('status') === 'holiday_worked' ? 'selected' : '' }}>⭐ Holiday Worked</option>
                     <option value="off_day" {{ request('status') === 'off_day' ? 'selected' : '' }}>Weekend Off</option>
+                    <option value="wfh" {{ request('status') === 'wfh' ? 'selected' : '' }}>Work From Home (WFH)</option>
+                    <option value="hybrid" {{ request('status') === 'hybrid' ? 'selected' : '' }}>Hybrid Work (HYB)</option>
                 </select>
             </div>
 
@@ -377,14 +380,14 @@
 
             <div class="w-full max-w-full overflow-x-auto relative isolate" style="scrollbar-width: thin;">
                 <table class="w-full text-left text-xs min-w-[760px]">
-                    <thead class="bg-slate-50/90 text-slate-500 font-extrabold uppercase tracking-wider border-b border-slate-200">
+                    <thead class="bg-slate-50/90 dark:bg-[#10232C] text-slate-500 dark:text-[#9DB1BB] font-extrabold uppercase tracking-wider border-b border-slate-200 dark:border-[#24404D]">
                         <tr>
                             <th class="px-4 sm:px-6 py-3.5 sm:py-4 text-left align-middle min-w-[140px]">Shift Date</th>
                             <th class="px-4 sm:px-6 py-3.5 sm:py-4 text-left align-middle min-w-[130px]">Shift Details</th>
                             <th class="px-4 sm:px-6 py-3.5 sm:py-4 text-left align-middle min-w-[110px]">Check-In</th>
                             <th class="px-4 sm:px-6 py-3.5 sm:py-4 text-left align-middle min-w-[110px]">Check-Out</th>
-                            <th class="px-4 sm:px-6 py-3.5 sm:py-4 text-center align-middle min-w-[110px] bg-slate-100/50">Hours Logged</th>
-                            <th class="px-4 sm:px-6 py-3.5 sm:py-4 text-center align-middle min-w-[90px] bg-purple-50/50 text-purple-900">Overtime</th>
+                            <th class="px-4 sm:px-6 py-3.5 sm:py-4 text-center align-middle min-w-[110px] bg-slate-100/50 dark:bg-[#142832]/80">Hours Logged</th>
+                            <th class="px-4 sm:px-6 py-3.5 sm:py-4 text-center align-middle min-w-[90px] bg-purple-50/50 dark:bg-purple-950/30 text-purple-900 dark:text-purple-300">Overtime</th>
                             <th class="px-4 sm:px-6 py-3.5 sm:py-4 text-center align-middle min-w-[160px]">Status &amp; Late Reason</th>
                         </tr>
                     </thead>
@@ -507,10 +510,10 @@
          x-cloak 
          @pointerdown="if ($event.target === $el) $el.dataset.bd = '1'; else delete $el.dataset.bd;"
          @click.self="if ($el.dataset.bd === '1') { delete $el.dataset.bd; lateModalOpen = false; }"
-         class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/60 backdrop-blur-xs overflow-y-auto"
+         class="fixed inset-0 z-50 flex items-end md:items-center justify-center p-0 md:p-4 bg-slate-950/60 backdrop-blur-xs overflow-y-auto"
          @keydown.escape.window="lateModalOpen = false">
         
-        <div class="bg-white w-full max-w-lg rounded-2xl sm:rounded-3xl shadow-2xl border border-slate-200 overflow-hidden max-h-[90vh] flex flex-col my-auto">
+        <div class="bg-white w-full md:max-w-lg rounded-t-2xl md:rounded-3xl shadow-2xl border border-slate-200 overflow-hidden max-h-[90dvh] safe-pb flex flex-col md:my-auto">
             
             <!-- Modal Header -->
             <div class="px-4 sm:px-6 py-4 sm:py-5 bg-gradient-to-r from-amber-50 via-white to-amber-50/50 border-b border-amber-200/80 flex items-center justify-between shrink-0">

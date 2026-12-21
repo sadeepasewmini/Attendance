@@ -183,7 +183,7 @@
 
             <!-- Sort By & Reset -->
             <div class="flex items-center gap-2 min-w-0">
-                <select name="sort" onchange="this.form.submit()" class="flex-1 px-3 py-2.5 sm:py-2 rounded-xl border border-slate-200 text-xs bg-white text-slate-700 focus:ring-2 focus:ring-[#E4262A] outline-none min-h-[42px] sm:min-h-0 truncate">
+                <select name="sort" onchange="this.form.submit()" class="w-full min-w-0 flex-1 px-3 py-2.5 sm:py-2 rounded-xl border border-slate-200 text-xs bg-white text-slate-700 focus:ring-2 focus:ring-[#E4262A] outline-none min-h-[42px] sm:min-h-0 truncate">
                     <option value="priority" {{ request('sort', 'priority') === 'priority' ? 'selected' : '' }}>Sort: Priority First</option>
                     <option value="due_date" {{ request('sort') === 'due_date' ? 'selected' : '' }}>Sort: Nearest Deadline</option>
                     <option value="recent" {{ request('sort') === 'recent' ? 'selected' : '' }}>Sort: Recently Updated</option>

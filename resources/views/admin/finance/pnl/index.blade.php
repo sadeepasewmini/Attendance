@@ -51,9 +51,45 @@
                     <x-icon name="download" class="w-3.5 h-3.5 text-white" />
                     <span>Export CSV</span>
                 </a>
+
+                <a href="{{ route('admin.finance.pnl.pdf', $statement) }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-white/15 hover:bg-white/25 text-white border border-white/25 backdrop-blur-md transition-all">
+                    <x-icon name="download" class="w-3.5 h-3.5 text-white" />
+                    <span>Download PDF</span>
+                </a>
+
+                <a href="{{ route('admin.finance.tax.index', ['tax_year' => $annualTaxYear]) }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-white/15 hover:bg-white/25 text-white border border-white/25 backdrop-blur-md transition-all">
+                    <x-icon name="landmark" class="w-3.5 h-3.5 text-white" />
+                    <span>Tax (FY {{ $annualTaxYear }})</span>
+                </a>
             </div>
         </x-slot:actions>
     </x-page-banner>
+
+    <!-- Connected Corporate Tax Management Strip -->
+    <div class="bg-[#14262F] rounded-2xl border border-[#24404D] px-4 py-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-3 text-xs">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#0D1B24] border border-[#24404D] text-[#F2B84B] font-black">
+                <x-icon name="landmark" class="w-3.5 h-3.5" />
+                <span>Connected to Corporate Tax &bull; FY {{ $annualTaxYear }}</span>
+            </span>
+            <span class="text-[#9DB1BB]">
+                Y/A Accounting Profit: <strong class="text-white font-mono tabular-nums">{{ finance_money($annualTaxAssessment?->accounting_profit_before_tax ?? $ytd['ytd_profit'] ?? 0) }}</strong>
+            </span>
+            <span class="text-[#9DB1BB]">
+                Taxable Profit: <strong class="text-white font-mono tabular-nums">{{ finance_money($annualTaxAssessment?->taxable_profit ?? 0) }}</strong>
+            </span>
+            <span class="text-[#9DB1BB]">
+                Net Tax Payable: <strong class="text-[#F2B84B] font-mono tabular-nums">{{ finance_money($annualTaxAssessment?->net_tax_payable ?? 0) }}</strong>
+            </span>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                {{ strtoupper($annualTaxAssessment?->status ?? 'auto-synced') }}
+            </span>
+        </div>
+        <a href="{{ route('admin.finance.tax.index', ['tax_year' => $annualTaxYear]) }}" class="inline-flex items-center gap-1.5 text-xs font-bold text-[#F2B84B] hover:text-white transition-colors shrink-0">
+            <span>Open Corporate Tax Management</span>
+            <x-icon name="arrow-right" class="w-3.5 h-3.5" />
+        </a>
+    </div>
 
     <!-- Filter & Action Bar (Clean Flexbox - NO Overlapping Elements) -->
     <div class="bg-[#12202b] rounded-2xl p-4 sm:p-5 border border-[rgba(255,255,255,0.08)] shadow-sm flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
@@ -443,6 +479,100 @@
         </div>
     @endif
 
+    <!-- P&L UNLOCK HISTORY (Audit Trail) -->
+    <div class="bg-[#14262F] rounded-2xl border border-[#24404D] shadow-sm overflow-hidden">
+        <div class="px-5 py-4 border-b border-[#24404D] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+                <h3 class="text-sm sm:text-base font-black text-[#E8EEF1] flex items-center gap-2">
+                    <x-icon name="shield-alert" class="w-4 h-4 text-amber-400 shrink-0" />
+                    <span>P&amp;L Unlock History</span>
+                </h3>
+                <p class="text-xs text-[#9DB1BB] mt-0.5">
+                    Permanent audit trail for {{ Carbon\Carbon::createFromDate($selectedYear, $selectedMonth, 1)->format('F Y') }} (P&amp;L #{{ $statement->id }}) &bull; Newest first
+                </p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-[#091219] text-[#9DB1BB] border border-[#24404D] self-start sm:self-auto">
+                {{ isset($unlockHistory) ? $unlockHistory->total() : 0 }} {{ (isset($unlockHistory) && $unlockHistory->total() === 1) ? 'Unlock' : 'Unlocks' }}
+            </span>
+        </div>
+
+        @if(isset($unlockHistory) && $unlockHistory->count() > 0)
+            @php $tz = config('app.timezone', 'Asia/Colombo'); @endphp
+            <!-- Desktop & Tablet Table -->
+            <div class="hidden md:block overflow-x-auto table-sticky-first">
+                <table class="w-full text-left text-xs min-w-[680px]">
+                    <thead>
+                        <tr class="border-b border-[#24404D] bg-[#091219] text-[#9DB1BB] text-[11px] font-black uppercase tracking-wider">
+                            <th class="py-3 px-4">Unlocked By</th>
+                            <th class="py-3 px-4">Date</th>
+                            <th class="py-3 px-4">Time</th>
+                            <th class="py-3 px-4">Reason</th>
+                            <th class="py-3 px-4 text-center">Previous Status</th>
+                            <th class="py-3 px-4 text-center">Current Status</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-[#24404D]/60 text-[#E8EEF1]">
+                        @foreach($unlockHistory as $log)
+                            @php $localTs = $log->created_at?->copy()->timezone($tz); @endphp
+                            <tr class="hover:bg-[#091219]/60 transition-colors">
+                                <td class="py-3 px-4 font-bold text-[#E8EEF1]">
+                                    {{ $log->user?->name ?? 'Authorized User' }}
+                                    @if($log->user?->email)
+                                        <span class="block text-[10px] font-normal text-[#9DB1BB]">{{ $log->user->email }}</span>
+                                    @endif
+                                </td>
+                                <td class="py-3 px-4 font-mono text-[#E8EEF1] whitespace-nowrap">{{ $localTs?->format('d M Y') ?? '—' }}</td>
+                                <td class="py-3 px-4 font-mono text-[#9DB1BB] whitespace-nowrap">{{ $localTs?->format('h:i A') ?? '—' }}</td>
+                                <td class="py-3 px-4 text-[#E8EEF1] max-w-md break-words">{{ $log->reason }}</td>
+                                <td class="py-3 px-4 text-center whitespace-nowrap">
+                                    <span class="px-2 py-0.5 rounded text-[10px] font-black uppercase bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                                        {{ ucfirst($log->old_value ?: 'Locked') }}
+                                    </span>
+                                </td>
+                                <td class="py-3 px-4 text-center whitespace-nowrap">
+                                    <span class="px-2 py-0.5 rounded text-[10px] font-black uppercase bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                                        {{ ucfirst($log->new_value ?: 'Unlocked') }}
+                                    </span>
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Mobile Stacked Cards -->
+            <div class="md:hidden divide-y divide-[#24404D]/60">
+                @foreach($unlockHistory as $log)
+                    @php $localTs = $log->created_at?->copy()->timezone($tz); @endphp
+                    <div class="p-4 space-y-2 text-xs">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="min-w-0">
+                                <p class="font-bold text-[#E8EEF1] truncate">{{ $log->user?->name ?? 'Authorized User' }}</p>
+                                <p class="text-[11px] font-mono text-[#9DB1BB]">{{ $localTs?->format('d M Y') }} &bull; {{ $localTs?->format('h:i A') }}</p>
+                            </div>
+                            <div class="flex items-center gap-1 shrink-0">
+                                <span class="px-2 py-0.5 rounded text-[10px] font-black uppercase bg-amber-500/20 text-amber-300 border border-amber-500/30">{{ ucfirst($log->old_value ?: 'Locked') }}</span>
+                                <span class="text-[#9DB1BB]">&rarr;</span>
+                                <span class="px-2 py-0.5 rounded text-[10px] font-black uppercase bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">{{ ucfirst($log->new_value ?: 'Unlocked') }}</span>
+                            </div>
+                        </div>
+                        <p class="text-[#E8EEF1] bg-[#091219] border border-[#24404D] rounded-xl px-3 py-2 break-words">{{ $log->reason }}</p>
+                    </div>
+                @endforeach
+            </div>
+
+            @if($unlockHistory->hasPages())
+                <div class="px-5 py-3 border-t border-[#24404D] bg-[#091219]/40">
+                    {{ $unlockHistory->links() }}
+                </div>
+            @endif
+        @else
+            <div class="px-5 py-8 text-center text-xs text-[#9DB1BB] font-medium">
+                No unlock history available.
+            </div>
+        @endif
+    </div>
+
     <!-- MODAL: ADD CUSTOM LINE ITEM -->
     <div x-show="addLineModal" @keydown.escape.window="addLineModal = false" @pointerdown="if ($event.target === $el) $el.dataset.bd = '1'; else delete $el.dataset.bd;" @click.self="if ($el.dataset.bd === '1') { delete $el.dataset.bd; addLineModal = false; }" class="fixed inset-0 z-50 overflow-y-auto bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-4" x-cloak>
         <div class="bg-[#12202b] text-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-[rgba(255,255,255,0.12)] space-y-4">
@@ -509,24 +639,38 @@
     </div>
 
     <!-- MODAL: REOPEN PERIOD (Requires Mandatory Reason) -->
-    <div x-show="reopenModal" @keydown.escape.window="reopenModal = false" @pointerdown="if ($event.target === $el) $el.dataset.bd = '1'; else delete $el.dataset.bd;" @click.self="if ($el.dataset.bd === '1') { delete $el.dataset.bd; reopenModal = false; }" class="fixed inset-0 z-50 overflow-y-auto bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-4" x-cloak>
-        <div class="bg-[#12202b] text-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-[rgba(255,255,255,0.12)] space-y-4">
-            <div class="flex items-center gap-2 text-amber-400">
-                <x-icon name="alert-triangle" class="w-5 h-5" />
-                <h3 class="text-base font-black text-white">Reopen Accounting Period</h3>
+    <div x-show="reopenModal" x-data="{ unlockReason: '', submitting: false }" @keydown.escape.window="if (!submitting) reopenModal = false" @pointerdown="if ($event.target === $el) $el.dataset.bd = '1'; else delete $el.dataset.bd;" @click.self="if ($el.dataset.bd === '1' && !submitting) { delete $el.dataset.bd; reopenModal = false; }" class="fixed inset-0 z-50 overflow-y-auto bg-slate-950/80 backdrop-blur-xs flex items-end md:items-center justify-center p-0 md:p-4" x-cloak>
+        <div class="bg-[#12202b] text-white rounded-t-2xl md:rounded-2xl md:max-w-md w-full p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] md:p-6 max-h-[90dvh] overflow-y-auto shadow-2xl border border-[rgba(255,255,255,0.12)] space-y-4">
+            <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 text-amber-400">
+                    <x-icon name="alert-triangle" class="w-5 h-5 shrink-0" />
+                    <h3 class="text-base font-black text-white">Unlock / Reopen P&amp;L</h3>
+                </div>
+                <span class="px-2 py-0.5 rounded text-[10px] font-black uppercase bg-amber-500/20 text-amber-300 border border-amber-500/30">Locked</span>
+            </div>
+            <div class="rounded-xl border border-[rgba(255,255,255,0.10)] bg-[#0f1b24] px-3.5 py-2.5 text-xs space-y-1">
+                <div>P&amp;L Reference: <strong class="text-white">P&amp;L #{{ $statement->id }} &bull; {{ Carbon\Carbon::createFromDate($selectedYear, $selectedMonth, 1)->format('F Y') }}</strong></div>
+                <div>Current Status: <strong class="text-amber-300">{{ ucfirst($statement->status) }} (Locked)</strong></div>
             </div>
             <p class="text-xs text-[#A9C4D5]">
-                You are about to reopen the finalized accounting period for <strong class="text-white">{{ Carbon\Carbon::createFromDate($selectedYear, $selectedMonth, 1)->format('F Y') }}</strong>. A mandatory reason is required and will be permanently recorded in the financial audit log.
+                Enter a meaningful reason before unlocking. Your identity, date, exact time, and reason will be permanently recorded in P&amp;L Unlock History.
             </p>
-            <form method="POST" action="{{ route('admin.finance.pnl.reopen', $statement) }}" class="space-y-3">
+            <form method="POST" action="{{ route('admin.finance.pnl.reopen', $statement) }}" class="space-y-3" @submit="if (submitting || unlockReason.trim().length < 3) { $event.preventDefault(); return; } submitting = true">
                 @csrf
+                <div class="flex flex-wrap gap-1.5">
+                    @foreach(['Correction of previously entered financial data', 'Incorrect expense entry', 'Income adjustment required', 'Audit correction', 'Management requested revision'] as $preset)
+                        <button type="button" @click="unlockReason = '{{ $preset }}'" class="px-2 py-1 rounded-lg text-[10px] font-semibold bg-[#0f1b24] hover:bg-[#203E4D] text-[#A9C4D5] border border-[rgba(255,255,255,0.10)] cursor-pointer transition-colors">
+                            {{ $preset }}
+                        </button>
+                    @endforeach
+                </div>
                 <div>
-                    <label class="block text-xs font-bold text-[#A9C4D5] mb-1">Reason for Reopening *</label>
-                    <textarea name="reason" rows="3" required placeholder="e.g. Received revised electricity bill from utility board" class="w-full text-xs font-semibold rounded-xl border-[rgba(255,255,255,0.12)] bg-[#0f1b24] text-white placeholder-[#64748b] p-2.5"></textarea>
+                    <label class="block text-xs font-bold text-[#A9C4D5] mb-1">Unlock Reason *</label>
+                    <textarea name="reason" x-model="unlockReason" rows="3" required minlength="3" placeholder="e.g. Correction of previously entered financial data" class="w-full text-xs font-semibold rounded-xl border-[rgba(255,255,255,0.12)] bg-[#0f1b24] text-white placeholder-[#64748b] p-2.5"></textarea>
                 </div>
                 <div class="flex items-center justify-end gap-2 pt-2">
-                    <button type="button" @click="reopenModal = false" class="px-4 py-2 rounded-xl text-xs font-bold text-[#94a3b8] hover:text-white hover:bg-white/10 transition-colors">Cancel</button>
-                    <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-amber-500 text-[#1A1200] hover:bg-amber-400 font-black transition-colors shadow-xs">Confirm Reopen</button>
+                    <button type="button" @click="reopenModal = false" :disabled="submitting" class="px-4 py-2 rounded-xl text-xs font-bold text-[#94a3b8] hover:text-white hover:bg-white/10 transition-colors cursor-pointer">Cancel</button>
+                    <button type="submit" :disabled="submitting || unlockReason.trim().length < 3" class="px-4 py-2 rounded-xl text-xs font-bold bg-amber-500 text-[#1A1200] hover:bg-amber-400 font-black transition-colors shadow-xs cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">Confirm Unlock</button>
                 </div>
             </form>
         </div>
