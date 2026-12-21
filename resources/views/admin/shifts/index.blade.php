@@ -317,11 +317,6 @@
                     </tbody>
                 </table>
             </div>
-        @empty
-            <div class="col-span-3 p-12 text-center text-slate-500 bg-white rounded-3xl border border-slate-200">
-                No shifts found. Create your first shift schedule.
-            </div>
-        @endforelse
     </div>
 
     <!-- SHIFT ASSIGNMENT / ROTATION MODAL -->
