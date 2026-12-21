@@ -132,7 +132,7 @@
                             <td class="px-6 py-3.5 font-mono align-middle">
                                 {{ $att->formatted_check_in ?? '—' }}
                                 @if($att->late_minutes > 0)
-                                    <span class="text-[10px] text-amber-600 block">+{{ $att->late_minutes }}m late</span>
+                                    <span class="text-[10px] text-amber-600 block">+{{ format_minutes_hm($att->late_minutes) }} late</span>
                                 @endif
                             </td>
                             <td class="px-6 py-3.5 font-mono align-middle">
@@ -140,7 +140,7 @@
                                     {{ $att->formatted_check_out }}
                                 @elseif($att->check_in)
                                     <span class="inline-flex items-center gap-1.5 text-emerald-700 font-bold text-[11px] bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200 shadow-2xs whitespace-nowrap shrink-0" style="white-space: nowrap !important;">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping shrink-0"></span>
+                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span>
                                         <span class="whitespace-nowrap" style="white-space: nowrap !important;">In&nbsp;progress</span>
                                     </span>
                                 @else

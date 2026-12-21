@@ -19,39 +19,39 @@
         </x-slot:actions>
     </x-page-banner>
 
-    <!-- KPI Metrics Strip -->
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 w-full max-w-full mb-6">
+    <!-- KPI Metrics Strip (WFH Dashboard) -->
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4 w-full max-w-full mb-6">
         <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-2xs flex flex-col justify-between">
             <div class="flex items-center justify-between gap-2">
-                <span class="text-[11px] font-black uppercase tracking-wider text-slate-500">Pending Review</span>
-                <span class="w-7 h-7 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 flex items-center justify-center shrink-0">
-                    <x-icon name="clock" class="w-4 h-4" />
+                <span class="text-[11px] font-black uppercase tracking-wider text-slate-500">Total Requests</span>
+                <span class="w-7 h-7 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 flex items-center justify-center shrink-0">
+                    <x-icon name="layers" class="w-4 h-4" />
                 </span>
             </div>
-            <p class="text-2xl sm:text-3xl font-black font-mono text-amber-600 mt-2 tabular-nums">{{ $stats['pending_count'] }}</p>
-            <span class="text-[11px] text-slate-500 font-semibold mt-0.5">Awaiting Admin Action</span>
+            <p class="text-2xl font-black font-mono text-slate-800 mt-2 tabular-nums">{{ $stats['total_count'] ?? 0 }}</p>
+            <span class="text-[11px] text-slate-500 font-semibold mt-0.5">All WFH &amp; Hybrid</span>
         </div>
 
         <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-2xs flex flex-col justify-between">
             <div class="flex items-center justify-between gap-2">
-                <span class="text-[11px] font-black uppercase tracking-wider text-slate-500">Remote Work Days</span>
-                <span class="w-7 h-7 rounded-xl bg-sky-50 border border-sky-200 text-sky-700 flex items-center justify-center shrink-0">
-                    <x-icon name="house" class="w-4 h-4" />
-                </span>
-            </div>
-            <p class="text-2xl sm:text-3xl font-black font-mono text-sky-600 mt-2 tabular-nums">{{ $stats['approved_days'] }}</p>
-            <span class="text-[11px] text-slate-500 font-semibold mt-0.5">Approved WFH Days</span>
-        </div>
-
-        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-2xs flex flex-col justify-between">
-            <div class="flex items-center justify-between gap-2">
-                <span class="text-[11px] font-black uppercase tracking-wider text-slate-500">Remote Hours</span>
+                <span class="text-[11px] font-black uppercase tracking-wider text-slate-500">Approved</span>
                 <span class="w-7 h-7 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center justify-center shrink-0">
                     <x-icon name="check-circle-2" class="w-4 h-4" />
                 </span>
             </div>
-            <p class="text-2xl sm:text-3xl font-black font-mono text-emerald-600 mt-2 tabular-nums">{{ number_format($stats['approved_hours'], 1) }}h</p>
-            <span class="text-[11px] text-slate-500 font-semibold mt-0.5">Approved Remote Hours</span>
+            <p class="text-2xl font-black font-mono text-emerald-600 mt-2 tabular-nums">{{ $stats['approved_count'] ?? $stats['approved_days'] }}</p>
+            <span class="text-[11px] text-slate-500 font-semibold mt-0.5">{{ number_format($stats['approved_hours'], 1) }}h Remote</span>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-2xs flex flex-col justify-between">
+            <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-black uppercase tracking-wider text-slate-500">Pending</span>
+                <span class="w-7 h-7 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 flex items-center justify-center shrink-0">
+                    <x-icon name="clock" class="w-4 h-4" />
+                </span>
+            </div>
+            <p class="text-2xl font-black font-mono text-amber-600 mt-2 tabular-nums">{{ $stats['pending_count'] }}</p>
+            <span class="text-[11px] text-slate-500 font-semibold mt-0.5">Awaiting Review</span>
         </div>
 
         <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-2xs flex flex-col justify-between">
@@ -61,14 +61,36 @@
                     <x-icon name="x-circle" class="w-4 h-4" />
                 </span>
             </div>
-            <p class="text-2xl sm:text-3xl font-black font-mono text-rose-600 mt-2 tabular-nums">{{ $stats['rejected_count'] }}</p>
-            <span class="text-[11px] text-slate-500 font-semibold mt-0.5">Declined Requests</span>
+            <p class="text-2xl font-black font-mono text-rose-600 mt-2 tabular-nums">{{ $stats['rejected_count'] }}</p>
+            <span class="text-[11px] text-slate-500 font-semibold mt-0.5">Declined</span>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-2xs flex flex-col justify-between">
+            <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-black uppercase tracking-wider text-slate-500">WFH Today</span>
+                <span class="w-7 h-7 rounded-xl bg-blue-50 border border-blue-200 text-blue-700 flex items-center justify-center shrink-0">
+                    <x-icon name="house" class="w-4 h-4" />
+                </span>
+            </div>
+            <p class="text-2xl font-black font-mono text-blue-600 mt-2 tabular-nums">{{ $stats['wfh_today_count'] ?? 0 }}</p>
+            <span class="text-[11px] text-slate-500 font-semibold mt-0.5">Full / Half-Day WFH</span>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-2xs flex flex-col justify-between">
+            <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-black uppercase tracking-wider text-slate-500">Hybrid Today</span>
+                <span class="w-7 h-7 rounded-xl bg-purple-50 border border-purple-200 text-purple-700 flex items-center justify-center shrink-0">
+                    <x-icon name="git-branch" class="w-4 h-4" />
+                </span>
+            </div>
+            <p class="text-2xl font-black font-mono text-purple-600 mt-2 tabular-nums">{{ $stats['hybrid_today_count'] ?? 0 }}</p>
+            <span class="text-[11px] text-slate-500 font-semibold mt-0.5">{{ $stats['hybrid_days'] ?? 0 }} Total Hybrid</span>
         </div>
     </div>
 
     <!-- Filters -->
     <div class="bg-white rounded-2xl border border-slate-200 p-4 mb-6 shadow-2xs">
-        <form method="GET" action="{{ route('work-from-home.index') }}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+        <form method="GET" action="{{ route('work-from-home.index') }}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
             @if(!$isEmployee)
                 <div>
                     <label for="filter_employee_id" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Employee</label>
@@ -86,12 +108,21 @@
             @endif
 
             <div>
+                <label for="filter_wfh_mode" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">WFH Type</label>
+                <select id="filter_wfh_mode" name="wfh_mode" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold">
+                    <option value="">All Types</option>
+                    <option value="full_day" {{ request('wfh_mode') === 'full_day' ? 'selected' : '' }}>Full-Day WFH (WFH)</option>
+                    <option value="half_day" {{ request('wfh_mode') === 'half_day' ? 'selected' : '' }}>Half-Day WFH</option>
+                    <option value="hybrid" {{ request('wfh_mode') === 'hybrid' ? 'selected' : '' }}>Hybrid Work (HYB)</option>
+                </select>
+            </div>
+
+            <div>
                 <label for="filter_location" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Work Location</label>
                 <select id="filter_location" name="work_location" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold">
                     <option value="">All Locations</option>
                     <option value="remote" {{ request('work_location') === 'remote' ? 'selected' : '' }}>Remote / Home</option>
                     <option value="office_remote" {{ request('work_location') === 'office_remote' ? 'selected' : '' }}>Office + Remote</option>
-                    <option value="office" {{ request('work_location') === 'office' ? 'selected' : '' }}>Office</option>
                 </select>
             </div>
 
@@ -102,6 +133,7 @@
                     <option value="pending" {{ request('status') === 'pending' ? 'selected' : '' }}>Pending</option>
                     <option value="approved" {{ request('status') === 'approved' ? 'selected' : '' }}>Approved</option>
                     <option value="rejected" {{ request('status') === 'rejected' ? 'selected' : '' }}>Rejected</option>
+                    <option value="cancelled" {{ request('status') === 'cancelled' ? 'selected' : '' }}>Cancelled</option>
                 </select>
             </div>
 
@@ -164,10 +196,11 @@
                                 <div class="text-[11px] text-slate-500">{{ $wfh->work_date->format('l') }}</div>
                             </td>
                             <td class="px-4 py-3.5 whitespace-nowrap">
-                                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold border {{ $locBadge['class'] }}">
-                                    <x-icon name="{{ $locBadge['lucide_icon'] ?? 'house' }}" class="w-3 h-3" />
-                                    <span>{{ $locBadge['label'] }}</span>
+                                @php $typeBadge = $wfh->type_badge; @endphp
+                                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold border {{ $typeBadge['class'] }}">
+                                    <span>{{ $typeBadge['label'] }}</span>
                                 </span>
+                                <div class="text-[10px] text-slate-500 mt-0.5">{{ $locBadge['label'] }}</div>
                             </td>
                             <td class="px-4 py-3.5 whitespace-nowrap">
                                 <div class="font-mono font-bold text-slate-800">
@@ -198,6 +231,14 @@
                                 <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold border {{ $statusBadge['class'] }}">
                                     <span>{{ $statusBadge['label'] }}</span>
                                 </span>
+                                @if($wfh->actionedByUser)
+                                    <div class="text-[10px] text-slate-500 mt-1">
+                                        by {{ $wfh->actionedByUser->name }}
+                                        @if($wfh->actioned_at)
+                                            &bull; {{ $wfh->actioned_at->format('M d, h:i A') }}
+                                        @endif
+                                    </div>
+                                @endif
                             </td>
                             @if($isAdmin || $isEmployee)
                                 <td class="px-4 py-3.5 text-right whitespace-nowrap">
@@ -257,6 +298,104 @@
         @endif
     </div>
 
+    <!-- WFH Calendar (Current Month) -->
+    @if(!empty($calendarEvents))
+        <div class="mt-6 bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                    <h2 class="text-sm font-black text-slate-900 flex items-center gap-2">
+                        <x-icon name="calendar" class="w-4 h-4 text-[#E4262A]" />
+                        <span>WFH Schedule Calendar ({{ $calendarMonth ?? now()->format('F Y') }})</span>
+                    </h2>
+                    <p class="text-xs text-slate-500 mt-0.5">Click any entry to inspect schedule, hours, and approval details.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 text-[10px] font-bold">
+                    <span class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">WFH</span>
+                    <span class="px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200">Half-Day WFH</span>
+                    <span class="px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 border border-purple-200">Hybrid</span>
+                    <span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">Pending</span>
+                    <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Approved</span>
+                    <span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200">Rejected</span>
+                </div>
+            </div>
+            <div class="p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+                @foreach($calendarEvents as $calDate => $dayItems)
+                    @foreach($dayItems as $ev)
+                        @php
+                            $evType = $ev->type_badge['label'] ?? 'WFH';
+                            $evClass = match ($evType) {
+                                'HYB' => 'border-purple-200 bg-purple-50/50 text-purple-900',
+                                'Half-Day WFH' => 'border-sky-200 bg-sky-50/50 text-sky-900',
+                                default => 'border-blue-200 bg-blue-50/50 text-blue-900',
+                            };
+                            $evStatusClass = match ($ev->status ?? 'pending') {
+                                'approved' => 'bg-emerald-100 text-emerald-800',
+                                'rejected' => 'bg-rose-100 text-rose-800',
+                                default => 'bg-amber-100 text-amber-800',
+                            };
+                            $evTime = ($ev->start_time && $ev->end_time)
+                                ? \Carbon\Carbon::parse($ev->start_time)->format('h:i A').' – '.\Carbon\Carbon::parse($ev->end_time)->format('h:i A')
+                                : 'Full Day';
+                            $evHours = number_format((float) $ev->duration_hours, 1);
+                            $evEmpName = $ev->employee?->full_name ?? 'Employee';
+                            $evDateFmt = $ev->work_date->format('M d, Y');
+                        @endphp
+                        <button type="button"
+                            onclick="alert('Employee: {{ addslashes($evEmpName) }}\nDate: {{ $evDateFmt }}\nType: {{ $evType }}\nTime: {{ $evTime }} ({{ $evHours }}h)\nStatus: {{ ucfirst($ev->status) }}')"
+                            class="text-left p-3 rounded-xl border {{ $evClass }} hover:shadow-xs transition cursor-pointer">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="font-mono text-[11px] font-bold">{{ $evDateFmt }}</span>
+                                <span class="px-1.5 py-0.5 rounded text-[10px] font-black uppercase {{ $evStatusClass }}">{{ $ev->status }}</span>
+                            </div>
+                            <div class="text-xs font-extrabold mt-1 truncate">{{ $evEmpName }}</div>
+                            <div class="text-[11px] font-semibold mt-0.5">{{ $evType }} &bull; {{ $evTime }} ({{ $evHours }}h)</div>
+                        </button>
+                    @endforeach
+                @endforeach
+            </div>
+        </div>
+    @endif
+
+    <!-- Employee-wise WFH Summary (Admin / Staff / Super Admin) -->
+    @if(!$isEmployee && isset($employeeWfhSummary) && $employeeWfhSummary->isNotEmpty())
+        <div class="mt-6 bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-2">
+                <div>
+                    <h2 class="text-sm font-black text-slate-900 flex items-center gap-2">
+                        <x-icon name="users" class="w-4 h-4 text-blue-600" />
+                        <span>Employee-wise WFH Summary ({{ $calStart->format('F Y') }})</span>
+                    </h2>
+                    <p class="text-xs text-slate-500 mt-0.5">Approved scheduled WFH and Hybrid attendance totals per employee</p>
+                </div>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                        <tr class="border-b border-slate-200 bg-slate-50/80 text-[11px] font-black uppercase tracking-wider text-slate-500">
+                            <th class="px-4 py-3">Employee</th>
+                            <th class="px-4 py-3 text-center">Full/Half WFH Days</th>
+                            <th class="px-4 py-3 text-center">Hybrid Days (HYB)</th>
+                            <th class="px-4 py-3 text-right">Total Remote Hours</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        @foreach($employeeWfhSummary as $empRow)
+                            <tr class="hover:bg-slate-50/70">
+                                <td class="px-4 py-3 font-bold text-slate-900">
+                                    {{ $empRow['employee']->full_name }}
+                                    <span class="text-[11px] font-normal text-slate-500 ml-1">({{ $empRow['employee']->employee_id }})</span>
+                                </td>
+                                <td class="px-4 py-3 text-center font-mono font-bold text-blue-700">{{ $empRow['wfh_days'] }}</td>
+                                <td class="px-4 py-3 text-center font-mono font-bold text-purple-700">{{ $empRow['hybrid_days'] }}</td>
+                                <td class="px-4 py-3 text-right font-mono font-black text-emerald-700">{{ number_format($empRow['remote_hours'], 1) }}h</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    @endif
+
     <!-- Submit / Add WFH Request Modal -->
     @if($isEmployee || $isAdmin)
         <div id="submitWfhModal" class="{{ $errors->any() ? '' : 'hidden' }} fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
@@ -292,16 +431,43 @@
                             <input type="date" id="work_date" name="work_date" value="{{ old('work_date', now()->toDateString()) }}" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold">
                         </div>
                         <div>
-                            <label for="work_location" class="block text-xs font-bold text-slate-700 mb-1">Work Location</label>
-                            <select id="work_location" name="work_location" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold">
-                                <option value="remote" {{ old('work_location', 'remote') === 'remote' ? 'selected' : '' }}>Remote / Work From Home</option>
-                                <option value="office_remote" {{ old('work_location') === 'office_remote' ? 'selected' : '' }}>Office + Remote</option>
-                                <option value="office" {{ old('work_location') === 'office' ? 'selected' : '' }}>Office</option>
+                            <label for="wfh_mode" class="block text-xs font-bold text-slate-700 mb-1">WFH Type</label>
+                            <select id="wfh_mode" name="wfh_mode" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold"
+                                onchange="
+                                    const m = this.value;
+                                    const dt = document.getElementById('day_type');
+                                    const wl = document.getElementById('work_location');
+                                    const st = document.getElementById('start_time');
+                                    const et = document.getElementById('end_time');
+                                    if (m === 'half_day') {
+                                        dt.value = 'half_day'; wl.value = 'remote'; st.value = '09:00'; et.value = '13:00';
+                                        st.readOnly = false; et.readOnly = false;
+                                        st.classList.remove('bg-slate-100', 'cursor-not-allowed'); et.classList.remove('bg-slate-100', 'cursor-not-allowed');
+                                    } else if (m === 'hybrid') {
+                                        dt.value = 'half_day'; wl.value = 'office_remote'; st.value = '13:00'; et.value = '17:00';
+                                        st.readOnly = false; et.readOnly = false;
+                                        st.classList.remove('bg-slate-100', 'cursor-not-allowed'); et.classList.remove('bg-slate-100', 'cursor-not-allowed');
+                                    } else {
+                                        dt.value = 'full_day'; wl.value = 'remote'; st.value = '09:00'; et.value = '17:00';
+                                        st.readOnly = true; et.readOnly = true;
+                                        st.classList.add('bg-slate-100', 'cursor-not-allowed'); et.classList.add('bg-slate-100', 'cursor-not-allowed');
+                                    }
+                                ">
+                                <option value="full_day" {{ old('wfh_mode', 'full_day') === 'full_day' ? 'selected' : '' }}>Full-Day WFH (09:00–17:00, 8h)</option>
+                                <option value="half_day" {{ old('wfh_mode') === 'half_day' ? 'selected' : '' }}>Half-Day WFH (4h)</option>
+                                <option value="hybrid" {{ old('wfh_mode') === 'hybrid' ? 'selected' : '' }}>Hybrid Work (HYB — Office + Home)</option>
                             </select>
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label for="work_location" class="block text-xs font-bold text-slate-700 mb-1">Work Location</label>
+                            <select id="work_location" name="work_location" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold">
+                                <option value="remote" {{ old('work_location', 'remote') === 'remote' ? 'selected' : '' }}>Remote / Work From Home</option>
+                                <option value="office_remote" {{ old('work_location') === 'office_remote' ? 'selected' : '' }}>Office + Remote (Hybrid)</option>
+                            </select>
+                        </div>
                         <div>
                             <label for="day_type" class="block text-xs font-bold text-slate-700 mb-1">Full Day / Half Day</label>
                             <select id="day_type" name="day_type" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold">
@@ -309,13 +475,16 @@
                                 <option value="half_day" {{ old('day_type') === 'half_day' ? 'selected' : '' }}>Half Day (4h)</option>
                             </select>
                         </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
-                            <label for="start_time" class="block text-xs font-bold text-slate-700 mb-1">Start Time</label>
-                            <input type="time" id="start_time" name="start_time" value="{{ old('start_time', '09:00') }}" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold">
+                            <label for="start_time" class="block text-xs font-bold text-slate-700 mb-1">Remote Start Time</label>
+                            <input type="time" id="start_time" name="start_time" value="{{ old('wfh_mode', 'full_day') === 'full_day' ? '09:00' : old('start_time', '09:00') }}" {{ old('wfh_mode', 'full_day') === 'full_day' ? 'readonly' : '' }} required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold {{ old('wfh_mode', 'full_day') === 'full_day' ? 'bg-slate-100 cursor-not-allowed' : '' }}">
                         </div>
                         <div>
-                            <label for="end_time" class="block text-xs font-bold text-slate-700 mb-1">End Time</label>
-                            <input type="time" id="end_time" name="end_time" value="{{ old('end_time', '17:00') }}" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold">
+                            <label for="end_time" class="block text-xs font-bold text-slate-700 mb-1">Remote End Time</label>
+                            <input type="time" id="end_time" name="end_time" value="{{ old('wfh_mode', 'full_day') === 'full_day' ? '17:00' : old('end_time', '17:00') }}" {{ old('wfh_mode', 'full_day') === 'full_day' ? 'readonly' : '' }} required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold {{ old('wfh_mode', 'full_day') === 'full_day' ? 'bg-slate-100 cursor-not-allowed' : '' }}">
                         </div>
                     </div>
 

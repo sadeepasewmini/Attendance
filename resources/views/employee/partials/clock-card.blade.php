@@ -32,7 +32,7 @@
     <div class="mt-4 pt-3 border-t border-white/10">
         @if($todayAttendance && $todayAttendance->check_in && !$todayAttendance->check_out)
             <!-- CLOCK OUT FORM -->
-            <form action="{{ route('employee.clockOut') }}" method="POST" x-data="{ submitting: false }" @submit="submitting = true">
+            <form action="{{ route('employee.clockOut') }}" method="POST" x-data="{ submitting: false }" @submit="if (submitting) { $event.preventDefault(); return; } submitting = true">
                 @csrf
                 <button type="submit" 
                         :disabled="submitting" 
@@ -52,7 +52,7 @@
             </button>
         @else
             <!-- CLOCK IN FORM -->
-            <form action="{{ route('employee.clockIn') }}" method="POST" x-data="{ submitting: false }" @submit="submitting = true">
+            <form action="{{ route('employee.clockIn') }}" method="POST" x-data="{ submitting: false }" @submit="if (submitting) { $event.preventDefault(); return; } submitting = true">
                 @csrf
                 <button type="submit" 
                         :disabled="submitting" 

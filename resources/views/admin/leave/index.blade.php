@@ -145,16 +145,12 @@
                                             </button>
                                         </form>
 
-                                        <!-- Quick Reject Form -->
-                                        <form action="{{ route('admin.leave.updateStatus', $req) }}" method="POST" onsubmit="let r = prompt('Please enter the reason for rejecting this leave request (required for the employee to see):'); if (!r || !r.trim()) return false; this.querySelector('input[name=admin_notes]').value = r.trim(); return true;">
-                                            @csrf
-                                            @method('PATCH')
-                                            <input type="hidden" name="status" value="rejected">
-                                            <input type="hidden" name="admin_notes" value="">
-                                            <button type="submit" class="min-h-[44px] px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold border border-rose-200 inline-flex items-center justify-center cursor-pointer">
-                                                Reject
-                                            </button>
-                                        </form>
+                                        <!-- Quick Reject Button -->
+                                        <button type="button"
+                                                onclick="openRejectLeaveModal(@js(route('admin.leave.updateStatus', $req)), @js($req->employee?->full_name ?? 'Employee'), @js(($req->employee?->employee_id ?? 'EMP') . ' • ' . ($req->leaveType?->name ?? 'Leave') . ' (' . $req->start_date->format('M d') . ' – ' . $req->end_date->format('M d') . ')'))"
+                                                class="min-h-[44px] px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold border border-rose-200 inline-flex items-center justify-center cursor-pointer">
+                                            Reject
+                                        </button>
                                     @endif
 
                                     <button type="button" 
@@ -361,5 +357,134 @@
             document.getElementById('edit_admin_notes').value = data.adminNotes || data.admin_notes || '';
             document.getElementById('editLeaveModal').classList.remove('hidden');
         }
+
+        function openRejectLeaveModal(actionUrl, employeeName, employeeMeta) {
+            const modal = document.getElementById('rejectLeaveModal');
+            const form = document.getElementById('rejectLeaveForm');
+            const input = document.getElementById('rejectLeaveReasonInput');
+            const err = document.getElementById('rejectLeaveError');
+            const submitBtn = document.getElementById('rejectLeaveSubmitBtn');
+
+            form.action = actionUrl;
+            input.value = '';
+            err.classList.add('hidden');
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Reject Request';
+
+            document.getElementById('rejectLeaveEmpName').textContent = employeeName || 'Employee';
+            document.getElementById('rejectLeaveEmpMeta').textContent = employeeMeta || '';
+            document.getElementById('rejectLeaveAvatar').textContent = (employeeName || 'E').trim().charAt(0).toUpperCase();
+
+            modal.classList.remove('hidden');
+            setTimeout(() => input.focus(), 50);
+        }
+
+        function closeRejectLeaveModal() {
+            document.getElementById('rejectLeaveModal').classList.add('hidden');
+        }
+
+        function setRejectLeaveReason(text) {
+            const input = document.getElementById('rejectLeaveReasonInput');
+            input.value = text;
+            document.getElementById('rejectLeaveError').classList.add('hidden');
+            input.focus();
+        }
+
+        function submitRejectLeaveForm(form) {
+            const input = document.getElementById('rejectLeaveReasonInput');
+            const err = document.getElementById('rejectLeaveError');
+            const submitBtn = document.getElementById('rejectLeaveSubmitBtn');
+
+            if (!input.value || !input.value.trim()) {
+                err.classList.remove('hidden');
+                input.focus();
+                return false;
+            }
+            input.value = input.value.trim();
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Rejecting…';
+            return true;
+        }
     </script>
+
+    <!-- Reject Leave Request Modal -->
+    <div id="rejectLeaveModal"
+         class="fixed inset-0 z-[80] hidden flex items-end md:items-center justify-center p-0 md:p-4 overflow-y-auto"
+         style="background-color: rgba(10, 20, 30, 0.58); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="rejectLeaveTitle">
+        <div class="relative w-full md:max-w-[440px] mx-auto bg-white dark:bg-[#14262F] rounded-t-2xl md:rounded-[20px] border border-slate-200/80 dark:border-[#24404D] border-t-[5px] border-t-[#E4262A] shadow-[0_24px_60px_rgba(0,0,0,0.35)] p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] md:p-7 max-h-[90dvh] overflow-y-auto">
+            <div class="w-14 h-14 rounded-full mx-auto mb-3.5 flex items-center justify-center bg-rose-50 dark:bg-rose-500/15 text-[#E4262A] ring-8 ring-rose-50/70 dark:ring-rose-500/10">
+                <x-icon name="x-circle" class="w-6 h-6" />
+            </div>
+
+            <h3 id="rejectLeaveTitle" class="text-lg font-black text-center text-slate-900 dark:text-white tracking-tight">
+                Reject Leave Request?
+            </h3>
+            <p class="mt-1.5 text-xs text-center text-slate-500 dark:text-[#9DB1BB]">
+                Please provide a rejection reason. This will be visible to the employee.
+            </p>
+
+            <!-- Employee Summary Card -->
+            <div class="mt-4 rounded-xl border border-slate-200 dark:border-[#24404D] bg-slate-50 dark:bg-[#0D1B24] px-3.5 py-2.5 flex items-center gap-3">
+                <div id="rejectLeaveAvatar" class="w-9 h-9 rounded-lg bg-[#032E42] text-white font-black text-sm flex items-center justify-center shrink-0">
+                    E
+                </div>
+                <div class="min-w-0">
+                    <p id="rejectLeaveEmpName" class="text-xs font-bold text-slate-900 dark:text-white truncate">Employee</p>
+                    <p id="rejectLeaveEmpMeta" class="text-[11px] text-slate-500 dark:text-[#9DB1BB] truncate">EMP &bull; Leave</p>
+                </div>
+            </div>
+
+            <form id="rejectLeaveForm" method="POST" action="" class="mt-4 space-y-3" onsubmit="return submitRejectLeaveForm(this);">
+                @csrf
+                @method('PATCH')
+                <input type="hidden" name="status" value="rejected">
+
+                <div>
+                    <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-[#9DB1BB] mb-1.5">Quick Reasons</span>
+                    <div class="flex flex-wrap gap-1.5">
+                        @foreach(['Team coverage conflict', 'Peak workload period', 'Insufficient leave balance', 'Inadequate advance notice'] as $presetReason)
+                            <button type="button"
+                                    onclick="setRejectLeaveReason(@js($presetReason))"
+                                    class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-slate-200 dark:border-[#24404D] bg-slate-50 dark:bg-[#0D1B24] text-slate-600 dark:text-[#D3E1E8] hover:border-[#E4262A]/50 hover:text-[#E4262A] transition-colors cursor-pointer">
+                                {{ $presetReason }}
+                            </button>
+                        @endforeach
+                    </div>
+                </div>
+
+                <div>
+                    <label for="rejectLeaveReasonInput" class="block text-xs font-bold text-slate-700 dark:text-[#E8EEF1] mb-1.5">
+                        Rejection Reason <span class="text-[#E4262A]">*</span>
+                    </label>
+                    <textarea id="rejectLeaveReasonInput"
+                              name="admin_notes"
+                              rows="3"
+                              maxlength="1000"
+                              required
+                              placeholder="Explain why this leave request is being rejected..."
+                              oninput="document.getElementById('rejectLeaveError').classList.add('hidden')"
+                              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-[#24404D] bg-slate-50 dark:bg-[#0D1B24] text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:bg-white dark:focus:bg-[#0B1920] focus:outline-hidden focus:ring-2 focus:ring-[#E4262A]/20 focus:border-[#E4262A]"></textarea>
+                    <p id="rejectLeaveError" class="hidden mt-1 text-[11px] font-semibold text-[#E4262A]">
+                        Please enter a rejection reason before submitting.
+                    </p>
+                </div>
+
+                <div class="pt-2 flex flex-col-reverse sm:flex-row gap-2.5">
+                    <button type="button"
+                            onclick="closeRejectLeaveModal()"
+                            class="w-full sm:flex-1 min-h-[44px] px-4 py-2.5 rounded-xl border border-slate-200 dark:border-[#24404D] bg-white dark:bg-transparent text-slate-700 dark:text-[#E8EEF1] hover:bg-slate-50 dark:hover:bg-white/5 text-xs font-bold transition-colors cursor-pointer">
+                        Cancel
+                    </button>
+                    <button type="submit"
+                            id="rejectLeaveSubmitBtn"
+                            class="w-full sm:flex-1 min-h-[44px] px-4 py-2.5 rounded-xl bg-[#E4262A] hover:bg-[#C71D21] text-white text-xs font-bold shadow-sm transition-colors cursor-pointer">
+                        Reject Request
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
 </x-app-layout>

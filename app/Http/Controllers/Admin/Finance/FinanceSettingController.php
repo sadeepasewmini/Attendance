@@ -43,6 +43,7 @@ class FinanceSettingController extends Controller
             'default_weekend_daily_rate' => ['required', 'numeric', 'min:0'],
             'default_wfh_daily_allowance' => ['required', 'numeric', 'min:0'],
             'default_overnight_hourly_rate' => ['required', 'numeric', 'min:0'],
+            'default_holiday_daily_rate' => ['nullable', 'numeric', 'min:0'],
             'corporate_tax_rate' => ['required', 'numeric', 'min:0', 'max:100'],
             'auto_lock_days' => ['required', 'integer', 'min:1', 'max:90'],
             'update_employee_profiles' => ['nullable', 'boolean'],
@@ -53,6 +54,9 @@ class FinanceSettingController extends Controller
         $validated['employer_etf_rate'] = $validated['employer_etf_rate'] ?? 3.00;
 
         $oldValues = FinanceSetting::all()->pluck('value', 'key')->toArray();
+
+        $validated['default_holiday_daily_rate'] = $validated['default_holiday_daily_rate']
+            ?? ($oldValues['default_holiday_daily_rate'] ?? 5000.00);
 
         // Calculate genuine diffs between old and submitted values
         $diffOld = [];
@@ -80,7 +84,8 @@ class FinanceSettingController extends Controller
             $group = match ($key) {
                 'employee_epf_rate', 'employer_epf_rate', 'employee_etf_rate', 'employer_etf_rate',
                 'office_reduction_penalty_percent', 'default_ot_hourly_rate',
-                'default_weekend_daily_rate', 'default_wfh_daily_allowance', 'default_overnight_hourly_rate' => 'payroll',
+                'default_weekend_daily_rate', 'default_wfh_daily_allowance', 'default_overnight_hourly_rate',
+                'default_holiday_daily_rate' => 'payroll',
                 'corporate_tax_rate' => 'tax',
                 default => 'general',
             };

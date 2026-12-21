@@ -21,6 +21,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -368,12 +369,14 @@ class TaskController extends Controller
         Gate::authorize('view', $task);
 
         $request->validate([
-            'file' => ['required', 'file', 'max:10240', 'mimes:jpg,jpeg,png,pdf,doc,docx,xls,xlsx,zip,txt'],
+            'file' => ['required', 'file', 'max:10240', 'mimes:jpg,jpeg,png,webp,pdf,doc,docx,xls,xlsx,zip,txt'],
         ]);
 
         $file = $request->file('file');
-        $fileName = $file->getClientOriginalName();
-        $filePath = $file->store('task_attachments', 'public');
+        $fileName = basename((string) $file->getClientOriginalName());
+        $ext = strtolower((string) $file->getClientOriginalExtension());
+        $randomName = Str::random(40).($ext !== '' ? '.'.$ext : '');
+        $filePath = $file->storeAs('task_attachments', $randomName, 'local');
 
         TaskAttachment::create([
             'task_id' => $task->id,
@@ -381,7 +384,7 @@ class TaskController extends Controller
             'file_name' => $fileName,
             'file_path' => $filePath,
             'file_size' => $file->getSize(),
-            'mime_type' => $file->getClientMimeType(),
+            'mime_type' => $file->getMimeType() ?: $file->getClientMimeType(),
         ]);
 
         TaskActivityLog::create([
@@ -398,10 +401,17 @@ class TaskController extends Controller
     {
         Gate::authorize('view', $attachment->task);
 
-        if (! Storage::disk('public')->exists($attachment->file_path)) {
+        $disk = Storage::disk('local')->exists($attachment->file_path)
+            ? 'local'
+            : (Storage::disk('public')->exists($attachment->file_path) ? 'public' : null);
+
+        if (! $disk) {
             abort(404, 'File not found on server.');
         }
 
-        return Storage::disk('public')->download($attachment->file_path, $attachment->file_name);
+        return Storage::disk($disk)->download($attachment->file_path, basename($attachment->file_name), [
+            'Cache-Control' => 'no-store, no-cache, must-revalidate, private',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
     }
 }

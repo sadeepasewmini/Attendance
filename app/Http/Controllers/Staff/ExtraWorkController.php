@@ -16,6 +16,7 @@ class ExtraWorkController extends Controller
         $today = Carbon::today();
 
         $query = ExtraWork::with(['employee.shift', 'attendance', 'actionedByUser'])
+            ->additionalWork()
             ->whereHas('employee')
             ->latest('work_date')
             ->latest('id');
@@ -29,7 +30,11 @@ class ExtraWorkController extends Controller
         }
 
         if ($request->filled('work_type')) {
-            $query->where('work_type', $request->work_type);
+            if ($request->work_type === 'overtime') {
+                $query->whereIn('work_type', ['overtime', 'after_hours_office']);
+            } else {
+                $query->where('work_type', $request->work_type);
+            }
         }
 
         if ($request->filled('date')) {
@@ -42,15 +47,22 @@ class ExtraWorkController extends Controller
         ExtraWork::hydrateMissingAttendances($extraWorks->getCollection());
         $employees = Employee::where('status', 'active')->orderBy('full_name')->get();
 
+        $baseStats = ExtraWork::additionalWork()->whereHas('employee');
         $stats = [
-            'pending_count' => ExtraWork::where('status', 'pending')->count(),
-            'approved_remote_hours' => (float) ExtraWork::where('status', 'approved')
-                ->where('work_type', 'remote_work')
+            'total_count' => (clone $baseStats)->count(),
+            'pending_count' => (clone $baseStats)->where('status', 'pending')->count(),
+            'approved_count' => (clone $baseStats)->where('status', 'approved')->count(),
+            'ahr_hours' => (float) (clone $baseStats)->where('status', 'approved')->where('work_type', 'after_hours_remote')->sum('duration_hours'),
+            'aho_hours' => (float) (clone $baseStats)->where('status', 'approved')->whereIn('work_type', ['after_hours_office', 'overtime'])->sum('duration_hours'),
+            'wr_hours' => (float) (clone $baseStats)->where('status', 'approved')->where('work_type', 'weekend_remote')->sum('duration_hours'),
+            'wo_hours' => (float) (clone $baseStats)->where('status', 'approved')->where('work_type', 'weekend_office')->sum('duration_hours'),
+            'approved_remote_hours' => (float) (clone $baseStats)->where('status', 'approved')
+                ->whereIn('work_type', ['after_hours_remote', 'weekend_remote', 'remote_work'])
                 ->sum('duration_hours'),
-            'approved_overtime_hours' => (float) ExtraWork::where('status', 'approved')
-                ->where('work_type', 'overtime')
+            'approved_overtime_hours' => (float) (clone $baseStats)->where('status', 'approved')
+                ->whereIn('work_type', ['after_hours_office', 'overtime'])
                 ->sum('duration_hours'),
-            'total_approved_hours' => (float) ExtraWork::where('status', 'approved')
+            'total_approved_hours' => (float) (clone $baseStats)->where('status', 'approved')
                 ->sum('duration_hours'),
         ];
 

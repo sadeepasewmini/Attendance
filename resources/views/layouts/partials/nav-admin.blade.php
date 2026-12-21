@@ -1,7 +1,9 @@
 @php
     $waitingLeaveCount = $pendingLeaves ?? \App\Models\LeaveRequest::where('status', 'pending')->count();
     $waitingOvertimeCount = $pendingOvertimeCount ?? \App\Models\Overtime::where('status', 'pending')->count();
-    $waitingExtraWorkCount = $pendingExtraWorksCount ?? \App\Models\ExtraWork::where('status', 'pending')->count();
+    $waitingWfhCount = \App\Models\ExtraWork::scheduledWfh()->where('status', 'pending')->count();
+    $waitingLateArrivalCount = \App\Models\LateArrivalRequest::where('status', 'pending')->count();
+    $waitingExtraWorkCount = \App\Models\ExtraWork::additionalWork()->where('status', 'pending')->count();
     $totalWaitingCount = $waitingLeaveCount + $waitingOvertimeCount + $waitingExtraWorkCount;
     $isSuperAdmin = auth()->check() && auth()->user()->isSuperAdmin();
 @endphp
@@ -34,7 +36,8 @@
 
         <!-- Attendance & Work (Group) -->
         @php
-            $attGroupActive = request()->routeIs('admin.attendance.*') || request()->routeIs('work-from-home.*') || request()->routeIs('admin.shifts.*') || request()->routeIs('admin.holidays.*');
+            $attGroupActive = request()->routeIs('admin.attendance.*') || request()->routeIs('work-from-home.*') || request()->routeIs('admin.late-arrival-requests.*') || request()->routeIs('admin.shifts.*') || request()->routeIs('admin.holidays.*');
+            $attWaitingCount = $waitingWfhCount + $waitingLateArrivalCount;
         @endphp
         <div x-data="{ open: {{ $attGroupActive ? 'true' : 'false' }} }" class="relative group">
             <button @click="open = !open" 
@@ -42,14 +45,24 @@
                     type="button"
                     class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all duration-150 cursor-pointer {{ $attGroupActive ? 'text-white font-bold bg-white/10' : 'text-[#D3E1E8]/80 hover:text-white hover:bg-white/10' }}">
                 <div class="flex items-center gap-3 min-w-0">
-                    <x-icon name="calendar-check" class="w-4 h-4 shrink-0 {{ $attGroupActive ? 'text-[#C71D21]' : 'text-[#D3E1E8]/70' }}" />
+                    <div class="relative">
+                        <x-icon name="calendar-check" class="w-4 h-4 shrink-0 {{ $attGroupActive ? 'text-[#C71D21]' : 'text-[#D3E1E8]/70' }}" />
+                        @if($attWaitingCount > 0)
+                            <span class="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-[#C71D21]"></span>
+                        @endif
+                    </div>
                     <span class="truncate">Attendance &amp; Work</span>
                 </div>
-                <svg class="w-3.5 h-3.5 transition-transform duration-200 shrink-0 pointer-events-none text-[#D3E1E8]/60" 
-                     :class="open ? 'rotate-180 text-white' : ''" 
-                     viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="m6 9 6 6 6-6"/>
-                </svg>
+                <div class="flex items-center gap-1.5">
+                    @if($attWaitingCount > 0)
+                        <span class="px-1.5 py-0.2 rounded-full text-[9px] font-black bg-[#C71D21] text-white">{{ $attWaitingCount }}</span>
+                    @endif
+                    <svg class="w-3.5 h-3.5 transition-transform duration-200 shrink-0 pointer-events-none text-[#D3E1E8]/60" 
+                         :class="open ? 'rotate-180 text-white' : ''" 
+                         viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="m6 9 6 6 6-6"/>
+                    </svg>
+                </div>
             </button>
             <div x-show="open && !sidebarCollapsed" x-collapse class="relative ml-5 pl-3.5 my-1 space-y-1 border-l-2 border-white/15">
                 <a href="{{ route('admin.attendance.index') }}" 
@@ -57,8 +70,18 @@
                     Attendance Ledger
                 </a>
                 <a href="{{ route('work-from-home.index') }}" 
-                   class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('work-from-home.*') ? 'bg-[#C71D21] text-white font-bold shadow-2xs' : 'text-[#D3E1E8]/70 hover:text-white hover:bg-white/10' }}">
-                    Work From Home
+                   class="flex items-center justify-between px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('work-from-home.*') ? 'bg-[#C71D21] text-white font-bold shadow-2xs' : 'text-[#D3E1E8]/70 hover:text-white hover:bg-white/10' }}">
+                    <span>Work From Home</span>
+                    @if($waitingWfhCount > 0)
+                        <span class="px-1.5 py-0.2 rounded-full text-[9px] font-bold {{ request()->routeIs('work-from-home.*') ? 'bg-white/25 text-white' : 'bg-[#C71D21] text-white' }}">{{ $waitingWfhCount }}</span>
+                    @endif
+                </a>
+                <a href="{{ route('admin.late-arrival-requests.index') }}" 
+                   class="flex items-center justify-between px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('admin.late-arrival-requests.*') ? 'bg-[#C71D21] text-white font-bold shadow-2xs' : 'text-[#D3E1E8]/70 hover:text-white hover:bg-white/10' }}">
+                    <span>Late Arrival Requests</span>
+                    @if($waitingLateArrivalCount > 0)
+                        <span class="px-1.5 py-0.2 rounded-full text-[9px] font-bold {{ request()->routeIs('admin.late-arrival-requests.*') ? 'bg-white/25 text-white' : 'bg-[#C71D21] text-white' }}">{{ $waitingLateArrivalCount }}</span>
+                    @endif
                 </a>
                 <a href="{{ route('admin.shifts.index') }}" 
                    class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition-all {{ request()->routeIs('admin.shifts.*') ? 'bg-[#C71D21] text-white font-bold shadow-2xs' : 'text-[#D3E1E8]/70 hover:text-white hover:bg-white/10' }}">
@@ -70,8 +93,11 @@
                 </a>
             </div>
             <!-- Collapsed Trigger Button -->
-            <a href="{{ route('admin.attendance.index') }}" x-show="sidebarCollapsed" title="Attendance & Work" class="w-10 h-10 mx-auto rounded-xl flex items-center justify-center transition-all duration-150 cursor-pointer {{ $attGroupActive ? 'bg-[#C71D21] text-white font-bold' : 'text-[#D3E1E8]/70 hover:bg-white/10 hover:text-white' }}" x-cloak>
+            <a href="{{ route('admin.attendance.index') }}" x-show="sidebarCollapsed" title="Attendance & Work" class="w-10 h-10 mx-auto rounded-xl flex items-center justify-center transition-all duration-150 cursor-pointer relative {{ $attGroupActive ? 'bg-[#C71D21] text-white font-bold' : 'text-[#D3E1E8]/70 hover:bg-white/10 hover:text-white' }}" x-cloak>
                 <x-icon name="calendar-check" class="w-4 h-4 shrink-0" />
+                @if($attWaitingCount > 0)
+                    <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#C71D21]"></span>
+                @endif
             </a>
             <!-- Collapsed Flyout Popover -->
             <div x-show="sidebarCollapsed" class="absolute left-full top-0 pl-2.5 hidden group-hover:block z-50 min-w-[200px] pointer-events-auto" x-cloak>
@@ -81,8 +107,17 @@
                     <a href="{{ route('admin.attendance.index') }}" class="block px-2.5 py-1.5 rounded-lg text-xs {{ request()->routeIs('admin.attendance.*') ? 'bg-[#C71D21] text-white font-bold' : 'text-[#D3E1E8]/80 hover:text-white hover:bg-white/10' }}">
                         Attendance Ledger
                     </a>
-                    <a href="{{ route('work-from-home.index') }}" class="block px-2.5 py-1.5 rounded-lg text-xs {{ request()->routeIs('work-from-home.*') ? 'bg-[#C71D21] text-white font-bold' : 'text-[#D3E1E8]/80 hover:text-white hover:bg-white/10' }}">
-                        Work From Home
+                    <a href="{{ route('work-from-home.index') }}" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs {{ request()->routeIs('work-from-home.*') ? 'bg-[#C71D21] text-white font-bold' : 'text-[#D3E1E8]/80 hover:text-white hover:bg-white/10' }}">
+                        <span>Work From Home</span>
+                        @if($waitingWfhCount > 0)
+                            <span class="px-1.5 py-0.2 rounded-full text-[9px] font-bold bg-[#C71D21] text-white">{{ $waitingWfhCount }}</span>
+                        @endif
+                    </a>
+                    <a href="{{ route('admin.late-arrival-requests.index') }}" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs {{ request()->routeIs('admin.late-arrival-requests.*') ? 'bg-[#C71D21] text-white font-bold' : 'text-[#D3E1E8]/80 hover:text-white hover:bg-white/10' }}">
+                        <span>Late Arrival Requests</span>
+                        @if($waitingLateArrivalCount > 0)
+                            <span class="px-1.5 py-0.2 rounded-full text-[9px] font-bold bg-[#C71D21] text-white">{{ $waitingLateArrivalCount }}</span>
+                        @endif
                     </a>
                     <a href="{{ route('admin.shifts.index') }}" class="block px-2.5 py-1.5 rounded-lg text-xs {{ request()->routeIs('admin.shifts.*') ? 'bg-[#C71D21] text-white font-bold' : 'text-[#D3E1E8]/80 hover:text-white hover:bg-white/10' }}">
                         Day &amp; Night Shifts

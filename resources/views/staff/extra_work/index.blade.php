@@ -32,16 +32,16 @@
                 <span class="text-[11px] text-[#50626B] mt-0.5 block truncate">Awaiting review</span>
             </div>
 
-            <div class="bg-white p-3.5 sm:p-5 rounded-2xl border border-[#D5E0E3] shadow-xs hover:border-sky-300 transition-all min-w-0">
-                <span class="text-xs font-semibold uppercase tracking-wider text-sky-700 block truncate">Remote Work</span>
-                <p class="text-xl sm:text-2xl lg:text-3xl font-black text-sky-700 mt-1 tabular-nums whitespace-nowrap">{{ number_format($stats['approved_remote_hours'], 1) }} <span class="text-xs sm:text-sm font-bold text-[#50626B]">hrs</span></p>
-                <span class="text-[11px] text-[#50626B] mt-0.5 block truncate">Work from home</span>
+            <div class="bg-white p-3.5 sm:p-5 rounded-2xl border border-[#D5E0E3] shadow-xs hover:border-teal-300 transition-all min-w-0">
+                <span class="text-xs font-semibold uppercase tracking-wider text-teal-700 block truncate">AHR &amp; WR (Remote)</span>
+                <p class="text-xl sm:text-2xl lg:text-3xl font-black text-teal-700 mt-1 tabular-nums whitespace-nowrap">{{ number_format(($stats['ahr_hours'] ?? 0) + ($stats['wr_hours'] ?? 0), 1) }} <span class="text-xs sm:text-sm font-bold text-[#50626B]">hrs</span></p>
+                <span class="text-[11px] text-[#50626B] mt-0.5 block truncate">AHR {{ number_format($stats['ahr_hours'] ?? 0, 1) }}h &bull; WR {{ number_format($stats['wr_hours'] ?? 0, 1) }}h</span>
             </div>
 
-            <div class="bg-white p-3.5 sm:p-5 rounded-2xl border border-[#D5E0E3] shadow-xs hover:border-purple-300 transition-all min-w-0">
-                <span class="text-xs font-semibold uppercase tracking-wider text-purple-700 block truncate">Extra Overtime</span>
-                <p class="text-xl sm:text-2xl lg:text-3xl font-black text-purple-700 mt-1 tabular-nums whitespace-nowrap">{{ number_format($stats['approved_overtime_hours'], 1) }} <span class="text-xs sm:text-sm font-bold text-[#50626B]">hrs</span></p>
-                <span class="text-[11px] text-[#50626B] mt-0.5 block truncate">Shift extensions</span>
+            <div class="bg-white p-3.5 sm:p-5 rounded-2xl border border-[#D5E0E3] shadow-xs hover:border-orange-300 transition-all min-w-0">
+                <span class="text-xs font-semibold uppercase tracking-wider text-orange-700 block truncate">OT &amp; WO (Office)</span>
+                <p class="text-xl sm:text-2xl lg:text-3xl font-black text-orange-700 mt-1 tabular-nums whitespace-nowrap">{{ number_format(($stats['aho_hours'] ?? 0) + ($stats['wo_hours'] ?? 0), 1) }} <span class="text-xs sm:text-sm font-bold text-[#50626B]">hrs</span></p>
+                <span class="text-[11px] text-[#50626B] mt-0.5 block truncate">OT {{ number_format($stats['aho_hours'] ?? 0, 1) }}h &bull; WO {{ number_format($stats['wo_hours'] ?? 0, 1) }}h</span>
             </div>
 
             <div class="bg-white p-3.5 sm:p-5 rounded-2xl border border-[#D5E0E3] shadow-xs hover:border-emerald-300 transition-all min-w-0">
@@ -68,8 +68,11 @@
                     <label class="block text-xs font-semibold text-[#50626B] uppercase tracking-wider mb-1.5">Work Type</label>
                     <select name="work_type" class="w-full px-3.5 py-2.5 sm:py-2 bg-[#F1F5F6] border border-[#D5E0E3] rounded-xl text-xs text-[#12303A] outline-none focus:ring-2 focus:ring-[#0F766E] focus:bg-white min-h-[42px] sm:min-h-0">
                         <option value="">All Types</option>
-                        <option value="remote" {{ request('work_type') === 'remote' ? 'selected' : '' }}>Remote Work</option>
-                        <option value="overtime" {{ request('work_type') === 'overtime' ? 'selected' : '' }}>Extra Overtime</option>
+                        <option value="after_hours_remote" {{ request('work_type') === 'after_hours_remote' ? 'selected' : '' }}>After-Hours Remote (AHR)</option>
+                        <option value="overtime" {{ request('work_type') === 'overtime' ? 'selected' : '' }}>Overtime (OT)</option>
+                        <option value="weekend_remote" {{ request('work_type') === 'weekend_remote' ? 'selected' : '' }}>Weekend Remote (WR)</option>
+                        <option value="weekend_office" {{ request('work_type') === 'weekend_office' ? 'selected' : '' }}>Weekend Office (WO)</option>
+                        <option value="night_work" {{ request('work_type') === 'night_work' ? 'selected' : '' }}>Night Work (NIGHT)</option>
                     </select>
                 </div>
 
@@ -80,6 +83,7 @@
                         <option value="pending" {{ request('status') === 'pending' ? 'selected' : '' }}>Pending</option>
                         <option value="approved" {{ request('status') === 'approved' ? 'selected' : '' }}>Approved</option>
                         <option value="rejected" {{ request('status') === 'rejected' ? 'selected' : '' }}>Rejected</option>
+                        <option value="cancelled" {{ request('status') === 'cancelled' ? 'selected' : '' }}>Cancelled</option>
                     </select>
                 </div>
 

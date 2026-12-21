@@ -2,12 +2,16 @@
 
 namespace App\Models\Finance;
 
+use App\Models\Finance\Concerns\BelongsToCompany;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class TaxPayment extends Model
 {
+    use BelongsToCompany;
+
     protected $fillable = [
+        'company_id',
         'assessment_id',
         'instalment_id',
         'payment_date',

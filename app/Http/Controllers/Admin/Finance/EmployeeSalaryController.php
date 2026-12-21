@@ -205,6 +205,7 @@ class EmployeeSalaryController extends Controller
         $defaultWeekendRate = (float) FinanceSetting::get('default_weekend_daily_rate', 5000.00);
         $defaultWfhRate = (float) FinanceSetting::get('default_wfh_daily_allowance', 2000.00);
         $defaultNightRate = (float) FinanceSetting::get('default_overnight_hourly_rate', 750.00);
+        $defaultHolidayRate = (float) FinanceSetting::get('default_holiday_daily_rate', 5000.00);
         $penaltyPercent = (float) FinanceSetting::get('office_reduction_penalty_percent', 50.00);
         $epfRate = (float) FinanceSetting::get('employee_epf_rate', 8.00);
 
@@ -244,9 +245,16 @@ class EmployeeSalaryController extends Controller
             'defaultWeekendRate',
             'defaultWfhRate',
             'defaultNightRate',
+            'defaultHolidayRate',
             'penaltyPercent',
             'epfRate'
         );
+
+        $employeeHolidayRates = FinanceSetting::where('key', 'like', 'employee_holiday_daily_rate_%')
+            ->pluck('value', 'key')
+            ->mapWithKeys(fn ($val, $key) => [(int) str_replace('employee_holiday_daily_rate_', '', $key) => (float) $val])
+            ->all();
+        $rates['employeeHolidayRates'] = $employeeHolidayRates;
 
         $monthlyCounts = $this->calculateEmployeePeriodMetrics(
             $employees,
@@ -280,6 +288,8 @@ class EmployeeSalaryController extends Controller
             'defaultWeekendRate',
             'defaultWfhRate',
             'defaultNightRate',
+            'defaultHolidayRate',
+            'employeeHolidayRates',
             'penaltyPercent',
             'epfRate'
         ));
@@ -334,6 +344,7 @@ class EmployeeSalaryController extends Controller
         $defaultWeekendRate = (float) FinanceSetting::get('default_weekend_daily_rate', 5000.00);
         $defaultWfhRate = (float) FinanceSetting::get('default_wfh_daily_allowance', 2000.00);
         $defaultNightRate = (float) FinanceSetting::get('default_overnight_hourly_rate', 750.00);
+        $defaultHolidayRate = (float) FinanceSetting::get('default_holiday_daily_rate', 5000.00);
         $penaltyPercent = (float) FinanceSetting::get('office_reduction_penalty_percent', 50.00);
         $epfRate = (float) FinanceSetting::get('employee_epf_rate', 8.00);
 
@@ -373,6 +384,7 @@ class EmployeeSalaryController extends Controller
             'defaultWeekendRate',
             'defaultWfhRate',
             'defaultNightRate',
+            'defaultHolidayRate',
             'penaltyPercent',
             'epfRate'
         );
@@ -491,6 +503,8 @@ class EmployeeSalaryController extends Controller
         $defaultWeekendRate = (float) FinanceSetting::get('default_weekend_daily_rate', 5000.00);
         $defaultWfhRate = (float) FinanceSetting::get('default_wfh_daily_allowance', 2000.00);
         $defaultNightRate = (float) FinanceSetting::get('default_overnight_hourly_rate', 750.00);
+        $defaultHolidayRate = (float) FinanceSetting::get('default_holiday_daily_rate', 5000.00);
+        $holidayRateOverride = FinanceSetting::get("employee_holiday_daily_rate_{$employee->id}");
 
         return view('admin.finance.salaries.edit', compact(
             'employee',
@@ -499,7 +513,9 @@ class EmployeeSalaryController extends Controller
             'defaultOtRate',
             'defaultWeekendRate',
             'defaultWfhRate',
-            'defaultNightRate'
+            'defaultNightRate',
+            'defaultHolidayRate',
+            'holidayRateOverride'
         ));
     }
 
@@ -513,6 +529,7 @@ class EmployeeSalaryController extends Controller
             'weekend_daily_rate' => ['nullable', 'numeric', 'min:0'],
             'wfh_daily_allowance' => ['nullable', 'numeric', 'min:0'],
             'overnight_hourly_rate' => ['nullable', 'numeric', 'min:0'],
+            'holiday_daily_rate' => ['nullable', 'numeric', 'min:0'],
             'bank_name' => ['nullable', 'string', 'max:120'],
             'account_number' => ['nullable', 'string', 'max:60'],
             'account_name' => ['nullable', 'string', 'max:150'],
@@ -546,6 +563,13 @@ class EmployeeSalaryController extends Controller
                     'is_active' => $request->boolean('is_active', true),
                 ]
             );
+
+            $holidayKey = "employee_holiday_daily_rate_{$employee->id}";
+            if (isset($validated['holiday_daily_rate']) && $validated['holiday_daily_rate'] !== '') {
+                FinanceSetting::set($holidayKey, (float) $validated['holiday_daily_rate'], 'payroll');
+            } else {
+                FinanceSetting::where('key', $holidayKey)->delete();
+            }
 
             // Record revision if basic salary changed
             if (! $isNew && abs($oldBasic - $newBasic) > 0.01) {
@@ -601,6 +625,7 @@ class EmployeeSalaryController extends Controller
             'weekend_daily_rate' => ['nullable', 'numeric', 'min:0'],
             'wfh_daily_allowance' => ['nullable', 'numeric', 'min:0'],
             'overnight_hourly_rate' => ['nullable', 'numeric', 'min:0'],
+            'holiday_daily_rate' => ['nullable', 'numeric', 'min:0'],
             'revision_reason' => ['nullable', 'string', 'max:500'],
             'month' => ['nullable', 'string', 'max:7'],
             'adjustment_type' => ['nullable', 'string', 'in:none,bonus,allowance,deduction,ot,weekend,wfh,overnight'],
@@ -628,6 +653,13 @@ class EmployeeSalaryController extends Controller
                     'is_active' => true,
                 ]
             );
+
+            $holidayKey = "employee_holiday_daily_rate_{$employee->id}";
+            if (isset($validated['holiday_daily_rate']) && $validated['holiday_daily_rate'] !== '') {
+                FinanceSetting::set($holidayKey, (float) $validated['holiday_daily_rate'], 'payroll');
+            } else {
+                FinanceSetting::where('key', $holidayKey)->delete();
+            }
 
             // Record revision if basic salary changed
             if (! $isNew && abs($oldBasic - $newBasic) > 0.01) {
@@ -734,10 +766,20 @@ class EmployeeSalaryController extends Controller
             ->get()
             ->groupBy('employee_id');
 
+        $adjustmentsByEmp = SalaryAdjustment::whereIn('employee_id', $employeeIds)
+            ->whereBetween('payroll_month', [
+                $startDate->copy()->startOfMonth()->toDateString(),
+                $endDate->copy()->endOfMonth()->toDateString(),
+            ])
+            ->get()
+            ->groupBy('employee_id');
+
         $defaultOtRate = $rates['defaultOtRate'];
         $defaultWeekendRate = $rates['defaultWeekendRate'];
         $defaultWfhRate = $rates['defaultWfhRate'];
         $defaultNightRate = $rates['defaultNightRate'];
+        $defaultHolidayRate = $rates['defaultHolidayRate'] ?? 5000.00;
+        $employeeHolidayRates = $rates['employeeHolidayRates'] ?? [];
         $penaltyPercent = $rates['penaltyPercent'];
         $epfRate = $rates['epfRate'];
 
@@ -745,6 +787,51 @@ class EmployeeSalaryController extends Controller
         foreach ($employees as $emp) {
             $salary = $emp->salary;
             $basic = (float) ($salary->basic_salary ?? 0);
+            $empAtts = $attendancesByEmp->get($emp->id, collect());
+            $empExtras = $extraWorksByEmp->get($emp->id, collect());
+            $empAdjustments = $adjustmentsByEmp->get($emp->id, collect());
+
+            $holidayAttDates = $empAtts->filter(function ($a) use ($holidays) {
+                $dStr = Carbon::parse($a->attendance_date)->toDateString();
+
+                return in_array($dStr, $holidays, true)
+                    && in_array($a->status, ['present', 'late', 'half_day'], true)
+                    && (((float) $a->working_hours > 0) || ((float) $a->regular_hours > 0) || $a->check_in !== null);
+            })->map(fn ($a) => Carbon::parse($a->attendance_date)->toDateString())->all();
+
+            $holidayExtraDates = $empExtras->filter(function ($e) use ($holidays) {
+                $dStr = Carbon::parse($e->work_date)->toDateString();
+
+                return $e->work_type === 'holiday' || in_array($dStr, $holidays, true);
+            })->map(fn ($e) => Carbon::parse($e->work_date)->toDateString())->all();
+
+            $holidayCount = (float) count(array_unique(array_merge($holidayAttDates, $holidayExtraDates)));
+            $adjustmentAmount = round((float) $empAdjustments->sum('difference'), 2);
+            $adjustmentCount = $empAdjustments->count();
+            $bonusAdjustmentAmount = round((float) $empAdjustments->whereIn('component', ['bonus', 'allowance'])->sum('difference'), 2);
+            $deductionAdjustmentAmount = round((float) $empAdjustments->where('component', 'deduction')->sum(fn ($adj) => abs((float) $adj->difference)), 2);
+            $adjustmentItems = $empAdjustments->map(function ($adj) {
+                $comp = strtolower((string) $adj->component);
+                $label = match ($comp) {
+                    'ot' => 'OT',
+                    'weekend' => 'Weekend',
+                    'wfh' => 'WFH',
+                    'overnight' => 'Night',
+                    'bonus' => 'Bonus',
+                    'allowance' => 'Allowance',
+                    'deduction' => 'Deduct',
+                    default => ucfirst($comp),
+                };
+                $signed = $comp === 'deduction'
+                    ? -abs((float) $adj->difference)
+                    : (float) $adj->difference;
+
+                return [
+                    'label' => $label,
+                    'signed_amount' => round($signed, 2),
+                    'reason' => (string) ($adj->reason ?? ''),
+                ];
+            })->values()->all();
 
             if ($isFullMonth && $payrollItems->has($emp->id)) {
                 $pItem = $payrollItems->get($emp->id);
@@ -757,6 +844,10 @@ class EmployeeSalaryController extends Controller
                     'weekend_days' => (float) $pItem->weekend_days,
                     'wfh_days' => (float) $pItem->wfh_days,
                     'night_days' => (float) $pItem->overnight_hours,
+                    'holiday_days' => $holidayCount,
+                    'adjustment_amount' => $adjustmentAmount,
+                    'adjustment_count' => $adjustmentCount,
+                    'adjustment_items' => $adjustmentItems,
                     'calc_ot_amount' => (float) $pItem->calculated_ot_amount,
                     'calc_weekend_amount' => (float) $pItem->calculated_weekend_amount,
                     'calc_wfh_amount' => (float) $pItem->calculated_wfh_allowance,
@@ -766,15 +857,13 @@ class EmployeeSalaryController extends Controller
                     'net_salary' => (float) $pItem->net_salary,
                     'gross_salary' => (float) $pItem->gross_salary,
                     'epf_amount' => (float) $pItem->employee_epf_amount,
+                    'other_deductions' => (float) $pItem->other_deductions,
                 ];
 
                 continue;
             }
 
             $reqHours = $payrollCalcService->calculateRequiredOfficeHoursForRange($emp, $startDate, $endDate, $holidays);
-
-            $empAtts = $attendancesByEmp->get($emp->id, collect());
-            $empExtras = $extraWorksByEmp->get($emp->id, collect());
 
             // 1. Actual Office Hours (Mon-Fri 9-5, non-remote regular hours)
             $actHours = (float) $empAtts->filter(function ($a) {
@@ -836,12 +925,14 @@ class EmployeeSalaryController extends Controller
             $calcWeekend = $weekendCount * (float) ($salary->weekend_daily_rate ?? $defaultWeekendRate);
             $calcWfh = $wfhCount * (float) ($salary->wfh_daily_allowance ?? $defaultWfhRate);
             $calcNight = $nightCount * (float) ($salary->overnight_hourly_rate ?? $defaultNightRate);
+            $empHolidayRate = (float) ($employeeHolidayRates[$emp->id] ?? $defaultHolidayRate);
+            $calcHoliday = $holidayCount * $empHolidayRate;
 
-            $addEarnings = $calcOt + $calcWeekend + $calcWfh + $calcNight;
+            $addEarnings = $calcOt + $calcWeekend + $calcWfh + $calcNight + $calcHoliday;
             $officeDeduction = ($shortfall > 0.05) ? round($addEarnings * ($penaltyPercent / 100.0), 2) : 0.0;
-            $grossSalary = round($basic + ($addEarnings - $officeDeduction), 2);
+            $grossSalary = round($basic + ($addEarnings - $officeDeduction) + $bonusAdjustmentAmount, 2);
             $epfAmount = round($grossSalary * ($epfRate / 100.0), 2);
-            $finalTotalSalary = round($grossSalary - $epfAmount, 2);
+            $finalTotalSalary = round($grossSalary - $epfAmount - $deductionAdjustmentAmount, 2);
 
             $metrics[$emp->id] = [
                 'required_office_hours' => (float) $reqHours,
@@ -852,6 +943,10 @@ class EmployeeSalaryController extends Controller
                 'weekend_days' => $weekendCount,
                 'wfh_days' => $wfhCount,
                 'night_days' => $nightCount,
+                'holiday_days' => $holidayCount,
+                'adjustment_amount' => $adjustmentAmount,
+                'adjustment_count' => $adjustmentCount,
+                'adjustment_items' => $adjustmentItems,
                 'calc_ot_amount' => round($calcOt, 2),
                 'calc_weekend_amount' => round($calcWeekend, 2),
                 'calc_wfh_amount' => round($calcWfh, 2),
@@ -861,6 +956,7 @@ class EmployeeSalaryController extends Controller
                 'net_salary' => $finalTotalSalary,
                 'gross_salary' => $grossSalary,
                 'epf_amount' => $epfAmount,
+                'other_deductions' => $deductionAdjustmentAmount,
             ];
         }
 

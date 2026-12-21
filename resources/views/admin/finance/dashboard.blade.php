@@ -2,7 +2,7 @@
     <x-slot name="header">Finance Dashboard</x-slot>
     <x-slot name="title">Finance Dashboard &bull; Super Admin</x-slot>
 
-    <div class="space-y-6">
+    <div class="space-y-5">
 
         <!-- Page Banner -->
         <x-page-banner

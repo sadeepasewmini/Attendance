@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
@@ -34,9 +35,10 @@ class AuthController extends Controller
         ]);
 
         $throttleKey = 'login:'.Str::transliterate(Str::lower($request->input('email')).'|'.$request->ip());
+        $ipThrottleKey = 'login-ip:'.$request->ip();
 
-        if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
-            $seconds = RateLimiter::availableIn($throttleKey);
+        if (RateLimiter::tooManyAttempts($throttleKey, 5) || RateLimiter::tooManyAttempts($ipThrottleKey, 15)) {
+            $seconds = max(RateLimiter::availableIn($throttleKey), RateLimiter::availableIn($ipThrottleKey));
 
             return back()->withErrors([
                 'email' => 'Too many login attempts. Please try again in '.$seconds.' seconds.',
@@ -47,26 +49,31 @@ class AuthController extends Controller
 
         if (Auth::attempt($credentials, $remember)) {
             RateLimiter::clear($throttleKey);
+            RateLimiter::clear($ipThrottleKey);
             $request->session()->regenerate();
             $user = Auth::user();
 
             if ($user->status !== 'active') {
+                Log::warning('Login blocked for non-active account', ['user_id' => $user->id, 'ip' => $request->ip()]);
                 Auth::logout();
                 $request->session()->invalidate();
                 $request->session()->regenerateToken();
 
                 return back()->withErrors([
-                    'email' => 'Your account is currently '.$user->status.'. Please contact your system administrator.',
+                    'email' => 'Invalid email or password provided.',
                 ])->onlyInput('email');
             }
 
-            // Track last login time
+            // Track last login time & audit login success
             $user->forceFill(['last_login_at' => now()])->save();
+            Log::info('User logged in', ['user_id' => $user->id, 'role' => $user->role, 'ip' => $request->ip()]);
 
             return $this->redirectBasedOnRole($user);
         }
 
         RateLimiter::hit($throttleKey, 60);
+        RateLimiter::hit($ipThrottleKey, 60);
+        Log::warning('Failed login attempt', ['ip' => $request->ip()]);
 
         return back()->withErrors([
             'email' => 'Invalid email or password provided.',

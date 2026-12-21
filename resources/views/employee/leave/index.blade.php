@@ -250,7 +250,7 @@
 
             <div class="overflow-x-auto overscroll-x-contain pb-2 scrollbar-thin">
                 <table class="w-full text-left text-xs min-w-[680px]">
-                    <thead class="bg-slate-50/80 text-slate-500 font-bold uppercase tracking-wider border-b border-slate-200">
+                    <thead class="bg-slate-50/80 dark:bg-[#10232C] text-slate-500 dark:text-[#9DB1BB] font-bold uppercase tracking-wider border-b border-slate-200 dark:border-[#24404D]">
                         <tr>
                             <th class="px-4 sm:px-6 py-3.5 sm:py-4 text-left align-middle whitespace-nowrap">Leave Type</th>
                             <th class="px-4 sm:px-6 py-3.5 sm:py-4 text-left align-middle whitespace-nowrap">Duration Dates</th>
@@ -344,8 +344,8 @@
 
     <!-- APPLY LEAVE MODAL (Touch-friendly & Responsive Stack) -->
     <div id="applyLeaveModal" 
-         class="{{ $errors->any() ? '' : 'hidden' }} fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-        <div class="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-7 max-w-lg w-full shadow-2xl border border-slate-200/90 my-auto max-h-[92vh] overflow-y-auto flex flex-col justify-between">
+         class="{{ $errors->any() ? '' : 'hidden' }} fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-end md:items-center justify-center p-0 md:p-4 overflow-y-auto">
+        <div class="bg-white rounded-t-2xl md:rounded-3xl p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:p-7 md:max-w-lg w-full shadow-2xl border border-slate-200/90 md:my-auto max-h-[90dvh] overflow-y-auto flex flex-col justify-between">
             
             <div>
                 <!-- Modal Header -->

@@ -15,7 +15,7 @@
         x-transition:leave="transition-opacity ease-in duration-[150ms] confirm-motion-backdrop"
         x-transition:leave-start="opacity-100"
         x-transition:leave-end="opacity-0"
-        class="fixed inset-0 z-[90] flex items-center justify-center p-3 sm:p-4 overflow-y-auto"
+        class="fixed inset-0 z-[90] flex items-end md:items-center justify-center p-0 md:p-4 overflow-y-auto"
         style="background-color: rgba(3, 8, 12, 0.65); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);"
         @pointerdown="backdropDown = ($event.target === $el)"
         @click.self="if (backdropDown && !submitting) { backdropDown = false; close(); } else { backdropDown = false; }"
@@ -36,7 +36,7 @@
             aria-labelledby="confirm-modal-title"
             aria-describedby="confirm-modal-desc"
             tabindex="-1"
-            class="relative w-full max-w-[440px] mx-auto rounded-[20px] border border-[var(--border,#DDE4E9)] border-t-[5px] bg-[var(--surface,#FFFFFF)] text-[var(--ink,#16232B)] shadow-[0_24px_60px_rgba(0,0,0,0.45)] p-5 sm:p-7 my-auto focus:outline-hidden confirm-modal-shell"
+            class="relative w-full md:max-w-[440px] mx-auto rounded-t-2xl md:rounded-[20px] border border-[var(--border,#DDE4E9)] border-t-[5px] bg-[var(--surface,#FFFFFF)] text-[var(--ink,#16232B)] shadow-[0_24px_60px_rgba(0,0,0,0.45)] p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] md:p-7 max-h-[90dvh] overflow-y-auto md:my-auto focus:outline-hidden confirm-modal-shell"
             :style="'border-top-color: ' + variantAccent"
         >
             <!-- 58px CIRCULAR ICON WITH SOFT HALO -->
@@ -179,9 +179,21 @@
 </div>
 
 <style>
-    [data-role="super_admin"] .confirm-item-box,
-    [data-role="super_admin"] .confirm-impact-box,
-    [data-role="super_admin"] .confirm-details-box {
+    @media (min-width: 768px) {
+        .confirm-modal-shell {
+            max-width: 440px;
+            margin-left: auto;
+            margin-right: auto;
+            border-radius: 20px;
+            padding: 1.75rem;
+        }
+    }
+    html.dark[data-role="super_admin"] .confirm-item-box,
+    html.dark[data-role="super_admin"] .confirm-impact-box,
+    html.dark[data-role="super_admin"] .confirm-details-box,
+    html[data-theme="dark"][data-role="super_admin"] .confirm-item-box,
+    html[data-theme="dark"][data-role="super_admin"] .confirm-impact-box,
+    html[data-theme="dark"][data-role="super_admin"] .confirm-details-box {
         background-color: rgba(13, 27, 36, 0.72) !important;
         border-color: var(--border, #24404D) !important;
     }

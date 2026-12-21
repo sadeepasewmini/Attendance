@@ -526,11 +526,13 @@
                                         ? 'bg-emerald-50/40 border-emerald-200 hover:border-emerald-400 hover:shadow-md' 
                                         : ($record->status === 'late' 
                                             ? 'bg-amber-50/40 border-amber-200 hover:border-amber-400 hover:shadow-md' 
-                                            : ($record->status === 'half_day' 
+                                            : ($record->status === 'half_day' || $record->status === 'hybrid'
                                                 ? 'bg-purple-50/40 border-purple-200 hover:border-purple-400 hover:shadow-md' 
-                                                : ($record->status === 'leave'
-                                                    ? 'bg-blue-50/40 border-blue-200 hover:border-blue-400'
-                                                    : 'bg-rose-50/40 border-rose-200 hover:border-rose-400'))))
+                                                : ($record->status === 'holiday_worked'
+                                                    ? 'bg-teal-50/60 border-teal-300 hover:border-teal-400 hover:shadow-md'
+                                                    : ($record->status === 'leave' || $record->status === 'wfh'
+                                                        ? 'bg-blue-50/40 border-blue-200 hover:border-blue-400'
+                                                        : 'bg-rose-50/40 border-rose-200 hover:border-rose-400')))))
                                     : ($holidayObj
                                         ? $holidayTileClass
                                         : ($hasExtra
@@ -579,6 +581,18 @@
                                             @elseif($record->status === 'leave')
                                                 <span class="px-1.5 py-0.5 rounded-md text-[9px] font-black uppercase tracking-tight bg-blue-100 text-blue-900 border border-blue-300/80">
                                                     Leave
+                                                </span>
+                                            @elseif($record->status === 'wfh')
+                                                <span class="px-1.5 py-0.5 rounded-md text-[9px] font-black uppercase tracking-tight bg-blue-100 text-blue-900 border border-blue-300/80">
+                                                    WFH
+                                                </span>
+                                            @elseif($record->status === 'hybrid')
+                                                <span class="px-1.5 py-0.5 rounded-md text-[9px] font-black uppercase tracking-tight bg-purple-100 text-purple-900 border border-purple-300/80">
+                                                    HYB
+                                                </span>
+                                            @elseif($record->status === 'holiday_worked')
+                                                <span class="px-1.5 py-0.5 rounded-md text-[9px] font-black uppercase tracking-tight bg-teal-100 text-teal-900 border border-teal-300/80 inline-flex items-center gap-0.5">
+                                                    <span class="text-amber-500">&#9733;</span> HW
                                                 </span>
                                             @elseif($record->status === 'off_day_work')
                                                 <span class="px-1.5 py-0.5 rounded-md text-[9px] font-black uppercase tracking-tight bg-indigo-100 text-indigo-900 border border-indigo-300/80">
@@ -1061,10 +1075,10 @@
              x-cloak 
              @pointerdown="if ($event.target === $el) $el.dataset.bd = '1'; else delete $el.dataset.bd;"
              @click.self="if ($el.dataset.bd === '1') { delete $el.dataset.bd; lateModalOpen = false; }"
-             class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/60 backdrop-blur-xs overflow-y-auto"
+             class="fixed inset-0 z-50 flex items-end md:items-center justify-center p-0 md:p-4 bg-slate-950/60 backdrop-blur-xs overflow-y-auto"
              @keydown.escape.window="lateModalOpen = false">
             
-            <div class="bg-white w-full max-w-lg rounded-2xl sm:rounded-3xl shadow-2xl border border-slate-200 overflow-hidden max-h-[90vh] flex flex-col my-auto">
+            <div class="bg-white w-full md:max-w-lg rounded-t-2xl md:rounded-3xl shadow-2xl border border-slate-200 overflow-hidden max-h-[90dvh] safe-pb flex flex-col md:my-auto">
                 
                 <!-- Modal Header -->
                 <div class="px-4 sm:px-6 py-4 sm:py-5 bg-gradient-to-r from-amber-50 via-white to-amber-50/50 border-b border-amber-200/80 flex items-center justify-between shrink-0">

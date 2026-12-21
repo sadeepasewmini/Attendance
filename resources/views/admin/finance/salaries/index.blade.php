@@ -12,6 +12,7 @@
             weekend_daily_rate: '',
             wfh_daily_allowance: '',
             overnight_hourly_rate: '',
+            holiday_daily_rate: '',
             revision_reason: '',
             month: '{{ $selectedMonth }}',
             adjustment_type: 'none',
@@ -25,6 +26,7 @@
             this.formData.weekend_daily_rate = data.weekend_daily_rate !== null ? data.weekend_daily_rate : '';
             this.formData.wfh_daily_allowance = data.wfh_daily_allowance !== null ? data.wfh_daily_allowance : '';
             this.formData.overnight_hourly_rate = data.overnight_hourly_rate !== null ? data.overnight_hourly_rate : '';
+            this.formData.holiday_daily_rate = data.holiday_daily_rate !== null ? data.holiday_daily_rate : '';
             this.formData.revision_reason = '';
             this.formData.month = '{{ $selectedMonth }}';
             this.formData.adjustment_type = 'none';
@@ -672,7 +674,7 @@
                             Office hours
                             <span class="sal-head-cap">Actual of required</span>
                         </th>
-                        <th colspan="4" style="text-align: center; border-bottom: 1px solid var(--sal-border);">
+                        <th colspan="6" style="text-align: center; border-bottom: 1px solid var(--sal-border);">
                             Additional earnings
                             <span class="sal-head-cap">Worked &times; rate</span>
                         </th>
@@ -705,6 +707,14 @@
                         <th style="text-align: right;">
                             Night
                             <span class="sal-head-cap">days &times; rate</span>
+                        </th>
+                        <th style="text-align: right;">
+                            Holiday Work
+                            <span class="sal-head-cap">days &times; rate</span>
+                        </th>
+                        <th style="text-align: right;">
+                            Adjustment
+                            <span class="sal-head-cap">bonus / deduct</span>
                         </th>
                     </tr>
                 </thead>
@@ -745,11 +755,18 @@
                             $weekendCount = (float) ($counts['weekend_days'] ?? 0.0);
                             $wfhCount = (float) ($counts['wfh_days'] ?? 0.0);
                             $nightCount = (float) ($counts['night_days'] ?? 0.0);
+                            $holidayCount = (float) ($counts['holiday_days'] ?? 0.0);
+                            $adjustmentAmount = (float) ($counts['adjustment_amount'] ?? 0.0);
+                            $adjustmentCount = (int) ($counts['adjustment_count'] ?? 0);
+                            $adjustmentItems = $counts['adjustment_items'] ?? [];
 
                             $otRate = (float) ($salary->ot_hourly_rate ?? $defaultOtRate);
                             $weekendRate = (float) ($salary->weekend_daily_rate ?? $defaultWeekendRate);
                             $wfhRate = (float) ($salary->wfh_daily_allowance ?? $defaultWfhRate);
                             $nightRate = (float) ($salary->overnight_hourly_rate ?? $defaultNightRate);
+                            $holidayRateOverride = $employeeHolidayRates[$emp->id] ?? null;
+                            $holidayRate = (float) ($holidayRateOverride ?? $defaultHolidayRate ?? 5000.00);
+                            $calcHoliday = round($holidayCount * $holidayRate, 2);
 
                             $calcOt = (float) ($counts['calc_ot_amount'] ?? round($otCount * $otRate, 2));
                             $calcWeekend = (float) ($counts['calc_weekend_amount'] ?? round($weekendCount * $weekendRate, 2));
@@ -763,12 +780,14 @@
                                 $finalTotalSalary = (float) $pItem->net_salary;
                                 $grossSalary = (float) $pItem->gross_salary;
                                 $epfAmount = (float) $pItem->employee_epf_amount;
+                                $otherDeductions = (float) ($pItem->other_deductions ?? 0);
                                 $monthLabel = $pItem->payroll ? Carbon\Carbon::parse($pItem->payroll->payroll_month)->format('M Y') : null;
                                 $isPaid = $pItem->payment_status === 'paid' || ($pItem->payroll && $pItem->payroll->status === 'paid');
                             } else {
                                 $finalTotalSalary = (float) ($counts['net_salary'] ?? 0.0);
                                 $grossSalary = (float) ($counts['gross_salary'] ?? $basic);
                                 $epfAmount = (float) ($counts['epf_amount'] ?? round($grossSalary * ($epfRate / 100.0), 2));
+                                $otherDeductions = (float) ($counts['other_deductions'] ?? 0);
                                 $monthLabel = null;
                                 $isPaid = false;
                             }
@@ -792,10 +811,12 @@
                                 'weekend_daily_rate' => $salary?->weekend_daily_rate !== null ? (float) $salary->weekend_daily_rate : null,
                                 'wfh_daily_allowance' => $salary?->wfh_daily_allowance !== null ? (float) $salary->wfh_daily_allowance : null,
                                 'overnight_hourly_rate' => $salary?->overnight_hourly_rate !== null ? (float) $salary->overnight_hourly_rate : null,
+                                'holiday_daily_rate' => $holidayRateOverride !== null ? (float) $holidayRateOverride : null,
                                 'default_ot_rate' => $defaultOtRate,
                                 'default_weekend_rate' => $defaultWeekendRate,
                                 'default_wfh_rate' => $defaultWfhRate,
                                 'default_night_rate' => $defaultNightRate,
+                                'default_holiday_rate' => $defaultHolidayRate ?? 5000.00,
                                 'ot_count' => $otCount,
                                 'calc_ot' => $calcOt,
                                 'weekend_count' => $weekendCount,
@@ -804,6 +825,8 @@
                                 'calc_wfh' => $calcWfh,
                                 'night_count' => $nightCount,
                                 'calc_night' => $calcNight,
+                                'holiday_count' => $holidayCount,
+                                'calc_holiday' => $calcHoliday,
                                 'req_hours' => $reqHours,
                                 'act_hours' => $actHours,
                                 'shortfall_hours' => $shortfall,
@@ -870,6 +893,32 @@
                                 <div class="sal-earn-amt sal-c-purple {{ $calcNight <= 0 ? 'sal-is-zero' : '' }}">{{ money($calcNight) }}</div>
                                 <div class="sal-earn-sub">{{ (int) $nightCount }} d &times; {{ $formatWholeRate($nightRate) }}/day</div>
                             </td>
+                            <td style="text-align: right;">
+                                <div class="sal-earn-amt sal-c-amber {{ $calcHoliday <= 0 ? 'sal-is-zero' : '' }}">
+                                    {{ money($calcHoliday) }}
+                                </div>
+                                <div class="sal-earn-sub">{{ (int) $holidayCount }} d &times; {{ $formatWholeRate($holidayRate) }}/day</div>
+                            </td>
+                            <td style="text-align: right;">
+                                <div class="sal-earn-amt {{ $adjustmentAmount > 0 ? 'text-emerald-600 dark:text-emerald-400' : ($adjustmentAmount < 0 ? 'text-rose-600 dark:text-rose-400' : 'sal-is-zero') }}">
+                                    {{ $adjustmentAmount > 0 ? '+' : ($adjustmentAmount < 0 ? '−' : '') }}{{ money(abs($adjustmentAmount)) }}
+                                </div>
+                                @if(!empty($adjustmentItems))
+                                    <div class="mt-1 space-y-0.5 text-[10px] leading-tight">
+                                        @foreach($adjustmentItems as $adjItem)
+                                            @php $adjSigned = (float) ($adjItem['signed_amount'] ?? 0); @endphp
+                                            <div class="flex items-center justify-end gap-1.5" title="{{ $adjItem['reason'] ?? '' }}">
+                                                <span class="text-slate-500 dark:text-[#9DB1BB]">{{ $adjItem['label'] ?? 'Adj' }}</span>
+                                                <span class="font-bold {{ $adjSigned >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400' }}">
+                                                    {{ $adjSigned >= 0 ? '+' : '−' }}{{ money(abs($adjSigned)) }}
+                                                </span>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                @else
+                                    <div class="sal-earn-sub">{{ $adjustmentCount }} {{ $adjustmentCount === 1 ? 'entry' : 'entries' }}</div>
+                                @endif
+                            </td>
                             <td style="text-align: right;" class="sal-net-cell">
                                 <div class="sal-net-amt">{{ money($finalTotalSalary) }}</div>
                                 <div class="sal-net-cap">{{ $monthLabel ? $monthLabel . ' net' : $fallbackPeriodLabel }}</div>
@@ -882,6 +931,12 @@
                                         <span>EPF ({{ $epfRateDisplay }}%)</span>
                                         <strong>&minus;{{ money($epfAmount) }}</strong>
                                     </div>
+                                    @if(($otherDeductions ?? 0) > 0)
+                                        <div class="sal-net-kv is-epf">
+                                            <span>Deductions</span>
+                                            <strong>&minus;{{ money($otherDeductions) }}</strong>
+                                        </div>
+                                    @endif
                                 </div>
                                 @if(!empty($counts['is_office_time_reduced']) && $officeDeduction > 0)
                                     <span class="sal-penalty-pill" title="{{ $penaltyRateDisplay }}% shortfall penalty applied to additional earnings">
@@ -915,7 +970,7 @@
                         </tr>
                     @empty
                         <tr class="no-hover">
-                            <td colspan="10" class="sal-empty">No employees found.</td>
+                            <td colspan="12" class="sal-empty">No employees found.</td>
                         </tr>
                     @endforelse
                 </tbody>
@@ -1072,6 +1127,20 @@
                                 </div>
                             </div>
 
+                            <!-- Holiday Work Daily Rate -->
+                            <div class="sm:col-span-2">
+                                <label class="block text-[11px] font-bold text-[#A9C4D5] mb-1">Holiday Work Daily Rate ({{ finance_currency_code() }})</label>
+                                <div class="relative">
+                                    <span class="absolute inset-y-0 left-0 pl-2.5 flex items-center pointer-events-none text-xs font-bold text-[#718794]">{{ finance_currency_symbol() }}</span>
+                                    <input type="number"
+                                           step="0.01"
+                                           name="holiday_daily_rate"
+                                           x-model="formData.holiday_daily_rate"
+                                           :placeholder="'Default: ' + '{{ finance_currency_symbol() }} ' + (emp?.default_holiday_rate || '{{ finance_money(finance_setting('default_holiday_daily_rate', 5000), showSymbol: false) }}')"
+                                           class="w-full pl-8 pr-2.5 py-1.5 text-xs font-bold text-white bg-[#0b141b] border border-[rgba(255,255,255,0.12)] rounded-xl focus:border-amber-400 shadow-2xs placeholder-[#64748b]">
+                                </div>
+                            </div>
+
                             <!-- Revision Reason -->
                             <div class="sm:col-span-2">
                                 <label class="block text-[11px] font-bold text-[#A9C4D5] mb-1">Reason for Salary Modification (Optional)</label>
@@ -1161,6 +1230,10 @@
                             <div>
                                 <span class="text-[10px] text-[#718794] block">Night Earnings (<span x-text="emp?.night_count || 0"></span> days)</span>
                                 <span class="font-bold text-purple-700 dark:text-purple-300">{{ finance_currency_symbol() }} <span x-text="Number(emp?.calc_night || 0).toLocaleString('en-US', {minimumFractionDigits: {{ finance_currency_decimals() }}, maximumFractionDigits: {{ finance_currency_decimals() }}})"></span></span>
+                            </div>
+                            <div>
+                                <span class="text-[10px] text-[#718794] block">Holiday Work (<span x-text="emp?.holiday_count || 0"></span> days)</span>
+                                <span class="font-bold text-amber-700 dark:text-amber-300">{{ finance_currency_symbol() }} <span x-text="Number(emp?.calc_holiday || 0).toLocaleString('en-US', {minimumFractionDigits: {{ finance_currency_decimals() }}, maximumFractionDigits: {{ finance_currency_decimals() }}})"></span></span>
                             </div>
                             <div>
                                 <span class="text-[10px] text-[#718794] block">Total Additional Earnings</span>

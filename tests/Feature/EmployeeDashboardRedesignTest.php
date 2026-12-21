@@ -23,6 +23,6 @@ class EmployeeDashboardRedesignTest extends TestCase
         $response->assertSee('This week');
         $response->assertSee('Leave balance');
         $response->assertSee('This month');
-        $response->assertSee('My requests');
+        $response->assertSee('Upcoming Holidays');
     }
 }

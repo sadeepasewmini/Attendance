@@ -4,11 +4,17 @@ ServerSignature Off
     Header always unset X-Powered-By
     Header unset X-Powered-By
     Header always setifempty X-Content-Type-Options "nosniff"
-    Header always setifempty X-Frame-Options "SAMEORIGIN"
+    Header always setifempty X-Frame-Options "DENY"
     Header always setifempty Referrer-Policy "strict-origin-when-cross-origin"
     Header always setifempty Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(), magnetometer=(), gyroscope=(), accelerometer=()"
     Header always setifempty Cross-Origin-Resource-Policy "same-origin"
+    Header always setifempty Cross-Origin-Opener-Policy "same-origin"
+    Header always setifempty X-Permitted-Cross-Domain-Policies "none"
     Header always setifempty Strict-Transport-Security "max-age=31536000" env=IS_HTTPS
+
+    <If "%{REQUEST_URI} =~ m#^/build/assets/#">
+        Header set Cache-Control "public, max-age=31536000, immutable"
+    </If>
 </IfModule>
 
 <IfModule mod_brotli.c>

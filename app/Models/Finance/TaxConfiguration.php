@@ -2,13 +2,17 @@
 
 namespace App\Models\Finance;
 
+use App\Models\Finance\Concerns\BelongsToCompany;
 use Carbon\Carbon;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Model;
 
 class TaxConfiguration extends Model
 {
+    use BelongsToCompany;
+
     protected $fillable = [
+        'company_id',
         'tax_year',
         'standard_rate_percent',
         'threshold_amount',

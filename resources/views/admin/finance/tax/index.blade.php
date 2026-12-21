@@ -1,760 +1,707 @@
 <x-app-layout>
-    <x-slot name="header">Tax Management</x-slot>
-    <x-slot name="title">Tax Management</x-slot>
+    <x-slot name="header">Corporate Tax Management</x-slot>
+    <x-slot name="title">Advanced Corporate Tax Management — {{ $profile['company_name'] ?? 'INSCRIPT (PVT) LTD' }}</x-slot>
+
+    @include('admin.finance.tax.partials.tax-ui-styles')
 
     @php
-        $currencyCode = finance_currency_code();
-        $corporateTaxRate = (float) ($activeCorporateTaxRate ?? finance_setting('corporate_tax_rate', 30.00));
-        $orgLabels = \App\Models\Finance\TaxRateRule::ORGANIZATION_TYPES;
+        $fd = $foundationData ?? [];
+        $kpis = $fd['kpis'] ?? [];
+        $charts = $fd['charts'] ?? ['income' => [], 'expense' => [], 'position' => [], 'trend' => []];
+        $fy = $fd['financial_year'] ?? null;
+        $fyList = $fd['financial_years'] ?? collect();
+        $profile = $fd['company_profile'] ?? [];
+        $amendments = $fd['amendments_2026'] ?? [];
+        $wizardSteps = $fd['wizard_steps'] ?? [];
+        $hasVerifiedRule = $fd['has_verified_rule'] ?? false;
+        $auditLogs = $fd['audit_logs'] ?? collect();
+        $hasPnl = ($kpis['months_recorded'] ?? 0) > 0;
+        $isLocked = ($currentAssessment && in_array($currentAssessment->status, ['confirmed', 'paid'], true)) || ($fy && $fy->isLocked());
+        $currency = finance_currency_code();
+        $fyStatusLabel = $fy ? (\App\Models\Finance\TaxFinancialYear::STATUSES[$fy->status] ?? $fy->status) : 'Open';
+        $isRefundable = ($kpis['refundable'] ?? 0) > 0;
+        $wizardDoneCount = collect($wizardSteps)->where('done', true)->count();
+        $wizardTotalCount = max(1, count($wizardSteps));
+        $wizardPct = (int) round(($wizardDoneCount / $wizardTotalCount) * 100);
+
+        $navGroups = [
+            'Overview' => [
+                'dashboard' => ['step' => '01', 'icon' => 'layout-dashboard', 'label' => 'Tax Dashboard', 'desc' => 'Annual KPIs, charts & wizard'],
+                'financial_years' => ['step' => '02', 'icon' => 'calendar', 'label' => 'Financial Year Management', 'desc' => 'Apr–Mar years & locking'],
+                'configuration' => ['step' => '03', 'icon' => 'sliders-horizontal', 'label' => 'Tax Configuration', 'desc' => 'Profile, rate rules & 2026 Act'],
+            ],
+            'Review' => [
+                'revenue_review' => ['step' => '04', 'icon' => 'file-spreadsheet', 'label' => 'Revenue & Project Review', 'desc' => 'SLFRS 15 vs Sec. 23'],
+                'income_classification' => ['step' => '05', 'icon' => 'layers', 'label' => 'Income Classification', 'desc' => 'Local vs foreign streams'],
+                'expense_review' => ['step' => '06', 'icon' => 'receipt', 'label' => 'Expense Tax Review', 'desc' => 'Sec. 10–12 deductibility'],
+                'capital_allowances' => ['step' => '07', 'icon' => 'building-2', 'label' => 'Capital Allowances', 'desc' => 'Sec. 16 asset register'],
+                'rnd_marketing' => ['step' => '08', 'icon' => 'flask-conical', 'label' => 'R&D & Marketing Review', 'desc' => 'Sec. 15 & 15A eligibility'],
+                'losses' => ['step' => '09', 'icon' => 'trending-down', 'label' => 'Previous Year Tax Losses', 'desc' => 'Sec. 19 6-yr carry-forward'],
+                'foreign_export' => ['step' => '10', 'icon' => 'globe', 'label' => 'Foreign Income & Export Tax', 'desc' => '15% statutory test'],
+            ],
+            'Compute' => [
+                'adjustments' => ['step' => '11', 'icon' => 'git-compare', 'label' => 'Tax Adjustments', 'desc' => 'Add-backs & deductions'],
+                'computation' => ['step' => '12', 'icon' => 'calculator', 'label' => 'Tax Computation', 'desc' => '10-step tax calculation'],
+                'credits_payments' => ['step' => '13', 'icon' => 'credit-card', 'label' => 'Tax Credits & Payments', 'desc' => 'Instalments, WHT & AIT'],
+                'reconciliation' => ['step' => '14', 'icon' => 'scale', 'label' => 'Tax Reconciliation', 'desc' => 'Accounting vs taxable profit'],
+            ],
+            'Output' => [
+                'reports' => ['step' => '15', 'icon' => 'file-text', 'label' => 'Tax Reports', 'desc' => 'PDF & Excel schedules'],
+                'audit_trail' => ['step' => '16', 'icon' => 'history', 'label' => 'Audit Trail', 'desc' => 'Immutable tax log'],
+            ],
+        ];
     @endphp
 
     <div
-        class="space-y-6"
+        class="tx"
         x-data="{
-            configModal: false,
-            paymentModal: false,
-            adjustmentModal: false,
-            computationModal: false,
-            instalmentConfigModal: false,
-            instalmentPaymentModal: false,
-            rateRuleModal: false,
-            selectedAssessmentId: null,
-            selectedAssessmentObj: null,
-            selectedInstalmentId: null,
-            selectedInstalmentObj: null
+            activeSection: '{{ $activeSection ?? 'dashboard' }}',
+            selectSection(key) {
+                this.activeSection = key;
+                try { sessionStorage.setItem('tx_active_section_' + window.location.pathname, key); } catch (e) {}
+                if (window.innerWidth < 1024 && this.$refs.mainPane) {
+                    this.$refs.mainPane.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            }
         }"
+        x-init="
+            try {
+                const params = new URLSearchParams(window.location.search);
+                if (!params.has('section')) {
+                    const saved = sessionStorage.getItem('tx_active_section_' + window.location.pathname);
+                    if (saved) activeSection = saved;
+                } else {
+                    sessionStorage.setItem('tx_active_section_' + window.location.pathname, activeSection);
+                }
+            } catch (e) {}
+            if (window.lucide) { window.lucide.createIcons(); }
+        "
     >
-        <!-- Page Banner -->
-        <x-page-banner
-            title="Corporate Tax Management"
-            subtitle="Sri Lankan Year of Assessment (1 April – 31 March) Corporate Income Tax, statutory quarterly instalments, and IRD payment tracking."
-            icon="scale"
-            badge="SUPER ADMIN EXCLUSIVE"
-            badgeIcon="shield-check"
-        >
-            <x-slot:actions>
-                <a href="{{ route('admin.finance.settings.index') }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-white/15 hover:bg-white/25 text-white border border-white/25 backdrop-blur-md transition-all cursor-pointer">
-                    <x-icon name="settings" class="w-3.5 h-3.5 text-white" />
-                    <span>Finance Settings</span>
-                </a>
-                <button type="button" @click="configModal = true" data-theme-ignore class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-black bg-white dark:bg-white hover:bg-[#F4F6F8] dark:hover:bg-[#F4F6F8] text-[#C71D21] border border-white/80 transition-all shadow-md shadow-black/10 cursor-pointer">
-                    <x-icon name="edit" class="w-3.5 h-3.5 text-[#C71D21]" />
-                    <span>Configure Tax &amp; Profile</span>
-                </button>
-            </x-slot:actions>
-        </x-page-banner>
+        <!-- ==================== HERO ==================== -->
+        <header class="tx-hero">
+            <div class="tx-hero-left">
+                <div class="tx-hero-chips">
+                    <span class="tx-chip tx-chip--accent">
+                        <i data-lucide="shield-check" style="width:12px;height:12px;"></i>
+                        SUPER ADMIN EXCLUSIVE
+                    </span>
+                    <span class="tx-chip {{ $isLocked ? 'tx-chip--ok' : 'tx-chip--warn' }}">
+                        {{ $fyStatusLabel }}@if(! $isLocked) &middot; ESTIMATE @endif
+                    </span>
+                    <span class="tx-chip">Rule {{ $fy->rule_version ?? 'v2025.1' }}</span>
+                    <span class="tx-chip">Last Calculated: {{ $kpis['last_calculated_at'] ?? '—' }}</span>
+                </div>
+                <h1>Corporate Tax Management</h1>
+                <p class="tx-hero-sub">
+                    <strong>{{ $profile['company_name'] ?? 'INSCRIPT (PVT) LTD' }}</strong> &middot;
+                    Sri Lanka Year of Assessment {{ $taxYearShort }} ({{ $assessmentRange['description'] }}) &middot;
+                    Currency: <strong>{{ $currency }}</strong>
+                </p>
+            </div>
 
-        <!-- Annual Financial Overview (April – March Year of Assessment) -->
-        <div class="bg-[#12202b] rounded-2xl border border-[rgba(255,255,255,0.08)] shadow-sm p-5 space-y-4">
-            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div class="tx-hero-glass">
                 <div>
-                    <span class="text-[11px] font-black uppercase text-teal-400 tracking-wider">April&ndash;March Year of Assessment Overview</span>
-                    <h4 class="text-base font-black text-white">
-                        Y/A {{ $taxYearShort }} ({{ $assessmentRange['description'] }})
-                        <span class="ml-2 px-2 py-0.5 rounded text-[10px] font-black uppercase bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">
-                            {{ number_format($corporateTaxRate, 2) }}% {{ $rateInfo['is_exempt'] ? '(Exempt)' : '' }}
-                        </span>
-                    </h4>
-                    <p class="text-xs text-[#9DB1BB] mt-0.5">
-                        Entity: <strong class="text-white">INSCRIPT (PVT) LTD</strong> &middot;
-                        Profile: <strong class="text-[#A9C4D5]">{{ $orgLabels[$organizationType] ?? $organizationType }}</strong> ({{ $countryCode }}) &middot;
-                        P&amp;L Months Recorded: <strong class="text-white">{{ $fySummary['months_recorded'] }}/12</strong>
-                    </p>
+                    <div class="tx-hero-pos-label">{{ $isRefundable ? 'Refundable Position' : 'Remaining Tax Payable' }}</div>
+                    <div class="tx-hero-pos-val tx-num">
+                        @if($hasPnl)
+                            {{ $isRefundable ? money($kpis['refundable']) : money($kpis['remaining_payable'] ?? 0) }}
+                        @else
+                            &mdash; (Awaiting P&amp;L)
+                        @endif
+                    </div>
                 </div>
 
-                <form method="GET" action="{{ route('admin.finance.tax.index') }}" class="flex flex-wrap items-center gap-2">
-                    <label for="taxYearSelect" class="text-[11px] font-bold uppercase text-[#9DB1BB]">Year of Assessment:</label>
-                    <select id="taxYearSelect" name="tax_year" class="text-xs font-bold rounded-xl border-[rgba(255,255,255,0.12)] bg-[#0f1b24] text-white py-1.5 px-3">
+                <form method="GET" action="{{ route('admin.finance.tax.index') }}" class="tx-fy-form">
+                    <input type="hidden" name="section" :value="activeSection">
+                    <label for="taxYearSelect" class="tx-sr-only">Financial Year</label>
+                    <select id="taxYearSelect" name="tax_year" class="tx-fy-select">
                         @foreach($availableTaxYears as $yr)
-                            <option value="{{ $yr }}" {{ $yr === $taxYearShort ? 'selected' : '' }}>Y/A {{ $yr }}</option>
+                            <option value="{{ $yr }}" {{ $yr === $taxYearShort ? 'selected' : '' }}>FY {{ $yr }}</option>
                         @endforeach
                     </select>
-                    <button type="submit" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#E4262A] hover:bg-[#C91F23] text-white cursor-pointer">
-                        Load Y/A
+                    <button type="submit" class="tx-btn tx-btn--primary">
+                        <i data-lucide="calendar"></i>
+                        <span>Load FY</span>
                     </button>
                 </form>
             </div>
+        </header>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
-                <div class="p-4 rounded-xl bg-[#0f1b24] border border-[rgba(255,255,255,0.06)]">
-                    <span class="text-[10px] font-black uppercase text-[#9DB1BB] block">FY Accounting Profit</span>
-                    <span class="text-lg font-black text-white font-mono tabular-nums mt-1.5 block">{{ money($fySummary['profit_before_tax']) }}</span>
-                    <span class="text-[10px] text-[#718794] mt-1 block">Combined 12-month P&amp;L (Apr–Mar)</span>
-                </div>
-                <div class="p-4 rounded-xl bg-[#0f1b24] border border-[rgba(255,255,255,0.06)]">
-                    <span class="text-[10px] font-black uppercase text-[#9DB1BB] block">FY Taxable Profit</span>
-                    <span class="text-lg font-black text-blue-300 font-mono tabular-nums mt-1.5 block">{{ money($fySummary['taxable_profit']) }}</span>
-                    <span class="text-[10px] text-[#718794] mt-1 block">After adjustments, allowances &amp; relief</span>
-                </div>
-                <div class="p-4 rounded-xl bg-[#0f1b24] border border-[rgba(255,255,255,0.06)]">
-                    <span class="text-[10px] font-black uppercase text-[#9DB1BB] block">FY Estimated Corporate Tax</span>
-                    <span class="text-lg font-black text-white font-mono tabular-nums mt-1.5 block">{{ money($fySummary['tax_payable']) }}</span>
-                    <span class="text-[10px] text-[#718794] mt-1 block">Annual CIT (not monthly 30% deductions)</span>
-                </div>
-                <div class="p-4 rounded-xl bg-[#0f1b24] border border-[rgba(255,255,255,0.06)]">
-                    <span class="text-[10px] font-black uppercase text-[#9DB1BB] block">FY Tax Paid</span>
-                    <span class="text-lg font-black text-emerald-400 font-mono tabular-nums mt-1.5 block">{{ money($fySummary['tax_paid']) }}</span>
-                    <span class="text-[10px] text-[#718794] mt-1 block">Actual IRD payments &amp; credits: {{ money($fySummary['tax_credits']) }}</span>
-                </div>
-                <div class="p-4 rounded-xl bg-[#0f1b24] border border-[rgba(255,255,255,0.06)]">
-                    <span class="text-[10px] font-black uppercase text-[#9DB1BB] block">FY Outstanding Tax</span>
-                    <span class="text-lg font-black {{ $fySummary['outstanding_tax'] > 0 ? 'text-amber-400' : 'text-emerald-400' }} font-mono tabular-nums mt-1.5 block">{{ money($fySummary['outstanding_tax']) }}</span>
-                    @if($currentAssessment && $currentAssessment->outstanding_tax > 0)
-                        <button type="button" @click="selectedAssessmentId = {{ $currentAssessment->id }}; paymentModal = true" class="text-[11px] font-bold text-teal-400 hover:text-teal-300 hover:underline mt-1 cursor-pointer">
-                            + Record IRD Payment
-                        </button>
-                    @else
-                        <span class="text-[10px] text-emerald-400 mt-1 block">No balance outstanding</span>
-                    @endif
-                </div>
-            </div>
-        </div>
-
-        <!-- Annual Tax Assessments & Provisions Schedule -->
-        <div class="bg-[#12202b] rounded-2xl border border-[rgba(255,255,255,0.08)] shadow-sm overflow-hidden p-5 space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2">
+        <!-- ==================== ALERTS ==================== -->
+        @if(! $hasVerifiedRule)
+            <div role="alert" class="tx-alert tx-alert--warn">
+                <i data-lucide="alert-triangle"></i>
                 <div>
-                    <h4 class="text-sm font-black text-white uppercase tracking-tight">Tax Assessments &amp; Provisions Schedule</h4>
-                    <p class="text-xs text-[#9DB1BB] mt-0.5">Annual corporate income tax assessments computed from combined April&ndash;March P&amp;L results.</p>
-                </div>
-                <div class="flex items-center gap-2">
-                    @if($currentAssessment)
-                        <button type="button" @click="computationModal = true" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white transition-colors cursor-pointer">
-                            Taxable Profit Computation
-                        </button>
-                    @endif
-                    <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-[#0f1b24] text-[#A9C4D5] border border-[rgba(255,255,255,0.08)]">
-                        Currency: <strong class="text-white">{{ $currencyCode }}</strong>
-                    </span>
+                    <strong>Legislation Verification Notice:</strong> Tax legislation for FY {{ $taxYearShort }} has not yet been marked as verified in Financial Year Management / Tax Configuration. Review rates and 2026 amendments before finalization.
                 </div>
             </div>
+        @endif
 
-            <div class="overflow-x-auto rounded-xl border border-[rgba(255,255,255,0.08)]">
-                <table class="w-full text-left text-xs border-collapse">
-                    <thead>
-                        <tr class="border-b border-[rgba(255,255,255,0.08)] bg-[#0f1b24] text-[#A9C4D5] text-[11px] font-black uppercase tracking-wider">
-                            <th class="py-3.5 px-4">Year of Assessment</th>
-                            <th class="py-3.5 px-4 text-right">Accounting Profit ({{ $currencyCode }})</th>
-                            <th class="py-3.5 px-4 text-right">Taxable Profit ({{ $currencyCode }})</th>
-                            <th class="py-3.5 px-4 text-center">Applicable Rate</th>
-                            <th class="py-3.5 px-4 text-right">Estimated Annual Tax ({{ $currencyCode }})</th>
-                            <th class="py-3.5 px-4 text-right">Tax Paid ({{ $currencyCode }})</th>
-                            <th class="py-3.5 px-4 text-right">Tax Credits ({{ $currencyCode }})</th>
-                            <th class="py-3.5 px-4 text-right">Outstanding Tax ({{ $currencyCode }})</th>
-                            <th class="py-3.5 px-4 text-center">Status</th>
-                            <th class="py-3.5 px-4 text-center">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-[rgba(255,255,255,0.06)] bg-[#12202b] text-white">
-                        @forelse($assessments as $ass)
-                            <tr class="hover:bg-[#203E4D] transition-colors duration-150">
-                                <td class="py-3.5 px-4 font-bold text-white">
-                                    Y/A {{ $ass->financial_year }}
-                                    <span class="block text-[10px] font-normal text-[#9DB1BB]">Annual Assessment</span>
-                                </td>
-                                <td class="py-3.5 px-4 text-right font-medium text-[#A9C4D5] font-mono tabular-nums">{{ money((float) $ass->accounting_profit_before_tax) }}</td>
-                                <td class="py-3.5 px-4 text-right font-bold text-blue-300 font-mono tabular-nums">
-                                    {{ money((float) $ass->taxable_profit) }}
-                                    @if(abs((float) $ass->net_tax_adjustments) > 0.009)
-                                        <span class="block text-[10px] font-normal text-[#9DB1BB]">Net Adj: {{ money((float) $ass->net_tax_adjustments) }}</span>
-                                    @endif
-                                </td>
-                                <td class="py-3.5 px-4 text-center">
-                                    <span class="px-2 py-0.5 rounded text-[10px] font-black bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">
-                                        {{ number_format((float) $ass->applicable_tax_rate, 2) }}%
-                                    </span>
-                                </td>
-                                <td class="py-3.5 px-4 text-right font-bold text-white font-mono tabular-nums">{{ money((float) ($ass->final_tax_payable ?? $ass->estimated_tax_payable)) }}</td>
-                                <td class="py-3.5 px-4 text-right font-bold text-emerald-400 font-mono tabular-nums">{{ money((float) $ass->tax_payments) }}</td>
-                                <td class="py-3.5 px-4 text-right font-medium text-teal-300 font-mono tabular-nums">{{ money((float) $ass->tax_credits) }}</td>
-                                <td class="py-3.5 px-4 text-right font-black {{ $ass->outstanding_tax > 0 ? 'text-amber-400' : 'text-[#718794]' }} font-mono tabular-nums">
-                                    {{ money((float) $ass->outstanding_tax) }}
-                                </td>
-                                <td class="py-3.5 px-4 text-center whitespace-nowrap">
-                                    <span class="inline-flex items-center justify-center whitespace-nowrap px-2.5 py-0.5 rounded-md text-[10px] font-black uppercase {{ $ass->status === 'paid' ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/30' : 'bg-amber-500/20 text-amber-300 border border-amber-400/30' }}">
-                                        {{ str_replace('_', ' ', $ass->status) }}
-                                    </span>
-                                </td>
-                                <td class="py-3.5 px-4 text-center">
-                                    <div class="inline-flex items-center gap-1.5">
-                                        <button
-                                            type="button"
-                                            @click="selectedAssessmentId = {{ $ass->id }}; selectedAssessmentObj = {{ json_encode([
-                                                'id' => $ass->id,
-                                                'label' => 'Y/A ' . $ass->financial_year,
-                                                'adjustments' => $ass->adjustments->map(fn ($adj) => [
-                                                    'id' => $adj->id,
-                                                    'type' => $adj->type,
-                                                    'description' => $adj->description,
-                                                    'amount' => finance_money((float) $adj->amount),
-                                                ])->values()->all(),
-                                            ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) }}; adjustmentModal = true"
-                                            class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-[#0f1b24] text-[#A9C4D5] hover:text-white border border-[rgba(255,255,255,0.12)] transition-colors cursor-pointer"
-                                        >
-                                            Adjust
-                                        </button>
-                                        @if($ass->outstanding_tax > 0)
-                                            <button type="button" @click="selectedAssessmentId = {{ $ass->id }}; paymentModal = true" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-500/20 text-indigo-300 hover:bg-indigo-500/30 border border-indigo-400/30 transition-colors cursor-pointer">
-                                                Pay
-                                            </button>
-                                        @endif
-                                    </div>
-                                </td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="10" class="py-8 text-center text-[#9DB1BB] font-medium">No annual tax assessments recorded yet.</td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
-        </div>
-
-        <!-- Quarterly Tax Instalment Schedule (Sri Lanka IRD: 15 Aug, 15 Nov, 15 Feb, 15 May) -->
-        <div class="bg-[#12202b] rounded-2xl border border-[rgba(255,255,255,0.08)] shadow-sm overflow-hidden p-5 space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2">
+        @if(! $hasPnl)
+            <div role="alert" class="tx-alert tx-alert--info">
+                <i data-lucide="alert-circle"></i>
                 <div>
-                    <h4 class="text-sm font-black text-white uppercase tracking-tight">Quarterly Tax Instalments &mdash; Y/A {{ $taxYearShort }}</h4>
-                    <p class="text-xs text-[#9DB1BB] mt-0.5">
-                        Statutory IRD due dates: 15 Aug, 15 Nov, 15 Feb, 15 May (following year).
-                        @if($taxYearShort === '2026/27')
-                            <span class="text-teal-300 font-semibold">Verify calculation basis against IRD Circular SEC/2026/E/06 (Re-Revised).</span>
-                        @endif
-                    </p>
+                    <strong>Unreviewed / Missing P&amp;L:</strong> {{ $kpis['months_recorded'] ?? 0 }}/12 monthly P&amp;L statements recorded for FY {{ $taxYearShort }}. Missing figures are shown as <strong>&mdash;</strong> instead of zero.
                 </div>
             </div>
+        @endif
 
-            <div class="overflow-x-auto rounded-xl border border-[rgba(255,255,255,0.08)]">
-                <table class="w-full text-left text-xs border-collapse">
-                    <thead>
-                        <tr class="border-b border-[rgba(255,255,255,0.08)] bg-[#0f1b24] text-[#A9C4D5] text-[11px] font-black uppercase tracking-wider">
-                            <th class="py-3 px-4">Instalment</th>
-                            <th class="py-3 px-4">Due Date</th>
-                            <th class="py-3 px-4">Calculation Basis</th>
-                            <th class="py-3 px-4 text-right">Calculated ({{ $currencyCode }})</th>
-                            <th class="py-3 px-4 text-right">Actual Paid ({{ $currencyCode }})</th>
-                            <th class="py-3 px-4 text-right">Tax Credit ({{ $currencyCode }})</th>
-                            <th class="py-3 px-4 text-right">Outstanding ({{ $currencyCode }})</th>
-                            <th class="py-3 px-4">Payment Date / Ref</th>
-                            <th class="py-3 px-4 text-center">Status</th>
-                            <th class="py-3 px-4 text-center">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-[rgba(255,255,255,0.06)] bg-[#12202b] text-white">
-                        @foreach($instalments as $inst)
-                            <tr class="hover:bg-[#203E4D] transition-colors">
-                                <td class="py-3 px-4 font-black text-white">Q{{ $inst->instalment_number }}</td>
-                                <td class="py-3 px-4 font-semibold text-[#A9C4D5]">{{ $inst->due_date?->format('d M Y') }}</td>
-                                <td class="py-3 px-4 text-[#9DB1BB]">
-                                    <span class="font-semibold text-white">{{ str_replace('_', ' ', ucfirst($inst->calculation_basis)) }}</span>
-                                    @if($inst->formula_notes)
-                                        <span class="block text-[10px] text-[#718794] max-w-xs truncate" title="{{ $inst->formula_notes }}">{{ $inst->formula_notes }}</span>
-                                    @endif
-                                </td>
-                                <td class="py-3 px-4 text-right font-mono tabular-nums font-bold">{{ money((float) $inst->calculated_amount) }}</td>
-                                <td class="py-3 px-4 text-right font-mono tabular-nums font-bold text-emerald-400">{{ money((float) $inst->actual_paid_amount) }}</td>
-                                <td class="py-3 px-4 text-right font-mono tabular-nums text-teal-300">{{ money((float) $inst->wht_ait_credit) }}</td>
-                                <td class="py-3 px-4 text-right font-mono tabular-nums font-black {{ $inst->outstanding_balance > 0 ? 'text-amber-400' : 'text-[#718794]' }}">{{ money((float) $inst->outstanding_balance) }}</td>
-                                <td class="py-3 px-4 text-[11px] text-[#9DB1BB]">
-                                    @if($inst->payment_reference)
-                                        <span class="text-white font-semibold">{{ $inst->payment_reference }}</span>
-                                        <span class="block text-[10px]">{{ $inst->payment_date?->format('d M Y') }}</span>
-                                    @else
-                                        <span>&mdash;</span>
-                                    @endif
-                                </td>
-                                <td class="py-3 px-4 text-center whitespace-nowrap">
-                                    <span class="inline-flex items-center justify-center whitespace-nowrap px-2.5 py-0.5 rounded-md text-[10px] font-black uppercase {{ $inst->status === 'paid' ? 'bg-emerald-500/20 text-emerald-300' : ($inst->status === 'overdue' ? 'bg-rose-500/20 text-rose-300' : 'bg-amber-500/20 text-amber-300') }}">
-                                        {{ str_replace('_', ' ', $inst->status) }}
-                                    </span>
-                                </td>
-                                <td class="py-3 px-4 text-center">
-                                    <div class="inline-flex items-center gap-1.5">
-                                        <button
-                                            type="button"
-                                            @click="selectedInstalmentId = {{ $inst->id }}; selectedInstalmentObj = {{ json_encode([
-                                                'id' => $inst->id,
-                                                'label' => 'Q' . $inst->instalment_number . ' (' . $inst->tax_year . ')',
-                                                'calculation_basis' => $inst->calculation_basis,
-                                                'calculated_amount' => (string) $inst->calculated_amount,
-                                                'formula_notes' => $inst->formula_notes ?? '',
-                                                'status' => $inst->status,
-                                            ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) }}; instalmentConfigModal = true"
-                                            class="px-2 py-1 rounded-lg text-[11px] font-bold bg-[#0f1b24] text-[#A9C4D5] hover:text-white border border-[rgba(255,255,255,0.12)] cursor-pointer"
-                                        >
-                                            Set
-                                        </button>
-                                        <button
-                                            type="button"
-                                            @click="selectedInstalmentId = {{ $inst->id }}; instalmentPaymentModal = true"
-                                            class="px-2 py-1 rounded-lg text-[11px] font-bold bg-indigo-500/20 text-indigo-300 hover:bg-indigo-500/30 border border-indigo-400/30 cursor-pointer"
-                                        >
-                                            Pay
-                                        </button>
-                                    </div>
-                                </td>
-                            </tr>
+        @if($errors->any())
+            <div role="alert" class="tx-alert tx-alert--neg">
+                <i data-lucide="alert-circle"></i>
+                <div>
+                    <strong>Validation Error:</strong>
+                    <ul style="margin: 0.25rem 0 0 1rem; padding: 0;">
+                        @foreach($errors->all() as $err)
+                            <li>{{ $err }}</li>
                         @endforeach
-                    </tbody>
-                </table>
-            </div>
-        </div>
-
-        <!-- Two-Column Section: Configurable Tax Rate Rules & Optional Tax Reserve -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <!-- Tax Rate Rules -->
-            <div class="bg-[#12202b] rounded-2xl border border-[rgba(255,255,255,0.08)] shadow-sm p-5 space-y-4">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <h4 class="text-sm font-black text-white uppercase tracking-tight">Tax Rate Rules &amp; Concessions</h4>
-                        <p class="text-xs text-[#9DB1BB]">Configurable by country, organization type, sector, income category &amp; Y/A. Export concessions require verification.</p>
-                    </div>
-                    <button type="button" @click="rateRuleModal = true" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white cursor-pointer">
-                        + Add Rule
-                    </button>
+                    </ul>
                 </div>
+            </div>
+        @endif
 
-                <div class="space-y-2 max-h-64 overflow-y-auto">
-                    @forelse($taxRateRules as $rule)
-                        <div class="p-3 rounded-xl bg-[#0f1b24] border border-[rgba(255,255,255,0.08)] flex items-center justify-between gap-3 text-xs">
-                            <div>
-                                <div class="flex items-center gap-2">
-                                    <span class="font-black text-white">Y/A {{ $rule->tax_year }}</span>
-                                    <span class="px-1.5 py-0.5 rounded text-[10px] font-black bg-indigo-500/20 text-indigo-300">{{ $rule->is_exempt ? 'EXEMPT (0%)' : number_format((float) $rule->rate_percent, 2) . '%' }}</span>
-                                    <span class="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase {{ $rule->status === 'approved' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300' }}">{{ str_replace('_', ' ', $rule->status) }}</span>
-                                </div>
-                                <p class="text-[11px] text-[#9DB1BB] mt-1">
-                                    {{ $orgLabels[$rule->organization_type] ?? $rule->organization_type }} &middot; {{ $rule->business_sector }} &middot; {{ $rule->income_category }}
-                                </p>
+        <!-- ==================== SHELL: SIDEBAR NAV + CONTENT ==================== -->
+        <div class="tx-shell">
+            <nav class="tx-nav" aria-label="Tax Management Navigation">
+                @foreach($navGroups as $groupLabel => $items)
+                    <div class="tx-nav-group">{{ $groupLabel }}</div>
+                    @foreach($items as $secKey => $secMeta)
+                        <button
+                            type="button"
+                            @click="selectSection('{{ $secKey }}')"
+                            :class="activeSection === '{{ $secKey }}' ? 'is-active' : ''"
+                            :aria-current="activeSection === '{{ $secKey }}' ? 'page' : false"
+                            class="tx-nav-item"
+                        >
+                            <span class="tx-nav-icon">
+                                <i data-lucide="{{ $secMeta['icon'] }}"></i>
+                            </span>
+                            <span class="tx-nav-text">
+                                <span class="tx-nav-title">{{ $secMeta['label'] }}</span>
+                                <span class="tx-nav-desc">{{ $secMeta['desc'] }}</span>
+                            </span>
+                            <span class="tx-nav-step">{{ $secMeta['step'] }}</span>
+                        </button>
+                    @endforeach
+                @endforeach
+            </nav>
+
+            <main class="tx-main" x-ref="mainPane">
+                <!-- ==================== 1. TAX DASHBOARD ==================== -->
+                <div x-show="activeSection === 'dashboard'" class="tx-pane">
+                    <!-- a) Four Headline KPI Cards -->
+                    <div class="tx-kpi-grid-lg">
+                        <div class="tx-kpi-lg tx-kpi-lg--info">
+                            <div class="tx-kpi-lg-top">
+                                <span class="tx-kpi-lg-label">Accounting Profit Before Tax</span>
+                                <span class="tx-kpi-lg-icon"><i data-lucide="landmark"></i></span>
                             </div>
-                            @if($rule->status === 'pending_approval')
-                                <form method="POST" action="{{ route('admin.finance.tax.approveRateRule', $rule) }}">
-                                    @csrf
-                                    @if($rule->requires_export_verification)
-                                        <input type="hidden" name="verify_export_conditions" value="1">
-                                    @endif
-                                    <button type="submit" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer">
-                                        Approve
-                                    </button>
-                                </form>
+                            <div class="tx-kpi-lg-val tx-num">{{ $hasPnl ? money($kpis['accounting_profit'] ?? 0) : '—' }}</div>
+                            <div class="tx-kpi-lg-sub">{{ $kpis['months_recorded'] ?? 0 }}/12 P&amp;L months</div>
+                        </div>
+
+                        <div class="tx-kpi-lg tx-kpi-lg--warn">
+                            <div class="tx-kpi-lg-top">
+                                <span class="tx-kpi-lg-label">Taxable Profit</span>
+                                <span class="tx-kpi-lg-icon"><i data-lucide="calculator"></i></span>
+                            </div>
+                            <div class="tx-kpi-lg-val tx-num">{{ ($hasPnl || ($reviewWorkspace['revenue_summary']['count'] ?? 0) > 0) ? money($kpis['taxable_profit'] ?? 0) : '—' }}</div>
+                            <div class="tx-kpi-lg-sub">{{ $isLocked ? 'Confirmed' : 'Estimate' }}</div>
+                        </div>
+
+                        <div class="tx-kpi-lg">
+                            <div class="tx-kpi-lg-top">
+                                <span class="tx-kpi-lg-label">Gross Corporate Tax</span>
+                                <span class="tx-kpi-lg-icon"><i data-lucide="scale"></i></span>
+                            </div>
+                            <div class="tx-kpi-lg-val tx-num">{{ $hasPnl ? money($kpis['gross_tax'] ?? 0) : '—' }}</div>
+                            <div class="tx-kpi-lg-sub">Before credits &amp; payments</div>
+                        </div>
+
+                        <div class="tx-kpi-lg tx-kpi-lg--ok">
+                            <div class="tx-kpi-lg-top">
+                                <span class="tx-kpi-lg-label">{{ $isRefundable ? 'Tax Refundable' : 'Remaining Tax Payable' }}</span>
+                                <span class="tx-kpi-lg-icon"><i data-lucide="coins"></i></span>
+                            </div>
+                            <div class="tx-kpi-lg-val tx-num">{{ $hasPnl ? money($isRefundable ? $kpis['refundable'] : ($kpis['remaining_payable'] ?? 0)) : '—' }}</div>
+                            <div class="tx-kpi-lg-sub">{{ $isRefundable ? 'Refundable excess credits' : 'Balance due' }}</div>
+                        </div>
+                    </div>
+
+                    <!-- b) Position at a Glance (Remaining 8 KPIs) -->
+                    <div class="tx-card">
+                        <div class="tx-sechead">
+                            <div>
+                                <h2>Position at a glance</h2>
+                                <p>Income, expenses, rate buckets, credits, and open review items for FY {{ $taxYearShort }}</p>
+                            </div>
+                        </div>
+                        <div class="tx-kpi-grid-sm">
+                            <div class="tx-kpi-sm">
+                                <div class="tx-kpi-sm-label">Total Accounting Income</div>
+                                <div class="tx-kpi-sm-val tx-num">{{ $hasPnl ? money($kpis['total_income'] ?? 0) : '—' }}</div>
+                                <div class="tx-kpi-sm-sub">Accrual P&amp;L revenue</div>
+                            </div>
+                            <div class="tx-kpi-sm">
+                                <div class="tx-kpi-sm-label">Total Accounting Expenses</div>
+                                <div class="tx-kpi-sm-val tx-num">{{ $hasPnl ? money($kpis['total_expenses'] ?? 0) : '—' }}</div>
+                                <div class="tx-kpi-sm-sub">Before disallowances</div>
+                            </div>
+                            <div class="tx-kpi-sm">
+                                <div class="tx-kpi-sm-label">Standard Rate Income (30%)</div>
+                                <div class="tx-kpi-sm-val tx-num">{{ $hasPnl ? money($kpis['standard_income'] ?? 0) : '—' }}</div>
+                                <div class="tx-kpi-sm-sub">{{ number_format($activeCorporateTaxRate, 2) }}% standard rate</div>
+                            </div>
+                            <div class="tx-kpi-sm">
+                                <div class="tx-kpi-sm-label">Qualifying Service-Export (15%)</div>
+                                <div class="tx-kpi-sm-val tx-num">{{ money($kpis['export_income'] ?? 0) }}</div>
+                                <div class="tx-kpi-sm-sub">Verified contracts only</div>
+                            </div>
+                            <div class="tx-kpi-sm">
+                                <div class="tx-kpi-sm-label">Verified Tax Credits</div>
+                                <div class="tx-kpi-sm-val tx-num">{{ money($kpis['verified_credits'] ?? 0) }}</div>
+                                <div class="tx-kpi-sm-sub">AIT &amp; WHT certificates</div>
+                            </div>
+                            <div class="tx-kpi-sm">
+                                <div class="tx-kpi-sm-label">Tax Already Paid</div>
+                                <div class="tx-kpi-sm-val tx-num">{{ money($kpis['tax_paid'] ?? 0) }}</div>
+                                <div class="tx-kpi-sm-sub">Instalments &amp; settlements</div>
+                            </div>
+                            <div class="tx-kpi-sm">
+                                <div class="tx-kpi-sm-label">Pending Tax Reviews</div>
+                                <div class="tx-kpi-sm-val tx-num">{{ $kpis['pending_reviews'] ?? 0 }}</div>
+                                <div class="tx-kpi-sm-sub">Checklist &amp; foreign items</div>
+                            </div>
+                            <div class="tx-kpi-sm">
+                                <div class="tx-kpi-sm-label">Unverified Tax Adjustments</div>
+                                <div class="tx-kpi-sm-val tx-num">{{ $kpis['unverified_adjustments'] ?? 0 }}</div>
+                                <div class="tx-kpi-sm-sub">Draft / under review</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- c) Four Chart Cards (A–D) -->
+                    <div class="tx-charts-grid">
+                        <div class="tx-card">
+                            <div class="tx-sechead"><h3>A. Income Breakdown</h3></div>
+                            @php $incTotal = array_sum(array_map('abs', $charts['income'] ?: [])); $maxInc = max(1.0, (float) max(array_map('abs', $charts['income'] ?: [1.0]))); @endphp
+                            @if($incTotal > 0)
+                                @foreach($charts['income'] as $lbl => $val)
+                                    <div class="tx-bar-row">
+                                        <div class="tx-bar-head">
+                                            <span>{{ $lbl }}</span>
+                                            <span class="tx-num" style="font-weight:700;">{{ money($val) }}</span>
+                                        </div>
+                                        <div class="tx-bar-track">
+                                            <div class="tx-bar-fill {{ $val < 0 ? 'tx-bar-fill--neg' : '' }}" style="width: {{ min(100, round((abs($val) / $maxInc) * 100, 1)) }}%;"></div>
+                                        </div>
+                                    </div>
+                                @endforeach
+                            @else
+                                <div class="tx-bar-empty">No income records classified for FY {{ $taxYearShort }} yet.</div>
                             @endif
                         </div>
-                    @empty
-                        <p class="text-xs text-[#718794] italic py-4 text-center">No custom sector/organization rate rules added. Standard Y/A configuration applies.</p>
-                    @endforelse
-                </div>
-            </div>
 
-            <!-- Optional Tax Reserve (Disabled by Default) -->
-            <div class="bg-[#12202b] rounded-2xl border border-[rgba(255,255,255,0.08)] shadow-sm p-5 space-y-4">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <h4 class="text-sm font-black text-white uppercase tracking-tight">Optional Tax Reserve (Budgeting Only)</h4>
-                        <p class="text-xs text-amber-300 mt-0.5">Tax Reserve &ne; Corporate Tax Expense &ne; Tax Payment. Disabled by default; never reduces monthly profit.</p>
-                    </div>
-                    <span class="px-2.5 py-0.5 rounded-md text-[10px] font-black uppercase border {{ $reserveSummary['enabled'] ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/20 dark:text-emerald-300 dark:border-emerald-500/30' : 'bg-slate-100 text-slate-700 border-slate-300 dark:bg-slate-700 dark:text-slate-200 dark:border-slate-600' }}">
-                        {{ $reserveSummary['enabled'] ? 'Enabled' : 'Disabled' }}
-                    </span>
-                </div>
+                        <div class="tx-card">
+                            <div class="tx-sechead"><h3>B. Expense Breakdown</h3></div>
+                            @php $expTotal = array_sum(array_map('abs', $charts['expense'] ?: [])); $maxExp = max(1.0, (float) max(array_map('abs', $charts['expense'] ?: [1.0]))); @endphp
+                            @if($expTotal > 0)
+                                @foreach($charts['expense'] as $lbl => $val)
+                                    <div class="tx-bar-row">
+                                        <div class="tx-bar-head">
+                                            <span>{{ $lbl }}</span>
+                                            <span class="tx-num" style="font-weight:700;">{{ money($val) }}</span>
+                                        </div>
+                                        <div class="tx-bar-track">
+                                            <div class="tx-bar-fill {{ $val < 0 ? 'tx-bar-fill--neg' : 'tx-bar-fill--warn' }}" style="width: {{ min(100, round((abs($val) / $maxExp) * 100, 1)) }}%;"></div>
+                                        </div>
+                                    </div>
+                                @endforeach
+                            @else
+                                <div class="tx-bar-empty">No categorized expense transactions recorded in FY {{ $taxYearShort }} yet.</div>
+                            @endif
+                        </div>
 
-                <form method="POST" action="{{ route('admin.finance.tax.updateReserveSettings') }}" class="grid grid-cols-1 sm:grid-cols-4 gap-2 text-xs items-end">
-                    @csrf
-                    <label class="flex items-center gap-2 text-[#A9C4D5] font-bold pb-2">
-                        <input type="checkbox" name="tax_reserve_enabled" value="1" {{ $reserveSummary['enabled'] ? 'checked' : '' }} class="rounded bg-[#0f1b24] border-slate-600">
-                        <span>Enable Reserve</span>
-                    </label>
-                    <div>
-                        <label class="block text-[10px] font-bold text-[#9DB1BB] mb-1">Mode</label>
-                        <select name="tax_reserve_mode" class="w-full text-xs rounded-lg bg-[#0f1b24] border-[rgba(255,255,255,0.12)] text-white p-2">
-                            <option value="percentage" {{ $reserveSummary['default_mode'] === 'percentage' ? 'selected' : '' }}>Percentage</option>
-                            <option value="fixed" {{ $reserveSummary['default_mode'] === 'fixed' ? 'selected' : '' }}>Fixed Amount</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-[10px] font-bold text-[#9DB1BB] mb-1">Rate % / Fixed</label>
-                        <input type="number" step="0.01" name="tax_reserve_rate_percent" value="{{ $reserveSummary['default_rate_percent'] }}" class="w-full text-xs rounded-lg bg-[#0f1b24] border-[rgba(255,255,255,0.12)] text-white p-2">
-                    </div>
-                    <button type="submit" class="px-3 py-2 rounded-lg text-xs font-bold bg-[#14262F] hover:bg-[#1f3a47] text-white border border-[rgba(255,255,255,0.12)] cursor-pointer">
-                        Save Reserve
-                    </button>
-                </form>
+                        <div class="tx-card">
+                            <div class="tx-sechead"><h3>C. Tax Position</h3></div>
+                            @php $posTotal = array_sum(array_map('abs', $charts['position'] ?: [])); $maxPos = max(1.0, (float) max(array_map('abs', $charts['position'] ?: [1.0]))); @endphp
+                            @if($posTotal > 0)
+                                @foreach($charts['position'] as $lbl => $val)
+                                    <div class="tx-bar-row">
+                                        <div class="tx-bar-head">
+                                            <span>{{ $lbl }}</span>
+                                            <span class="tx-num" style="font-weight:700;">{{ money($val) }}</span>
+                                        </div>
+                                        <div class="tx-bar-track">
+                                            <div class="tx-bar-fill {{ $val < 0 ? 'tx-bar-fill--neg' : 'tx-bar-fill--ok' }}" style="width: {{ min(100, round((abs($val) / $maxPos) * 100, 1)) }}%;"></div>
+                                        </div>
+                                    </div>
+                                @endforeach
+                            @else
+                                <div class="tx-bar-empty">No tax position computed for FY {{ $taxYearShort }} yet.</div>
+                            @endif
+                        </div>
 
-                @if($reserveSummary['enabled'])
-                    <div class="pt-3 border-t border-[rgba(255,255,255,0.08)] flex items-center justify-between text-xs">
-                        <span class="text-[#9DB1BB]">Y/A {{ $taxYearShort }} Reserved: <strong class="text-white font-mono">{{ money($reserveSummary['total_reserved']) }}</strong></span>
-                        <span class="text-[#9DB1BB]">Transferred to Bank: <strong class="text-emerald-400 font-mono">{{ money($reserveSummary['total_transferred']) }}</strong></span>
+                        <div class="tx-card">
+                            <div class="tx-sechead"><h3>D. Annual Tax Trend</h3></div>
+                            @if(count($charts['trend']) > 0)
+                                @php $maxTr = max(1.0, (float) max(array_map(fn($t) => max(abs($t['taxable_profit']), abs($t['tax_liability'])), $charts['trend']))); @endphp
+                                @foreach($charts['trend'] as $tr)
+                                    <div class="tx-bar-row">
+                                        <div class="tx-bar-head">
+                                            <span style="font-weight:700;">FY {{ $tr['year'] }}</span>
+                                            <span class="tx-num">Taxable: {{ money($tr['taxable_profit']) }} &middot; Tax: <strong>{{ money($tr['tax_liability']) }}</strong></span>
+                                        </div>
+                                        <div class="tx-bar-track">
+                                            <div class="tx-bar-fill {{ $tr['tax_liability'] < 0 ? 'tx-bar-fill--neg' : '' }}" style="width: {{ min(100, round((abs($tr['tax_liability']) / $maxTr) * 100, 1)) }}%;"></div>
+                                        </div>
+                                    </div>
+                                @endforeach
+                            @else
+                                <div class="tx-bar-empty">No historical annual assessments recorded yet.</div>
+                            @endif
+                        </div>
                     </div>
-                @endif
-            </div>
-        </div>
 
-        <!-- Historical Monthly Tax Records (Legacy 30% Estimates — Preserved for Audit & Reconciliation) -->
-        @if($allHistoricalMonthly->isNotEmpty())
-            <div class="bg-[#12202b] rounded-2xl border border-amber-500/30 shadow-sm p-5 space-y-4">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                        <h4 class="text-sm font-black text-amber-300 uppercase tracking-tight">Historical Monthly Tax Records (Legacy 30% Calculation)</h4>
-                        <p class="text-xs text-[#9DB1BB] mt-0.5">
-                            Preserved for audit trail. Monthly 30% estimates are NOT treated as statutory annual tax assessments; actual IRD payments recorded against them can be reconciled to the Annual Y/A assessment.
-                        </p>
+                    <!-- c2) Connected P&L Statements (Apr–Mar) -->
+                    <div class="tx-card">
+                        <div class="tx-sechead">
+                            <div>
+                                <h2>Connected Monthly P&amp;L Statements (FY {{ $taxYearShort }})</h2>
+                                <p>Live accrual figures from Profit &amp; Loss feeding Accounting Profit Before Tax (1 April – 31 March).</p>
+                            </div>
+                            <div class="tx-sechead-actions">
+                                <form method="POST" action="{{ route('admin.finance.tax.syncPnl') }}" style="display:inline;">
+                                    @csrf
+                                    <input type="hidden" name="tax_year" value="{{ $taxYearShort }}">
+                                    <button type="submit" class="tx-btn tx-btn--primary tx-btn--sm">
+                                        <i data-lucide="refresh-cw"></i>
+                                        <span>Sync from P&amp;L</span>
+                                    </button>
+                                </form>
+                                <a href="{{ route('admin.finance.pnl.index') }}" class="tx-btn tx-btn--ghost tx-btn--sm">
+                                    <i data-lucide="external-link"></i>
+                                    <span>Open P&amp;L</span>
+                                </a>
+                            </div>
+                        </div>
+
+                        <div class="tx-table-wrap">
+                            <table class="tx-table">
+                                <thead>
+                                    <tr>
+                                        <th>Period</th>
+                                        <th class="is-num">Total Income</th>
+                                        <th class="is-num">Total Expenses</th>
+                                        <th class="is-num">Net Profit Before Tax</th>
+                                        <th>P&amp;L Status</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @forelse(($annualAccounting['months'] ?? collect()) as $pnlRow)
+                                        @php
+                                            $pnlLabel = \Carbon\Carbon::createFromDate($pnlRow->year, $pnlRow->month, 1)->format('M Y');
+                                        @endphp
+                                        <tr>
+                                            <td style="font-weight:700;">{{ $pnlLabel }}</td>
+                                            <td class="is-num tx-num">{{ money($pnlRow->total_income) }}</td>
+                                            <td class="is-num tx-num">{{ money($pnlRow->total_expenses) }}</td>
+                                            <td class="is-num tx-num" style="font-weight:700; color:{{ $pnlRow->net_profit < 0 ? 'var(--tx-neg)' : 'var(--tx-ok)' }};">{{ money($pnlRow->net_profit) }}</td>
+                                            <td>
+                                                <span class="tx-badge {{ $pnlRow->isLocked() ? 'tx-badge--ok' : 'tx-badge--info' }}">
+                                                    {{ $pnlRow->isLocked() ? 'Finalized' : ucfirst($pnlRow->status) }}
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <a href="{{ route('admin.finance.pnl.index', ['year' => $pnlRow->year, 'month' => $pnlRow->month]) }}" class="tx-btn tx-btn--ghost tx-btn--sm">
+                                                    <span>View P&amp;L</span>
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    @empty
+                                        <tr>
+                                            <td colspan="6" style="text-align:center; color:var(--muted); padding:1.25rem;">
+                                                No Monthly P&amp;L statements recorded for FY {{ $taxYearShort }} yet.
+                                            </td>
+                                        </tr>
+                                    @endforelse
+                                </tbody>
+                                @if(($annualAccounting['months'] ?? collect())->isNotEmpty())
+                                    <tfoot>
+                                        <tr style="border-top:2px solid var(--border); font-weight:800;">
+                                            <td>FY {{ $taxYearShort }} Total ({{ $annualAccounting['months_recorded'] ?? 0 }}/12 months)</td>
+                                            <td class="is-num tx-num">{{ money($annualAccounting['total_income'] ?? 0) }}</td>
+                                            <td class="is-num tx-num">{{ money($annualAccounting['total_expenses'] ?? 0) }}</td>
+                                            <td class="is-num tx-num">{{ money($annualAccounting['accounting_profit_before_tax'] ?? 0) }}</td>
+                                            <td colspan="2">Synced to Tax Assessment</td>
+                                        </tr>
+                                    </tfoot>
+                                @endif
+                            </table>
+                        </div>
                     </div>
-                    @if($currentAssessment)
-                        @php
-                            $reconcileConfirm = [
-                                'title' => "Reconcile historical payments to Y/A {$taxYearShort}?",
-                                'message' => "This moves actual IRD tax payments linked to legacy monthly records in Y/A {$taxYearShort} onto the Annual Tax Assessment without deleting historical records.",
-                                'variant' => 'warning',
-                                'icon' => 'refresh',
-                                'confirmText' => 'Reconcile Payments',
-                                'submittingText' => 'Reconciling…',
-                            ];
-                        @endphp
-                        <form method="POST" action="{{ route('admin.finance.tax.reconcileHistorical', $currentAssessment) }}" data-confirm='@json($reconcileConfirm)'>
-                            @csrf
-                            <button type="submit" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/30 cursor-pointer">
-                                Reconcile Actual Payments to Y/A {{ $taxYearShort }}
-                            </button>
-                        </form>
-                    @endif
-                </div>
 
-                <div class="overflow-x-auto rounded-xl border border-[rgba(255,255,255,0.08)]">
-                    <table class="w-full text-left text-xs border-collapse">
-                        <thead>
-                            <tr class="border-b border-[rgba(255,255,255,0.08)] bg-[#0f1b24] text-[#A9C4D5] text-[10px] font-black uppercase tracking-wider">
-                                <th class="py-2.5 px-4">Legacy Record</th>
-                                <th class="py-2.5 px-4">Y/A</th>
-                                <th class="py-2.5 px-4 text-right">Monthly Profit ({{ $currencyCode }})</th>
-                                <th class="py-2.5 px-4 text-right">Old 30% Estimate ({{ $currencyCode }})</th>
-                                <th class="py-2.5 px-4 text-right">Actual Payments ({{ $currencyCode }})</th>
-                                <th class="py-2.5 px-4 text-center">Classification</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-[rgba(255,255,255,0.06)] bg-[#12202b] text-white">
-                            @foreach($allHistoricalMonthly as $hist)
-                                <tr>
-                                    <td class="py-2.5 px-4 font-bold">#{{ $hist->id }} &middot; {{ $hist->period_month?->format('M Y') }}</td>
-                                    <td class="py-2.5 px-4 text-[#A9C4D5]">{{ $hist->financial_year }}</td>
-                                    <td class="py-2.5 px-4 text-right font-mono">{{ money((float) $hist->accounting_profit_before_tax) }}</td>
-                                    <td class="py-2.5 px-4 text-right font-mono text-amber-300">{{ money((float) $hist->estimated_tax_payable) }}</td>
-                                    <td class="py-2.5 px-4 text-right font-mono text-emerald-400">{{ money((float) $hist->payments->sum('amount')) }}</td>
-                                    <td class="py-2.5 px-4 text-center">
-                                        @if($hist->payments->isNotEmpty())
-                                            <span class="px-2 py-0.5 rounded text-[10px] font-black bg-emerald-500/20 text-emerald-300">Has Actual IRD Payments</span>
-                                        @else
-                                            <span class="px-2 py-0.5 rounded text-[10px] font-black bg-amber-500/20 text-amber-300">Legacy Estimate Only</span>
+                    <!-- d) 10-Step Guided Annual Tax Preparation Wizard -->
+                    <div class="tx-card">
+                        <div class="tx-wiz-head">
+                            <div>
+                                <h3 style="margin:0; font-size:0.95rem; font-weight:800;">Guided Annual Tax Preparation Wizard (FY {{ $taxYearShort }})</h3>
+                                <p style="margin:0.2rem 0 0; font-size:0.75rem; color:var(--muted);">Save progress anytime across sessions; click any step to open that review screen.</p>
+                            </div>
+                            <span class="tx-badge tx-badge--info tx-num">{{ $wizardDoneCount }} / {{ count($wizardSteps) }} Complete</span>
+                        </div>
+                        <div class="tx-wiz-progress" aria-label="Wizard completion progress">
+                            <div class="tx-wiz-progress-fill" style="width: {{ $wizardPct }}%;"></div>
+                        </div>
+                        <div class="tx-wiz-grid">
+                            @foreach($wizardSteps as $ws)
+                                <button type="button" @click="selectSection('{{ $ws['section'] }}')" class="tx-wiz-step {{ $ws['done'] ? 'is-done' : '' }}">
+                                    <span class="tx-wiz-check">
+                                        <span>Step {{ $ws['step'] }}</span>
+                                        @if($ws['done'])
+                                            <i data-lucide="check-circle-2" style="width:14px;height:14px;"></i>
                                         @endif
-                                    </td>
-                                </tr>
+                                    </span>
+                                    <span style="font-size:0.75rem; font-weight:700;">{{ $ws['title'] }}</span>
+                                </button>
                             @endforeach
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        @endif
-
-        <!-- MODAL: CONFIGURE TAX RATES & ORGANIZATION PROFILE -->
-        <div x-show="configModal" @keydown.escape.window="configModal = false" @pointerdown="if ($event.target === $el) $el.dataset.bd = '1'; else delete $el.dataset.bd;" @click.self="if ($el.dataset.bd === '1') { delete $el.dataset.bd; configModal = false; }" class="fixed inset-0 z-50 overflow-y-auto bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4" x-cloak>
-            <div class="bg-[#12202b] rounded-2xl max-w-md w-full p-6 shadow-2xl border border-[rgba(255,255,255,0.12)] space-y-4 text-white">
-                <h3 class="text-base font-black text-white pb-2 border-b border-[rgba(255,255,255,0.08)]">Corporate Tax Configuration</h3>
-                <form method="POST" action="{{ route('admin.finance.tax.updateConfig') }}" class="space-y-3">
-                    @csrf
-                    <div>
-                        <label class="block text-xs font-bold text-[#A9C4D5] mb-1">Year of Assessment *</label>
-                        <input type="text" name="tax_year" value="{{ $taxYearShort }}" required class="w-full text-xs font-semibold rounded-xl border-[rgba(255,255,255,0.12)] bg-[#0f1b24] text-white p-2.5">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-[#A9C4D5] mb-1">Organization Type *</label>
-                        <select name="organization_type" class="w-full text-xs font-semibold rounded-xl border-[rgba(255,255,255,0.12)] bg-[#0f1b24] text-white p-2.5">
-                            @foreach($orgLabels as $key => $label)
-                                <option value="{{ $key }}" {{ $organizationType === $key ? 'selected' : '' }}>{{ $label }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div class="grid grid-cols-2 gap-2">
-                        <div>
-                            <label class="block text-xs font-bold text-[#A9C4D5] mb-1">Country (ISO)</label>
-                            <input type="text" name="country_code" value="{{ $countryCode }}" maxlength="2" class="w-full text-xs font-semibold rounded-xl border-[rgba(255,255,255,0.12)] bg-[#0f1b24] text-white p-2.5">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-[#A9C4D5] mb-1">Standard Rate (%) *</label>
-                            <input type="number" step="0.01" name="standard_rate_percent" value="{{ $corporateTaxRate }}" required class="w-full text-xs font-semibold rounded-xl border-[rgba(255,255,255,0.12)] bg-[#0f1b24] text-white p-2.5">
                         </div>
                     </div>
-                    <div>
-                        <label class="block text-xs font-bold text-[#A9C4D5] mb-1">Business Sector</label>
-                        <input type="text" name="business_sector" value="{{ $businessSector }}" class="w-full text-xs font-semibold rounded-xl border-[rgba(255,255,255,0.12)] bg-[#0f1b24] text-white p-2.5">
-                    </div>
-                    <div class="flex items-center justify-end gap-2 pt-2 border-t border-[rgba(255,255,255,0.08)]">
-                        <button type="button" @click="configModal = false" class="px-4 py-2 rounded-xl text-xs font-bold text-[#A9C4D5] hover:bg-[#14262F] cursor-pointer">Cancel</button>
-                        <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-500 cursor-pointer">Save &amp; Recalculate</button>
-                    </div>
-                </form>
-            </div>
-        </div>
-
-        <!-- MODAL: ANNUAL TAXABLE PROFIT COMPUTATION -->
-        @if($currentAssessment)
-            <div x-show="computationModal" @keydown.escape.window="computationModal = false" @pointerdown="if ($event.target === $el) $el.dataset.bd = '1'; else delete $el.dataset.bd;" @click.self="if ($el.dataset.bd === '1') { delete $el.dataset.bd; computationModal = false; }" class="fixed inset-0 z-50 overflow-y-auto bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4" x-cloak>
-                <div class="bg-[#12202b] rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-[rgba(255,255,255,0.12)] space-y-4 text-white">
-                    <h3 class="text-base font-black text-white pb-2 border-b border-[rgba(255,255,255,0.08)]">Annual Taxable Profit Computation &mdash; Y/A {{ $taxYearShort }}</h3>
-                    <form method="POST" action="{{ route('admin.finance.tax.updateAnnualAdjustments', $currentAssessment) }}" class="space-y-3 text-xs">
-                        @csrf
-                        <div class="grid grid-cols-2 gap-3">
-                            <div>
-                                <label class="block font-bold text-[#A9C4D5] mb-1">Non-Deductible Expenses (+)</label>
-                                <input type="number" step="0.01" min="0" name="non_deductible_expenses" value="{{ $currentAssessment->non_deductible_expenses }}" class="w-full rounded-xl bg-[#0f1b24] border-[rgba(255,255,255,0.12)] text-white p-2.5">
-                            </div>
-                            <div>
-                                <label class="block font-bold text-[#A9C4D5] mb-1">Allowable Deductions (-)</label>
-                                <input type="number" step="0.01" min="0" name="allowable_expenses" value="{{ $currentAssessment->allowable_expenses }}" class="w-full rounded-xl bg-[#0f1b24] border-[rgba(255,255,255,0.12)] text-white p-2.5">
-                            </div>
-                            <div>
-                                <label class="block font-bold text-[#A9C4D5] mb-1">Capital Allowances (-)</label>
-                                <input type="number" step="0.01" min="0" name="capital_allowances" value="{{ $currentAssessment->capital_allowances }}" class="w-full rounded-xl bg-[#0f1b24] border-[rgba(255,255,255,0.12)] text-white p-2.5">
-                            </div>
-                            <div>
-                                <label class="block font-bold text-[#A9C4D5] mb-1">Loss Relief Applied (-)</label>
-                                <input type="number" step="0.01" min="0" name="loss_relief_applied" value="{{ $currentAssessment->loss_relief_applied }}" class="w-full rounded-xl bg-[#0f1b24] border-[rgba(255,255,255,0.12)] text-white p-2.5">
-                            </div>
-                            <div>
-                                <label class="block font-bold text-[#A9C4D5] mb-1">Exempt Income (-)</label>
-                                <input type="number" step="0.01" min="0" name="exempt_income" value="{{ $currentAssessment->exempt_income }}" class="w-full rounded-xl bg-[#0f1b24] border-[rgba(255,255,255,0.12)] text-white p-2.5">
-                            </div>
-                            <div>
-                                <label class="block font-bold text-[#A9C4D5] mb-1">Eligible Tax Credits (-)</label>
-                                <input type="number" step="0.01" min="0" name="tax_credits" value="{{ $currentAssessment->tax_credits }}" class="w-full rounded-xl bg-[#0f1b24] border-[rgba(255,255,255,0.12)] text-white p-2.5">
-                            </div>
-                            <div>
-                                <label class="block font-bold text-[#A9C4D5] mb-1">Concessionary Income</label>
-                                <input type="number" step="0.01" min="0" name="concessionary_income" value="{{ $currentAssessment->concessionary_income }}" class="w-full rounded-xl bg-[#0f1b24] border-[rgba(255,255,255,0.12)] text-white p-2.5">
-                            </div>
-                            <div>
-                                <label class="block font-bold text-[#A9C4D5] mb-1">Concessionary Rate (%)</label>
-                                <input type="number" step="0.01" min="0" max="100" name="concessionary_tax_rate" value="{{ $currentAssessment->concessionary_tax_rate }}" class="w-full rounded-xl bg-[#0f1b24] border-[rgba(255,255,255,0.12)] text-white p-2.5">
-                            </div>
-                        </div>
-                        <div class="flex items-center justify-end gap-2 pt-2 border-t border-[rgba(255,255,255,0.08)]">
-                            <button type="button" @click="computationModal = false" class="px-4 py-2 rounded-xl font-bold text-[#A9C4D5] hover:bg-[#14262F] cursor-pointer">Cancel</button>
-                            <button type="submit" class="px-4 py-2 rounded-xl font-bold bg-indigo-600 text-white hover:bg-indigo-500 cursor-pointer">Recalculate Annual Tax</button>
-                        </div>
-                    </form>
-                </div>
-            </div>
-        @endif
-
-        <!-- MODAL: RECORD TAX PAYMENT -->
-        <div x-show="paymentModal" @keydown.escape.window="paymentModal = false" @pointerdown="if ($event.target === $el) $el.dataset.bd = '1'; else delete $el.dataset.bd;" @click.self="if ($el.dataset.bd === '1') { delete $el.dataset.bd; paymentModal = false; }" class="fixed inset-0 z-50 overflow-y-auto bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4" x-cloak>
-            <div class="bg-[#12202b] rounded-2xl max-w-md w-full p-6 shadow-2xl border border-[rgba(255,255,255,0.12)] space-y-4 text-white">
-                <h3 class="text-base font-black text-white pb-2 border-b border-[rgba(255,255,255,0.08)]">Record Tax Payment to IRD</h3>
-                <form :action="'{{ url('admin/finance/tax') }}/' + selectedAssessmentId + '/payment'" method="POST" class="space-y-3">
-                    @csrf
-                    <div>
-                        <label class="block text-xs font-bold text-[#A9C4D5] mb-1">Payment Date *</label>
-                        <input type="date" name="payment_date" value="{{ date('Y-m-d') }}" required class="w-full text-xs font-semibold rounded-xl border-[rgba(255,255,255,0.12)] bg-[#0f1b24] text-white p-2.5">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-[#A9C4D5] mb-1">Payment Amount ({{ $currencyCode }}) *</label>
-                        <input type="number" step="0.01" name="amount" required placeholder="0.00" class="w-full text-xs font-semibold rounded-xl border-[rgba(255,255,255,0.12)] bg-[#0f1b24] text-white p-2.5">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-[#A9C4D5] mb-1">Challan / Payment Reference *</label>
-                        <input type="text" name="payment_reference" required placeholder="e.g. IRD-PAY-2026-Q1-019" class="w-full text-xs font-semibold rounded-xl border-[rgba(255,255,255,0.12)] bg-[#0f1b24] text-white p-2.5">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-[#A9C4D5] mb-1">Payment Method *</label>
-                        <select name="payment_method" required class="w-full text-xs font-semibold rounded-xl border-[rgba(255,255,255,0.12)] bg-[#0f1b24] text-white p-2.5">
-                            <option value="bank_transfer">Bank Transfer / EFT</option>
-                            <option value="cheque">Cheque</option>
-                            <option value="online_portal">IRD Online Portal</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-[#A9C4D5] mb-1">Receipt Number</label>
-                        <input type="text" name="receipt_number" placeholder="e.g. REC-8021" class="w-full text-xs font-semibold rounded-xl border-[rgba(255,255,255,0.12)] bg-[#0f1b24] text-white p-2.5">
-                    </div>
-                    <div class="flex items-center justify-end gap-2 pt-2 border-t border-[rgba(255,255,255,0.08)]">
-                        <button type="button" @click="paymentModal = false" class="px-4 py-2 rounded-xl text-xs font-bold text-[#A9C4D5] hover:bg-[#14262F] cursor-pointer">Cancel</button>
-                        <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-500 cursor-pointer">Record Payment</button>
-                    </div>
-                </form>
-            </div>
-        </div>
-
-        <!-- MODAL: INSTALMENT CONFIGURE -->
-        <div x-show="instalmentConfigModal" @keydown.escape.window="instalmentConfigModal = false" @pointerdown="if ($event.target === $el) $el.dataset.bd = '1'; else delete $el.dataset.bd;" @click.self="if ($el.dataset.bd === '1') { delete $el.dataset.bd; instalmentConfigModal = false; }" class="fixed inset-0 z-50 overflow-y-auto bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4" x-cloak>
-            <div class="bg-[#12202b] rounded-2xl max-w-md w-full p-6 shadow-2xl border border-[rgba(255,255,255,0.12)] space-y-4 text-white">
-                <h3 class="text-base font-black text-white pb-2 border-b border-[rgba(255,255,255,0.08)]">Configure Instalment <span class="text-teal-300" x-text="selectedInstalmentObj?.label"></span></h3>
-                <form :action="'{{ url('admin/finance/tax/instalments') }}/' + selectedInstalmentId" method="POST" class="space-y-3 text-xs">
-                    @csrf
-                    <div>
-                        <label class="block font-bold text-[#A9C4D5] mb-1">Calculation Basis *</label>
-                        <select name="calculation_basis" x-model="selectedInstalmentObj.calculation_basis" class="w-full rounded-xl bg-[#0f1b24] border-[rgba(255,255,255,0.12)] text-white p-2.5">
-                            <option value="estimated_annual_configurable">Estimated Annual (Configurable)</option>
-                            <option value="prior_year_uplift">Prior Year Tax Uplift Basis</option>
-                            <option value="ird_circular_sec_2026_e_06">IRD Circular SEC/2026/E/06 (Re-Revised)</option>
-                            <option value="custom_assessment">Custom Statutory Assessment</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block font-bold text-[#A9C4D5] mb-1">Calculated Instalment Amount ({{ $currencyCode }}) *</label>
-                        <input type="number" step="0.01" min="0" name="calculated_amount" x-model="selectedInstalmentObj.calculated_amount" required class="w-full rounded-xl bg-[#0f1b24] border-[rgba(255,255,255,0.12)] text-white p-2.5">
-                    </div>
-                    <div>
-                        <label class="block font-bold text-[#A9C4D5] mb-1">Formula / Statutory Notes</label>
-                        <textarea name="formula_notes" rows="2" x-model="selectedInstalmentObj.formula_notes" class="w-full rounded-xl bg-[#0f1b24] border-[rgba(255,255,255,0.12)] text-white p-2.5"></textarea>
-                    </div>
-                    <div class="flex items-center justify-end gap-2 pt-2 border-t border-[rgba(255,255,255,0.08)]">
-                        <button type="button" @click="instalmentConfigModal = false" class="px-4 py-2 rounded-xl font-bold text-[#A9C4D5] hover:bg-[#14262F] cursor-pointer">Cancel</button>
-                        <button type="submit" class="px-4 py-2 rounded-xl font-bold bg-indigo-600 text-white hover:bg-indigo-500 cursor-pointer">Save Instalment</button>
-                    </div>
-                </form>
-            </div>
-        </div>
-
-        <!-- MODAL: INSTALMENT PAYMENT -->
-        <div x-show="instalmentPaymentModal" @keydown.escape.window="instalmentPaymentModal = false" @pointerdown="if ($event.target === $el) $el.dataset.bd = '1'; else delete $el.dataset.bd;" @click.self="if ($el.dataset.bd === '1') { delete $el.dataset.bd; instalmentPaymentModal = false; }" class="fixed inset-0 z-50 overflow-y-auto bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4" x-cloak>
-            <div class="bg-[#12202b] rounded-2xl max-w-md w-full p-6 shadow-2xl border border-[rgba(255,255,255,0.12)] space-y-4 text-white">
-                <h3 class="text-base font-black text-white pb-2 border-b border-[rgba(255,255,255,0.08)]">Record Quarterly Instalment Payment</h3>
-                <form :action="'{{ url('admin/finance/tax/instalments') }}/' + selectedInstalmentId + '/payment'" method="POST" class="space-y-3 text-xs">
-                    @csrf
-                    <div>
-                        <label class="block font-bold text-[#A9C4D5] mb-1">Payment Date *</label>
-                        <input type="date" name="payment_date" value="{{ date('Y-m-d') }}" required class="w-full rounded-xl bg-[#0f1b24] border-[rgba(255,255,255,0.12)] text-white p-2.5">
-                    </div>
-                    <div class="grid grid-cols-2 gap-2">
-                        <div>
-                            <label class="block font-bold text-[#A9C4D5] mb-1">Paid Amount ({{ $currencyCode }}) *</label>
-                            <input type="number" step="0.01" min="0.01" name="amount" required class="w-full rounded-xl bg-[#0f1b24] border-[rgba(255,255,255,0.12)] text-white p-2.5">
-                        </div>
-                        <div>
-                            <label class="block font-bold text-[#A9C4D5] mb-1">WHT/AIT Credit ({{ $currencyCode }})</label>
-                            <input type="number" step="0.01" min="0" name="wht_ait_credit" value="0" class="w-full rounded-xl bg-[#0f1b24] border-[rgba(255,255,255,0.12)] text-white p-2.5">
-                        </div>
-                    </div>
-                    <div>
-                        <label class="block font-bold text-[#A9C4D5] mb-1">Payment Reference *</label>
-                        <input type="text" name="payment_reference" required placeholder="e.g. IRD-Q1-2026-001" class="w-full rounded-xl bg-[#0f1b24] border-[rgba(255,255,255,0.12)] text-white p-2.5">
-                    </div>
-                    <div>
-                        <label class="block font-bold text-[#A9C4D5] mb-1">Payment Method *</label>
-                        <select name="payment_method" required class="w-full rounded-xl bg-[#0f1b24] border-[rgba(255,255,255,0.12)] text-white p-2.5">
-                            <option value="bank_transfer">Bank Transfer / EFT</option>
-                            <option value="online_portal">IRD Online Portal</option>
-                            <option value="cheque">Cheque</option>
-                        </select>
-                    </div>
-                    <div class="flex items-center justify-end gap-2 pt-2 border-t border-[rgba(255,255,255,0.08)]">
-                        <button type="button" @click="instalmentPaymentModal = false" class="px-4 py-2 rounded-xl font-bold text-[#A9C4D5] hover:bg-[#14262F] cursor-pointer">Cancel</button>
-                        <button type="submit" class="px-4 py-2 rounded-xl font-bold bg-indigo-600 text-white hover:bg-indigo-500 cursor-pointer">Record Instalment Payment</button>
-                    </div>
-                </form>
-            </div>
-        </div>
-
-        <!-- MODAL: ADD TAX RATE RULE -->
-        <div x-show="rateRuleModal" @keydown.escape.window="rateRuleModal = false" @pointerdown="if ($event.target === $el) $el.dataset.bd = '1'; else delete $el.dataset.bd;" @click.self="if ($el.dataset.bd === '1') { delete $el.dataset.bd; rateRuleModal = false; }" class="fixed inset-0 z-50 overflow-y-auto bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4" x-cloak>
-            <div class="bg-[#12202b] rounded-2xl max-w-md w-full p-6 shadow-2xl border border-[rgba(255,255,255,0.12)] space-y-4 text-white">
-                <h3 class="text-base font-black text-white pb-2 border-b border-[rgba(255,255,255,0.08)]">Add Tax Rate Rule</h3>
-                <form method="POST" action="{{ route('admin.finance.tax.storeRateRule') }}" class="space-y-3 text-xs">
-                    @csrf
-                    <div class="grid grid-cols-2 gap-2">
-                        <div>
-                            <label class="block font-bold text-[#A9C4D5] mb-1">Year of Assessment *</label>
-                            <input type="text" name="tax_year" value="{{ $taxYearShort }}" required class="w-full rounded-xl bg-[#0f1b24] border-[rgba(255,255,255,0.12)] text-white p-2.5">
-                        </div>
-                        <div>
-                            <label class="block font-bold text-[#A9C4D5] mb-1">Rate (%) *</label>
-                            <input type="number" step="0.01" min="0" max="100" name="rate_percent" value="30.00" required class="w-full rounded-xl bg-[#0f1b24] border-[rgba(255,255,255,0.12)] text-white p-2.5">
-                        </div>
-                    </div>
-                    <div>
-                        <label class="block font-bold text-[#A9C4D5] mb-1">Organization Type *</label>
-                        <select name="organization_type" required class="w-full rounded-xl bg-[#0f1b24] border-[rgba(255,255,255,0.12)] text-white p-2.5">
-                            @foreach($orgLabels as $key => $label)
-                                <option value="{{ $key }}" {{ $organizationType === $key ? 'selected' : '' }}>{{ $label }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div class="grid grid-cols-2 gap-2">
-                        <div>
-                            <label class="block font-bold text-[#A9C4D5] mb-1">Business Sector *</label>
-                            <input type="text" name="business_sector" value="{{ $businessSector }}" required class="w-full rounded-xl bg-[#0f1b24] border-[rgba(255,255,255,0.12)] text-white p-2.5">
-                        </div>
-                        <div>
-                            <label class="block font-bold text-[#A9C4D5] mb-1">Income Category *</label>
-                            <input type="text" name="income_category" value="standard_business_income" required class="w-full rounded-xl bg-[#0f1b24] border-[rgba(255,255,255,0.12)] text-white p-2.5">
-                        </div>
-                    </div>
-                    <div>
-                        <label class="block font-bold text-[#A9C4D5] mb-1">Effective From *</label>
-                        <input type="date" name="effective_from" value="{{ $assessmentRange['start_date']->toDateString() }}" required class="w-full rounded-xl bg-[#0f1b24] border-[rgba(255,255,255,0.12)] text-white p-2.5">
-                    </div>
-                    <label class="flex items-center gap-2 text-[#A9C4D5]">
-                        <input type="checkbox" name="requires_export_verification" value="1" class="rounded bg-[#0f1b24] border-slate-600">
-                        <span>Requires statutory export verification</span>
-                    </label>
-                    <div class="flex items-center justify-end gap-2 pt-2 border-t border-[rgba(255,255,255,0.08)]">
-                        <button type="button" @click="rateRuleModal = false" class="px-4 py-2 rounded-xl font-bold text-[#A9C4D5] hover:bg-[#14262F] cursor-pointer">Cancel</button>
-                        <button type="submit" class="px-4 py-2 rounded-xl font-bold bg-indigo-600 text-white hover:bg-indigo-500 cursor-pointer">Save Rule</button>
-                    </div>
-                </form>
-            </div>
-        </div>
-
-        <!-- MODAL: TAX ADJUSTMENTS -->
-        <div x-show="adjustmentModal" @keydown.escape.window="adjustmentModal = false" @pointerdown="if ($event.target === $el) $el.dataset.bd = '1'; else delete $el.dataset.bd;" @click.self="if ($el.dataset.bd === '1') { delete $el.dataset.bd; adjustmentModal = false; }" class="fixed inset-0 z-50 overflow-y-auto bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4" x-cloak>
-            <div class="bg-[#12202b] rounded-2xl max-w-md w-full p-6 shadow-2xl border border-[rgba(255,255,255,0.12)] space-y-4 text-white">
-                <div class="pb-2 border-b border-[rgba(255,255,255,0.08)] flex items-center justify-between">
-                    <h3 class="text-base font-black text-white">Taxable Profit Adjustments</h3>
-                    <span class="text-xs font-bold text-[#9DB1BB]" x-text="selectedAssessmentObj?.label || ''"></span>
                 </div>
 
-                <div class="space-y-2 max-h-40 overflow-y-auto" x-show="(selectedAssessmentObj?.adjustments || []).length > 0">
-                    <template x-for="adj in (selectedAssessmentObj?.adjustments || [])" :key="adj.id">
-                        <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[#0f1b24] border border-[rgba(255,255,255,0.08)] text-xs">
+                <!-- ==================== 2. FINANCIAL YEAR MANAGEMENT ==================== -->
+                <div x-show="activeSection === 'financial_years'" class="tx-pane">
+                    <div class="tx-card">
+                        <div class="tx-sechead">
                             <div>
-                                <span class="px-1.5 py-0.5 rounded text-[9px] font-black uppercase" :class="adj.type === 'addition' ? 'bg-amber-500/20 text-amber-300' : 'bg-emerald-500/20 text-emerald-300'" x-text="adj.type"></span>
-                                <span class="font-bold text-white ml-1" x-text="adj.description"></span>
-                                <span class="block text-[11px] font-mono text-[#A9C4D5] mt-0.5" x-text="adj.amount"></span>
+                                <h2>Financial Year Management (1 April – 31 March)</h2>
+                                <p>Manage opening balances, rule versions, legislation verification, and year locking.</p>
                             </div>
-                            <form :action="'{{ url('admin/finance/tax') }}/' + selectedAssessmentId + '/adjustments/' + adj.id" method="POST">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="p-1.5 rounded-lg bg-rose-500/15 text-rose-300 hover:bg-rose-500/30 text-[10px] font-bold cursor-pointer">Remove</button>
-                            </form>
                         </div>
-                    </template>
+
+                        <form method="POST" action="{{ route('admin.finance.tax.financialYears.store') }}" class="tx-form-panel" style="margin-bottom:1rem;">
+                            @csrf
+                            <div class="tx-field">
+                                <label for="fy_year_label">Financial Year</label>
+                                <select id="fy_year_label" name="year_label" required class="tx-input">
+                                    @foreach($availableTaxYears as $yr)
+                                        <option value="{{ $yr }}" {{ $yr === $taxYearShort ? 'selected' : '' }}>FY {{ $yr }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div class="tx-field">
+                                <label for="fy_open_loss">Opening Loss Balance (LKR)</label>
+                                <input id="fy_open_loss" type="number" step="0.01" name="opening_loss_balance" value="{{ $fy->opening_loss_balance ?? 0 }}" class="tx-input tx-num">
+                            </div>
+                            <div class="tx-field">
+                                <label for="fy_open_credit">Opening Credit Balance (LKR)</label>
+                                <input id="fy_open_credit" type="number" step="0.01" name="opening_credit_balance" value="{{ $fy->opening_credit_balance ?? 0 }}" class="tx-input tx-num">
+                            </div>
+                            <div class="tx-field" style="justify-content:center;">
+                                <label style="display:flex;align-items:center;gap:0.45rem;cursor:pointer;color:var(--ink);">
+                                    <input type="checkbox" name="legislation_verified" value="1" {{ ($fy?->legislation_verified ?? false) ? 'checked' : '' }}>
+                                    <span>Legislation Verified</span>
+                                </label>
+                            </div>
+                            <div style="grid-column: 1 / -1; display:flex; justify-content:flex-end;">
+                                <button type="submit" class="tx-btn tx-btn--primary">
+                                    <i data-lucide="check"></i>
+                                    <span>Save Financial Year</span>
+                                </button>
+                            </div>
+                        </form>
+
+                        <div class="tx-table-wrap">
+                            <table class="tx-table">
+                                <thead>
+                                    <tr>
+                                        <th>Year</th>
+                                        <th>Period</th>
+                                        <th>Rule Version</th>
+                                        <th>Status</th>
+                                        <th style="text-align:right;">Workflow Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @forelse($fyList as $fyRow)
+                                        @php
+                                            $fyBadge = $fyRow->isLocked() ? 'tx-badge--ok' : (in_array($fyRow->status, ['under_review', 'in_progress', 'approved'], true) ? 'tx-badge--info' : 'tx-badge--mute');
+                                        @endphp
+                                        <tr>
+                                            <td style="font-weight:700;">FY {{ $fyRow->year_label }}</td>
+                                            <td>{{ $fyRow->start_date?->format('Y-m-d') }} to {{ $fyRow->end_date?->format('Y-m-d') }}</td>
+                                            <td class="tx-num">{{ $fyRow->rule_version }}</td>
+                                            <td><span class="tx-badge {{ $fyBadge }}">{{ str_replace('_', ' ', $fyRow->status) }}</span></td>
+                                            <td style="text-align:right;">
+                                                @if(! $fyRow->isLocked())
+                                                    <form method="POST" action="{{ route('admin.finance.tax.financialYears.status', $fyRow) }}" style="display:inline-flex;gap:0.4rem;align-items:center;">
+                                                        @csrf
+                                                        <select name="status" class="tx-input" style="height:30px;width:auto;">
+                                                            @foreach(\App\Models\Finance\TaxFinancialYear::STATUSES as $sKey => $sLabel)
+                                                                <option value="{{ $sKey }}" {{ $fyRow->status === $sKey ? 'selected' : '' }}>{{ $sLabel }}</option>
+                                                            @endforeach
+                                                        </select>
+                                                        <button type="submit" class="tx-btn tx-btn--primary tx-btn--sm">Update</button>
+                                                    </form>
+                                                @else
+                                                    <span class="tx-badge tx-badge--ok"><i data-lucide="lock" style="width:11px;height:11px;"></i> Locked</span>
+                                                @endif
+                                            </td>
+                                        </tr>
+                                    @empty
+                                        <tr><td colspan="5" style="text-align:center;color:var(--muted);padding:1.25rem;">Financial year table pending migration.</td></tr>
+                                    @endforelse
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
                 </div>
 
-                <form :action="'{{ url('admin/finance/tax') }}/' + selectedAssessmentId + '/adjustments'" method="POST" class="space-y-3">
-                    @csrf
-                    <div>
-                        <label class="block text-xs font-bold text-[#A9C4D5] mb-1">Adjustment Type *</label>
-                        <select name="type" required class="w-full text-xs font-semibold rounded-xl border-[rgba(255,255,255,0.12)] bg-[#0f1b24] text-white p-2.5">
-                            <option value="addition">Addition (Increases Taxable Profit)</option>
-                            <option value="deduction">Deduction (Reduces Taxable Profit)</option>
-                        </select>
+                <!-- ==================== 3. TAX CONFIGURATION ==================== -->
+                <div x-show="activeSection === 'configuration'" class="tx-pane">
+                    <div class="tx-card">
+                        <div class="tx-sechead">
+                            <div>
+                                <h2>Company Tax Profile ({{ $profile['company_name'] ?? 'INSCRIPT (PVT) LTD' }})</h2>
+                                <p>Legal entity name, IRD TIN, and accounting basis used across computations and reports.</p>
+                            </div>
+                        </div>
+
+                        <form method="POST" action="{{ route('admin.finance.tax.profile.update') }}" class="tx-form-panel">
+                            @csrf
+                            <div class="tx-field">
+                                <label for="cfg_company_name">Company Name</label>
+                                <input id="cfg_company_name" type="text" name="tax_company_name" value="{{ $profile['company_name'] ?? 'INSCRIPT (PVT) LTD' }}" required class="tx-input">
+                            </div>
+                            <div class="tx-field">
+                                <label for="cfg_tin">IRD TIN Number</label>
+                                <input id="cfg_tin" type="text" name="tax_tin_number" value="{{ $profile['tin'] ?? '' }}" placeholder="Enter IRD TIN" class="tx-input">
+                            </div>
+                            <div class="tx-field">
+                                <label for="cfg_method">Tax Accounting Method</label>
+                                <input id="cfg_method" type="text" name="tax_accounting_method" value="{{ $profile['accounting_method'] ?? 'Accrual Basis (Sec. 23 & SLFRS 15)' }}" required class="tx-input">
+                            </div>
+                            <div class="tx-field">
+                                <button type="submit" class="tx-btn tx-btn--primary">
+                                    <i data-lucide="check"></i>
+                                    <span>Save Tax Profile</span>
+                                </button>
+                            </div>
+                        </form>
                     </div>
-                    <div>
-                        <label class="block text-xs font-bold text-[#A9C4D5] mb-1">Description *</label>
-                        <input type="text" name="description" required placeholder="e.g. Non-deductible depreciation add-back" class="w-full text-xs font-semibold rounded-xl border-[rgba(255,255,255,0.12)] bg-[#0f1b24] text-white p-2.5">
+
+                    <div class="tx-card">
+                        <div class="tx-sechead">
+                            <div>
+                                <h3>2026 Amendment Review Log (Inland Revenue Amendment Act No. 11 of 2026)</h3>
+                                <p>Verified statutory effective dates and applicability to FY {{ $taxYearShort }}.</p>
+                            </div>
+                        </div>
+                        <div class="tx-table-wrap">
+                            <table class="tx-table">
+                                <thead>
+                                    <tr>
+                                        <th>Amended Provision</th>
+                                        <th>Effective Date</th>
+                                        <th>FY 2025/26?</th>
+                                        <th>Impact &amp; Legal Source</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach($amendments as $am)
+                                        <tr>
+                                            <td style="font-weight:700;">{{ $am['provision'] }}</td>
+                                            <td class="tx-num">{{ $am['effective_date'] }}</td>
+                                            <td>
+                                                <span class="tx-badge {{ $am['applies_fy_2025_26'] ? 'tx-badge--warn' : 'tx-badge--mute' }}">
+                                                    {{ $am['applies_fy_2025_26'] ? 'YES' : 'Future Y/A' }}
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <div>{{ $am['impact'] }}</div>
+                                                <div style="font-size:0.68rem;color:var(--muted);margin-top:0.2rem;">{{ $am['source'] }}</div>
+                                            </td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
-                    <div>
-                        <label class="block text-xs font-bold text-[#A9C4D5] mb-1">Amount ({{ $currencyCode }}) *</label>
-                        <input type="number" step="0.01" min="0.01" name="amount" required placeholder="0.00" class="w-full text-xs font-semibold rounded-xl border-[rgba(255,255,255,0.12)] bg-[#0f1b24] text-white p-2.5">
+                </div>
+
+                <!-- ==================== 4–15. SCHEDULE WORKSPACES ==================== -->
+                <div x-show="['revenue_review','income_classification','expense_review','capital_allowances','rnd_marketing','losses','foreign_export','adjustments','computation','credits_payments','reconciliation','reports'].includes(activeSection)" class="tx-pane">
+                    <div class="tx-card">
+                        <div class="tx-sechead" style="margin-bottom:0;border-bottom:0;padding-bottom:0;">
+                            <div>
+                                <h2 x-text="({
+                                    revenue_review: 'Revenue & Project Revenue Recognition (SLFRS 15 & Sec. 23)',
+                                    income_classification: 'Income Classification — Local & Foreign Income',
+                                    expense_review: 'Expense Tax Review (Sections 10–12)',
+                                    capital_allowances: 'Capital Asset Register & Section 16 Allowances',
+                                    rnd_marketing: 'R&D (Sec. 15) & Marketing (Sec. 15A) Review',
+                                    losses: 'Previous-Year Tax Losses (Section 19)',
+                                    foreign_export: 'Foreign Income & 15% Service-Export Eligibility',
+                                    adjustments: 'Tax Adjustments & Reconciliation Bridge',
+                                    computation: 'Annual Corporate Tax Computation Engine',
+                                    credits_payments: 'Tax Credits, Instalments & Payment Schedule',
+                                    reconciliation: 'Accounting Profit to Taxable Profit Reconciliation',
+                                    reports: 'Tax Reports, PDF & CSV/Excel Exports'
+                                })[activeSection]"></h2>
+                                <p>FY {{ $taxYearShort }} &middot; All schedules feed directly into Section 7 Computation &amp; Audit Trail.</p>
+                            </div>
+                            <div style="display:flex;flex-wrap:wrap;gap:0.5rem;">
+                                <a href="{{ route('admin.finance.tax.reconciliation.print', ['tax_year' => $taxYearShort, 'format' => 'pdf']) }}" class="tx-btn tx-btn--primary tx-btn--sm">
+                                    <i data-lucide="download"></i>
+                                    <span>Download PDF</span>
+                                </a>
+                                <a href="{{ route('admin.finance.tax.export.excel', ['tax_year' => $taxYearShort]) }}" class="tx-btn tx-btn--ghost tx-btn--sm">
+                                    <i data-lucide="file-spreadsheet"></i>
+                                    <span>Export Excel</span>
+                                </a>
+                            </div>
+                        </div>
                     </div>
-                    <div>
-                        <label class="block text-xs font-bold text-[#A9C4D5] mb-1">Notes</label>
-                        <textarea name="notes" rows="2" class="w-full text-xs font-semibold rounded-xl border-[rgba(255,255,255,0.12)] bg-[#0f1b24] text-white p-2.5"></textarea>
+
+                    @include('admin.finance.tax.partials.review-workspace')
+                </div>
+
+                <!-- ==================== 16. AUDIT TRAIL ==================== -->
+                <div x-show="activeSection === 'audit_trail'" class="tx-pane">
+                    <div class="tx-card">
+                        <div class="tx-sechead">
+                            <div>
+                                <h2>Immutable Tax Audit Trail</h2>
+                                <p>Complete history of tax configuration, schedule edits, approvals, and locks.</p>
+                            </div>
+                            <span class="tx-badge tx-badge--info tx-num">{{ $auditLogs->count() }} Entries</span>
+                        </div>
+                        <div class="tx-table-wrap">
+                            <table class="tx-table">
+                                <thead>
+                                    <tr>
+                                        <th>Timestamp</th>
+                                        <th>Action</th>
+                                        <th>Reason / Details</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @forelse($auditLogs as $log)
+                                        <tr>
+                                            <td class="tx-num" style="font-family:monospace;color:var(--muted);">{{ $log->created_at?->format('Y-m-d H:i:s') }}</td>
+                                            <td><span class="tx-badge tx-badge--info">{{ $log->action_type }}</span></td>
+                                            <td>{{ $log->reason }}</td>
+                                        </tr>
+                                    @empty
+                                        <tr><td colspan="3" style="text-align:center;color:var(--muted);padding:1.25rem;">No tax audit logs recorded yet.</td></tr>
+                                    @endforelse
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
-                    <div class="flex items-center justify-end gap-2 pt-2 border-t border-[rgba(255,255,255,0.08)]">
-                        <button type="button" @click="adjustmentModal = false" class="px-4 py-2 rounded-xl text-xs font-bold text-[#A9C4D5] hover:bg-[#14262F] transition-colors">Cancel</button>
-                        <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-500 transition-colors shadow-sm cursor-pointer">Save Adjustment</button>
-                    </div>
-                </form>
-            </div>
+                </div>
+            </main>
         </div>
     </div>
 </x-app-layout>

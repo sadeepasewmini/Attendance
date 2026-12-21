@@ -3,14 +3,17 @@
 namespace App\Models\Finance;
 
 use App\Models\User;
+use App\Services\Finance\CompanyContext;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\Schema;
 
 class FinanceAuditLog extends Model
 {
     protected $fillable = [
         'user_id',
+        'company_id',
         'action_type',
         'module',
         'record_id',
@@ -25,6 +28,20 @@ class FinanceAuditLog extends Model
         'old_value' => 'array',
         'new_value' => 'array',
     ];
+
+    protected static function booted(): void
+    {
+        static::creating(function (FinanceAuditLog $log): void {
+            if ($log->module === 'tax' && empty($log->company_id) && Schema::hasColumn('finance_audit_logs', 'company_id')) {
+                $log->company_id = CompanyContext::currentId();
+            }
+        });
+    }
+
+    public function company(): BelongsTo
+    {
+        return $this->belongsTo(Company::class);
+    }
 
     public function user(): BelongsTo
     {

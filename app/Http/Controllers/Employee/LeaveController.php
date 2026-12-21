@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Employee;
 use App\Http\Controllers\Controller;
 use App\Models\LeaveRequest;
 use App\Models\LeaveType;
+use App\Services\ActionableNotificationService;
 use App\Services\LeaveAttendanceSynchronizationService;
 use App\Services\LeaveNotificationService;
 use Illuminate\Http\Request;
@@ -83,6 +84,15 @@ class LeaveController extends Controller
             "Submitted by: {$employee->full_name} (Self)"
         );
 
+        app(ActionableNotificationService::class)->notifyApprovers(
+            'leave',
+            $leave->id,
+            'leave_submitted',
+            "New Leave Request: {$employee->full_name}",
+            "{$employee->full_name} requested {$days} day(s) of leave starting {$leave->start_date->format('M d, Y')}.",
+            'calendar-days'
+        );
+
         return redirect()->route('employee.leave.index')->with('success', 'Leave request submitted successfully. Awaiting administrator review.');
     }
 
@@ -98,6 +108,13 @@ class LeaveController extends Controller
                 'leave' => 'Only pending leave requests can be cancelled directly. Please contact an administrator for approved leaves.',
             ]);
         }
+
+        app(ActionableNotificationService::class)->completeRequestNotifications(
+            'leave',
+            $leave->id,
+            $employee,
+            $leave->start_date?->format('M d, Y')
+        );
 
         $leave->delete();
 

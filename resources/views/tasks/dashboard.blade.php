@@ -1,13 +1,13 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="space-y-4 sm:space-y-6 w-full max-w-full overflow-hidden min-w-0">
+<div class="space-y-4 sm:space-y-5 w-full max-w-full overflow-hidden min-w-0">
     <!-- Top Standardized Page Banner -->
     <x-page-banner
         title="Project Management Dashboard"
         subtitle="Monitor team tasks, track project deadlines, identify blockers, and manage capacity efficiently."
         icon="kanban"
-        badge="Task Tracker & Projects • {{ strtoupper(auth()->user()->role) }} CONSOLE"
+        badge="Projects &amp; Tasks &bull; {{ ucfirst(str_replace('_', ' ', auth()->user()->role)) }}"
     >
         <x-slot:actions>
             <div class="flex flex-col xs:flex-row items-stretch xs:items-center gap-2 w-full sm:w-auto">
@@ -19,7 +19,7 @@
 
                 @if(auth()->user()->isAdmin() || auth()->user()->isProjectLeader())
                     <a href="{{ route('tasktracker.tasks.create') }}" 
-                       class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 rounded-xl bg-white/20 hover:bg-white/30 text-white text-xs font-bold backdrop-blur-md border border-white/30 transition-all duration-200 hover:scale-105 cursor-pointer min-h-[42px] sm:min-h-0 text-center shrink-0">
+                       class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 rounded-xl bg-white/20 hover:bg-white/30 text-white text-xs font-bold backdrop-blur-md border border-white/30 transition-colors cursor-pointer min-h-[42px] sm:min-h-0 text-center shrink-0">
                         <x-icon name="plus" class="w-3.5 h-3.5 text-white shrink-0" />
                         <span class="whitespace-nowrap">New Task</span>
                     </a>
@@ -27,7 +27,7 @@
 
                 @if(auth()->user()->isAdmin())
                     <a href="{{ route('tasktracker.projects.create') }}" 
-                       class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 rounded-xl bg-white hover:bg-slate-50 text-[#E4262A] text-xs font-black shadow-md shadow-black/10 transition-all duration-200 hover:scale-105 active:scale-95 border border-white/80 cursor-pointer min-h-[42px] sm:min-h-0 text-center shrink-0">
+                       class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 rounded-xl bg-white hover:bg-slate-50 text-[#E4262A] text-xs font-black shadow-sm transition-colors border border-white/80 cursor-pointer min-h-[42px] sm:min-h-0 text-center shrink-0">
                         <x-icon name="folder-plus" class="w-3.5 h-3.5 text-[#E4262A] shrink-0" />
                         <span class="whitespace-nowrap">New Project</span>
                     </a>
@@ -141,7 +141,7 @@
                 <div class="flex flex-wrap items-baseline justify-between gap-1">
                     <span class="text-xl sm:text-2xl font-black {{ $metrics['overdue_tasks'] > 0 ? 'text-red-600' : 'text-slate-900' }} tracking-tight font-mono tabular-nums whitespace-nowrap">{{ $metrics['overdue_tasks'] }}</span>
                     @if($metrics['overdue_tasks'] > 0)
-                        <span class="text-[10px] sm:text-[11px] text-red-700 bg-red-100 font-extrabold px-2 py-0.5 rounded-full animate-pulse shrink-0 whitespace-nowrap">Critical</span>
+                        <span class="text-[10px] sm:text-[11px] text-red-700 bg-red-100 font-bold px-2 py-0.5 rounded-full shrink-0 whitespace-nowrap">Critical</span>
                     @else
                         <span class="text-[10px] sm:text-[11px] text-emerald-700 bg-emerald-50 font-bold px-2 py-0.5 rounded-full shrink-0 whitespace-nowrap">On Track</span>
                     @endif
@@ -224,7 +224,7 @@
         <div class="bg-red-50 border border-red-200 rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-xs w-full max-w-full overflow-hidden">
             <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
                 <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-red-100 text-red-600 flex items-center justify-center shrink-0">
-                    <x-icon name="alert-triangle" class="w-4 h-4 sm:w-5 sm:h-5 animate-pulse" />
+                    <x-icon name="alert-triangle" class="w-4 h-4 sm:w-5 sm:h-5" />
                 </div>
                 <div class="min-w-0">
                     <h3 class="text-xs sm:text-sm font-extrabold text-red-900 truncate">{{ $metrics['blocked_tasks'] }} Blocked {{ \Illuminate\Support\Str::plural('Task', $metrics['blocked_tasks']) }} Requiring Attention</h3>
@@ -365,7 +365,7 @@
                         <p class="text-xs text-slate-500 mt-0.5 truncate">Top priorities requiring immediate focus.</p>
                     </div>
                     <div class="w-8 h-8 rounded-xl bg-red-50 text-red-500 flex items-center justify-center shrink-0">
-                        <x-icon name="flame" class="w-4 h-4 text-red-500 animate-pulse" />
+                        <x-icon name="alert-circle" class="w-4 h-4 text-red-500" />
                     </div>
                 </div>
 
@@ -406,7 +406,7 @@
                                     </span>
                                     <span class="font-mono text-[10px] sm:text-[11px] shrink-0 font-bold {{ $task->isOverdue() ? 'text-red-600' : 'text-slate-500' }}">
                                         @if($task->isOverdue())
-                                            ⚠️ Due {{ $task->due_date ? $task->due_date->format('M d') : 'Overdue' }}
+                                            Due {{ $task->due_date ? $task->due_date->format('M d') : 'Overdue' }}
                                         @else
                                             Due {{ $task->due_date ? $task->due_date->format('M d') : 'None' }}
                                         @endif

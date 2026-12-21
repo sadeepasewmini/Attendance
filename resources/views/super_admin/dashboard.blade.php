@@ -1,7 +1,7 @@
 <x-app-layout>
     <x-slot name="header">Super Admin Summary &bull; INSCRIPT</x-slot>
 
-<div class="space-y-6 w-full max-w-full overflow-hidden min-w-0">
+<div class="space-y-5 w-full max-w-full overflow-hidden min-w-0">
 
     <!-- 1. SUPER ADMIN SUMMARY HEADER (System Admin Signature Red Page Banner) -->
     <x-page-banner
@@ -30,141 +30,141 @@
     <div>
         <div class="flex items-center justify-between mb-3 px-1">
             <h2 class="text-xs font-black uppercase tracking-wider text-[#4B5C66]">Key Performance Indicators &bull; Operational Metrics</h2>
-            <span class="text-[11px] text-[#4B5C66] font-medium">Real-time database aggregated</span>
+            <span class="text-[11px] text-[var(--muted)] font-medium">Live summary</span>
         </div>
         
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-3 sm:gap-4">
             
             <!-- 1. Total Employees -->
-            <div class="bg-white rounded-2xl p-4 border border-[#DDE4E9] shadow-xs hover:border-[#032E42] transition-all">
+            <div class="bg-[var(--surface)] rounded-2xl p-4 border border-[var(--border)] shadow-xs hover:border-[var(--accent)] transition-colors">
                 <div class="flex items-center justify-between gap-2 mb-2">
-                    <span class="text-[11px] font-bold text-[#4B5C66] uppercase tracking-wider">Total Employees</span>
-                    <span class="p-1.5 rounded-lg bg-[#032E42]/5 text-[#032E42]">
+                    <span class="text-[11px] font-bold text-[var(--muted)] uppercase tracking-wider">Total Employees</span>
+                    <span class="p-1.5 rounded-lg bg-[var(--surface-secondary)] text-[var(--ink)]">
                         <x-icon name="users" class="w-4 h-4" />
                     </span>
                 </div>
-                <div class="text-2xl font-black text-[#16232B]">{{ $totalEmployees }}</div>
-                <div class="text-[10px] text-[#4B5C66] mt-1">Registered roster personnel</div>
+                <div class="text-2xl font-black text-[var(--ink)] tabular-nums">{{ $totalEmployees }}</div>
+                <div class="text-[10px] text-[var(--muted)] mt-1">Registered roster personnel</div>
             </div>
 
             <!-- 2. Total Staff -->
-            <div class="bg-white rounded-2xl p-4 border border-[#DDE4E9] shadow-xs hover:border-[#032E42] transition-all">
+            <div class="bg-[var(--surface)] rounded-2xl p-4 border border-[var(--border)] shadow-xs hover:border-[var(--accent)] transition-colors">
                 <div class="flex items-center justify-between gap-2 mb-2">
-                    <span class="text-[11px] font-bold text-[#4B5C66] uppercase tracking-wider">Total Staff</span>
-                    <span class="p-1.5 rounded-lg bg-indigo-50 text-indigo-600">
+                    <span class="text-[11px] font-bold text-[var(--muted)] uppercase tracking-wider">Total Staff</span>
+                    <span class="p-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-300">
                         <x-icon name="shield-user" class="w-4 h-4" />
                     </span>
                 </div>
-                <div class="text-2xl font-black text-[#16232B]">{{ $totalStaff }}</div>
-                <div class="text-[10px] text-[#4B5C66] mt-1">Supervisors &amp; monitoring team</div>
+                <div class="text-2xl font-black text-[var(--ink)] tabular-nums">{{ $totalStaff }}</div>
+                <div class="text-[10px] text-[var(--muted)] mt-1">Supervisors &amp; monitoring team</div>
             </div>
 
             <!-- 3. Present Today -->
-            <div class="bg-white rounded-2xl p-4 border border-[#DDE4E9] shadow-xs hover:border-emerald-500 transition-all">
+            <div class="bg-[var(--surface)] rounded-2xl p-4 border border-[var(--border)] shadow-xs hover:border-emerald-500 transition-colors">
                 <div class="flex items-center justify-between gap-2 mb-2">
-                    <span class="text-[11px] font-bold text-[#4B5C66] uppercase tracking-wider">Present Today</span>
+                    <span class="text-[11px] font-bold text-[var(--muted)] uppercase tracking-wider">Present Today</span>
                     <span class="p-1.5 rounded-lg bg-emerald-50 text-emerald-600">
                         <x-icon name="user-check" class="w-4 h-4" />
                     </span>
                 </div>
                 <div class="text-2xl font-black text-emerald-600">{{ $presentToday }}</div>
-                <div class="text-[10px] text-[#4B5C66] mt-1">Active logged attendance</div>
+                <div class="text-[10px] text-[var(--muted)] mt-1">Active logged attendance</div>
             </div>
 
             <!-- 4. Employees on Leave -->
-            <div class="bg-white rounded-2xl p-4 border border-[#DDE4E9] shadow-xs hover:border-blue-500 transition-all">
+            <div class="bg-[var(--surface)] rounded-2xl p-4 border border-[var(--border)] shadow-xs hover:border-blue-500 transition-colors">
                 <div class="flex items-center justify-between gap-2 mb-2">
-                    <span class="text-[11px] font-bold text-[#4B5C66] uppercase tracking-wider">Employees on Leave</span>
+                    <span class="text-[11px] font-bold text-[var(--muted)] uppercase tracking-wider">Employees on Leave</span>
                     <span class="p-1.5 rounded-lg bg-blue-50 text-blue-600">
                         <x-icon name="calendar-off" class="w-4 h-4" />
                     </span>
                 </div>
                 <div class="text-2xl font-black text-blue-600">{{ $leaveToday }}</div>
-                <div class="text-[10px] text-[#4B5C66] mt-1">Approved daily leave</div>
+                <div class="text-[10px] text-[var(--muted)] mt-1">Approved daily leave</div>
             </div>
 
             <!-- 6. Pending Leave Requests -->
-            <div class="bg-white rounded-2xl p-4 border border-[#DDE4E9] shadow-xs hover:border-amber-500 transition-all">
+            <div class="bg-[var(--surface)] rounded-2xl p-4 border border-[var(--border)] shadow-xs hover:border-amber-500 transition-colors">
                 <div class="flex items-center justify-between gap-2 mb-2">
-                    <span class="text-[11px] font-bold text-[#4B5C66] uppercase tracking-wider">Pending Leaves</span>
+                    <span class="text-[11px] font-bold text-[var(--muted)] uppercase tracking-wider">Pending Leaves</span>
                     <span class="p-1.5 rounded-lg bg-amber-50 text-amber-600">
                         <x-icon name="clock" class="w-4 h-4" />
                     </span>
                 </div>
                 <div class="text-2xl font-black text-amber-600">{{ $pendingLeaveRequests }}</div>
-                <div class="text-[10px] text-[#4B5C66] mt-1">Awaiting operational action</div>
+                <div class="text-[10px] text-[var(--muted)] mt-1">Awaiting operational action</div>
             </div>
 
             <!-- 7. Pending Extra Work Requests -->
-            <div class="bg-white rounded-2xl p-4 border border-[#DDE4E9] shadow-xs hover:border-blue-500 transition-all">
+            <div class="bg-[var(--surface)] rounded-2xl p-4 border border-[var(--border)] shadow-xs hover:border-blue-500 transition-colors">
                 <div class="flex items-center justify-between gap-2 mb-2">
-                    <span class="text-[11px] font-bold text-[#4B5C66] uppercase tracking-wider">Pending Extra Work</span>
+                    <span class="text-[11px] font-bold text-[var(--muted)] uppercase tracking-wider">Pending Extra Work</span>
                     <span class="p-1.5 rounded-lg bg-blue-50 text-blue-600">
                         <x-icon name="laptop" class="w-4 h-4" />
                     </span>
                 </div>
                 <div class="text-2xl font-black text-blue-600">{{ $pendingExtraWorkRequests }}</div>
-                <div class="text-[10px] text-[#4B5C66] mt-1">Remote &amp; extra hours queue</div>
+                <div class="text-[10px] text-[var(--muted)] mt-1">Remote &amp; extra hours queue</div>
             </div>
 
             <!-- 8. Active Projects -->
-            <div class="bg-white rounded-2xl p-4 border border-[#DDE4E9] shadow-xs hover:border-emerald-500 transition-all">
+            <div class="bg-[var(--surface)] rounded-2xl p-4 border border-[var(--border)] shadow-xs hover:border-emerald-500 transition-colors">
                 <div class="flex items-center justify-between gap-2 mb-2">
-                    <span class="text-[11px] font-bold text-[#4B5C66] uppercase tracking-wider">Active Projects</span>
+                    <span class="text-[11px] font-bold text-[var(--muted)] uppercase tracking-wider">Active Projects</span>
                     <span class="p-1.5 rounded-lg bg-emerald-50 text-emerald-600">
                         <x-icon name="folder-kanban" class="w-4 h-4" />
                     </span>
                 </div>
-                <div class="text-2xl font-black text-[#16232B]">{{ $activeProjects }}</div>
-                <div class="text-[10px] text-[#4B5C66] mt-1">Out of {{ $totalProjects }} total projects</div>
+                <div class="text-2xl font-black text-[var(--ink)] tabular-nums">{{ $activeProjects }}</div>
+                <div class="text-[10px] text-[var(--muted)] mt-1">Out of {{ $totalProjects }} total projects</div>
             </div>
 
             <!-- 9. Total Tasks -->
             <div class="bg-white rounded-2xl p-4 border border-[#DDE4E9] shadow-xs hover:border-slate-500 transition-all">
                 <div class="flex items-center justify-between gap-2 mb-2">
-                    <span class="text-[11px] font-bold text-[#4B5C66] uppercase tracking-wider">Total Tasks</span>
+                    <span class="text-[11px] font-bold text-[var(--muted)] uppercase tracking-wider">Total Tasks</span>
                     <span class="p-1.5 rounded-lg bg-slate-100 text-slate-700">
                         <x-icon name="check-square" class="w-4 h-4" />
                     </span>
                 </div>
-                <div class="text-2xl font-black text-[#16232B]">{{ $totalTasks }}</div>
-                <div class="text-[10px] text-[#4B5C66] mt-1">Overall tasks logged</div>
+                <div class="text-2xl font-black text-[var(--ink)] tabular-nums">{{ $totalTasks }}</div>
+                <div class="text-[10px] text-[var(--muted)] mt-1">Overall tasks logged</div>
             </div>
 
             <!-- 10. Completed Tasks -->
-            <div class="bg-white rounded-2xl p-4 border border-[#DDE4E9] shadow-xs hover:border-emerald-500 transition-all">
+            <div class="bg-[var(--surface)] rounded-2xl p-4 border border-[var(--border)] shadow-xs hover:border-emerald-500 transition-colors">
                 <div class="flex items-center justify-between gap-2 mb-2">
-                    <span class="text-[11px] font-bold text-[#4B5C66] uppercase tracking-wider">Completed Tasks</span>
+                    <span class="text-[11px] font-bold text-[var(--muted)] uppercase tracking-wider">Completed Tasks</span>
                     <span class="p-1.5 rounded-lg bg-emerald-50 text-emerald-600">
                         <x-icon name="check-circle" class="w-4 h-4" />
                     </span>
                 </div>
                 <div class="text-2xl font-black text-emerald-600">{{ $completedTasks }}</div>
-                <div class="text-[10px] text-[#4B5C66] mt-1">{{ $taskProgress }}% completion rate</div>
+                <div class="text-[10px] text-[var(--muted)] mt-1">{{ $taskProgress }}% completion rate</div>
             </div>
 
             <!-- 11. Pending Tasks -->
             <div class="bg-white rounded-2xl p-4 border border-[#DDE4E9] shadow-xs hover:border-amber-500 transition-all col-span-2 sm:col-span-1">
                 <div class="flex items-center justify-between gap-2 mb-2">
-                    <span class="text-[11px] font-bold text-[#4B5C66] uppercase tracking-wider">Pending Tasks</span>
+                    <span class="text-[11px] font-bold text-[var(--muted)] uppercase tracking-wider">Pending Tasks</span>
                     <span class="p-1.5 rounded-lg bg-amber-50 text-amber-600">
                         <x-icon name="hourglass" class="w-4 h-4" />
                     </span>
                 </div>
                 <div class="text-2xl font-black text-amber-600">{{ $pendingTasks }}</div>
-                <div class="text-[10px] text-[#4B5C66] mt-1">In progress &amp; review</div>
+                <div class="text-[10px] text-[var(--muted)] mt-1">In progress &amp; review</div>
             </div>
 
             <!-- Extra Metric Tile: Overdue Tasks -->
             <div class="bg-white rounded-2xl p-4 border border-[#DDE4E9] shadow-xs hover:border-[#C71D21] transition-all col-span-2 sm:col-span-1">
                 <div class="flex items-center justify-between gap-2 mb-2">
-                    <span class="text-[11px] font-bold text-[#4B5C66] uppercase tracking-wider">Overdue Tasks</span>
+                    <span class="text-[11px] font-bold text-[var(--muted)] uppercase tracking-wider">Overdue Tasks</span>
                     <span class="p-1.5 rounded-lg bg-rose-50 text-[#C71D21]">
                         <x-icon name="alert-triangle" class="w-4 h-4" />
                     </span>
                 </div>
                 <div class="text-2xl font-black text-[#C71D21]">{{ $overdueTasks }}</div>
-                <div class="text-[10px] text-[#4B5C66] mt-1">Past target deadline</div>
+                <div class="text-[10px] text-[var(--muted)] mt-1">Past target deadline</div>
             </div>
 
         </div>
@@ -178,7 +178,7 @@
             <div class="flex items-center justify-between mb-4">
                 <div>
                     <h2 class="text-sm font-black text-[#16232B]">7-Day Attendance Trend</h2>
-                    <p class="text-xs text-[#4B5C66]">Aggregated attendance status over the past 7 days</p>
+                    <p class="text-xs text-[var(--muted)]">Attendance over the past 7 days</p>
                 </div>
                 <a href="{{ route('super_admin.attendance.summary') }}" class="text-xs font-bold text-[#032E42] hover:underline flex items-center gap-1">
                     <span>Full Ledger</span>

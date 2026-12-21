@@ -2,12 +2,16 @@
 
 namespace App\Models\Finance;
 
+use App\Models\Finance\Concerns\BelongsToCompany;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class TaxAssessment extends Model
 {
+    use BelongsToCompany;
+
     protected $fillable = [
+        'company_id',
         'financial_year',
         'period_month',
         'assessment_scope',
@@ -64,5 +68,12 @@ class TaxAssessment extends Model
     public function payments(): HasMany
     {
         return $this->hasMany(TaxPayment::class, 'assessment_id');
+    }
+
+    public function getEffectiveTaxCreditsAttribute(): float
+    {
+        $paymentWhtCredits = (float) $this->payments()->sum('wht_ait_credit');
+
+        return round((float) $this->tax_credits + $paymentWhtCredits, 2);
     }
 }

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Employee;
 use App\Models\LeaveRequest;
 use App\Models\LeaveType;
+use App\Services\ActionableNotificationService;
 use App\Services\LeaveAttendanceSynchronizationService;
 use App\Services\LeaveNotificationService;
 use Carbon\Carbon;
@@ -201,6 +202,15 @@ class LeaveController extends Controller
             }
         });
 
+        if ($validated['status'] !== 'pending') {
+            app(ActionableNotificationService::class)->completeRequestNotifications(
+                'leave',
+                $leave->id,
+                $leave->employee,
+                $leave->start_date?->format('M d, Y')
+            );
+        }
+
         return redirect()->route('admin.leave.index')->with('success', 'Leave request updated successfully and attendance ledger synchronized.');
     }
 
@@ -241,6 +251,13 @@ class LeaveController extends Controller
             auth()->user()?->name
         );
 
+        app(ActionableNotificationService::class)->completeRequestNotifications(
+            'leave',
+            $leave->id,
+            $leave->employee,
+            $leave->start_date?->format('M d, Y')
+        );
+
         return redirect()->route('admin.leave.index')->with('success', "Leave request marked as {$validated['status']} and synchronized with attendance ledger.");
     }
 
@@ -253,6 +270,13 @@ class LeaveController extends Controller
 
             $leave->delete();
         });
+
+        app(ActionableNotificationService::class)->completeRequestNotifications(
+            'leave',
+            $leave->id,
+            $leave->employee,
+            $leave->start_date?->format('M d, Y')
+        );
 
         return redirect()->route('admin.leave.index')->with('success', 'Leave record removed and attendance ledger updated.');
     }

@@ -3,12 +3,16 @@
 namespace Tests\Feature;
 
 use App\Models\Employee;
+use App\Models\Project;
 use App\Models\SystemNotification;
+use App\Models\Task;
+use App\Models\TaskAttachment;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class SecurityHeadersAndPerformanceTest extends TestCase
@@ -89,14 +93,16 @@ class SecurityHeadersAndPerformanceTest extends TestCase
         $guestRes = $this->get(route('login'));
         $guestRes->assertOk();
         $guestRes->assertHeader('X-Content-Type-Options', 'nosniff');
-        $guestRes->assertHeader('X-Frame-Options', 'SAMEORIGIN');
+        $guestRes->assertHeader('X-Frame-Options', 'DENY');
         $guestRes->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
         $guestRes->assertHeader('Cross-Origin-Resource-Policy', 'same-origin');
+        $guestRes->assertHeader('Cross-Origin-Opener-Policy', 'same-origin');
+        $guestRes->assertHeader('X-Permitted-Cross-Domain-Policies', 'none');
         $this->assertNotEmpty($guestRes->headers->get('Permissions-Policy'));
         $loginCsp = (string) $guestRes->headers->get('Content-Security-Policy');
         $this->assertStringContainsString("default-src 'self'", $loginCsp);
         $this->assertStringContainsString("'nonce-", $loginCsp);
-        $this->assertStringContainsString("frame-ancestors 'self'", $loginCsp);
+        $this->assertStringContainsString("frame-ancestors 'none'", $loginCsp);
         $this->assertStringNotContainsString("'unsafe-inline'", $loginCsp);
         $this->assertStringNotContainsString("'unsafe-eval'", $loginCsp);
         $this->assertFalse($guestRes->headers->has('X-Powered-By'));
@@ -112,7 +118,9 @@ class SecurityHeadersAndPerformanceTest extends TestCase
         $authHttpsRes->assertOk();
         $this->assertSame('max-age=31536000', (string) $authHttpsRes->headers->get('Strict-Transport-Security'));
         $this->assertStringContainsString("default-src 'self'", (string) $authHttpsRes->headers->get('Content-Security-Policy'));
-        $this->assertStringContainsString("default-src 'self'", (string) $authHttpsRes->headers->get('Content-Security-Policy-Report-Only'));
+        $reportOnlyCsp = (string) $authHttpsRes->headers->get('Content-Security-Policy-Report-Only');
+        $this->assertStringContainsString("default-src 'self'", $reportOnlyCsp);
+        $this->assertStringContainsString('report-uri /csp-report', $reportOnlyCsp);
         $this->assertStringContainsString('no-store', (string) $authHttpsRes->headers->get('Cache-Control'));
         $this->assertFalse($authHttpsRes->headers->has('X-Powered-By'));
     }
@@ -225,5 +233,112 @@ class SecurityHeadersAndPerformanceTest extends TestCase
         if (file_exists(public_path('uploads/'.$savedAvatar))) {
             @unlink(public_path('uploads/'.$savedAvatar));
         }
+    }
+
+    public function test_csp_report_endpoint_accepts_report_and_rejects_oversized_payload(): void
+    {
+        $this->postJson('/csp-report', [
+            'csp-report' => [
+                'blocked-uri' => 'inline',
+                'violated-directive' => 'script-src',
+            ],
+        ])->assertNoContent();
+
+        $oversized = str_repeat('a', 5000);
+        $this->call('POST', '/csp-report', [], [], [], ['CONTENT_TYPE' => 'application/csp-report'], $oversized)
+            ->assertStatus(413);
+    }
+
+    public function test_task_attachments_are_stored_on_private_disk_and_protected_by_authorization(): void
+    {
+        Storage::fake('local');
+
+        $employee = Employee::where('user_id', $this->employeeUser->id)->firstOrFail();
+
+        $project = Project::create([
+            'name' => 'Security Audit Project',
+            'code' => 'PRJ-SEC-'.uniqid(),
+            'status' => 'active',
+            'priority' => 'medium',
+            'created_by' => $this->admin->id,
+        ]);
+
+        $task = Task::create([
+            'task_code' => 'TSK-SEC-'.uniqid(),
+            'project_id' => $project->id,
+            'title' => 'Private Attachment Task',
+            'assigned_to' => $employee->id,
+            'created_by' => $this->admin->id,
+            'priority' => 'medium',
+            'status' => 'pending',
+        ]);
+
+        $file = UploadedFile::fake()->create('secret-payroll.pdf', 32, 'application/pdf');
+
+        $this->actingAs($this->admin)
+            ->post(route('tasktracker.tasks.uploadAttachment', $task), [
+                'file' => $file,
+            ])
+            ->assertRedirect();
+
+        $attachment = TaskAttachment::where('task_id', $task->id)->firstOrFail();
+        $this->assertStringStartsWith('task_attachments/', $attachment->file_path);
+        $this->assertStringNotContainsString('secret-payroll', $attachment->file_path);
+        Storage::disk('local')->assertExists($attachment->file_path);
+
+        // Unrelated employee cannot download the private task attachment
+        $this->actingAs($this->otherEmployeeUser)
+            ->get(route('tasktracker.tasks.downloadAttachment', $attachment))
+            ->assertForbidden();
+
+        // Assigned employee can download it with no-store & nosniff headers
+        $downloadRes = $this->actingAs($this->employeeUser)
+            ->get(route('tasktracker.tasks.downloadAttachment', $attachment));
+        $downloadRes->assertOk();
+        $downloadRes->assertHeader('X-Content-Type-Options', 'nosniff');
+        $this->assertStringContainsString('no-store', (string) $downloadRes->headers->get('Cache-Control'));
+    }
+
+    public function test_auth_hardening_enforces_password_policy_and_prevents_inactive_user_enumeration(): void
+    {
+        $inactiveUser = User::firstOrCreate(
+            ['email' => 'sec_inactive@attendance.com'],
+            [
+                'name' => 'Inactive User',
+                'password' => bcrypt('StrongPass1234'),
+                'role' => 'employee',
+                'is_super_admin' => false,
+                'status' => 'inactive',
+            ]
+        );
+
+        RateLimiter::clear('login:sec_inactive@attendance.com|127.0.0.1');
+        RateLimiter::clear('login:nonexistent_sec@attendance.com|127.0.0.1');
+        RateLimiter::clear('login-ip:127.0.0.1');
+
+        $inactiveRes = $this->post('/login', [
+            'email' => $inactiveUser->email,
+            'password' => 'StrongPass1234',
+        ]);
+        $inactiveRes->assertSessionHasErrors('email');
+        $inactiveMsg = session('errors')->first('email');
+
+        $unknownRes = $this->post('/login', [
+            'email' => 'nonexistent_sec@attendance.com',
+            'password' => 'StrongPass1234',
+        ]);
+        $unknownRes->assertSessionHasErrors('email');
+        $unknownMsg = session('errors')->first('email');
+
+        $this->assertSame($unknownMsg, $inactiveMsg);
+
+        // Password policy rejects short / weak passwords on profile update
+        $this->actingAs($this->employeeUser)
+            ->put(route('profile.password.update'), [
+                'current_password' => 'password12345',
+                'password' => 'short1A',
+                'password_confirmation' => 'short1A',
+            ])
+            ->assertSessionHasErrors('password');
     }
 }

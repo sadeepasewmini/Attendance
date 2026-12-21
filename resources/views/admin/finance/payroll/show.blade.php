@@ -170,7 +170,7 @@
                                 @endif
                             </td>
                             <td class="py-3 px-3 text-center">
-                                @if($item->is_office_time_reduced)
+                                @if($item->is_office_time_reduced || (float) $item->shortfall_hours > 0.05)
                                     <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-100 text-rose-800 border border-rose-200" title="Office shortfall: {{ number_format($item->shortfall_hours, 1) }}h. {{ (float) finance_setting('office_reduction_penalty_percent', 50) }}% reduction (-{{ finance_money($item->office_time_deduction_amount) }}) applied to combined additional pay. Basic salary unchanged.">
                                         Below Req. (-{{ (float) finance_setting('office_reduction_penalty_percent', 50) }}% Add. Pay)
                                     </span>
@@ -201,7 +201,15 @@
                                 @endif
                             </td>
                             <td class="py-3 px-3 text-right font-black text-slate-900">
-                                {{ finance_money($item->gross_salary) }}
+                                <div>{{ finance_money($item->gross_salary) }}</div>
+                                @php
+                                    $itemAdjDiff = round((float) $item->gross_salary - ((float) $item->basic_salary + ((float) $item->total_additional_earnings - (float) $item->office_time_deduction_amount)), 2);
+                                @endphp
+                                @if(abs($itemAdjDiff) >= 0.01)
+                                    <span class="text-[9px] {{ $itemAdjDiff >= 0 ? 'text-emerald-600' : 'text-rose-600' }} block font-bold">
+                                        Adj: {{ $itemAdjDiff >= 0 ? '+' : '−' }}{{ finance_money(abs($itemAdjDiff)) }}
+                                    </span>
+                                @endif
                             </td>
                             <td class="py-3 px-3 text-right font-black text-teal-700">
                                 {{ finance_money($item->employee_epf_amount) }}
