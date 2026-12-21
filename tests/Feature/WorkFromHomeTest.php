@@ -41,6 +41,9 @@ class WorkFromHomeTest extends TestCase
         $employee = $employeeUser->employee;
         $admin = User::where('role', 'admin')->where('is_super_admin', false)->firstOrFail();
 
+        ExtraWork::where('employee_id', $employee->id)->whereDate('work_date', '2027-03-08')->delete();
+        ExtraWork::where('employee_id', $employee->id)->whereDate('work_date', '2027-03-09')->delete();
+
         // Pick a weekday (Monday) in a clean future month with no existing records
         $workDate = Carbon::parse('2027-02-08'); // Monday
         Attendance::where('employee_id', $employee->id)->whereDate('attendance_date', $workDate)->delete();
@@ -158,6 +161,9 @@ class WorkFromHomeTest extends TestCase
         $employeeUser = User::where('role', 'employee')->whereHas('employee')->firstOrFail();
         $employee = $employeeUser->employee;
         $admin = User::where('role', 'admin')->where('is_super_admin', false)->firstOrFail();
+
+        ExtraWork::where('employee_id', $employee->id)->whereDate('work_date', '2027-03-08')->delete();
+        ExtraWork::where('employee_id', $employee->id)->whereDate('work_date', '2027-03-09')->delete();
 
         // Full Day without reason
         $this->actingAs($employeeUser)->post('/work-from-home', [

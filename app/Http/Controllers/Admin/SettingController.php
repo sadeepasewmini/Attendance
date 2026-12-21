@@ -3,11 +3,14 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Finance\Company;
+use App\Models\Finance\FinanceSetting;
 use App\Models\Setting;
 use App\Models\User;
 use App\Services\MonthlyReportEmailService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 
 class SettingController extends Controller
 {
@@ -33,6 +36,14 @@ class SettingController extends Controller
 
         foreach ($validated as $key => $value) {
             Setting::set($key, (string) $value, 'general');
+        }
+
+        // Sync company name to Finance/Tax Profile and default Company record
+        FinanceSetting::set('tax_company_name', $validated['company_name'], 'tax', 'Company legal name for tax');
+        if (Schema::hasTable('companies')) {
+            Company::where('is_default', true)->update([
+                'legal_name' => $validated['company_name'],
+            ]);
         }
 
         // Handle checkbox boolean

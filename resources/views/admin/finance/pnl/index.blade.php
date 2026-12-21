@@ -56,9 +56,40 @@
                     <x-icon name="download" class="w-3.5 h-3.5 text-white" />
                     <span>Download PDF</span>
                 </a>
+
+                <a href="{{ route('admin.finance.tax.index', ['tax_year' => $annualTaxYear]) }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-white/15 hover:bg-white/25 text-white border border-white/25 backdrop-blur-md transition-all">
+                    <x-icon name="landmark" class="w-3.5 h-3.5 text-white" />
+                    <span>Tax (FY {{ $annualTaxYear }})</span>
+                </a>
             </div>
         </x-slot:actions>
     </x-page-banner>
+
+    <!-- Connected Corporate Tax Management Strip -->
+    <div class="bg-[#14262F] rounded-2xl border border-[#24404D] px-4 py-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-3 text-xs">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#0D1B24] border border-[#24404D] text-[#F2B84B] font-black">
+                <x-icon name="landmark" class="w-3.5 h-3.5" />
+                <span>Connected to Corporate Tax &bull; FY {{ $annualTaxYear }}</span>
+            </span>
+            <span class="text-[#9DB1BB]">
+                Y/A Accounting Profit: <strong class="text-white font-mono tabular-nums">{{ finance_money($annualTaxAssessment?->accounting_profit_before_tax ?? $ytd['ytd_profit'] ?? 0) }}</strong>
+            </span>
+            <span class="text-[#9DB1BB]">
+                Taxable Profit: <strong class="text-white font-mono tabular-nums">{{ finance_money($annualTaxAssessment?->taxable_profit ?? 0) }}</strong>
+            </span>
+            <span class="text-[#9DB1BB]">
+                Net Tax Payable: <strong class="text-[#F2B84B] font-mono tabular-nums">{{ finance_money($annualTaxAssessment?->net_tax_payable ?? 0) }}</strong>
+            </span>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                {{ strtoupper($annualTaxAssessment?->status ?? 'auto-synced') }}
+            </span>
+        </div>
+        <a href="{{ route('admin.finance.tax.index', ['tax_year' => $annualTaxYear]) }}" class="inline-flex items-center gap-1.5 text-xs font-bold text-[#F2B84B] hover:text-white transition-colors shrink-0">
+            <span>Open Corporate Tax Management</span>
+            <x-icon name="arrow-right" class="w-3.5 h-3.5" />
+        </a>
+    </div>
 
     <!-- Filter & Action Bar (Clean Flexbox - NO Overlapping Elements) -->
     <div class="bg-[#12202b] rounded-2xl p-4 sm:p-5 border border-[rgba(255,255,255,0.08)] shadow-sm flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">

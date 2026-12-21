@@ -10,6 +10,8 @@ use App\Models\Finance\MonthlyPlStatement;
 use App\Models\Finance\Payroll;
 use App\Models\Finance\PlAuditLog;
 use App\Models\Finance\TaxAssessment;
+use App\Models\Finance\TaxConfiguration;
+use App\Services\Finance\AnnualTaxService;
 use App\Services\Finance\FinanceSynchronizationService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
@@ -22,7 +24,8 @@ use Illuminate\View\View;
 class ProfitLossController extends Controller
 {
     public function __construct(
-        protected FinanceSynchronizationService $syncService
+        protected FinanceSynchronizationService $syncService,
+        protected AnnualTaxService $annualTaxService
     ) {}
 
     public function index(Request $request): View
@@ -57,6 +60,9 @@ class ProfitLossController extends Controller
             ->paginate(10, ['*'], 'unlock_page')
             ->withQueryString();
 
+        $annualTaxYear = TaxConfiguration::getAssessmentYear(Carbon::createFromDate($selectedYear, $selectedMonth, 1));
+        $annualTaxAssessment = $this->annualTaxService->syncAnnualAssessment($annualTaxYear, createIfMissing: false);
+
         return view('admin.finance.pnl.index', compact(
             'statement',
             'ytd',
@@ -69,6 +75,8 @@ class ProfitLossController extends Controller
             'operatingMargin',
             'netProfitMargin',
             'taxAssessment',
+            'annualTaxYear',
+            'annualTaxAssessment',
             'unlockHistory'
         ));
     }
@@ -136,6 +144,8 @@ class ProfitLossController extends Controller
                 reason: $reason
             );
         });
+
+        $this->syncAnnualTaxForStatement($statement);
 
         return redirect()->route('admin.finance.pnl.index', ['year' => $statement->year, 'month' => $statement->month])
             ->with('success', "Line item '{$newLabel}' updated and synchronized across Income, Expenses, and Tax.");
@@ -240,6 +250,8 @@ class ProfitLossController extends Controller
             );
         });
 
+        $this->syncAnnualTaxForStatement($statement);
+
         return redirect()->route('admin.finance.pnl.index', ['year' => $statement->year, 'month' => $statement->month])
             ->with('success', "Line item '{$createdOrUpdatedLabel}' saved and synchronized.");
     }
@@ -288,6 +300,8 @@ class ProfitLossController extends Controller
             );
         });
 
+        $this->syncAnnualTaxForStatement($statement);
+
         return redirect()->route('admin.finance.pnl.index', ['year' => $statement->year, 'month' => $statement->month])
             ->with('success', "Line item '{$label}' removed and synchronized across Income, Expenses, and Tax.");
     }
@@ -297,6 +311,7 @@ class ProfitLossController extends Controller
         abort_unless($request->user()?->isSuperAdmin(), 403);
 
         $this->syncService->lockStatement($statement, $request->user()->id);
+        $this->syncAnnualTaxForStatement($statement);
 
         return redirect()->route('admin.finance.pnl.index', ['year' => $statement->year, 'month' => $statement->month])
             ->with('success', "P&L Statement for {$statement->year}-".sprintf('%02d', $statement->month).' locked and finalized.');
@@ -316,6 +331,7 @@ class ProfitLossController extends Controller
         }
 
         $this->syncService->reopenStatement($statement, $request->user()->id, trim($validated['reason']));
+        $this->syncAnnualTaxForStatement($statement);
 
         return redirect()->route('admin.finance.pnl.index', ['year' => $statement->year, 'month' => $statement->month])
             ->with('success', "Accounting period reopened for {$statement->year}-".sprintf('%02d', $statement->month).'.');
@@ -393,5 +409,12 @@ class ProfitLossController extends Controller
         ])
             ->setPaper('a4', 'portrait')
             ->download($fileName);
+    }
+
+    private function syncAnnualTaxForStatement(MonthlyPlStatement $statement): void
+    {
+        $periodDate = Carbon::createFromDate($statement->year, $statement->month, 1);
+        $taxYear = TaxConfiguration::getAssessmentYear($periodDate);
+        $this->annualTaxService->syncAnnualAssessment($taxYear, createIfMissing: true);
     }
 }

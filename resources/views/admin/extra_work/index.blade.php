@@ -16,35 +16,59 @@
         </x-slot:actions>
     </x-page-banner>
 
-    <!-- STATS CARDS -->
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
-        <div class="bg-white p-3.5 sm:p-5 rounded-2xl border {{ $stats['pending_count'] > 0 ? 'border-amber-300 ring-2 ring-amber-100 bg-amber-50/20' : 'border-[#DDE4E9]' }} shadow-sm">
+    <!-- STATS CARDS (Remote & Extra Work Dashboard) -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3 mb-6">
+        <div class="bg-white p-3.5 rounded-2xl border border-[#DDE4E9] shadow-sm">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Total Requests</span>
+            <p class="text-xl font-black text-slate-800 mt-1 tabular-nums">{{ $stats['total_count'] ?? 0 }}</p>
+            <span class="text-[10px] text-slate-400">All extra work</span>
+        </div>
+
+        <div class="bg-white p-3.5 rounded-2xl border {{ $stats['pending_count'] > 0 ? 'border-amber-300 ring-2 ring-amber-100 bg-amber-50/20' : 'border-[#DDE4E9]' }} shadow-sm">
             <div class="flex items-center justify-between">
-                <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-amber-700">Pending Review</span>
+                <span class="text-[10px] font-bold uppercase tracking-wider text-amber-700">Pending</span>
                 @if($stats['pending_count'] > 0)
                     <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
                 @endif
             </div>
-            <p class="text-xl sm:text-2xl font-black text-amber-700 mt-1">{{ $stats['pending_count'] }}</p>
-            <span class="text-[10px] sm:text-[11px] text-slate-400">Awaiting admin decision</span>
+            <p class="text-xl font-black text-amber-700 mt-1 tabular-nums">{{ $stats['pending_count'] }}</p>
+            <span class="text-[10px] text-slate-400">Awaiting review</span>
         </div>
 
-        <div class="bg-white p-3.5 sm:p-5 rounded-2xl border border-[#DDE4E9] shadow-sm">
-            <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-sky-700">Approved Remote</span>
-            <p class="text-xl sm:text-2xl font-black text-sky-700 mt-1">{{ format_hours_hm($stats['approved_remote_hours']) }}</p>
-            <span class="text-[10px] sm:text-[11px] text-slate-400">Verified work-from-home</span>
+        <div class="bg-white p-3.5 rounded-2xl border border-[#DDE4E9] shadow-sm">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-700">Approved</span>
+            <p class="text-xl font-black text-emerald-700 mt-1 tabular-nums">{{ $stats['approved_count'] ?? 0 }}</p>
+            <span class="text-[10px] text-slate-400">Confirmed entries</span>
         </div>
 
-        <div class="bg-white p-3.5 sm:p-5 rounded-2xl border border-[#DDE4E9] shadow-sm">
-            <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-purple-700">Approved Overtime</span>
-            <p class="text-xl sm:text-2xl font-black text-purple-700 mt-1">{{ format_hours_hm($stats['approved_overtime_hours']) }}</p>
-            <span class="text-[10px] sm:text-[11px] text-slate-400">Shift extensions</span>
+        <div class="bg-white p-3.5 rounded-2xl border border-teal-200 shadow-sm">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-teal-700">AHR (Remote)</span>
+            <p class="text-xl font-black text-teal-700 mt-1 tabular-nums">{{ format_hours_hm($stats['ahr_hours'] ?? 0) }}</p>
+            <span class="text-[10px] text-slate-400">After-hours home</span>
         </div>
 
-        <div class="bg-white p-3.5 sm:p-5 rounded-2xl border border-[#DDE4E9] shadow-sm">
-            <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-emerald-700">Total Extra Work</span>
-            <p class="text-xl sm:text-2xl font-black text-emerald-700 mt-1">{{ format_hours_hm($stats['total_approved_hours']) }}</p>
-            <span class="text-[10px] sm:text-[11px] text-slate-400">Approved total hours</span>
+        <div class="bg-white p-3.5 rounded-2xl border border-orange-200 shadow-sm">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-orange-700">Overtime (OT)</span>
+            <p class="text-xl font-black text-orange-700 mt-1 tabular-nums">{{ format_hours_hm($stats['aho_hours'] ?? 0) }}</p>
+            <span class="text-[10px] text-slate-400">After-hours office OT</span>
+        </div>
+
+        <div class="bg-white p-3.5 rounded-2xl border border-amber-200 shadow-sm">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-amber-700">WR (Weekend)</span>
+            <p class="text-xl font-black text-amber-700 mt-1 tabular-nums">{{ format_hours_hm($stats['wr_hours'] ?? 0) }}</p>
+            <span class="text-[10px] text-slate-400">Weekend remote</span>
+        </div>
+
+        <div class="bg-white p-3.5 rounded-2xl border border-orange-300 shadow-sm">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-orange-800">WO (Weekend)</span>
+            <p class="text-xl font-black text-orange-800 mt-1 tabular-nums">{{ format_hours_hm($stats['wo_hours'] ?? 0) }}</p>
+            <span class="text-[10px] text-slate-400">Weekend office</span>
+        </div>
+
+        <div class="bg-white p-3.5 rounded-2xl border border-[#DDE4E9] shadow-sm">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-700">Total Hours</span>
+            <p class="text-xl font-black text-emerald-700 mt-1 tabular-nums">{{ format_hours_hm($stats['total_approved_hours']) }}</p>
+            <span class="text-[10px] text-slate-400">Approved additional</span>
         </div>
     </div>
 
@@ -70,9 +94,11 @@
                 <label class="block text-[10px] sm:text-[11px] font-bold uppercase text-slate-400 mb-1.5">Work Type</label>
                 <select name="work_type" class="w-full px-3 py-2 bg-[#F4F6F8] border border-[#DDE4E9] rounded-xl text-xs font-medium text-slate-700 focus:bg-white focus:ring-2 focus:ring-red-500/20">
                     <option value="">All Work Types</option>
-                    <option value="remote_work" {{ request('work_type') === 'remote_work' ? 'selected' : '' }}>🏠 Remote Work</option>
-                    <option value="overtime" {{ request('work_type') === 'overtime' ? 'selected' : '' }}>⚡ Overtime</option>
-                    <option value="night_work" {{ request('work_type') === 'night_work' ? 'selected' : '' }}>🌙 Night Work</option>
+                    <option value="after_hours_remote" {{ request('work_type') === 'after_hours_remote' ? 'selected' : '' }}>After-Hours Remote (AHR)</option>
+                    <option value="overtime" {{ request('work_type') === 'overtime' ? 'selected' : '' }}>Overtime (OT)</option>
+                    <option value="weekend_remote" {{ request('work_type') === 'weekend_remote' ? 'selected' : '' }}>Weekend Remote (WR)</option>
+                    <option value="weekend_office" {{ request('work_type') === 'weekend_office' ? 'selected' : '' }}>Weekend Office (WO)</option>
+                    <option value="night_work" {{ request('work_type') === 'night_work' ? 'selected' : '' }}>Night Work (NIGHT)</option>
                 </select>
             </div>
 
@@ -83,6 +109,7 @@
                     <option value="pending" {{ request('status') === 'pending' ? 'selected' : '' }}>⏳ Pending Review</option>
                     <option value="approved" {{ request('status') === 'approved' ? 'selected' : '' }}>✓ Approved</option>
                     <option value="rejected" {{ request('status') === 'rejected' ? 'selected' : '' }}>✕ Rejected</option>
+                    <option value="cancelled" {{ request('status') === 'cancelled' ? 'selected' : '' }}>Cancelled</option>
                 </select>
             </div>
 
@@ -498,8 +525,21 @@
                     </select>
                 </div>
 
-                <!-- Date, Work Location & Work Type -->
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <!-- Additional Work Type (Full Width for Readability) -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Additional Work Type *</label>
+                    <select name="work_type" required class="w-full px-3.5 py-2.5 bg-[#F4F6F8] border border-[#DDE4E9] rounded-xl text-xs font-medium focus:bg-white focus:ring-2 focus:ring-red-500/20"
+                        onchange="const loc = document.getElementById('admin_ew_work_location'); if (this.value === 'after_hours_remote' || this.value === 'weekend_remote') { loc.value = 'remote'; } else { loc.value = 'office'; }">
+                        <option value="after_hours_remote">After-Hours Remote (AHR)</option>
+                        <option value="overtime">Overtime (OT)</option>
+                        <option value="weekend_remote">Weekend Remote (WR)</option>
+                        <option value="weekend_office">Weekend Office (WO)</option>
+                        <option value="night_work">Night Work (NIGHT)</option>
+                    </select>
+                </div>
+
+                <!-- Date & Work Location -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Work Date *</label>
                         <input type="date" name="work_date" value="{{ date('Y-m-d') }}" required class="w-full px-3.5 py-2.5 bg-[#F4F6F8] border border-[#DDE4E9] rounded-xl text-xs font-medium focus:bg-white focus:ring-2 focus:ring-red-500/20">
@@ -507,18 +547,9 @@
 
                     <div>
                         <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Location *</label>
-                        <select name="work_location" required class="w-full px-3.5 py-2.5 bg-[#F4F6F8] border border-[#DDE4E9] rounded-xl text-xs font-medium focus:bg-white focus:ring-2 focus:ring-red-500/20">
-                            <option value="office">🏢 Physical Office</option>
+                        <select id="admin_ew_work_location" name="work_location" required class="w-full px-3.5 py-2.5 bg-[#F4F6F8] border border-[#DDE4E9] rounded-xl text-xs font-medium focus:bg-white focus:ring-2 focus:ring-red-500/20">
                             <option value="remote">🏠 Remote / Home</option>
-                        </select>
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Work Type *</label>
-                        <select name="work_type" required class="w-full px-3.5 py-2.5 bg-[#F4F6F8] border border-[#DDE4E9] rounded-xl text-xs font-medium focus:bg-white focus:ring-2 focus:ring-red-500/20">
-                            <option value="remote_work">🏠 Remote Work</option>
-                            <option value="overtime">⚡ Overtime (5-7 PM)</option>
-                            <option value="night_work">🌙 Night Work (7PM+)</option>
+                            <option value="office">🏢 Physical Office</option>
                         </select>
                     </div>
                 </div>

@@ -32,6 +32,7 @@
                 <option value="half_day" {{ request('status') === 'half_day' ? 'selected' : '' }}>Half Day</option>
                 <option value="leave" {{ request('status') === 'leave' ? 'selected' : '' }}>On Leave</option>
                 <option value="wfh" {{ request('status') === 'wfh' ? 'selected' : '' }}>Work From Home (WFH)</option>
+                <option value="hybrid" {{ request('status') === 'hybrid' ? 'selected' : '' }}>Hybrid Work (HYB)</option>
                 <option value="holiday_worked" {{ request('status') === 'holiday_worked' ? 'selected' : '' }}>⭐ Holiday Worked</option>
             </select>
 
@@ -197,7 +198,7 @@
                                         <span class="font-bold text-[#16232B]">{{ \Carbon\Carbon::parse($att->check_in)->format('h:i A') }}</span>
                                         @if($att->late_minutes > 0)
                                             <span class="block text-[10px] font-bold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200 w-fit">
-                                                +{{ $att->late_minutes }}m late
+                                                +{{ format_minutes_hm($att->late_minutes) }} late
                                             </span>
                                         @endif
                                     </div>

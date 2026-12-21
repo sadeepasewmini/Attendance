@@ -89,6 +89,7 @@ class MonthlySummaryPdfService
             $current['leave_requests_by_emp']
         );
         $comparison = $this->buildComparisonRows($current, $previous);
+        $attendanceMix = $this->buildAttendanceMix($calendar);
 
         $periodFormatted = $isSingleDay
             ? $currentStart->format('M j, Y')
@@ -113,6 +114,7 @@ class MonthlySummaryPdfService
             'highlights' => $highlights,
             'calendar' => $calendar,
             'comparison' => $comparison,
+            'attendanceMix' => $attendanceMix,
         ];
     }
 
@@ -203,10 +205,18 @@ class MonthlySummaryPdfService
             'leave_days' => 0,
         ];
 
+        $today = Carbon::today(config('app.timezone', 'Asia/Colombo'))->endOfDay();
+        $elapsedEnd = $end->copy()->min($today);
+        $elapsedWorkingDays = $elapsedEnd->lt($start)
+            ? 0
+            : $this->classificationService->buildCalendarBreakdown($start, $elapsedEnd)['working_days'];
+
         $expectedHoursTotal = 0.0;
+        $elapsedExpectedHoursTotal = 0.0;
         foreach ($employees as $emp) {
             $dailyHours = (float) ($emp->shift?->duration_hours ?? 8.0);
             $expectedHoursTotal += $workingDays * $dailyHours;
+            $elapsedExpectedHoursTotal += $elapsedWorkingDays * $dailyHours;
             $empRows = $rows->where('employee_id', $emp->id);
 
             $daysWorked = 0;
@@ -249,7 +259,7 @@ class MonthlySummaryPdfService
                 if ($status === 'late') {
                     $late++;
                 }
-                if ($status === 'absent') {
+                if ($status === 'absent' && $rDate->lessThanOrEqualTo($today)) {
                     $absences++;
                 }
                 if ($status === 'leave') {
@@ -260,32 +270,33 @@ class MonthlySummaryPdfService
                 $otHours += $ot;
                 $nightHours += $nh;
                 $workHours += $wh;
+                $bucketAdd = $reg + $ot;
 
                 $rowDate = Carbon::parse($r->attendance_date);
                 if ($useDailyBuckets) {
                     $key = $rowDate->format('M j');
                     if (array_key_exists($key, $bucketTotals)) {
-                        $bucketTotals[$key] += $wh;
+                        $bucketTotals[$key] += $bucketAdd;
                     }
                 } elseif ($isFullMonth) {
                     $dayNum = $rowDate->day;
                     if ($dayNum <= 7) {
-                        $bucketTotals['Wk 1 (1–7)'] += $wh;
+                        $bucketTotals['Wk 1 (1–7)'] += $bucketAdd;
                     } elseif ($dayNum <= 14) {
-                        $bucketTotals['Wk 2 (8–14)'] += $wh;
+                        $bucketTotals['Wk 2 (8–14)'] += $bucketAdd;
                     } elseif ($dayNum <= 21) {
-                        $bucketTotals['Wk 3 (15–21)'] += $wh;
+                        $bucketTotals['Wk 3 (15–21)'] += $bucketAdd;
                     } elseif ($dayNum <= 28) {
-                        $bucketTotals['Wk 4 (22–28)'] += $wh;
+                        $bucketTotals['Wk 4 (22–28)'] += $bucketAdd;
                     } else {
-                        $bucketTotals['Wk 5 (29–'.$end->day.')'] += $wh;
+                        $bucketTotals['Wk 5 (29–'.$end->day.')'] += $bucketAdd;
                     }
                 } else {
                     $offset = (int) $start->diffInDays($rowDate);
                     $chunkNum = intdiv($offset, 7) + 1;
                     $keys = array_keys($bucketTotals);
                     if (isset($keys[$chunkNum - 1])) {
-                        $bucketTotals[$keys[$chunkNum - 1]] += $wh;
+                        $bucketTotals[$keys[$chunkNum - 1]] += $bucketAdd;
                     }
                 }
             }
@@ -306,10 +317,13 @@ class MonthlySummaryPdfService
             }
             $leaveDays = max($attLeaveCount, $reqLeaveDays);
 
-            $empExpectedHours = $workingDays * $dailyHours;
-            $attendancePct = $empExpectedHours > 0
-                ? min(100.0, round(($regOfficeHoursForPct / $empExpectedHours) * 100, 1))
+            $empElapsedExpectedHours = $elapsedWorkingDays * $dailyHours;
+            $attendancePct = $empElapsedExpectedHours > 0
+                ? min(100.0, round(($regOfficeHoursForPct / $empElapsedExpectedHours) * 100, 1))
                 : ($daysWorked > 0 ? 100.0 : 0.0);
+
+            $empTotalHours = round($regHours + $otHours, 1);
+            $rawTotalHours = round($workHours + $otHours, 1);
 
             $empStats[] = [
                 'id' => $emp->id,
@@ -323,7 +337,9 @@ class MonthlySummaryPdfService
                 'regular_hours' => round($regHours, 1),
                 'overtime_hours' => round($otHours, 1),
                 'night_hours' => round($nightHours, 1),
-                'working_hours' => round($workHours, 1),
+                'working_hours' => $empTotalHours,
+                'total_hours' => $empTotalHours,
+                'total_mismatch' => abs($empTotalHours - $rawTotalHours) > 0.1,
                 'absences' => $absences,
                 'late_arrivals' => $late,
                 'wfh_days' => $wfh,
@@ -335,7 +351,7 @@ class MonthlySummaryPdfService
             $totals['regular_hours'] += $regHours;
             $totals['overtime_hours'] += $otHours;
             $totals['night_hours'] += $nightHours;
-            $totals['working_hours'] += $workHours;
+            $totals['working_hours'] += ($regHours + $otHours);
             $totals['absences'] += $absences;
             $totals['late_arrivals'] += $late;
             $totals['wfh_days'] += $wfh;
@@ -344,8 +360,8 @@ class MonthlySummaryPdfService
             $totals['reg_office_hours_pct'] = ($totals['reg_office_hours_pct'] ?? 0.0) + $regOfficeHoursForPct;
         }
 
-        $teamAttendancePct = $expectedHoursTotal > 0
-            ? min(100.0, round((($totals['reg_office_hours_pct'] ?? 0.0) / $expectedHoursTotal) * 100, 1))
+        $teamAttendancePct = $elapsedExpectedHoursTotal > 0
+            ? min(100.0, round((($totals['reg_office_hours_pct'] ?? 0.0) / $elapsedExpectedHoursTotal) * 100, 1))
             : ($totals['days_worked'] > 0 ? 100.0 : 0.0);
 
         $weekly = [];
@@ -480,22 +496,26 @@ class MonthlySummaryPdfService
             ];
         }
 
+        $todayStr = Carbon::today(config('app.timezone', 'Asia/Colombo'))->toDateString();
         $rows = [];
         foreach ($employees as $emp) {
             $cells = [];
             foreach ($days as $dayInfo) {
                 $dateStr = $dayInfo['date'];
+                $isFuture = $dateStr > $todayStr;
                 $rec = $rowsByEmpDate[$emp->id][$dateStr] ?? null;
 
                 $code = '-';
                 $type = 'empty';
                 $isOt = false;
+                $isLate = false;
 
                 if ($rec) {
                     $status = (string) $rec->status;
                     $loc = (string) ($rec->work_location ?? 'office');
                     $isNight = (bool) $rec->is_night_shift;
                     $isOt = ((float) $rec->overtime_hours) > 0;
+                    $isLate = $status === 'late';
                     $workedOnRecord = in_array($status, ['present', 'late', 'half_day'], true)
                         || ((float) $rec->working_hours) > 0
                         || ! is_null($rec->check_in);
@@ -504,8 +524,13 @@ class MonthlySummaryPdfService
                         $code = 'HW';
                         $type = 'holiday-work';
                     } elseif ($status === 'absent') {
-                        $code = 'A';
-                        $type = 'absent';
+                        if ($isFuture) {
+                            $code = '-';
+                            $type = 'empty';
+                        } else {
+                            $code = 'A';
+                            $type = 'absent';
+                        }
                     } elseif ($status === 'holiday' || $dayInfo['is_holiday']) {
                         $code = 'H';
                         $type = 'holiday';
@@ -519,7 +544,7 @@ class MonthlySummaryPdfService
                         $code = 'W';
                         $type = 'wfh';
                     } elseif ($isNight) {
-                        $code = $status === 'late' ? 'N*' : 'N';
+                        $code = 'N';
                         $type = 'night';
                     } elseif ($status === 'late') {
                         $code = 'L';
@@ -535,6 +560,16 @@ class MonthlySummaryPdfService
                     } elseif ($dayInfo['is_weekend']) {
                         $code = 'O';
                         $type = 'off';
+                    } elseif (! $isFuture) {
+                        $empLeaves = $leaveRequestsByEmp->get($emp->id, collect());
+                        $onLeave = $empLeaves->contains(function ($lr) use ($dateStr): bool {
+                            return $dateStr >= Carbon::parse($lr->start_date)->toDateString()
+                                && $dateStr <= Carbon::parse($lr->end_date)->toDateString();
+                        });
+                        if ($onLeave) {
+                            $code = 'LV';
+                            $type = 'leave';
+                        }
                     } else {
                         $empLeaves = $leaveRequestsByEmp->get($emp->id, collect());
                         $onLeave = $empLeaves->contains(function ($lr) use ($dateStr): bool {
@@ -552,6 +587,7 @@ class MonthlySummaryPdfService
                     'code' => $code,
                     'type' => $type,
                     'is_ot' => $isOt,
+                    'is_late' => $isLate,
                 ];
             }
 
@@ -565,6 +601,57 @@ class MonthlySummaryPdfService
         return [
             'days' => $days,
             'rows' => $rows,
+        ];
+    }
+
+    /**
+     * Build the Team attendance mix breakdown from calendar cells (excluding off-days and no-data/future cells).
+     *
+     * @param  array<string, mixed>  $calendar
+     * @return array{total: int, items: array<int, array<string, mixed>>}
+     */
+    protected function buildAttendanceMix(array $calendar): array
+    {
+        $definitions = [
+            'present' => ['label' => 'Present', 'color' => '#16A34A', 'bg' => '#DCFCE7', 'text' => '#166534'],
+            'wfh' => ['label' => 'WFH', 'color' => '#2563EB', 'bg' => '#DBEAFE', 'text' => '#1E40AF'],
+            'late' => ['label' => 'Late', 'color' => '#D97706', 'bg' => '#FEF3C7', 'text' => '#92400E'],
+            'night' => ['label' => 'Night', 'color' => '#7C3AED', 'bg' => '#EDE9FE', 'text' => '#5B21B6'],
+            'leave' => ['label' => 'Leave', 'color' => '#0D9488', 'bg' => '#CCFBF1', 'text' => '#0F766E'],
+            'absent' => ['label' => 'Absent', 'color' => '#E3262B', 'bg' => '#FEE2E2', 'text' => '#991B1B'],
+            'holiday' => ['label' => 'Holiday', 'color' => '#475569', 'bg' => '#E2E8F0', 'text' => '#334155'],
+            'holiday-work' => ['label' => 'Holiday work', 'color' => '#EA580C', 'bg' => '#FFEDD5', 'text' => '#C2410C'],
+        ];
+
+        $counts = array_fill_keys(array_keys($definitions), 0);
+        foreach ($calendar['rows'] ?? [] as $row) {
+            foreach ($row['cells'] ?? [] as $cell) {
+                $t = $cell['type'] ?? 'empty';
+                if (isset($counts[$t])) {
+                    $counts[$t]++;
+                }
+            }
+        }
+
+        $total = array_sum($counts);
+        $items = [];
+        foreach ($definitions as $key => $meta) {
+            $cnt = $counts[$key];
+            $pct = $total > 0 ? round(($cnt / $total) * 100, 1) : 0.0;
+            $items[] = [
+                'key' => $key,
+                'label' => $meta['label'],
+                'color' => $meta['color'],
+                'bg' => $meta['bg'],
+                'text' => $meta['text'],
+                'count' => $cnt,
+                'pct' => $pct,
+            ];
+        }
+
+        return [
+            'total' => $total,
+            'items' => $items,
         ];
     }
 

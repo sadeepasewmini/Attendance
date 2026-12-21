@@ -586,107 +586,124 @@
             <div class="w-full max-w-full overflow-x-auto max-h-[750px] relative isolate" style="scrollbar-width: thin;">
                 <table class="w-full text-left text-sm font-medium text-[#16232B] border-collapse">
                     
-                    <!-- STICKY TABLE HEADER (SECTION 4 & SECTION 5) -->
-                    <thead class="sticky top-0 z-20 bg-[#F4F6F8]/70 text-[#4B5C66] text-xs font-semibold uppercase tracking-wider border-b border-[#DDE4E9] text-slate-700 font-black uppercase tracking-wider border-b-2 border-slate-300 shadow-xs">
+                    <!-- TWO-ROW STICKY TABLE HEADER -->
+                    <thead class="text-slate-600 text-[11px] font-bold uppercase tracking-wider">
+                        <!-- Row 1: Column Groups -->
                         <tr>
-                            <!-- 1. Employee (Sticky Left Column) -->
-                            <th class="sticky left-0 z-30 bg-slate-100 px-5 py-4 text-left align-middle shadow-[2px_0_5px_-2px_rgba(0,0,0,0.08)] min-w-[220px]">
+                            <th rowspan="2" class="sticky top-0 left-0 z-30 bg-slate-100 px-5 py-3 text-left align-middle border-b-2 border-slate-300 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.08)] min-w-[220px]">
                                 <span>Employee</span>
                             </th>
-
-                            <!-- 2. Shift -->
-                            <th class="px-4 py-4 text-left align-middle min-w-[140px]">
+                            <th rowspan="2" class="sticky top-0 z-20 bg-slate-100 px-4 py-3 text-left align-middle border-b-2 border-slate-300 min-w-[140px]">
                                 <span>Shift</span>
                             </th>
+                            <th colspan="2" class="sticky top-0 z-20 h-[34px] px-3 py-2 text-center align-middle bg-slate-100 text-slate-700 border-t-2 border-t-slate-400 border-l border-b border-slate-200">
+                                Schedule
+                            </th>
+                            <th colspan="2" class="sticky top-0 z-20 h-[34px] px-3 py-2 text-center align-middle bg-slate-100 text-slate-700 border-t-2 border-t-emerald-500 border-l border-b border-slate-200">
+                                Regular Office
+                            </th>
+                            <th colspan="3" class="sticky top-0 z-20 h-[34px] px-3 py-2 text-center align-middle bg-slate-100 text-slate-700 border-t-2 border-t-purple-500 border-l border-b border-slate-200">
+                                Overtime &amp; Night
+                            </th>
+                            <th colspan="4" class="sticky top-0 z-20 h-[34px] px-3 py-2 text-center align-middle bg-slate-100 text-slate-700 border-t-2 border-t-teal-500 border-l border-b border-slate-200">
+                                Remote &amp; Off-Day Work
+                            </th>
+                            <th colspan="3" class="sticky top-0 z-20 h-[34px] px-3 py-2 text-center align-middle bg-slate-100 text-slate-700 border-t-2 border-t-indigo-500 border-l border-b border-slate-200">
+                                Calendar
+                            </th>
+                            <th colspan="3" class="sticky top-0 z-20 h-[34px] px-3 py-2 text-center align-middle bg-slate-100 text-slate-700 border-t-2 border-t-amber-500 border-l border-b border-slate-200">
+                                Attendance
+                            </th>
+                            <th rowspan="2" class="no-print sticky top-0 z-20 bg-slate-100 px-4 py-3 text-center align-middle border-l border-slate-200 border-b-2 border-b-slate-300 min-w-[110px]">
+                                <span>Action</span>
+                            </th>
+                        </tr>
 
+                        <!-- Row 2: Individual Column Headers -->
+                        <tr>
                             <!-- 3. Working Days -->
-                            <th class="px-3.5 py-4 text-center align-middle min-w-[105px]" title="Eligible Working Days in Period">
+                            <th class="sticky top-[34px] z-20 bg-slate-50 px-3.5 py-3 text-center align-middle border-l border-slate-200 border-b-2 border-b-slate-300 min-w-[105px]" title="Eligible Working Days in Period">
                                 <span>Working Days</span>
                             </th>
 
                             <!-- 4. Expected Hours -->
-                            <th class="px-3.5 py-4 text-center align-middle min-w-[110px]" title="Expected Working Hours for Period">
+                            <th class="sticky top-[34px] z-20 bg-slate-50 px-3.5 py-3 text-center align-middle border-b-2 border-b-slate-300 min-w-[110px]" title="Expected Working Hours for Period">
                                 <span>Expected Hours</span>
                             </th>
 
                             <!-- 5. Regular Office Days -->
-                            <th class="px-3.5 py-4 text-center align-middle min-w-[125px] bg-slate-200/60 text-slate-900 border-l border-[#DDE4E9]" title="Regular Office Work Days">
+                            <th class="sticky top-[34px] z-20 bg-slate-50 px-3.5 py-3 text-center align-middle border-l border-slate-200 border-b-2 border-b-slate-300 min-w-[125px]" title="Regular Office Work Days">
                                 <span>Regular Office Days</span>
                             </th>
 
                             <!-- 6. Regular Office Hours (9:00 AM - 5:00 PM) -->
-                            <th class="px-3.5 py-4 text-center align-middle min-w-[130px] bg-slate-200/60 text-slate-900 border-r border-[#DDE4E9]" title="9:00 AM - 5:00 PM Office Hours">
+                            <th class="sticky top-[34px] z-20 bg-slate-50 px-3.5 py-3 text-center align-middle border-b-2 border-b-slate-300 min-w-[130px]" title="9:00 AM - 5:00 PM Office Hours">
                                 <span>Regular Office Hours</span>
                             </th>
 
                             <!-- 7. OT Days (5:00 PM - 7:00 PM Office) -->
-                            <th class="px-3 py-4 text-center align-middle min-w-[95px] bg-purple-50/70 text-purple-900 border-l border-purple-100" title="Overtime Days (5:00 PM - 7:00 PM)">
+                            <th class="sticky top-[34px] z-20 bg-slate-50 px-3 py-3 text-center align-middle border-l border-slate-200 border-b-2 border-b-slate-300 min-w-[95px]" title="Overtime Days (5:00 PM - 7:00 PM)">
                                 <span>OT Days</span>
                             </th>
 
                             <!-- 8. OT Hours (5:00 PM - 7:00 PM Office) -->
-                            <th class="px-3.5 py-4 text-center align-middle min-w-[100px] bg-purple-50/70 text-purple-900 border-r border-purple-100" title="Overtime Hours (5:00 PM - 7:00 PM)">
+                            <th class="sticky top-[34px] z-20 bg-slate-50 px-3.5 py-3 text-center align-middle border-b-2 border-b-slate-300 min-w-[100px]" title="Overtime Hours (5:00 PM - 7:00 PM)">
                                 <span>OT Hours</span>
                             </th>
 
                             <!-- 9. Night Work Days (7:00 PM Onwards Office - Days Only) -->
-                            <th class="px-3.5 py-4 text-center align-middle min-w-[125px] bg-indigo-50/70 text-indigo-900 border-r border-indigo-100" title="Office Work After 7:00 PM (Days Only)">
+                            <th class="sticky top-[34px] z-20 bg-slate-50 px-3.5 py-3 text-center align-middle border-b-2 border-b-slate-300 min-w-[125px]" title="Office Work After 7:00 PM (Days Only)">
                                 <span>Night Work Days</span>
                             </th>
 
-                            <!-- 10. Remote Days -->
-                            <th class="px-3 py-4 text-center align-middle min-w-[105px] bg-sky-50/70 text-sky-900 border-l border-sky-100" title="Approved Remote Days">
-                                <span>Remote Days</span>
+                            <!-- 10. Work From Home -->
+                            <th class="sticky top-[34px] z-20 bg-slate-50 px-3 py-3 text-center align-middle border-l border-slate-200 border-b-2 border-b-slate-300 min-w-[120px]" title="Approved Work From Home (WFH) Days">
+                                <span>Work From Home</span>
                             </th>
 
-                            <!-- 11. Remote Hours -->
-                            <th class="px-3.5 py-4 text-center align-middle min-w-[110px] bg-sky-50/70 text-sky-900 border-r border-sky-100" title="Approved Remote Hours">
-                                <span>Remote Hours</span>
+                            <!-- 11. After-Hours Remote -->
+                            <th class="sticky top-[34px] z-20 bg-slate-50 px-3 py-3 text-center align-middle border-b-2 border-b-slate-300 min-w-[130px]" title="After-Hours Remote (AHR) Hours &amp; Days">
+                                <span>After-Hours Remote</span>
                             </th>
 
-                            <!-- 12. Scheduled Off Days -->
-                            <th class="px-3 py-4 text-center align-middle min-w-[115px] bg-amber-50/70 text-amber-950 border-l border-amber-200" title="Scheduled Off Days (Weekends &amp; Holidays)">
+                            <!-- 12. Weekend Remote -->
+                            <th class="sticky top-[34px] z-20 bg-slate-50 px-3 py-3 text-center align-middle border-b-2 border-b-slate-300 min-w-[125px]" title="Weekend Remote (WR) Hours &amp; Days">
+                                <span>Weekend Remote</span>
+                            </th>
+
+                            <!-- 13. Weekend Office -->
+                            <th class="sticky top-[34px] z-20 bg-slate-50 px-3 py-3 text-center align-middle border-b-2 border-b-slate-300 min-w-[125px]" title="Weekend Office (WO) Hours &amp; Days">
+                                <span>Weekend Office</span>
+                            </th>
+
+                            <!-- 14. Scheduled Off Days (Sat/Sun Only) -->
+                            <th class="sticky top-[34px] z-20 bg-slate-50 px-3 py-3 text-center align-middle border-l border-slate-200 border-b-2 border-b-slate-300 min-w-[110px]" title="Regular Weekly Off-Days (Saturday &amp; Sunday)">
                                 <span>Scheduled Off Days</span>
                             </th>
 
-                            <!-- 13. Off Days Worked -->
-                            <th class="px-3.5 py-4 text-center align-middle min-w-[115px] bg-amber-50/70 text-amber-950" title="Distinct Off Days on which work was performed">
-                                <span>Off Days Worked</span>
+                            <!-- 15. Holidays (Official Public/Company Holidays) -->
+                            <th class="sticky top-[34px] z-20 bg-slate-50 px-3 py-3 text-center align-middle border-b-2 border-b-slate-300 min-w-[95px]" title="Official Public, Mercantile, or Company Holidays in Month">
+                                <span>Holidays</span>
                             </th>
 
-                            <!-- 14. Off-Day Work Hours -->
-                            <th class="px-3.5 py-4 text-center align-middle min-w-[115px] bg-amber-50/70 text-amber-950" title="Reliable Work Hours Performed on Scheduled Off Days">
-                                <span>Off-Day Hours</span>
+                            <!-- 16. Holiday Worked -->
+                            <th class="sticky top-[34px] z-20 bg-slate-50 px-3 py-3 text-center align-middle border-b-2 border-b-slate-300 min-w-[115px]" title="Number of Official Holidays Worked by Employee">
+                                <span>Holiday Worked</span>
                             </th>
 
-                            <!-- 15. Off-Day Work % -->
-                            <th class="px-3.5 py-4 text-center align-middle min-w-[100px] bg-amber-50/70 text-amber-950 border-r border-amber-200" title="Off Days Worked / Scheduled Off Days &times; 100">
-                                <span>Off-Day %</span>
-                            </th>
-
-                            <!-- 16. Leave Days -->
-                            <th class="px-3 py-4 text-center align-middle min-w-[85px]" title="Approved Leave Days">
+                            <!-- 17. Leave Days -->
+                            <th class="sticky top-[34px] z-20 bg-slate-50 px-3 py-3 text-center align-middle border-l border-slate-200 border-b-2 border-b-slate-300 min-w-[85px]" title="Approved Leave Days">
                                 <span>Leave Days</span>
                             </th>
 
-                            <!-- 17. Late Days -->
-                            <th class="px-3 py-4 text-center align-middle min-w-[85px]" title="Late Days">
+                            <!-- 18. Late Days -->
+                            <th class="sticky top-[34px] z-20 bg-slate-50 px-3 py-3 text-center align-middle border-b-2 border-b-slate-300 min-w-[85px]" title="Late Days">
                                 <span>Late Days</span>
                             </th>
 
-                            <!-- 18. Absent Days -->
-                            <th class="px-3 py-4 text-center align-middle min-w-[85px]" title="Unexcused Absence Days">
-                                <span>Absent Days</span>
-                            </th>
-
                             <!-- 19. Attendance % -->
-                            <th class="px-3.5 py-4 text-center align-middle min-w-[115px] bg-emerald-50/70 text-emerald-950 border-x border-emerald-200" title="Attendance Percentage (Actual Regular Office Hours / Expected Hours)">
+                            <th class="sticky top-[34px] z-20 bg-slate-50 px-3.5 py-3 text-center align-middle border-b-2 border-b-slate-300 min-w-[115px]" title="Attendance Percentage (Actual Regular Office Hours / Expected Hours)">
                                 <span>Attendance %</span>
-                            </th>
-
-                            <!-- 20. Actions -->
-                            <th class="no-print px-4 py-4 text-center align-middle min-w-[110px]">
-                                <span>Action</span>
                             </th>
                         </tr>
                     </thead>
@@ -741,10 +758,10 @@
                                         || (statusFilter === 'no_off_day_work' && {{ ($row['off_days_worked'] ?? 0) === 0 ? 'true' : 'false' }}))
                                         && (shiftFilter === 'all' || shiftFilter === '{{ $row['shift_type'] }}' || shiftFilter === '{{ $emp->assigned_shift_id }}')
                                         && (searchQuery === '' || {{ json_encode(strtolower($emp->full_name . ' ' . $emp->employee_id)) }}.includes(searchQuery.toLowerCase()))"
-                                class="hover:bg-red-50/30 transition-colors group">
+                                class="hover:bg-slate-50 transition-colors group">
                                 
                                 <!-- Column 1: Employee (Sticky Left Column) -->
-                                <td class="sticky left-0 z-10 bg-white group-hover:bg-[#fff7f7] px-5 py-3.5 align-middle shadow-[2px_0_5px_-2px_rgba(0,0,0,0.06)]">
+                                <td class="sticky left-0 z-10 bg-white group-hover:bg-slate-50 px-5 py-3.5 align-middle shadow-[2px_0_5px_-2px_rgba(0,0,0,0.06)]">
                                     <div class="flex items-center gap-3">
                                         <img src="{{ $emp->avatar_url }}" alt="{{ $emp->full_name }}" class="w-9 h-9 rounded-2xl object-cover ring-2 ring-slate-100 group-hover:ring-[#C71D21]/40 transition-all shadow-2xs shrink-0">
                                         <div class="min-w-0">
@@ -772,7 +789,7 @@
                                 </td>
 
                                 <!-- Column 3: Working Days -->
-                                <td class="px-3.5 py-3.5 text-center tabular-nums align-middle">
+                                <td class="px-3.5 py-3.5 text-center tabular-nums align-middle border-l border-slate-200">
                                     <span class="text-xs font-bold text-slate-800">{{ $row['working_days'] }}</span>
                                     <span class="text-[9px] text-slate-400 block font-normal">Days</span>
                                 </td>
@@ -783,20 +800,20 @@
                                 </td>
 
                                 <!-- Column 5: Regular Office Days -->
-                                <td class="px-3.5 py-3.5 text-center tabular-nums align-middle bg-[#F4F6F8] border-l border-[#DDE4E9]">
+                                <td class="px-3.5 py-3.5 text-center tabular-nums align-middle border-l border-slate-200">
                                     <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-950 font-bold text-xs border border-emerald-300/70">
                                         {{ $row['regular_office_days'] ?? $row['days_worked'] }}d
                                     </span>
                                 </td>
 
                                 <!-- Column 6: Regular Office Hours -->
-                                <td class="px-3.5 py-3.5 text-center tabular-nums align-middle bg-[#F4F6F8] border-r border-[#DDE4E9]">
+                                <td class="px-3.5 py-3.5 text-center tabular-nums align-middle">
                                     <span class="text-xs font-bold text-slate-900 block">{{ format_hours_hm($row['regular_office_hours'] ?? $row['total_hours']) }}</span>
                                     <span class="text-[9px] text-slate-400 block font-normal">9AM - 5PM</span>
                                 </td>
 
                                 <!-- Column 7: OT Days -->
-                                <td class="px-3 py-3.5 text-center tabular-nums align-middle bg-purple-50/20 border-l border-purple-100">
+                                <td class="px-3 py-3.5 text-center tabular-nums align-middle border-l border-slate-200">
                                     @if(($row['ot_days'] ?? 0) > 0)
                                         <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-purple-100 text-purple-900 border border-purple-200 inline-block">
                                             {{ $row['ot_days'] }}d
@@ -807,7 +824,7 @@
                                 </td>
 
                                 <!-- Column 8: OT Hours -->
-                                <td class="px-3.5 py-3.5 text-center tabular-nums align-middle bg-purple-50/20 border-r border-purple-100">
+                                <td class="px-3.5 py-3.5 text-center tabular-nums align-middle">
                                     @if(($row['ot_hours'] ?? $row['total_overtime']) > 0)
                                         <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-purple-100 text-purple-900 border border-purple-200 inline-block">
                                             +{{ format_hours_hm($row['ot_hours'] ?? $row['total_overtime']) }}
@@ -818,7 +835,7 @@
                                 </td>
 
                                 <!-- Column 9: Night Work Days (Days Only, Never Hours) -->
-                                <td class="px-3.5 py-3.5 text-center tabular-nums align-middle bg-indigo-50/20 border-r border-indigo-100 whitespace-nowrap">
+                                <td class="px-3.5 py-3.5 text-center tabular-nums align-middle whitespace-nowrap">
                                     @if(($row['night_days'] ?? 0) > 0)
                                         <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-100 text-indigo-900 border border-indigo-200 inline-flex items-center justify-center whitespace-nowrap shadow-2xs">
                                             🌙 {{ $row['night_days'] }} {{ $row['night_days'] == 1 ? 'Day' : 'Days' }}
@@ -828,70 +845,91 @@
                                     @endif
                                 </td>
 
-                                <!-- Column 10: Remote Days -->
-                                <td class="px-3 py-3.5 text-center tabular-nums align-middle bg-sky-50/20 border-l border-sky-100">
-                                    @if(($row['remote_days'] ?? $row['remote_work_days'] ?? 0) > 0)
-                                        <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-sky-100 text-sky-900 border border-sky-200 inline-block">
-                                            {{ $row['remote_days'] ?? $row['remote_work_days'] }}d
-                                        </span>
-                                    @else
-                                        <span class="text-slate-300">&mdash;</span>
-                                    @endif
-                                </td>
-
-                                <!-- Column 11: Remote Hours -->
-                                <td class="px-3.5 py-3.5 text-center tabular-nums align-middle bg-sky-50/20 border-r border-sky-100">
-                                    @if(($row['remote_work_hours'] ?? $row['remote_hours']) > 0)
-                                        <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-sky-100 text-sky-900 border border-sky-200 inline-block">
-                                            +{{ format_hours_hm($row['remote_work_hours'] ?? $row['remote_hours']) }}
-                                        </span>
-                                    @else
-                                        <span class="text-slate-300">&mdash;</span>
-                                    @endif
-                                </td>
-
-                                <!-- Column 12: Scheduled Off Days -->
-                                <td class="px-3 py-3.5 text-center tabular-nums align-middle bg-amber-50/20 border-l border-amber-100">
-                                    <span class="text-xs font-bold text-slate-700">{{ $row['scheduled_off_days'] ?? $totalWeekendDaysInMonth ?? 8 }}</span>
-                                    <span class="text-[9px] text-slate-400 block font-normal">Off Days</span>
-                                </td>
-
-                                <!-- Column 13: Off Days Worked -->
-                                <td class="px-3.5 py-3.5 text-center tabular-nums align-middle bg-amber-50/20">
-                                    @if(($row['off_days_worked'] ?? 0) > 0)
-                                        <span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-amber-100 text-amber-900 border border-amber-300 inline-block shadow-2xs">
-                                            {{ $row['off_days_worked'] }}d
-                                        </span>
-                                        @if(($row['holiday_days_worked'] ?? 0) > 0)
-                                            <span class="mt-1 px-1.5 py-0.5 rounded-md text-[10px] font-extrabold bg-teal-50 text-teal-800 border border-teal-300 inline-block" title="Worked on {{ $row['holiday_days_worked'] }} public holiday(s)">
-                                                🎉 {{ $row['holiday_days_worked'] }}d Holiday Worked
+                                <!-- Column 10: WFH (Days) -->
+                                <td class="px-3 py-3.5 text-center tabular-nums align-middle border-l border-slate-200">
+                                    @php $wfhDays = $row['full_day_wfh_days'] ?? $row['remote_days'] ?? $row['remote_work_days'] ?? 0; @endphp
+                                    @if($wfhDays > 0 || ($row['half_day_wfh_days'] ?? 0) > 0 || ($row['hybrid_days'] ?? 0) > 0)
+                                        @if($wfhDays > 0)
+                                            <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-blue-100 text-blue-900 border border-blue-200 inline-block">
+                                                {{ $wfhDays }}d
                                             </span>
                                         @endif
+                                        @if(($row['half_day_wfh_days'] ?? 0) > 0 || ($row['hybrid_days'] ?? 0) > 0)
+                                            <div class="text-[9px] text-slate-500 mt-1 space-x-1">
+                                                @if(($row['half_day_wfh_days'] ?? 0) > 0)<span class="text-sky-700 font-bold">Half:{{ $row['half_day_wfh_days'] }}d</span>@endif
+                                                @if(($row['hybrid_days'] ?? 0) > 0)<span class="text-purple-700 font-bold">HYB:{{ $row['hybrid_days'] }}d</span>@endif
+                                            </div>
+                                        @endif
+                                    @else
+                                        <span class="text-slate-300">&mdash;</span>
+                                    @endif
+                                </td>
+
+                                <!-- Column 11: AHR (Hours & Days) -->
+                                <td class="px-3 py-3.5 text-center tabular-nums align-middle">
+                                    @if(($row['ahr_hours'] ?? 0) > 0 || ($row['ahr_days'] ?? 0) > 0)
+                                        <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-teal-100 text-teal-900 border border-teal-200 inline-block">
+                                            +{{ format_hours_hm($row['ahr_hours'] ?? 0) }}
+                                        </span>
+                                        <span class="block text-[10px] font-bold text-teal-700 mt-0.5">{{ $row['ahr_days'] ?? 0 }}d</span>
+                                    @else
+                                        <span class="text-slate-300">&mdash;</span>
+                                    @endif
+                                </td>
+
+                                <!-- Column 12: WR (Hours & Days) -->
+                                <td class="px-3 py-3.5 text-center tabular-nums align-middle">
+                                    @if(($row['wr_hours'] ?? 0) > 0 || ($row['wr_days'] ?? 0) > 0)
+                                        <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-100 text-amber-900 border border-amber-200 inline-block">
+                                            +{{ format_hours_hm($row['wr_hours'] ?? 0) }}
+                                        </span>
+                                        <span class="block text-[10px] font-bold text-amber-700 mt-0.5">{{ $row['wr_days'] ?? 0 }}d</span>
+                                    @else
+                                        <span class="text-slate-300">&mdash;</span>
+                                    @endif
+                                </td>
+
+                                <!-- Column 13: WO (Hours & Days) -->
+                                <td class="px-3 py-3.5 text-center tabular-nums align-middle">
+                                    @if(($row['wo_hours'] ?? 0) > 0 || ($row['wo_days'] ?? 0) > 0)
+                                        <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-orange-100 text-orange-900 border border-orange-200 inline-block">
+                                            +{{ format_hours_hm($row['wo_hours'] ?? 0) }}
+                                        </span>
+                                        <span class="block text-[10px] font-bold text-orange-800 mt-0.5">{{ $row['wo_days'] ?? 0 }}d</span>
+                                    @else
+                                        <span class="text-slate-300">&mdash;</span>
+                                    @endif
+                                </td>
+
+                                <!-- Column 14: Scheduled Off Days (Sat/Sun Only) -->
+                                <td class="px-3 py-3.5 text-center tabular-nums align-middle border-l border-slate-200">
+                                    <span class="text-xs font-bold text-slate-700">{{ $totalWeekendDaysInMonth ?? $row['weekend_days'] ?? 8 }}</span>
+                                    <span class="text-[9px] text-slate-400 block font-normal">Sat / Sun</span>
+                                </td>
+
+                                <!-- Column 15: Holidays -->
+                                <td class="px-3 py-3.5 text-center tabular-nums align-middle">
+                                    @php $holidayQty = (int) ($row['total_holidays'] ?? $totalHolidays ?? 0); @endphp
+                                    <span class="px-2 py-0.5 rounded-md text-[11px] font-bold {{ $holidayQty > 0 ? 'bg-indigo-100 text-indigo-900 border border-indigo-200' : 'text-slate-400' }} inline-block">
+                                        {{ $holidayQty }}
+                                    </span>
+                                    <span class="text-[9px] text-slate-400 block font-normal mt-0.5">{{ $holidayQty === 1 ? 'Holiday' : 'Holidays' }}</span>
+                                </td>
+
+                                <!-- Column 16: Holiday Worked -->
+                                <td class="px-3 py-3.5 text-center tabular-nums align-middle">
+                                    @php $hwDays = (int) ($row['holiday_days_worked'] ?? 0); @endphp
+                                    @if($hwDays > 0)
+                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-teal-100 text-teal-900 border border-teal-300 shadow-2xs">
+                                            <span class="text-amber-500">&#9733;</span> {{ $hwDays }}d
+                                        </span>
                                     @else
                                         <span class="text-slate-300">0d</span>
                                     @endif
                                 </td>
 
-                                <!-- Column 14: Off-Day Work Hours -->
-                                <td class="px-3.5 py-3.5 text-center tabular-nums align-middle bg-amber-50/20">
-                                    @if(($row['off_day_hours'] ?? 0) > 0)
-                                        <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-100 text-amber-900 border border-amber-200 inline-block">
-                                            {{ format_hours_hm($row['off_day_hours']) }}
-                                        </span>
-                                    @else
-                                        <span class="text-slate-300">&mdash;</span>
-                                    @endif
-                                </td>
-
-                                <!-- Column 15: Off-Day Work % -->
-                                <td class="px-3.5 py-3.5 text-center tabular-nums align-middle bg-amber-50/20 border-r border-amber-100">
-                                    <span class="text-xs font-bold {{ ($row['off_days_worked'] ?? 0) > 0 ? 'text-amber-800 font-extrabold' : 'text-slate-400' }}">
-                                        {{ number_format($row['off_day_work_percentage'] ?? 0, 1) }}%
-                                    </span>
-                                </td>
-
-                                <!-- Column 16: Leave Days -->
-                                <td class="px-3 py-3.5 text-center tabular-nums align-middle">
+                                <!-- Column 17: Leave Days -->
+                                <td class="px-3 py-3.5 text-center tabular-nums align-middle border-l border-slate-200">
                                     @if($row['days_leave'] > 0)
                                         <span class="px-2 py-0.5 rounded-lg bg-blue-50 text-blue-900 font-bold border border-blue-200 text-xs">
                                             {{ $row['days_leave'] }}
@@ -922,19 +960,8 @@
                                     @endif
                                 </td>
 
-                                <!-- Column 18: Absent Days -->
-                                <td class="px-3 py-3.5 text-center tabular-nums align-middle">
-                                    @if($row['days_absent'] > 0)
-                                        <span class="px-2 py-0.5 rounded-lg bg-rose-50 text-rose-900 font-bold border border-rose-200 text-xs">
-                                            {{ $row['days_absent'] }}
-                                        </span>
-                                    @else
-                                        <span class="text-slate-300">0</span>
-                                    @endif
-                                </td>
-
                                 <!-- Column 19: Attendance % (Actual Regular Office Hours / Expected Hours) -->
-                                <td class="px-3.5 py-3.5 text-center tabular-nums align-middle bg-emerald-50/30 border-x border-emerald-100">
+                                <td class="px-3.5 py-3.5 text-center tabular-nums align-middle">
                                     <span class="text-xs font-extrabold {{ ($row['attendance_percentage'] ?? 0) >= 90 ? 'text-emerald-700' : (($row['attendance_percentage'] ?? 0) >= 75 ? 'text-amber-700' : 'text-rose-700') }}">
                                         {{ number_format($row['attendance_percentage'] ?? $row['hours_pct'] ?? 0, 1) }}%
                                     </span>
@@ -944,7 +971,7 @@
                                 </td>
 
                                 <!-- Column 20: Actions -->
-                                <td class="no-print px-4 py-3.5 text-center align-middle">
+                                <td class="no-print px-4 py-3.5 text-center align-middle border-l border-slate-200">
                                     <div class="flex items-center justify-center gap-1.5">
                                         <a href="{{ route('admin.reports.analytics', ['employee_id' => $emp->id, 'month' => request('month', now()->format('Y-m'))]) }}" 
                                             class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-red-50 hover:bg-[#C71D21] text-[#C71D21] hover:text-white font-bold text-xs border border-red-100 transition-all shadow-2xs"
@@ -963,7 +990,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="15" class="px-6 py-12 text-center text-slate-400 text-xs">
+                                <td colspan="20" class="px-6 py-12 text-center text-slate-400 text-xs">
                                     <div class="max-w-xs mx-auto space-y-2">
                                         <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto text-xl">
                                             📋
@@ -1064,9 +1091,12 @@
                                 <span class="text-[9px] font-extrabold uppercase text-indigo-800 block">Night</span>
                                 <span class="font-bold text-indigo-700 text-xs tabular-nums">🌙 {{ $row['night_days'] ?? 0 }} {{ ($row['night_days'] ?? 0) == 1 ? 'Day' : 'Days' }}</span>
                             </div>
-                            <div class="p-2 rounded-xl bg-sky-50/70 border border-sky-100" title="Home / Remote">
+                            <div class="p-2 rounded-xl bg-sky-50/70 border border-sky-100" title="Scheduled Remote & Additional Work">
                                 <span class="text-[9px] font-extrabold uppercase text-sky-800 block">Remote</span>
                                 <span class="font-bold text-sky-700 text-xs tabular-nums">+{{ format_hours_hm($row['remote_work_hours']) }}</span>
+                                @if(($row['ahr_hours'] ?? 0) > 0)
+                                    <span class="block text-[9px] font-bold text-teal-700">AHR +{{ format_hours_hm($row['ahr_hours']) }}</span>
+                                @endif
                             </div>
                         </div>
 

@@ -526,7 +526,7 @@
                                         ? 'bg-emerald-50/40 border-emerald-200 hover:border-emerald-400 hover:shadow-md' 
                                         : ($record->status === 'late' 
                                             ? 'bg-amber-50/40 border-amber-200 hover:border-amber-400 hover:shadow-md' 
-                                            : ($record->status === 'half_day' 
+                                            : ($record->status === 'half_day' || $record->status === 'hybrid'
                                                 ? 'bg-purple-50/40 border-purple-200 hover:border-purple-400 hover:shadow-md' 
                                                 : ($record->status === 'holiday_worked'
                                                     ? 'bg-teal-50/60 border-teal-300 hover:border-teal-400 hover:shadow-md'
@@ -585,6 +585,10 @@
                                             @elseif($record->status === 'wfh')
                                                 <span class="px-1.5 py-0.5 rounded-md text-[9px] font-black uppercase tracking-tight bg-blue-100 text-blue-900 border border-blue-300/80">
                                                     WFH
+                                                </span>
+                                            @elseif($record->status === 'hybrid')
+                                                <span class="px-1.5 py-0.5 rounded-md text-[9px] font-black uppercase tracking-tight bg-purple-100 text-purple-900 border border-purple-300/80">
+                                                    HYB
                                                 </span>
                                             @elseif($record->status === 'holiday_worked')
                                                 <span class="px-1.5 py-0.5 rounded-md text-[9px] font-black uppercase tracking-tight bg-teal-100 text-teal-900 border border-teal-300/80 inline-flex items-center gap-0.5">

@@ -91,6 +91,7 @@
                         <option value="holiday_worked" {{ request('status') === 'holiday_worked' ? 'selected' : '' }}>⭐ Holiday Worked</option>
                         <option value="off_day" {{ request('status') === 'off_day' ? 'selected' : '' }}>⚪ Weekend Off</option>
                         <option value="wfh" {{ request('status') === 'wfh' ? 'selected' : '' }}>🏠 Work From Home (WFH)</option>
+                        <option value="hybrid" {{ request('status') === 'hybrid' ? 'selected' : '' }}>🔀 Hybrid Work (HYB)</option>
                     </select>
                 </div>
 

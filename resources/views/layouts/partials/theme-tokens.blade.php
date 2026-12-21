@@ -882,6 +882,51 @@
         }
     }
 
+    /* ==========================================================================
+       GLOBAL CLEAN UI POLISH (TYPOGRAPHY, TABLES, FOCUS RINGS & FORMS)
+       ========================================================================== */
+    :is(a, button, input, select, textarea, [tabindex]):focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+    }
+
+    td.text-right,
+    th.text-right,
+    .tabular-nums {
+        font-variant-numeric: tabular-nums;
+        font-feature-settings: "tnum" 1;
+    }
+
+    table tbody tr {
+        transition: background-color 120ms ease;
+    }
+
+    input:not([type="checkbox"]):not([type="radio"]):not(.printable-slip):not(.bg-transparent),
+    select:not(.printable-slip):not(.bg-transparent),
+    textarea:not(.printable-slip):not(.bg-transparent) {
+        transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+    }
+
+    input:not([type="checkbox"]):not([type="radio"]):not(.printable-slip):not(.bg-transparent):focus,
+    select:not(.printable-slip):not(.bg-transparent):focus,
+    textarea:not(.printable-slip):not(.bg-transparent):focus {
+        border-color: var(--accent) !important;
+        box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    /* Unified clean dashboard card & surface polish (all dashboards, light & dark) */
+    main .rounded-2xl.shadow-xs,
+    main .rounded-2xl.shadow-2xs {
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    html.dark main .rounded-2xl.shadow-xs,
+    html.dark main .rounded-2xl.shadow-2xs,
+    [data-theme="dark"] main .rounded-2xl.shadow-xs,
+    [data-theme="dark"] main .rounded-2xl.shadow-2xs {
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
+    }
+
     /* Smooth theme switching transitions (applied only during active theme toggle) */
     html.theme-transitioning body,
     html.theme-transitioning aside,

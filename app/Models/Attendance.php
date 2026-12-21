@@ -257,6 +257,7 @@ class Attendance extends Model
             'leave' => ['label' => 'Leave', 'color' => 'bg-blue-50 text-blue-700 border-blue-200', 'icon' => '🔵', 'lucide_icon' => 'calendar-days'],
             'holiday' => ['label' => 'Holiday', 'color' => 'bg-purple-50 text-purple-700 border-purple-200', 'icon' => '🎉', 'lucide_icon' => 'calendar-range'],
             'holiday_worked' => ['label' => 'Holiday Worked', 'color' => 'bg-teal-50 text-teal-800 border-teal-300', 'icon' => '★', 'lucide_icon' => 'star'],
+            'hybrid' => ['label' => 'HYB', 'color' => 'bg-purple-50 text-purple-700 border-purple-200', 'icon' => '🔀', 'lucide_icon' => 'git-branch'],
             'off_day' => ['label' => 'Weekend Off', 'color' => 'bg-slate-100 text-slate-700 border-slate-200', 'icon' => '⚪', 'lucide_icon' => 'calendar'],
             'wfh' => ['label' => 'WFH', 'color' => 'bg-blue-50 text-blue-700 border-blue-200', 'icon' => '🏠', 'lucide_icon' => 'house'],
             default => ['label' => ucfirst($this->status), 'color' => 'bg-gray-100 text-gray-800 border-gray-200', 'icon' => '⚪', 'lucide_icon' => 'calendar'],

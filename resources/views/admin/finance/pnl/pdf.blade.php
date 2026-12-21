@@ -204,7 +204,7 @@
       @endif
       <td style="vertical-align: middle;">
         <div class="banner-title">Profit &amp; Loss Statement</div>
-        <div class="banner-sub">INSCRIPT (PVT) LTD | {{ $periodLabel }}</div>
+        <div class="banner-sub">{{ \App\Models\Finance\FinanceSetting::get('tax_company_name', \App\Models\Setting::get('company_name', 'INSCRIPT (PVT) LTD')) }} | {{ $periodLabel }}</div>
       </td>
     </tr>
   </table>
@@ -381,7 +381,7 @@
 
 <table class="footer">
   <tr>
-    <td>INSCRIPT (PVT) LTD &bull; Confidential Financial Statement</td>
+    <td>{{ \App\Models\Finance\FinanceSetting::get('tax_company_name', \App\Models\Setting::get('company_name', 'INSCRIPT (PVT) LTD')) }} &bull; Confidential Financial Statement</td>
     <td style="text-align: right;">Generated: {{ $generatedAt }} ({{ $tz }})</td>
   </tr>
 </table>

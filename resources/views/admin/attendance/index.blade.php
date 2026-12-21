@@ -111,6 +111,7 @@
                             <option value="holiday_worked" {{ request('status') === 'holiday_worked' ? 'selected' : '' }}>⭐ Holiday Worked</option>
                             <option value="off_day" {{ request('status') === 'off_day' ? 'selected' : '' }}>⚪ Weekend Off</option>
                             <option value="wfh" {{ request('status') === 'wfh' ? 'selected' : '' }}>🏠 Work From Home (WFH)</option>
+                            <option value="hybrid" {{ request('status') === 'hybrid' ? 'selected' : '' }}>🔀 Hybrid Work (HYB)</option>
                         </select>
                     </div>
                 </div>
@@ -279,7 +280,7 @@
                                 <span class="font-black text-slate-900 text-xs font-mono">{{ $att->formatted_check_in }}</span>
                                 @if($att->late_minutes > 0)
                                     <span class="inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded-md text-[9px] font-extrabold bg-amber-50 text-amber-700 border border-amber-200 mt-0.5 block w-max" @if($att->late_reason) title="Late Reason: {{ $att->late_reason }}" @endif>
-                                        +{{ $att->late_minutes }}m late
+                                        +{{ format_minutes_hm($att->late_minutes) }} late
                                     </span>
                                 @endif
                             @else
@@ -294,13 +295,13 @@
                                 <span class="font-black text-slate-900 text-xs font-mono">{{ $att->formatted_check_out }}</span>
                                 @if($att->early_departure_minutes > 0)
                                     <span class="inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded-md text-[9px] font-extrabold bg-rose-50 text-rose-700 border border-rose-200 mt-0.5 block w-max">
-                                        -{{ $att->early_departure_minutes }}m early
+                                        -{{ format_minutes_hm($att->early_departure_minutes) }} early
                                     </span>
                                 @endif
                             @else
                                 @if($att->check_in)
                                     <span class="inline-flex items-center gap-1 text-emerald-700 font-black text-[10px] bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200 whitespace-nowrap shrink-0" style="white-space: nowrap !important;">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping shrink-0"></span>
+                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span>
                                         <span class="whitespace-nowrap" style="white-space: nowrap !important;">In&nbsp;progress</span>
                                     </span>
                                 @else
@@ -325,7 +326,7 @@
                             <span class="block text-[9px] font-bold uppercase tracking-wider text-slate-400 mb-1">Shift Toggles</span>
                             <div class="flex items-center gap-2">
                                 <!-- Day Shift Form -->
-                                @if(auth()->user()?->isAdmin())
+                                @if(auth()->user()?->isAdmin() && $att->exists)
                                     <form action="{{ route('admin.attendance.toggleDayShift', $att) }}" method="POST" class="inline">
                                         @csrf
                                         @if($att->is_day_active)
@@ -379,7 +380,7 @@
                                 @endif
 
                                 <!-- Night Shift Form -->
-                                @if(auth()->user()?->isAdmin())
+                                @if(auth()->user()?->isAdmin() && $att->exists)
                                     <form action="{{ route('admin.attendance.toggleNightShift', $att) }}" method="POST" class="inline">
                                         @csrf
                                         @if($att->is_night_shift)
@@ -483,7 +484,7 @@
                                 <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-teal-50 text-teal-800 font-bold text-xs border border-teal-300 whitespace-nowrap shrink-0" title="Holiday Worked" style="white-space: nowrap !important;">
                                     <span class="text-amber-500">&#9733;</span>&nbsp;Holiday&nbsp;Worked
                                 </span>
-                            @elseif(!$att->check_in)
+                            @elseif(!$att->check_in && $att->status !== 'holiday')
                                 <form action="{{ route('admin.attendance.quickClock') }}" method="POST" class="inline">
                                     @csrf
                                     <input type="hidden" name="employee_id" value="{{ $att->employee_id }}">
@@ -544,32 +545,43 @@
                         </div>
 
                         <!-- Secondary Actions (Edit & Delete) -->
-                        <div class="flex items-center gap-1">
-                            <a href="{{ route('admin.attendance.edit', $att) }}" class="p-2 text-slate-500 hover:text-[#C71D21] hover:bg-red-50 rounded-xl transition-colors border border-[#DDE4E9]/80" title="Edit Attendance">
-                                <x-icon name="pencil" class="w-3.5 h-3.5" />
-                            </a>
-                            <form action="{{ route('admin.attendance.destroy', $att) }}" method="POST" class="inline">
-                                @csrf
-                                @method('DELETE')
-                                <button type="button" 
-                                        data-confirm-modal
-                                        data-variant="danger"
-                                        data-icon="trash-2"
-                                        data-title="Delete this record?"
-                                        data-message="Delete attendance record for {{ addslashes($att->employee?->full_name ?? 'this employee') }} on {{ $att->attendance_date->format('M d, Y') }}? This removes the entry and recalculates daily hours."
-                                        data-confirm-text="Delete record"
-                                        data-cancel-text="Cancel"
-                                        data-employee-name="{{ $att->employee?->full_name ?? 'Employee' }}"
-                                        data-employee-code="{{ $att->employee?->employee_id ?? 'EMP' }}"
-                                        data-employee-title="{{ $att->employee?->job_position ?? $att->employee?->shift?->name ?? 'Staff' }}"
-                                        data-employee-avatar="{{ $att->employee?->avatar_url }}"
-                                        data-employee-initials="{{ $att->employee ? mb_strtoupper(mb_substr($att->employee->full_name, 0, 1)) : '?' }}"
-                                        class="p-2 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-colors border border-[#DDE4E9]/80 cursor-pointer" 
-                                        title="Delete">
+                        @if($att->exists)
+                            <div class="flex items-center gap-1">
+                                <a href="{{ route('admin.attendance.edit', $att) }}" class="p-2 text-slate-500 hover:text-[#C71D21] hover:bg-red-50 rounded-xl transition-colors border border-[#DDE4E9]/80" title="Edit Attendance">
+                                    <x-icon name="pencil" class="w-3.5 h-3.5" />
+                                </a>
+                                <form action="{{ route('admin.attendance.destroy', $att) }}" method="POST" class="inline">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="button" 
+                                            data-confirm-modal
+                                            data-variant="danger"
+                                            data-icon="trash-2"
+                                            data-title="Delete this record?"
+                                            data-message="Delete attendance record for {{ addslashes($att->employee?->full_name ?? 'this employee') }} on {{ $att->attendance_date->format('M d, Y') }}? This removes the entry and recalculates daily hours."
+                                            data-confirm-text="Delete record"
+                                            data-cancel-text="Cancel"
+                                            data-employee-name="{{ $att->employee?->full_name ?? 'Employee' }}"
+                                            data-employee-code="{{ $att->employee?->employee_id ?? 'EMP' }}"
+                                            data-employee-title="{{ $att->employee?->job_position ?? $att->employee?->shift?->name ?? 'Staff' }}"
+                                            data-employee-avatar="{{ $att->employee?->avatar_url }}"
+                                            data-employee-initials="{{ $att->employee ? mb_strtoupper(mb_substr($att->employee->full_name, 0, 1)) : '?' }}"
+                                            class="p-2 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-colors border border-[#DDE4E9]/80 cursor-pointer" 
+                                            title="Delete">
+                                        <x-icon name="trash-2" class="w-3.5 h-3.5" />
+                                    </button>
+                                </form>
+                            </div>
+                        @else
+                            <div class="flex items-center gap-1">
+                                <a href="{{ route('admin.attendance.create', ['employee_id' => $att->employee_id, 'date' => \Carbon\Carbon::parse($att->attendance_date)->toDateString(), 'status' => 'holiday']) }}" class="p-2 text-slate-500 hover:text-[#C71D21] hover:bg-red-50 rounded-xl transition-colors border border-[#DDE4E9]/80" title="Record / Edit Attendance">
+                                    <x-icon name="pencil" class="w-3.5 h-3.5" />
+                                </a>
+                                <button type="button" disabled aria-disabled="true" class="p-2 text-slate-300 rounded-xl border border-[#DDE4E9]/60 opacity-50 cursor-not-allowed" title="No saved attendance record to delete">
                                     <x-icon name="trash-2" class="w-3.5 h-3.5" />
                                 </button>
-                            </form>
-                        </div>
+                            </div>
+                        @endif
                     </div>
 
                 </div>
@@ -668,11 +680,22 @@
                                     <span class="font-black text-slate-900 text-xs">{{ $att->formatted_check_in }}</span>
                                     @if($att->late_minutes > 0)
                                         <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-extrabold bg-amber-50 text-amber-700 border border-amber-200 mt-0.5 block w-max" @if($att->late_reason) title="Late Reason: {{ $att->late_reason }}" @endif>
-                                            ⚠️ +{{ $att->late_minutes }}m late
+                                            +{{ format_minutes_hm($att->late_minutes) }} late
                                         </span>
                                     @endif
                                 @else
                                     <span class="text-slate-400 italic text-[11px]">No check-in</span>
+                                @endif
+                                @php
+                                    $larKey = $att->employee_id.'_'.$att->attendance_date->toDateString();
+                                    $larForRow = ($lateArrivalRequestsMap ?? collect())->get($larKey);
+                                @endphp
+                                @if($larForRow)
+                                    <a href="{{ route('admin.late-arrival-requests.index', ['employee_id' => $att->employee_id, 'attendance_date' => $att->attendance_date->toDateString()]) }}"
+                                       class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-bold border mt-1 w-max {{ $larForRow->status_badge['class'] }}"
+                                       title="Expected Arrival: {{ $larForRow->formatted_expected_arrival_time }} • {{ $larForRow->reason_category }}">
+                                        Late Request &ndash; {{ $larForRow->status_badge['label'] }}
+                                    </a>
                                 @endif
                             </td>
 
@@ -682,13 +705,13 @@
                                     <span class="font-black text-slate-900 text-xs">{{ $att->formatted_check_out }}</span>
                                     @if($att->early_departure_minutes > 0)
                                         <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-extrabold bg-rose-50 text-rose-700 border border-rose-200 mt-0.5 block w-max">
-                                            -{{ $att->early_departure_minutes }}m early
+                                            -{{ format_minutes_hm($att->early_departure_minutes) }} early
                                         </span>
                                     @endif
                                 @else
                                     @if($att->check_in)
                                         <span class="inline-flex items-center gap-1.5 text-emerald-700 font-black text-[11px] bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200 shadow-2xs whitespace-nowrap shrink-0" style="white-space: nowrap !important;">
-                                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping shrink-0"></span>
+                                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span>
                                             <span class="whitespace-nowrap" style="white-space: nowrap !important;">In&nbsp;progress</span>
                                         </span>
                                     @else
@@ -699,7 +722,7 @@
 
                             <!-- Day Shift Column -->
                             <td class="w-16 px-3 py-3.5 text-center align-middle whitespace-nowrap">
-                                @if(auth()->user()?->isAdmin())
+                                @if(auth()->user()?->isAdmin() && $att->exists)
                                     <form action="{{ route('admin.attendance.toggleDayShift', $att) }}" method="POST" class="inline-flex items-center justify-center">
                                         @csrf
                                         @if($att->is_day_active)
@@ -755,7 +778,7 @@
 
                             <!-- Night Shift Column -->
                             <td class="w-16 px-3 py-3.5 text-center align-middle whitespace-nowrap">
-                                @if(auth()->user()?->isAdmin())
+                                @if(auth()->user()?->isAdmin() && $att->exists)
                                     <form action="{{ route('admin.attendance.toggleNightShift', $att) }}" method="POST" class="inline-flex items-center justify-center">
                                         @csrf
                                         @if($att->is_night_shift)
@@ -875,7 +898,7 @@
                                         <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-teal-50 text-teal-800 font-bold text-[11px] border border-teal-300 whitespace-nowrap shrink-0" title="Holiday Worked" style="white-space: nowrap !important;">
                                             <span class="text-amber-500">&#9733;</span>&nbsp;Holiday&nbsp;Worked
                                         </span>
-                                    @elseif(!$att->check_in)
+                                    @elseif(!$att->check_in && $att->status !== 'holiday')
                                         <form action="{{ route('admin.attendance.quickClock') }}" method="POST" class="inline">
                                             @csrf
                                             <input type="hidden" name="employee_id" value="{{ $att->employee_id }}">
@@ -933,30 +956,39 @@
                                         @endif
                                     @endif
 
-                                    <a href="{{ route('admin.attendance.edit', $att) }}" class="p-2 text-slate-400 hover:text-[#C71D21] hover:bg-red-50 rounded-xl transition-colors" title="Edit Attendance">
-                                        <x-icon name="pencil" class="w-3.5 h-3.5" />
-                                    </a>
-                                    <form action="{{ route('admin.attendance.destroy', $att) }}" method="POST" class="inline">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="button" 
-                                                data-confirm-modal
-                                                data-variant="danger"
-                                                data-icon="trash-2"
-                                                data-title="Delete this record?"
-                                                data-message="Delete attendance record for {{ addslashes($att->employee?->full_name ?? 'this employee') }} on {{ $att->attendance_date->format('M d, Y') }}? This removes the entry and recalculates working hours."
-                                                data-confirm-text="Delete record"
-                                                data-cancel-text="Cancel"
-                                                data-employee-name="{{ $att->employee?->full_name ?? 'Employee' }}"
-                                                data-employee-code="{{ $att->employee?->employee_id ?? 'EMP' }}"
-                                                data-employee-title="{{ $att->employee?->job_position ?? $att->employee?->shift?->name ?? 'Staff' }}"
-                                                data-employee-avatar="{{ $att->employee?->avatar_url }}"
-                                                data-employee-initials="{{ $att->employee ? mb_strtoupper(mb_substr($att->employee->full_name, 0, 1)) : '?' }}"
-                                                class="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-colors cursor-pointer" 
-                                                title="Delete">
+                                    @if($att->exists)
+                                        <a href="{{ route('admin.attendance.edit', $att) }}" class="p-2 text-slate-400 hover:text-[#C71D21] hover:bg-red-50 rounded-xl transition-colors" title="Edit Attendance">
+                                            <x-icon name="pencil" class="w-3.5 h-3.5" />
+                                        </a>
+                                        <form action="{{ route('admin.attendance.destroy', $att) }}" method="POST" class="inline">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="button" 
+                                                    data-confirm-modal
+                                                    data-variant="danger"
+                                                    data-icon="trash-2"
+                                                    data-title="Delete this record?"
+                                                    data-message="Delete attendance record for {{ addslashes($att->employee?->full_name ?? 'this employee') }} on {{ $att->attendance_date->format('M d, Y') }}? This removes the entry and recalculates working hours."
+                                                    data-confirm-text="Delete record"
+                                                    data-cancel-text="Cancel"
+                                                    data-employee-name="{{ $att->employee?->full_name ?? 'Employee' }}"
+                                                    data-employee-code="{{ $att->employee?->employee_id ?? 'EMP' }}"
+                                                    data-employee-title="{{ $att->employee?->job_position ?? $att->employee?->shift?->name ?? 'Staff' }}"
+                                                    data-employee-avatar="{{ $att->employee?->avatar_url }}"
+                                                    data-employee-initials="{{ $att->employee ? mb_strtoupper(mb_substr($att->employee->full_name, 0, 1)) : '?' }}"
+                                                    class="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-colors cursor-pointer" 
+                                                    title="Delete">
+                                                <x-icon name="trash-2" class="w-3.5 h-3.5" />
+                                            </button>
+                                        </form>
+                                    @else
+                                        <a href="{{ route('admin.attendance.create', ['employee_id' => $att->employee_id, 'date' => \Carbon\Carbon::parse($att->attendance_date)->toDateString(), 'status' => 'holiday']) }}" class="p-2 text-slate-400 hover:text-[#C71D21] hover:bg-red-50 rounded-xl transition-colors" title="Record / Edit Attendance">
+                                            <x-icon name="pencil" class="w-3.5 h-3.5" />
+                                        </a>
+                                        <button type="button" disabled aria-disabled="true" class="p-2 text-slate-300 rounded-xl opacity-50 cursor-not-allowed" title="No saved attendance record to delete">
                                             <x-icon name="trash-2" class="w-3.5 h-3.5" />
                                         </button>
-                                    </form>
+                                    @endif
                                 </div>
                             </td>
                         </tr>

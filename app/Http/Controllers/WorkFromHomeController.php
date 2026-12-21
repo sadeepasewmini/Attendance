@@ -7,7 +7,7 @@ use App\Models\Employee;
 use App\Models\ExtraWork;
 use App\Models\Shift;
 use App\Models\SystemNotification;
-use App\Models\User;
+use App\Services\ActionableNotificationService;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -32,7 +32,7 @@ class WorkFromHomeController extends Controller
         }
 
         $query = ExtraWork::with(['employee.shift', 'attendance', 'actionedByUser'])
-            ->remoteWork()
+            ->scheduledWfh()
             ->whereHas('employee')
             ->latest('work_date')
             ->latest('id');
@@ -56,25 +56,79 @@ class WorkFromHomeController extends Controller
             $query->where('work_location', $request->work_location);
         }
 
+        if ($request->filled('day_type')) {
+            $query->where('day_type', $request->day_type);
+        }
+
         $wfhRequests = $query->paginate(12)->withQueryString();
 
-        $baseStatsQuery = ExtraWork::remoteWork()->whereHas('employee');
+        $baseStatsQuery = ExtraWork::scheduledWfh()->whereHas('employee');
         if ($isEmployee) {
             $baseStatsQuery->where('employee_id', $employee->id);
         }
 
+        $todayStr = Carbon::today()->toDateString();
         $approvedItems = (clone $baseStatsQuery)->where('status', 'approved')->get();
         $stats = [
+            'total_count' => (clone $baseStatsQuery)->count(),
             'pending_count' => (clone $baseStatsQuery)->where('status', 'pending')->count(),
             'approved_count' => $approvedItems->count(),
             'approved_hours' => round((float) $approvedItems->sum('duration_hours'), 2),
             'approved_days' => $approvedItems->pluck('work_date')->map(fn ($d) => Carbon::parse($d)->toDateString())->unique()->count(),
+            'hybrid_days' => $approvedItems->where('work_type', 'hybrid')->pluck('work_date')->map(fn ($d) => Carbon::parse($d)->toDateString())->unique()->count(),
             'rejected_count' => (clone $baseStatsQuery)->where('status', 'rejected')->count(),
+            'cancelled_count' => (clone $baseStatsQuery)->where('status', 'cancelled')->count(),
+            'wfh_today_count' => (clone $baseStatsQuery)->where('status', 'approved')->where('work_type', 'remote_work')->whereDate('work_date', $todayStr)->distinct('employee_id')->count('employee_id'),
+            'hybrid_today_count' => (clone $baseStatsQuery)->where('status', 'approved')->where('work_type', 'hybrid')->whereDate('work_date', $todayStr)->distinct('employee_id')->count('employee_id'),
         ];
+
+        $calendarMonth = $request->get('calendar_month', Carbon::today()->format('Y-m'));
+        try {
+            $calStart = Carbon::createFromFormat('Y-m', $calendarMonth)->startOfMonth();
+        } catch (\Throwable) {
+            $calStart = Carbon::today()->startOfMonth();
+            $calendarMonth = $calStart->format('Y-m');
+        }
+        $calEnd = $calStart->copy()->endOfMonth();
+
+        $calendarQuery = ExtraWork::with('employee')
+            ->scheduledWfh()
+            ->whereHas('employee')
+            ->whereBetween('work_date', [$calStart->toDateString(), $calEnd->toDateString()])
+            ->orderBy('work_date')
+            ->orderBy('start_time');
+        if ($isEmployee) {
+            $calendarQuery->where('employee_id', $employee->id);
+        }
+        $calendarEvents = $calendarQuery->get()->groupBy(fn (ExtraWork $ew) => $ew->work_date->toDateString());
 
         $employees = ($isAdmin || $isStaff || $isSuperAdmin)
             ? Employee::where('status', 'active')->orderBy('full_name')->get()
             : collect();
+
+        $employeeWfhSummary = collect();
+        if (! $isEmployee) {
+            $monthApprovedWfh = ExtraWork::with('employee')
+                ->scheduledWfh()
+                ->where('status', 'approved')
+                ->whereBetween('work_date', [$calStart->toDateString(), $calEnd->toDateString()])
+                ->get()
+                ->groupBy('employee_id');
+
+            $employeeWfhSummary = $monthApprovedWfh->map(function ($items) {
+                $emp = $items->first()?->employee;
+                $wfhDays = $items->where('work_type', 'remote_work')->pluck('work_date')->map(fn ($d) => Carbon::parse($d)->toDateString())->unique()->count();
+                $hybridDays = $items->where('work_type', 'hybrid')->pluck('work_date')->map(fn ($d) => Carbon::parse($d)->toDateString())->unique()->count();
+                $remoteHours = round((float) $items->sum('duration_hours'), 2);
+
+                return [
+                    'employee' => $emp,
+                    'wfh_days' => $wfhDays,
+                    'hybrid_days' => $hybridDays,
+                    'remote_hours' => $remoteHours,
+                ];
+            })->filter(fn ($row) => $row['employee'] !== null)->sortByDesc('remote_hours')->values();
+        }
 
         $todayAttendance = $isEmployee && $employee
             ? Attendance::where('employee_id', $employee->id)->whereDate('attendance_date', Carbon::today())->first()
@@ -83,7 +137,12 @@ class WorkFromHomeController extends Controller
         return view('work_from_home.index', compact(
             'wfhRequests',
             'stats',
+            'calendarEvents',
+            'calendarMonth',
+            'calStart',
+            'calEnd',
             'employees',
+            'employeeWfhSummary',
             'employee',
             'todayAttendance',
             'isAdmin',
@@ -107,20 +166,24 @@ class WorkFromHomeController extends Controller
         $rules = [
             'work_date' => ['required', 'date'],
             'work_location' => ['required', 'in:remote,office_remote,office'],
-            'day_type' => ['required', 'in:full_day,half_day'],
-            'start_time' => ['required'],
-            'end_time' => ['required'],
+            'day_type' => ['required', 'in:full_day,half_day,hybrid'],
+            'start_time' => ['nullable', 'required_unless:day_type,full_day'],
+            'end_time' => ['nullable', 'required_unless:day_type,full_day'],
             'reason' => ['nullable', 'string', 'max:1000'],
             'attachment' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png,doc,docx', 'max:5120'],
         ];
 
         if ($isAdmin) {
             $rules['employee_id'] = ['required', 'exists:employees,id'];
-            $rules['status'] = ['nullable', 'in:pending,approved,rejected'];
+            $rules['status'] = ['nullable', 'in:pending,approved,rejected,cancelled'];
             $rules['admin_notes'] = ['nullable', 'string', 'max:1000'];
         }
 
         $validated = $request->validate($rules);
+
+        if (Carbon::parse($validated['work_date'])->isWeekend()) {
+            return back()->withErrors(['work_date' => 'Work From Home applies to scheduled Monday–Friday working days only. Use Remote & Extra Work for weekend work (WR/WO).'])->withInput();
+        }
 
         $employee = $isEmployee
             ? $user->employee
@@ -130,9 +193,30 @@ class WorkFromHomeController extends Controller
             abort(403, 'Employee profile not associated with this account.');
         }
 
-        $duration = ExtraWork::calculateDuration($validated['start_time'], $validated['end_time']);
+        $isHybrid = $validated['day_type'] === 'hybrid' || $validated['work_location'] === 'office_remote';
+        $isFullDayWfh = ! $isHybrid && $validated['day_type'] === 'full_day';
+
+        $workType = $isHybrid ? 'hybrid' : 'remote_work';
+        $workLocation = $isHybrid ? 'office_remote' : ($isFullDayWfh ? 'remote' : $validated['work_location']);
+        $dayType = $isHybrid ? 'hybrid' : $validated['day_type'];
+
+        // Official INSCRIPT schedule for Full-Day WFH: strictly 09:00 AM - 05:00 PM (8 hours)
+        $startTime = $isFullDayWfh ? '09:00' : (string) $validated['start_time'];
+        $endTime = $isFullDayWfh ? '17:00' : (string) $validated['end_time'];
+
+        $duration = $isFullDayWfh ? 8.00 : ExtraWork::calculateDuration($startTime, $endTime);
         if ($duration <= 0) {
             return back()->withErrors(['end_time' => 'End time must be after start time to record WFH hours.'])->withInput();
+        }
+
+        $overlapMsg = ExtraWork::hasOverlappingInterval(
+            $employee->id,
+            $validated['work_date'],
+            $startTime,
+            $endTime
+        );
+        if ($overlapMsg) {
+            return back()->withErrors(['start_time' => $overlapMsg])->withInput();
         }
 
         $attachmentPath = null;
@@ -149,11 +233,11 @@ class WorkFromHomeController extends Controller
             'employee_id' => $employee->id,
             'attendance_id' => $attendance?->id,
             'work_date' => $validated['work_date'],
-            'work_type' => 'remote_work',
-            'work_location' => $validated['work_location'],
-            'day_type' => $validated['day_type'],
-            'start_time' => $validated['start_time'],
-            'end_time' => $validated['end_time'],
+            'work_type' => $workType,
+            'work_location' => $workLocation,
+            'day_type' => $dayType,
+            'start_time' => $startTime,
+            'end_time' => $endTime,
             'duration_hours' => $duration,
             'reason' => $validated['reason'] ?? '',
             'attachment_path' => $attachmentPath,
@@ -166,16 +250,14 @@ class WorkFromHomeController extends Controller
         if ($status === 'approved') {
             self::syncAttendanceForApprovedWfh($wfh);
         } else {
-            $adminUsers = User::where('role', 'admin')->get();
-            foreach ($adminUsers as $admin) {
-                SystemNotification::create([
-                    'user_id' => $admin->id,
-                    'type' => 'wfh_submitted',
-                    'title' => "New WFH Request: {$employee->full_name}",
-                    'message' => "{$employee->full_name} submitted a Work From Home request for {$wfh->work_date->format('M d, Y')} ({$wfh->formatted_duration}).",
-                    'is_read' => false,
-                ]);
-            }
+            app(ActionableNotificationService::class)->notifyApprovers(
+                'wfh',
+                $wfh->id,
+                'wfh_submitted',
+                "New WFH Request: {$employee->full_name}",
+                "{$employee->full_name} submitted a Work From Home request for {$wfh->work_date->format('M d, Y')} ({$wfh->formatted_duration}).",
+                'house'
+            );
         }
 
         return redirect()->route('work-from-home.index')
@@ -193,7 +275,7 @@ class WorkFromHomeController extends Controller
         }
 
         $validated = $request->validate([
-            'status' => ['required', 'in:approved,rejected'],
+            'status' => ['required', 'in:approved,rejected,cancelled'],
             'admin_notes' => ['nullable', 'string', 'max:1000'],
         ]);
 
@@ -207,6 +289,13 @@ class WorkFromHomeController extends Controller
         if ($validated['status'] === 'approved') {
             self::syncAttendanceForApprovedWfh($extraWork);
         }
+
+        app(ActionableNotificationService::class)->completeRequestNotifications(
+            'wfh',
+            $extraWork->id,
+            $extraWork->employee,
+            $extraWork->work_date?->format('M d, Y')
+        );
 
         if ($extraWork->employee && $extraWork->employee->user_id) {
             SystemNotification::create([
@@ -238,6 +327,13 @@ class WorkFromHomeController extends Controller
         if ($extraWork->attachment_path && Storage::disk('local')->exists($extraWork->attachment_path)) {
             Storage::disk('local')->delete($extraWork->attachment_path);
         }
+
+        app(ActionableNotificationService::class)->completeRequestNotifications(
+            'wfh',
+            $extraWork->id,
+            $extraWork->employee,
+            $extraWork->work_date?->format('M d, Y')
+        );
 
         $extraWork->delete();
 
@@ -274,12 +370,13 @@ class WorkFromHomeController extends Controller
             return;
         }
 
-        if (! in_array($wfh->work_location, ['remote', 'office_remote'], true) && $wfh->work_type !== 'remote_work') {
+        if (! in_array($wfh->work_type, ['remote_work', 'hybrid'], true) || $wfh->day_type === 'after_hours') {
             return;
         }
 
         $dateStr = Carbon::parse($wfh->work_date)->toDateString();
         $employee = $wfh->employee;
+        $isHybrid = $wfh->work_type === 'hybrid' || $wfh->day_type === 'hybrid';
 
         $attendance = Attendance::where('employee_id', $wfh->employee_id)
             ->whereDate('attendance_date', $dateStr)
@@ -287,28 +384,32 @@ class WorkFromHomeController extends Controller
 
         if (! $attendance) {
             $shiftId = $employee?->shift_id ?? Shift::value('id');
-            $isOfficeRemote = $wfh->work_location === 'office_remote';
             $attendance = Attendance::create([
                 'employee_id' => $wfh->employee_id,
                 'shift_id' => $shiftId,
                 'attendance_date' => $dateStr,
-                'work_location' => $isOfficeRemote ? 'office_remote' : 'remote',
+                'work_location' => $isHybrid ? 'office_remote' : 'remote',
                 'regular_hours' => 0.00,
                 'working_hours' => 0.00,
                 'overtime_hours' => 0.00,
                 'night_hours' => 0.00,
-                'status' => $isOfficeRemote ? 'present' : 'wfh',
-                'notes' => 'Approved Work From Home',
+                'status' => $isHybrid ? 'hybrid' : 'wfh',
+                'notes' => $isHybrid ? 'Approved Hybrid Work' : 'Approved Work From Home',
                 'created_by' => auth()->id(),
             ]);
         } elseif ($attendance->status === 'absent' && ! $attendance->check_in && ! $attendance->check_out) {
-            $isOfficeRemote = $wfh->work_location === 'office_remote';
             $attendance->update([
-                'work_location' => $isOfficeRemote ? 'office_remote' : 'remote',
+                'work_location' => $isHybrid ? 'office_remote' : 'remote',
                 'regular_hours' => 0.00,
                 'working_hours' => 0.00,
-                'status' => $isOfficeRemote ? 'present' : 'wfh',
-                'notes' => trim(($attendance->notes ? $attendance->notes.' | ' : '').'Approved Work From Home'),
+                'status' => $isHybrid ? 'hybrid' : 'wfh',
+                'notes' => trim(($attendance->notes ? $attendance->notes.' | ' : '').($isHybrid ? 'Approved Hybrid Work' : 'Approved Work From Home')),
+            ]);
+        } elseif ($isHybrid && in_array($attendance->status, ['present', 'late', 'half_day', 'wfh'], true)) {
+            $attendance->update([
+                'work_location' => 'office_remote',
+                'status' => 'hybrid',
+                'notes' => trim(($attendance->notes ? $attendance->notes.' | ' : '').'Approved Hybrid Work'),
             ]);
         }
 

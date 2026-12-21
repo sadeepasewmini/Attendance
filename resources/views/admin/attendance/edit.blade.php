@@ -62,6 +62,7 @@
                         <option value="holiday_worked">⭐ Holiday Worked</option>
                         <option value="off_day">⚪ Off Day</option>
                         <option value="wfh">🏠 Work From Home (WFH)</option>
+                        <option value="hybrid">🔀 Hybrid Work (HYB)</option>
                     </select>
                 </div>
 
@@ -109,7 +110,7 @@
                     </div>
                     <div class="flex items-center gap-2 text-[11px] font-bold text-amber-800">
                         @if($attendance->late_minutes > 0)
-                            <span class="px-2 py-0.5 rounded-md bg-amber-200/80 text-amber-950 font-mono">{{ $attendance->late_minutes }}m late</span>
+                            <span class="px-2 py-0.5 rounded-md bg-amber-200/80 text-amber-950 font-mono">{{ format_minutes_hm($attendance->late_minutes) }} late</span>
                         @endif
                     </div>
                 </div>

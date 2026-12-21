@@ -3,9 +3,11 @@
 namespace App\Providers;
 
 use App\Models\Employee;
+use App\Models\Finance\Invoice;
 use App\Models\Holiday;
 use App\Models\User;
 use App\Policies\HolidayPolicy;
+use App\Policies\InvoicePolicy;
 use App\Services\Finance\FinanceSettings;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Gate;
@@ -57,6 +59,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('view-holidays', fn (User $user) => in_array($user->role, ['admin', 'super_admin', 'staff', 'employee'], true));
 
         Gate::policy(Holiday::class, HolidayPolicy::class);
+        Gate::policy(Invoice::class, InvoicePolicy::class);
 
         // Finance Portal Gate - Exclusively for Super Admin
         Gate::define('viewFinance', fn (User $user) => $user->isSuperAdmin());

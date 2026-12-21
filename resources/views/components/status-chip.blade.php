@@ -23,12 +23,29 @@
         'off_day'   => 'chip-leave',
         'off_day_work' => 'bg-indigo-50 text-indigo-700 border-indigo-200',
         'wfh'       => 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/40 dark:text-blue-300 dark:border-blue-800/60',
+        'hybrid'    => 'bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-950/40 dark:text-purple-300 dark:border-purple-800/60',
+        'cancelled' => 'bg-slate-100 text-slate-600 border-slate-300 dark:bg-slate-800/60 dark:text-slate-400 dark:border-slate-700',
+        'after_hours_remote' => 'bg-teal-50 text-teal-700 border-teal-200 dark:bg-teal-950/40 dark:text-teal-300 dark:border-teal-800/60',
+        'after_hours_office' => 'bg-orange-50 text-orange-700 border-orange-200 dark:bg-orange-950/40 dark:text-orange-300 dark:border-orange-800/60',
+        'weekend_remote' => 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800/60',
+        'weekend_office' => 'bg-orange-100 text-orange-800 border-orange-300 dark:bg-orange-950/50 dark:text-orange-300 dark:border-orange-700/60',
         'weekend'   => 'chip-leave',
     ];
 
     $chipClass = $map[$key] ?? 'bg-slate-100 text-slate-700 border-slate-200';
     $sizeClass = $size === 'xs' ? 'text-[9px] px-2 py-0.5' : ($size === 'md' ? 'text-xs px-3 py-1' : 'text-[11px] px-2.5 py-0.5');
-    $displayText = $label ?? ($key === 'wfh' ? 'WFH' : ($key === 'holiday_worked' ? 'Holiday Worked' : ucfirst(str_replace('_', ' ', $status))));
+    $displayText = $label ?? match ($key) {
+        'wfh' => 'WFH',
+        'hybrid' => 'HYB',
+        'holiday_worked' => 'Holiday Worked',
+        'after_hours_remote' => 'AHR',
+        'after_hours_office' => 'OT (AHO)',
+        'overtime' => 'OT',
+        'weekend_remote' => 'WR',
+        'weekend_office' => 'WO',
+        'night_work' => 'NIGHT',
+        default => ucfirst(str_replace('_', ' ', $status)),
+    };
 @endphp
 
 <span {{ $attributes->merge(['class' => "inline-flex items-center gap-1 font-bold rounded-full border shadow-2xs whitespace-nowrap {$chipClass} {$sizeClass}"]) }}>

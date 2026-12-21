@@ -19,6 +19,7 @@ use App\Http\Controllers\Admin\Finance\SalaryAdjustmentController;
 use App\Http\Controllers\Admin\Finance\TaxManagementController;
 use App\Http\Controllers\Admin\HolidayController as AdminHolidayController;
 use App\Http\Controllers\Admin\InvitationController as AdminInvitationController;
+use App\Http\Controllers\Admin\LateArrivalRequestController as AdminLateArrivalRequestController;
 use App\Http\Controllers\Admin\LeaveController as AdminLeaveController;
 use App\Http\Controllers\Admin\OvertimeController as AdminOvertimeController;
 use App\Http\Controllers\Admin\ReportController as AdminReportController;
@@ -32,6 +33,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Employee\AttendanceController as EmployeeAttendanceController;
 use App\Http\Controllers\Employee\DashboardController as EmployeeDashboardController;
 use App\Http\Controllers\Employee\ExtraWorkController as EmployeeExtraWorkController;
+use App\Http\Controllers\Employee\LateArrivalRequestController as EmployeeLateArrivalRequestController;
 use App\Http\Controllers\Employee\LeaveController as EmployeeLeaveController;
 use App\Http\Controllers\Employee\OvertimeController as EmployeeOvertimeController;
 use App\Http\Controllers\Employee\ProfileController as EmployeeProfileController;
@@ -116,6 +118,7 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::post('/theme-preference', [ThemePreferenceController::class, 'update'])->name('theme.update')->middleware('throttle:60,1');
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::get('/notifications/summary', [NotificationController::class, 'summary'])->name('notifications.summary');
     Route::post('/notifications/{notification}/read', [NotificationController::class, 'markAsRead'])->name('notifications.read');
     Route::post('/notifications/read-all', [NotificationController::class, 'markAllRead'])->name('notifications.readAll');
 
@@ -173,6 +176,11 @@ Route::middleware(['auth', 'role:admin', 'super_admin.readonly'])->prefix('admin
     // Remote / Extra Work Management
     Route::patch('extra-work/{extraWork}/status', [AdminExtraWorkController::class, 'updateStatus'])->name('extra-work.updateStatus');
     Route::resource('extra-work', AdminExtraWorkController::class)->only(['index', 'store', 'destroy']);
+
+    // Advance Late Arrival Requests
+    Route::get('late-arrival-requests', [AdminLateArrivalRequestController::class, 'index'])->name('late-arrival-requests.index');
+    Route::patch('late-arrival-requests/{lateArrivalRequest}/status', [AdminLateArrivalRequestController::class, 'updateStatus'])->name('late-arrival-requests.updateStatus');
+    Route::get('late-arrival-requests/{lateArrivalRequest}/attachment', [AdminLateArrivalRequestController::class, 'attachment'])->name('late-arrival-requests.attachment');
 
     // Reports & Exports
     Route::get('reports', [AdminReportController::class, 'index'])->name('reports.index');
@@ -274,12 +282,58 @@ Route::middleware(['auth', 'role:admin', 'super_admin.readonly'])->prefix('admin
         Route::post('/tax/{assessment}/adjustments', [TaxManagementController::class, 'storeAdjustment'])->name('tax.storeAdjustment');
         Route::delete('/tax/{assessment}/adjustments/{adjustment}', [TaxManagementController::class, 'destroyAdjustment'])->name('tax.destroyAdjustment');
         Route::post('/tax/{assessment}/reconcile-historical', [TaxManagementController::class, 'reconcileHistorical'])->name('tax.reconcileHistorical');
+        Route::post('/tax/instalments/sync-act11', [TaxManagementController::class, 'syncAct11Instalments'])->name('tax.instalments.syncAct11');
         Route::post('/tax/instalments/{instalment}', [TaxManagementController::class, 'updateInstalment'])->name('tax.updateInstalment');
         Route::post('/tax/instalments/{instalment}/payment', [TaxManagementController::class, 'recordInstalmentPayment'])->name('tax.recordInstalmentPayment');
         Route::post('/tax/rate-rules', [TaxManagementController::class, 'storeRateRule'])->name('tax.storeRateRule');
         Route::post('/tax/rate-rules/{rule}/approve', [TaxManagementController::class, 'approveRateRule'])->name('tax.approveRateRule');
         Route::post('/tax/reserve/settings', [TaxManagementController::class, 'updateReserveSettings'])->name('tax.updateReserveSettings');
         Route::post('/tax/reserve/entries', [TaxManagementController::class, 'storeReserveEntry'])->name('tax.storeReserveEntry');
+        // Tax Review & FY 2025/26 Legal Adjustment Schedules
+        Route::post('/tax/review/revenue', [TaxManagementController::class, 'storeRevenueReview'])->name('tax.review.revenue.store');
+        Route::put('/tax/review/revenue/{review}', [TaxManagementController::class, 'updateRevenueReview'])->name('tax.review.revenue.update');
+        Route::delete('/tax/review/revenue/{review}', [TaxManagementController::class, 'destroyRevenueReview'])->name('tax.review.revenue.destroy');
+        Route::post('/tax/review/assets', [TaxManagementController::class, 'storeFixedAsset'])->name('tax.review.assets.store');
+        Route::put('/tax/review/assets/{asset}', [TaxManagementController::class, 'updateFixedAsset'])->name('tax.review.assets.update');
+        Route::delete('/tax/review/assets/{asset}', [TaxManagementController::class, 'destroyFixedAsset'])->name('tax.review.assets.destroy');
+        Route::post('/tax/review/losses', [TaxManagementController::class, 'storeLossCarryforward'])->name('tax.review.losses.store');
+        Route::put('/tax/review/losses/{loss}', [TaxManagementController::class, 'updateLossCarryforward'])->name('tax.review.losses.update');
+        Route::delete('/tax/review/losses/{loss}', [TaxManagementController::class, 'destroyLossCarryforward'])->name('tax.review.losses.destroy');
+        Route::post('/tax/review/exports', [TaxManagementController::class, 'storeExportContract'])->name('tax.review.exports.store');
+        Route::put('/tax/review/exports/{contract}', [TaxManagementController::class, 'updateExportContract'])->name('tax.review.exports.update');
+        Route::delete('/tax/review/exports/{contract}', [TaxManagementController::class, 'destroyExportContract'])->name('tax.review.exports.destroy');
+        Route::post('/tax/review/checklist/{item}', [TaxManagementController::class, 'updateChecklistItem'])->name('tax.review.checklist.update');
+        Route::post('/tax/review/{assessment}/apply', [TaxManagementController::class, 'applyReviewToAssessment'])->name('tax.review.apply');
+        Route::get('/tax/reconciliation/print', [TaxManagementController::class, 'printReconciliation'])->name('tax.reconciliation.print');
+        Route::post('/tax/review/expenses', [TaxManagementController::class, 'storeExpenseReview'])->name('tax.review.expenses.store');
+        Route::delete('/tax/review/expenses/{expense}', [TaxManagementController::class, 'destroyExpenseReview'])->name('tax.review.expenses.destroy');
+        Route::post('/tax/review/parameters/{parameter}', [TaxManagementController::class, 'updateStatutoryParameter'])->name('tax.review.parameters.update');
+        // Phase 2: WHT/AIT & Payroll APIT
+        Route::post('/tax/wht', [TaxManagementController::class, 'storeWithholdingEntry'])->name('tax.wht.store');
+        Route::post('/tax/wht/{entry}/match-cit', [TaxManagementController::class, 'matchWithholdingToCit'])->name('tax.wht.matchCit');
+        Route::post('/tax/wht/{entry}/remit', [TaxManagementController::class, 'markWithholdingRemitted'])->name('tax.wht.remit');
+        Route::delete('/tax/wht/{entry}', [TaxManagementController::class, 'destroyWithholdingEntry'])->name('tax.wht.destroy');
+        Route::post('/tax/apit/sync', [TaxManagementController::class, 'syncPayrollApit'])->name('tax.apit.sync');
+        Route::post('/tax/apit/{apit}/remit', [TaxManagementController::class, 'markApitRemitted'])->name('tax.apit.remit');
+        // Phase 3: VAT & SSCL
+        Route::post('/tax/indirect/registration', [TaxManagementController::class, 'updateIndirectTaxStatus'])->name('tax.indirect.registration');
+        Route::post('/tax/indirect/entries', [TaxManagementController::class, 'storeIndirectTaxEntry'])->name('tax.indirect.entries.store');
+        Route::delete('/tax/indirect/entries/{entry}', [TaxManagementController::class, 'destroyIndirectTaxEntry'])->name('tax.indirect.entries.destroy');
+        Route::post('/tax/indirect/returns', [TaxManagementController::class, 'generateIndirectTaxReturn'])->name('tax.indirect.returns.generate');
+        // Phase 4: Tax Calendar & Reminders
+        Route::post('/tax/reminders/send', [TaxManagementController::class, 'sendTaxReminders'])->name('tax.reminders.send');
+        // Phase 5: Evidence Uploads, Review/Lock & Excel Export
+        Route::post('/tax/assessments/{assessment}/lock', [TaxManagementController::class, 'lockAssessment'])->name('tax.assessment.lock');
+        Route::post('/tax/evidence', [TaxManagementController::class, 'uploadEvidence'])->name('tax.evidence.store');
+        Route::get('/tax/evidence/{document}/download', [TaxManagementController::class, 'downloadEvidence'])->name('tax.evidence.download');
+        Route::delete('/tax/evidence/{document}', [TaxManagementController::class, 'destroyEvidence'])->name('tax.evidence.destroy');
+        Route::get('/tax/export/excel', [TaxManagementController::class, 'exportExcel'])->name('tax.export.excel');
+        // Advanced Tax Management Phase 2 Foundation Routes
+        Route::post('/tax/financial-years', [TaxManagementController::class, 'storeFinancialYear'])->name('tax.financialYears.store');
+        Route::post('/tax/financial-years/{financialYear}/status', [TaxManagementController::class, 'updateFinancialYearStatus'])->name('tax.financialYears.status');
+        Route::post('/tax/profile', [TaxManagementController::class, 'updateTaxProfile'])->name('tax.profile.update');
+        Route::post('/tax/company/switch', [TaxManagementController::class, 'switchCompany'])->name('tax.company.switch');
+        Route::post('/tax/sync-pnl', [TaxManagementController::class, 'syncPnl'])->name('tax.syncPnl');
 
         // 10. Financial Reports
         Route::get('/reports', [FinanceReportController::class, 'index'])->name('reports.index');
@@ -352,6 +406,12 @@ Route::middleware(['auth', 'role:employee'])->prefix('employee')->name('employee
     Route::get('/dashboard', [EmployeeDashboardController::class, 'index'])->name('dashboard');
     Route::post('/clock-in', [EmployeeDashboardController::class, 'clockIn'])->name('clockIn')->middleware('throttle:30,1');
     Route::post('/clock-out', [EmployeeDashboardController::class, 'clockOut'])->name('clockOut')->middleware('throttle:30,1');
+
+    // Advance Late Arrival Requests
+    Route::get('/late-arrival-requests', [EmployeeLateArrivalRequestController::class, 'index'])->name('late-arrival-requests.index');
+    Route::post('/late-arrival-requests', [EmployeeLateArrivalRequestController::class, 'store'])->name('late-arrival-requests.store');
+    Route::patch('/late-arrival-requests/{lateArrivalRequest}/cancel', [EmployeeLateArrivalRequestController::class, 'cancel'])->name('late-arrival-requests.cancel');
+    Route::get('/late-arrival-requests/{lateArrivalRequest}/attachment', [EmployeeLateArrivalRequestController::class, 'attachment'])->name('late-arrival-requests.attachment');
 
     Route::get('/attendance', [EmployeeAttendanceController::class, 'index'])->name('attendance.index');
     Route::post('/attendance/{attendance}/late-reason', [EmployeeAttendanceController::class, 'submitLateReason'])->name('attendance.submitLateReason');

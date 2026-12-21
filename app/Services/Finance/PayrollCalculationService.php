@@ -120,7 +120,7 @@ class PayrollCalculationService
                 $extraOtHours = (float) ExtraWork::where('employee_id', $employee->id)
                     ->whereYear('work_date', $date->year)
                     ->whereMonth('work_date', $date->month)
-                    ->where('work_type', 'overtime')
+                    ->whereIn('work_type', ['overtime', 'after_hours_office'])
                     ->where('status', 'approved')
                     ->whereNull('attendance_id')
                     ->sum('duration_hours');
@@ -155,7 +155,7 @@ class PayrollCalculationService
                     ->whereMonth('work_date', $date->month)
                     ->where('status', 'approved')
                     ->where(function ($q) {
-                        $q->where('work_type', 'weekend')
+                        $q->whereIn('work_type', ['weekend', 'weekend_remote', 'weekend_office'])
                             ->orWhere(function ($sub) {
                                 if (DB::connection()->getDriverName() === 'sqlite') {
                                     $sub->whereRaw("strftime('%w', work_date) IN ('0', '6')");
@@ -177,10 +177,10 @@ class PayrollCalculationService
                     ->whereYear('attendance_date', $date->year)
                     ->whereMonth('attendance_date', $date->month)
                     ->where(function ($q) {
-                        $q->whereIn('work_location', ['remote', 'remote_work', 'wfh'])
-                            ->orWhere('status', 'wfh');
+                        $q->whereIn('work_location', ['remote', 'remote_work', 'wfh', 'office_remote'])
+                            ->orWhereIn('status', ['wfh', 'hybrid']);
                     })
-                    ->whereIn('status', ['present', 'late', 'half_day', 'wfh'])
+                    ->whereIn('status', ['present', 'late', 'half_day', 'wfh', 'hybrid'])
                     ->pluck('attendance_date')
                     ->map(fn ($d) => Carbon::parse($d)->toDateString())
                     ->toArray();
@@ -190,8 +190,8 @@ class PayrollCalculationService
                     ->whereMonth('work_date', $date->month)
                     ->where('status', 'approved')
                     ->where(function ($q) {
-                        $q->whereIn('work_type', ['remote_work', 'remote'])
-                            ->orWhereIn('work_location', ['remote', 'remote_work', 'wfh']);
+                        $q->whereIn('work_type', ['remote_work', 'remote', 'hybrid'])
+                            ->whereNotIn('work_type', ['after_hours_remote', 'after_hours_office', 'weekend_remote', 'weekend_office', 'overtime', 'night_work', 'weekend']);
                     })
                     ->pluck('work_date')
                     ->map(fn ($d) => Carbon::parse($d)->toDateString())

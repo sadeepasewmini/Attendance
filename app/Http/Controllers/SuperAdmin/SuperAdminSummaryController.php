@@ -13,6 +13,7 @@ use App\Models\Shift;
 use App\Models\Staff;
 use App\Models\Task;
 use App\Models\User;
+use App\Services\ActionableNotificationService;
 use App\Services\LeaveAttendanceSynchronizationService;
 use App\Services\LeaveNotificationService;
 use App\Services\WorkTimeClassificationService;
@@ -391,6 +392,13 @@ class SuperAdminSummaryController extends Controller
             $newStatus,
             $validated['admin_notes'] ?? null,
             auth()->user()?->name
+        );
+
+        app(ActionableNotificationService::class)->completeRequestNotifications(
+            'leave',
+            $leave->id,
+            $leave->employee,
+            $leave->start_date?->format('M d, Y')
         );
 
         $msg = $newStatus === 'approved'

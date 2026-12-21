@@ -175,48 +175,46 @@ class AttendanceService
     }
 
     /**
-     * Adjust punch-in timestamp according to company shift rules.
-     * For Day Shift (09:00 - 17:00):
-     * - Tapped before or at 9:00 AM (early arrival) => 9:00 AM
-     * - Tapped after 9:00 AM => actual punch time (preserves late arrival minutes)
+     * Adjust punch-in timestamp according to the shift's configured start_time.
+     * - Tapped before or at shift start_time (early arrival) => snaps to shift start_time
+     * - Tapped after shift start_time => actual punch time (preserves late arrival minutes)
      */
     public function adjustPunchInTime(Shift $shift, Carbon $shiftDate, Carbon $time): Carbon
     {
-        $isDayShift = $shift->type === 'day' || ($shift->start_time === '09:00:00' && $shift->end_time === '17:00:00');
-        if (! $isDayShift) {
+        if ($shift->type !== 'day') {
             return $time->copy();
         }
 
-        $nineAm = $shiftDate->copy()->setTime(9, 0, 0);
+        $startTime = $shift->start_time ?: '09:00:00';
+        $scheduledStart = $shiftDate->copy()->setTimeFromTimeString($startTime);
         $timeOnShiftDate = $shiftDate->copy()->setTime($time->hour, $time->minute, $time->second);
 
-        if ($timeOnShiftDate->lessThanOrEqualTo($nineAm)) {
-            return $nineAm;
+        if ($timeOnShiftDate->lessThanOrEqualTo($scheduledStart)) {
+            return $scheduledStart;
         }
 
         return $timeOnShiftDate;
     }
 
     /**
-     * Adjust punch-out timestamp according to company shift rules.
-     * For Day Shift (09:00 - 17:00):
-     * - Tapped between 4:45 PM and 5:00 PM => snaps to 5:00 PM
-     * - Tapped after 5:00 PM => actual punch time (preserves Overtime and Night Work)
-     * - Tapped before 4:45 PM => actual punch time (early departure)
+     * Adjust punch-out timestamp according to the shift's configured end_time.
+     * - Tapped between (end_time - 15m) and end_time => snaps to end_time
+     * - Tapped after end_time => actual punch time (preserves Overtime and Night Work)
+     * - Tapped before (end_time - 15m) => actual punch time (early departure)
      */
     public function adjustPunchOutTime(Shift $shift, Carbon $shiftDate, Carbon $time): Carbon
     {
-        $isDayShift = $shift->type === 'day' || ($shift->start_time === '09:00:00' && $shift->end_time === '17:00:00');
-        if (! $isDayShift) {
+        if ($shift->type !== 'day') {
             return $time->copy();
         }
 
-        $fourFortyFivePm = $shiftDate->copy()->setTime(16, 45, 0);
-        $fivePm = $shiftDate->copy()->setTime(17, 0, 0);
+        $endTime = $shift->end_time ?: '17:00:00';
+        $scheduledEnd = $shiftDate->copy()->setTimeFromTimeString($endTime);
+        $snapWindowStart = $scheduledEnd->copy()->subMinutes(15);
         $timeOnShiftDate = $shiftDate->copy()->setTime($time->hour, $time->minute, $time->second);
 
-        if ($timeOnShiftDate->greaterThanOrEqualTo($fourFortyFivePm) && $timeOnShiftDate->lessThanOrEqualTo($fivePm)) {
-            return $fivePm;
+        if ($timeOnShiftDate->greaterThanOrEqualTo($snapWindowStart) && $timeOnShiftDate->lessThanOrEqualTo($scheduledEnd)) {
+            return $scheduledEnd;
         }
 
         return $timeOnShiftDate;

@@ -128,8 +128,7 @@ class AnnualTaxService
             ];
         }
 
-        $config = TaxConfiguration::where('tax_year', $range['label_short'])
-            ->orWhere('tax_year', $range['label_full'])
+        $config = TaxConfiguration::whereIn('tax_year', [$range['label_short'], $range['label_full']])
             ->first();
 
         if ($config) {
@@ -230,7 +229,9 @@ class AnnualTaxService
         $netAdjustments = round(($nonDeductible + $rowAdditions) - ($allowableDeductions + $rowDeductions + $capitalAllowances + $lossRelief + $exemptIncome), 2);
         $taxableProfit = round($accountingProfit + $netAdjustments, 2);
 
-        $applicableRate = $assessment->status === 'confirmed' || $assessment->status === 'paid'
+        $isLocked = in_array($assessment->status, ['confirmed', 'paid'], true);
+
+        $applicableRate = $isLocked
             ? (float) $assessment->applicable_tax_rate
             : (float) $rateInfo['rate_percent'];
 
@@ -238,9 +239,11 @@ class AnnualTaxService
         $concessionaryRate = (float) ($assessment->concessionary_tax_rate ?? 0.0);
         $standardTaxable = max(0.0, $taxableProfit - $concessionaryIncome);
 
-        $estimatedTax = $taxableProfit > 0
-            ? round(($standardTaxable * ($applicableRate / 100.0)) + ($concessionaryIncome * ($concessionaryRate / 100.0)), 2)
-            : 0.00;
+        $estimatedTax = $isLocked
+            ? (float) $assessment->estimated_tax_payable
+            : ($taxableProfit > 0
+                ? round(($standardTaxable * ($applicableRate / 100.0)) + ($concessionaryIncome * ($concessionaryRate / 100.0)), 2)
+                : 0.00);
 
         $effectiveLiability = $assessment->final_tax_payable !== null
             ? (float) $assessment->final_tax_payable
@@ -269,20 +272,21 @@ class AnnualTaxService
             $newStatus = 'confirmed';
         }
 
-        $assessment->update([
+        $assessment->update(array_merge([
             'financial_year' => $range['label_short'],
             'assessment_scope' => 'annual',
             'organization_type' => $orgType,
-            'accounting_profit_before_tax' => $accountingProfit,
-            'net_tax_adjustments' => $netAdjustments,
-            'taxable_profit' => $taxableProfit,
             'applicable_tax_rate' => $applicableRate,
             'tax_rate_rule_id' => $rateInfo['rule']?->id ?? $assessment->tax_rate_rule_id,
-            'estimated_tax_payable' => $estimatedTax,
             'tax_payments' => $totalPaid,
             'outstanding_tax' => $outstanding,
             'status' => $newStatus,
-        ]);
+        ], $isLocked ? [] : [
+            'accounting_profit_before_tax' => $accountingProfit,
+            'net_tax_adjustments' => $netAdjustments,
+            'taxable_profit' => $taxableProfit,
+            'estimated_tax_payable' => $estimatedTax,
+        ]));
 
         return $assessment->fresh(['adjustments', 'payments']);
     }

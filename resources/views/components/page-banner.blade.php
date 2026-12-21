@@ -25,7 +25,7 @@
                             @if($badgeIcon)
                                 <x-icon :name="$badgeIcon" class="w-3 h-3 text-white shrink-0" />
                             @else
-                                <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse shrink-0"></span>
+                                <span class="w-1.5 h-1.5 rounded-full bg-white/80 shrink-0"></span>
                             @endif
                             <span class="truncate">{!! $badge !!}</span>
                         </span>

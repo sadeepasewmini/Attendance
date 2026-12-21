@@ -8,6 +8,7 @@ use App\Models\Attendance;
 use App\Models\Employee;
 use App\Models\ExtraWork;
 use App\Models\SystemNotification;
+use App\Services\ActionableNotificationService;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -20,6 +21,7 @@ class ExtraWorkController extends Controller
         $today = Carbon::today();
 
         $query = ExtraWork::with(['employee.shift', 'attendance', 'actionedByUser'])
+            ->additionalWork()
             ->whereHas('employee')
             ->latest('work_date')
             ->latest('id');
@@ -33,7 +35,11 @@ class ExtraWorkController extends Controller
         }
 
         if ($request->filled('work_type')) {
-            $query->where('work_type', $request->work_type);
+            if ($request->work_type === 'overtime') {
+                $query->whereIn('work_type', ['overtime', 'after_hours_office']);
+            } else {
+                $query->where('work_type', $request->work_type);
+            }
         }
 
         if ($request->filled('date')) {
@@ -46,18 +52,25 @@ class ExtraWorkController extends Controller
         ExtraWork::hydrateMissingAttendances($extraWorks->getCollection());
         $employees = Employee::where('status', 'active')->orderBy('full_name')->get();
 
+        $baseStats = ExtraWork::additionalWork()->whereHas('employee');
         $stats = [
-            'pending_count' => ExtraWork::where('status', 'pending')->count(),
-            'approved_remote_hours' => (float) ExtraWork::where('status', 'approved')
-                ->where('work_type', 'remote_work')
+            'total_count' => (clone $baseStats)->count(),
+            'pending_count' => (clone $baseStats)->where('status', 'pending')->count(),
+            'approved_count' => (clone $baseStats)->where('status', 'approved')->count(),
+            'ahr_hours' => (float) (clone $baseStats)->where('status', 'approved')->where('work_type', 'after_hours_remote')->sum('duration_hours'),
+            'aho_hours' => (float) (clone $baseStats)->where('status', 'approved')->whereIn('work_type', ['after_hours_office', 'overtime'])->sum('duration_hours'),
+            'wr_hours' => (float) (clone $baseStats)->where('status', 'approved')->where('work_type', 'weekend_remote')->sum('duration_hours'),
+            'wo_hours' => (float) (clone $baseStats)->where('status', 'approved')->where('work_type', 'weekend_office')->sum('duration_hours'),
+            'approved_remote_hours' => (float) (clone $baseStats)->where('status', 'approved')
+                ->whereIn('work_type', ['after_hours_remote', 'weekend_remote', 'remote_work'])
                 ->sum('duration_hours'),
-            'approved_overtime_hours' => (float) ExtraWork::where('status', 'approved')
-                ->where('work_type', 'overtime')
+            'approved_overtime_hours' => (float) (clone $baseStats)->where('status', 'approved')
+                ->whereIn('work_type', ['after_hours_office', 'overtime'])
                 ->sum('duration_hours'),
-            'approved_night_hours' => (float) ExtraWork::where('status', 'approved')
+            'approved_night_hours' => (float) (clone $baseStats)->where('status', 'approved')
                 ->where('work_type', 'night_work')
                 ->sum('duration_hours'),
-            'total_approved_hours' => (float) ExtraWork::where('status', 'approved')
+            'total_approved_hours' => (float) (clone $baseStats)->where('status', 'approved')
                 ->sum('duration_hours'),
         ];
 
@@ -69,24 +82,49 @@ class ExtraWorkController extends Controller
         $validated = $request->validate([
             'employee_id' => 'required|exists:employees,id',
             'work_date' => 'required|date',
-            'work_type' => 'required|in:remote_work,overtime,night_work',
+            'work_type' => 'required|in:after_hours_remote,overtime,weekend_remote,weekend_office,remote_work,night_work',
             'work_location' => 'nullable|in:office,remote',
             'start_time' => 'required|date_format:H:i',
             'end_time' => 'required|date_format:H:i',
             'reason' => 'required|string|max:1000',
-            'status' => 'required|in:pending,approved,rejected',
+            'status' => 'required|in:pending,approved,rejected,cancelled',
             'admin_notes' => 'nullable|string|max:1000',
         ]);
 
         $duration = ExtraWork::calculateDuration($validated['start_time'], $validated['end_time']);
-
-        $workLocation = $validated['work_location'] ?? ($validated['work_type'] === 'remote_work' ? 'remote' : 'office');
-        $workType = $validated['work_type'];
-
-        // Strict classification rule: Any work from Home/Remote is classified as remote_work
-        if ($workLocation === 'remote') {
-            $workType = 'remote_work';
+        if ($duration <= 0) {
+            return back()->withErrors(['end_time' => 'End time must be after start time.'])->withInput();
         }
+
+        $workType = $validated['work_type'];
+        $workDateObj = Carbon::parse($validated['work_date']);
+        if (in_array($workType, ['weekend_remote', 'weekend_office'], true) && ! $workDateObj->isWeekend()) {
+            return back()->withErrors(['work_date' => 'Weekend Remote / Weekend Office work can only be recorded on Saturday or Sunday.'])->withInput();
+        }
+        if (in_array($workType, ['after_hours_remote', 'overtime'], true) && $workDateObj->isWeekend()) {
+            return back()->withErrors(['work_date' => 'Weekday After-Hours Remote / Overtime cannot be recorded on Saturday or Sunday. Use Weekend Remote (WR) or Weekend Office (WO).'])->withInput();
+        }
+
+        $overlapMsg = ExtraWork::hasOverlappingInterval(
+            (int) $validated['employee_id'],
+            $validated['work_date'],
+            $validated['start_time'],
+            $validated['end_time'],
+            null,
+            in_array($workType, ['after_hours_remote', 'overtime'], true)
+        );
+        if ($overlapMsg) {
+            return back()->withErrors(['start_time' => $overlapMsg])->withInput();
+        }
+
+        $workLocation = match ($workType) {
+            'after_hours_remote', 'weekend_remote', 'remote_work' => 'remote',
+            'weekend_office', 'overtime', 'night_work' => 'office',
+            default => $validated['work_location'] ?? 'office',
+        };
+        $dayType = in_array($workType, ['after_hours_remote', 'overtime'], true)
+            ? 'after_hours'
+            : (in_array($workType, ['weekend_remote', 'weekend_office'], true) ? 'weekend' : 'extra');
 
         // Check if an office attendance record exists for this employee on this date
         $attendance = Attendance::where('employee_id', $validated['employee_id'])
@@ -99,6 +137,7 @@ class ExtraWorkController extends Controller
             'work_date' => $validated['work_date'],
             'work_type' => $workType,
             'work_location' => $workLocation,
+            'day_type' => $dayType,
             'start_time' => $validated['start_time'],
             'end_time' => $validated['end_time'],
             'duration_hours' => $duration,
@@ -109,7 +148,7 @@ class ExtraWorkController extends Controller
             'actioned_at' => $validated['status'] !== 'pending' ? now() : null,
         ]);
 
-        if ($extraWork->status === 'approved' && ($extraWork->work_type === 'remote_work' || in_array($extraWork->work_location, ['remote', 'office_remote'], true))) {
+        if ($extraWork->status === 'approved' && $extraWork->work_type === 'remote_work' && $extraWork->day_type !== 'after_hours') {
             WorkFromHomeController::syncAttendanceForApprovedWfh($extraWork);
         }
 
@@ -126,9 +165,13 @@ class ExtraWorkController extends Controller
         }
 
         $validated = $request->validate([
-            'status' => 'required|in:approved,rejected',
+            'status' => 'required|in:approved,rejected,cancelled',
             'admin_notes' => 'nullable|string|max:1000',
         ]);
+
+        if ($validated['status'] === 'rejected' && trim((string) ($validated['admin_notes'] ?? '')) === '') {
+            return back()->withErrors(['admin_notes' => 'A rejection reason is required.']);
+        }
 
         $extraWork->update([
             'status' => $validated['status'],
@@ -137,9 +180,13 @@ class ExtraWorkController extends Controller
             'actioned_at' => now(),
         ]);
 
-        if ($validated['status'] === 'approved' && ($extraWork->work_type === 'remote_work' || in_array($extraWork->work_location, ['remote', 'office_remote'], true))) {
+        if ($validated['status'] === 'approved' && $extraWork->work_type === 'remote_work' && $extraWork->day_type !== 'after_hours') {
             WorkFromHomeController::syncAttendanceForApprovedWfh($extraWork);
         }
+
+        $notifSvc = app(ActionableNotificationService::class);
+        $notifSvc->completeRequestNotifications('extra_work', $extraWork->id, $extraWork->employee, $extraWork->work_date?->format('M d, Y'));
+        $notifSvc->completeRequestNotifications('wfh', $extraWork->id, $extraWork->employee, $extraWork->work_date?->format('M d, Y'));
 
         // Send system notification to employee if they have a linked user
         if ($extraWork->employee && $extraWork->employee->user_id) {
@@ -164,6 +211,10 @@ class ExtraWorkController extends Controller
             return redirect()->route('admin.extra-work.index')
                 ->with('info', 'This extra work record was already deleted.');
         }
+
+        $notifSvc = app(ActionableNotificationService::class);
+        $notifSvc->completeRequestNotifications('extra_work', $extraWork->id, $extraWork->employee, $extraWork->work_date?->format('M d, Y'));
+        $notifSvc->completeRequestNotifications('wfh', $extraWork->id, $extraWork->employee, $extraWork->work_date?->format('M d, Y'));
 
         $extraWork->delete();
 

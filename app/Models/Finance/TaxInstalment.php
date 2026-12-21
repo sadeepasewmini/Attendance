@@ -2,6 +2,7 @@
 
 namespace App\Models\Finance;
 
+use App\Models\Finance\Concerns\BelongsToCompany;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -9,7 +10,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class TaxInstalment extends Model
 {
+    use BelongsToCompany;
+
     protected $fillable = [
+        'company_id',
         'tax_year',
         'instalment_number',
         'due_date',

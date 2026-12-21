@@ -95,10 +95,95 @@ class ExtraWork extends Model
 
     public function scopeRemoteWork(Builder $query): Builder
     {
+        return $this->scopeScheduledWfh($query);
+    }
+
+    /**
+     * Module 1: Scheduled Work From Home (WFH, Half-Day WFH, Hybrid).
+     */
+    public function scopeScheduledWfh(Builder $query): Builder
+    {
+        return $query->whereIn('work_type', ['remote_work', 'hybrid'])
+            ->where(function (Builder $q) {
+                $q->whereNull('day_type')
+                    ->orWhereIn('day_type', ['full_day', 'half_day', 'hybrid']);
+            });
+    }
+
+    /**
+     * Module 2: Additional Work outside normal scheduled hours (AHR, AHO, WR, WO, OT, Night).
+     */
+    public function scopeAdditionalWork(Builder $query): Builder
+    {
         return $query->where(function (Builder $q) {
-            $q->where('work_type', 'remote_work')
-                ->orWhereIn('work_location', ['remote', 'office_remote']);
+            $q->whereIn('work_type', [
+                'after_hours_remote',
+                'after_hours_office',
+                'weekend_remote',
+                'weekend_office',
+                'overtime',
+                'night_work',
+            ])->orWhereIn('day_type', ['after_hours', 'workday']);
         });
+    }
+
+    /**
+     * Check whether a proposed [start_time, end_time] overlaps existing active ExtraWork records
+     * or (for additional work) physical office Attendance timestamps on the same date.
+     */
+    public static function hasOverlappingInterval(
+        int $employeeId,
+        string $workDate,
+        string $startTime,
+        string $endTime,
+        ?int $ignoreId = null,
+        bool $checkOfficeAttendance = false
+    ): ?string {
+        $dateStr = Carbon::parse($workDate)->toDateString();
+        $reqStart = Carbon::parse($dateStr.' '.$startTime);
+        $reqEnd = Carbon::parse($dateStr.' '.$endTime);
+        if ($reqEnd->lessThanOrEqualTo($reqStart)) {
+            $reqEnd->addDay();
+        }
+
+        $existing = self::where('employee_id', $employeeId)
+            ->whereDate('work_date', $dateStr)
+            ->whereIn('status', ['pending', 'approved'])
+            ->when($ignoreId, fn (Builder $q) => $q->where('id', '!=', $ignoreId))
+            ->get();
+
+        foreach ($existing as $item) {
+            if (! $item->start_time || ! $item->end_time) {
+                continue;
+            }
+            $exStart = Carbon::parse($dateStr.' '.$item->start_time);
+            $exEnd = Carbon::parse($dateStr.' '.$item->end_time);
+            if ($exEnd->lessThanOrEqualTo($exStart)) {
+                $exEnd->addDay();
+            }
+
+            if ($reqStart->lessThan($exEnd) && $reqEnd->greaterThan($exStart)) {
+                return "Time interval overlaps with an existing {$item->type_badge['label']} record ({$item->formatted_start_time} – {$item->formatted_end_time}).";
+            }
+        }
+
+        if ($checkOfficeAttendance) {
+            $att = Attendance::where('employee_id', $employeeId)
+                ->whereDate('attendance_date', $dateStr)
+                ->whereNotNull('check_in')
+                ->whereNotNull('check_out')
+                ->first();
+
+            if ($att && ($att->work_location ?? 'office') !== 'remote') {
+                $attStart = Carbon::parse($att->check_in);
+                $attEnd = Carbon::parse($att->check_out);
+                if ($reqStart->lessThan($attEnd) && $reqEnd->greaterThan($attStart)) {
+                    return "Time interval overlaps with recorded physical office attendance ({$attStart->format('h:i A')} – {$attEnd->format('h:i A')}).";
+                }
+            }
+        }
+
+        return null;
     }
 
     public function scopeRejected(Builder $query): Builder
@@ -145,9 +230,10 @@ class ExtraWork extends Model
     public function getTypeBadgeAttribute(): array
     {
         return match ($this->work_type) {
-            'remote_work' => [
-                'label' => 'Remote Work',
-                'icon' => '🏠',
+            'remote_work' => $this->day_type === 'half_day' ? [
+                'label' => 'Half-Day WFH',
+                'short' => 'Half-Day WFH',
+                'icon' => '🌤️',
                 'lucide_icon' => 'house',
                 'bg' => 'bg-sky-50',
                 'text' => 'text-sky-700',
@@ -155,9 +241,81 @@ class ExtraWork extends Model
                 'class' => 'bg-sky-50 text-sky-700 border-sky-200',
                 'text_color' => 'text-sky-700',
                 'bg_color' => 'bg-sky-50',
+            ] : [
+                'label' => 'WFH',
+                'short' => 'WFH',
+                'icon' => '🏠',
+                'lucide_icon' => 'house',
+                'bg' => 'bg-blue-50',
+                'text' => 'text-blue-700',
+                'border' => 'border-blue-200',
+                'class' => 'bg-blue-50 text-blue-700 border-blue-200',
+                'text_color' => 'text-blue-700',
+                'bg_color' => 'bg-blue-50',
+            ],
+            'hybrid' => [
+                'label' => 'Hybrid Work (HYB)',
+                'short' => 'HYB',
+                'icon' => '🔀',
+                'lucide_icon' => 'git-branch',
+                'bg' => 'bg-purple-50',
+                'text' => 'text-purple-700',
+                'border' => 'border-purple-200',
+                'class' => 'bg-purple-50 text-purple-700 border-purple-200',
+                'text_color' => 'text-purple-700',
+                'bg_color' => 'bg-purple-50',
+            ],
+            'after_hours_remote' => [
+                'label' => 'After-Hours Remote (AHR)',
+                'short' => 'AHR',
+                'icon' => '💻',
+                'lucide_icon' => 'laptop',
+                'bg' => 'bg-teal-50',
+                'text' => 'text-teal-700',
+                'border' => 'border-teal-200',
+                'class' => 'bg-teal-50 text-teal-700 border-teal-200',
+                'text_color' => 'text-teal-700',
+                'bg_color' => 'bg-teal-50',
+            ],
+            'after_hours_office' => [
+                'label' => 'Overtime (OT) • Historical AHO',
+                'short' => 'OT (AHO)',
+                'icon' => '🏢',
+                'lucide_icon' => 'building-2',
+                'bg' => 'bg-orange-50',
+                'text' => 'text-orange-700',
+                'border' => 'border-orange-200',
+                'class' => 'bg-orange-50 text-orange-700 border-orange-200',
+                'text_color' => 'text-orange-700',
+                'bg_color' => 'bg-orange-50',
+            ],
+            'weekend_remote' => [
+                'label' => 'Weekend Remote (WR)',
+                'short' => 'WR',
+                'icon' => '🏡',
+                'lucide_icon' => 'calendar-clock',
+                'bg' => 'bg-amber-50',
+                'text' => 'text-amber-700',
+                'border' => 'border-amber-200',
+                'class' => 'bg-amber-50 text-amber-700 border-amber-200',
+                'text_color' => 'text-amber-700',
+                'bg_color' => 'bg-amber-50',
+            ],
+            'weekend_office' => [
+                'label' => 'Weekend Office (WO)',
+                'short' => 'WO',
+                'icon' => '🏭',
+                'lucide_icon' => 'building',
+                'bg' => 'bg-orange-100',
+                'text' => 'text-orange-800',
+                'border' => 'border-orange-300',
+                'class' => 'bg-orange-100 text-orange-800 border-orange-300',
+                'text_color' => 'text-orange-800',
+                'bg_color' => 'bg-orange-100',
             ],
             'night_work' => [
                 'label' => 'Night Work',
+                'short' => 'Night',
                 'icon' => '🌙',
                 'lucide_icon' => 'moon',
                 'bg' => 'bg-indigo-50',
@@ -168,7 +326,8 @@ class ExtraWork extends Model
                 'bg_color' => 'bg-indigo-50',
             ],
             default => [
-                'label' => 'Overtime',
+                'label' => 'Overtime (OT)',
+                'short' => 'OT',
                 'icon' => '⚡',
                 'lucide_icon' => 'clock',
                 'bg' => 'bg-purple-50',

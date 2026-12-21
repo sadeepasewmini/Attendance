@@ -8,14 +8,14 @@
     $totalPendingApprovals = $pendingLeaveList->count() + $pendingOvertimeList->count() + $pendingExtraList->count();
 @endphp
 
-<div class="space-y-6 w-full max-w-full overflow-hidden min-w-0">
+<div class="space-y-5 w-full max-w-full overflow-hidden min-w-0">
 
     <!-- 1. OPERATIONS DASHBOARD HEADER (Signature Red Page Banner matching Day & Night Shifts) -->
     <x-page-banner
         title="Operations Dashboard"
-        subtitle="Centralized real-time workforce attendance tracking, shift deployments, and approval queues."
+        subtitle="Daily attendance, shifts, and pending approvals."
         icon="layout-dashboard"
-        badge="Admin Analytics &bull; Operations Console"
+        badge="Admin &bull; Operations"
     >
         <x-slot:actions>
             <div class="flex flex-col xs:flex-row xs:flex-wrap items-stretch xs:items-center gap-2 w-full sm:w-auto">
@@ -33,7 +33,7 @@
                 </a>
                 <button type="button" 
                         onclick="document.getElementById('quickClockModal').classList.remove('hidden')" 
-                        class="w-full xs:w-auto xs:flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 rounded-xl bg-white hover:bg-[#F4F6F8] text-[#C71D21] text-xs font-black shadow-md shadow-black/10 transition-all duration-200 hover:scale-105 active:scale-95 border border-white/80 cursor-pointer text-center shrink-0">
+                        class="w-full xs:w-auto xs:flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 rounded-xl bg-white hover:bg-[#F4F6F8] text-[#C71D21] text-xs font-black shadow-sm transition-colors border border-white/80 cursor-pointer text-center shrink-0">
                     <x-icon name="plus-circle" class="w-3.5 h-3.5 text-[#C71D21] shrink-0" stroke-width="2.5" />
                     <span class="whitespace-nowrap">Log attendance</span>
                 </button>
@@ -44,7 +44,7 @@
     @if(!empty($todayHoliday))
         <div class="rounded-2xl border border-indigo-200 dark:border-indigo-500/30 bg-indigo-50/90 dark:bg-indigo-950/40 px-4 py-3.5 sm:px-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 shadow-xs">
             <div class="flex items-start sm:items-center gap-3">
-                <span class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 text-lg shadow-xs">🎉</span>
+                <span class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-xs"><x-icon name="calendar" class="w-5 h-5 text-white" /></span>
                 <div class="text-xs sm:text-sm text-indigo-950 dark:text-indigo-100">
                     <p class="font-extrabold">Today is a Holiday: {{ $todayHoliday->name }}</p>
                     <p class="text-[11px] sm:text-xs text-indigo-800/85 dark:text-indigo-200/80">
@@ -327,6 +327,7 @@
                             <div class="flex items-center gap-1.5 shrink-0 self-end sm:self-center">
                                 <form action="{{ route('admin.extra-work.updateStatus', $pew) }}" method="POST">
                                     @csrf
+                                    @method('PATCH')
                                     <input type="hidden" name="status" value="approved">
                                     <button type="button" 
                                             data-confirm-modal
@@ -343,6 +344,7 @@
                                 </form>
                                 <form action="{{ route('admin.extra-work.updateStatus', $pew) }}" method="POST" onsubmit="let r = prompt('Reason for rejection (the employee will see this):'); if (!r || !r.trim()) return false; this.querySelector('input[name=admin_notes]').value = r.trim(); return true;">
                                     @csrf
+                                    @method('PATCH')
                                     <input type="hidden" name="status" value="rejected">
                                     <input type="hidden" name="admin_notes" value="">
                                     <button type="submit" class="px-2.5 py-1 text-xs font-bold rounded-lg bg-rose-50 hover:bg-rose-100 text-[#9F1619] border border-rose-200 transition-colors cursor-pointer">
@@ -372,7 +374,7 @@
                     <span class="w-2.5 h-2.5 rounded-full bg-[#C71D21] shrink-0"></span>
                     <h3 class="text-sm sm:text-base font-extrabold text-[#16232B] tracking-tight">Remote &amp; Extra Work Ledger &bull; Dual Work Tracking</h3>
                     @if($pendingExtraWorksCount > 0)
-                        <span class="px-2.5 py-0.5 rounded-full text-[10px] sm:text-xs font-black bg-amber-100 text-amber-800 border border-amber-200 animate-pulse">
+                        <span class="px-2.5 py-0.5 rounded-full text-[10px] sm:text-xs font-bold bg-amber-100 text-amber-800 border border-amber-200">
                             {{ $pendingExtraWorksCount }} Pending Approval
                         </span>
                     @endif
@@ -592,7 +594,8 @@
                     <option value="absent" {{ request('status') === 'absent' ? 'selected' : '' }}>Absent</option>
                     <option value="leave" {{ request('status') === 'leave' ? 'selected' : '' }}>On Leave</option>
                     <option value="wfh" {{ request('status') === 'wfh' ? 'selected' : '' }}>Work From Home (WFH)</option>
-                    <option value="holiday_worked" {{ request('status') === 'holiday_worked' ? 'selected' : '' }}>⭐ Holiday Worked</option>
+                    <option value="hybrid" {{ request('status') === 'hybrid' ? 'selected' : '' }}>Hybrid Work (HYB)</option>
+                    <option value="holiday_worked" {{ request('status') === 'holiday_worked' ? 'selected' : '' }}>Holiday Worked</option>
                     <option value="off_day" {{ request('status') === 'off_day' ? 'selected' : '' }}>Weekend Off</option>
                 </select>
 
@@ -654,7 +657,7 @@
                                 <div class="flex items-center gap-3">
                                     <div class="relative shrink-0">
                                         <img src="{{ $att->employee->avatar_url }}" alt="{{ $att->employee->full_name }}" loading="lazy" decoding="async" class="w-9 h-9 rounded-full object-cover border border-[#DDE4E9]">
-                                        <span class="w-2.5 h-2.5 rounded-full absolute -bottom-0.5 -right-0.5 {{ $att->check_in && !$att->check_out ? 'bg-emerald-500 animate-pulse' : ($att->check_out ? 'bg-indigo-500' : 'bg-slate-400') }}"></span>
+                                        <span class="w-2.5 h-2.5 rounded-full absolute -bottom-0.5 -right-0.5 {{ $att->check_in && !$att->check_out ? 'bg-emerald-500' : ($att->check_out ? 'bg-indigo-500' : 'bg-slate-400') }}"></span>
                                     </div>
                                     <div class="min-w-0 flex-1">
                                         <a href="{{ route('admin.employees.show', $att->employee) }}" class="font-bold text-[#16232B] hover:text-[#C71D21] transition-colors truncate block text-sm">
@@ -727,7 +730,7 @@
                                     <span class="font-bold text-[#16232B] font-mono text-xs block">{{ $att->formatted_check_in }}</span>
                                     @if($att->late_minutes > 0)
                                         <span class="text-[10px] font-bold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200 mt-0.5 inline-block">
-                                            +{{ $att->late_minutes }}m late
+                                            +{{ format_minutes_hm($att->late_minutes) }} late
                                         </span>
                                     @else
                                         <span class="text-[10px] font-semibold text-emerald-700">On time</span>
@@ -743,13 +746,13 @@
                                     <span class="font-bold text-[#16232B] font-mono text-xs block">{{ $att->formatted_check_out }}</span>
                                     @if($att->early_departure_minutes > 0)
                                         <span class="text-[10px] font-bold text-rose-700 bg-rose-50 px-1.5 py-0.5 rounded border border-rose-200 mt-0.5 inline-block">
-                                            -{{ $att->early_departure_minutes }}m early
+                                            -{{ format_minutes_hm($att->early_departure_minutes) }} early
                                         </span>
                                     @endif
                                 @else
                                     @if($att->check_in)
                                         <span class="inline-flex items-center gap-1.5 text-emerald-700 font-bold text-[11px] bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
-                                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                                             On duty
                                         </span>
                                     @else
@@ -912,7 +915,7 @@
                         <x-icon name="calendar-range" class="w-4 h-4 text-[#C71D21]" />
                         <span>Monthly Summary</span>
                     </h3>
-                    <p class="text-xs text-[#4B5C66] mt-0.5">Aggregated attendance ledger for {{ \Carbon\Carbon::parse($todayDateStr)->format('F Y') }}</p>
+                    <p class="text-xs text-[#4B5C66] mt-0.5">Monthly attendance summary for {{ \Carbon\Carbon::parse($todayDateStr)->format('F Y') }}</p>
                 </div>
                 <a href="{{ route('admin.reports.monthly') }}" class="text-xs font-bold text-[#C71D21] hover:underline">
                     Detailed View &rarr;
@@ -1119,7 +1122,7 @@
             statusPieChart = new Chart(pieEl, {
                 type: 'doughnut',
                 data: {
-                    labels: ['Present', 'Late', 'Absent', 'Leave', 'Off Day', 'WFH', 'Holiday Worked'],
+                    labels: ['Present', 'Late', 'Absent', 'Leave', 'Off Day', 'WFH', 'Hybrid', 'Holiday Worked'],
                     datasets: [{
                         data: [
                             {{ $statusDistribution['present'] ?? 0 }},
@@ -1128,9 +1131,10 @@
                             {{ $statusDistribution['leave'] ?? 0 }},
                             {{ $statusDistribution['off_day'] ?? 0 }},
                             {{ $statusDistribution['wfh'] ?? 0 }},
+                            {{ $statusDistribution['hybrid'] ?? 0 }},
                             {{ $statusDistribution['holiday_worked'] ?? 0 }}
                         ],
-                        backgroundColor: ['#14683A', '#7A4A00', '#9F1619', '#1E4E8C', '#55626B', '#2563EB', '#0F766E'],
+                        backgroundColor: ['#14683A', '#7A4A00', '#9F1619', '#1E4E8C', '#55626B', '#2563EB', '#7C3AED', '#0F766E'],
                         borderWidth: 2,
                         borderColor: isDarkTheme() ? '#142832' : '#FFFFFF'
                     }]
