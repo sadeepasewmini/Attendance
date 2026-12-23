@@ -209,7 +209,8 @@
                                 <div class="text-[11px] text-slate-500 font-semibold">{{ $wfh->day_type_label }}</div>
                             </td>
                             <td class="px-4 py-3.5 whitespace-nowrap font-mono font-black text-sky-600">
-                                {{ number_format((float) $wfh->duration_hours, 1) }}h
+                                <div>{{ $wfh->formatted_duration }}</div>
+                                <div class="text-[10px] font-semibold text-slate-400">{{ number_format((float) $wfh->duration_hours, 1) }}h</div>
                             </td>
                             <td class="px-4 py-3.5 max-w-xs">
                                 @if(filled($wfh->reason))

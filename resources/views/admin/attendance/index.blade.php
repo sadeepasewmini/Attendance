@@ -31,28 +31,30 @@
     </x-page-banner>
 
     @if(!empty($activeFilterHoliday) || (isset($activeHolidaysInView) && $activeHolidaysInView->isNotEmpty()))
-        <div class="rounded-2xl border border-indigo-200 dark:border-indigo-500/30 bg-indigo-50/80 dark:bg-indigo-950/30 px-4 py-3.5 sm:px-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 shadow-2xs">
+        <div class="rounded-2xl border border-[var(--border)] border-l-4 border-l-indigo-500 bg-[var(--surface)] px-4 py-3.5 sm:px-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 shadow-xs">
             <div class="flex items-start sm:items-center gap-3">
-                <span class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 text-base shadow-xs">🎉</span>
-                <div class="text-xs sm:text-sm text-indigo-950 dark:text-indigo-100">
+                <span class="w-9 h-9 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-200 border border-indigo-200 dark:border-indigo-500/40 flex items-center justify-center shrink-0">
+                    <x-icon name="flag" class="w-4 h-4" />
+                </span>
+                <div class="text-xs sm:text-sm">
                     @if(!empty($activeFilterHoliday))
-                        <p class="font-bold">Holiday Period Active: {{ $activeFilterHoliday->name }}</p>
-                        <p class="text-[11px] sm:text-xs text-indigo-800/80 dark:text-indigo-200/80">
+                        <p class="font-bold text-[var(--ink)]">Holiday Period Active: {{ $activeFilterHoliday->name }}</p>
+                        <p class="text-[11px] sm:text-xs text-[var(--muted)] mt-0.5">
                             {{ $activeFilterHoliday->formatted_period }} ({{ $activeFilterHoliday->duration }} {{ $activeFilterHoliday->duration === 1 ? 'day' : 'days' }} &middot; {{ $activeFilterHoliday->type_label }}). Non-working day for office hours; genuine check-ins remain preserved.
                         </p>
                     @else
-                        <p class="font-bold">
+                        <p class="font-bold text-[var(--ink)]">
                             Holidays in Selected View ({{ $activeHolidaysInView->count() }}):
                             {{ $activeHolidaysInView->pluck('name')->implode(', ') }}
                         </p>
-                        <p class="text-[11px] sm:text-xs text-indigo-800/80 dark:text-indigo-200/80">
+                        <p class="text-[11px] sm:text-xs text-[var(--muted)] mt-0.5">
                             Active holiday dates are excluded from expected office working days and will not mark employees absent.
                         </p>
                     @endif
                 </div>
             </div>
             @if(\Illuminate\Support\Facades\Route::has('admin.holidays.index'))
-                <a href="{{ route('admin.holidays.index') }}" class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-700 text-indigo-700 dark:text-indigo-300 text-xs font-bold hover:bg-indigo-100/70 transition-colors shrink-0">
+                <a href="{{ route('admin.holidays.index') }}" class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--surface-secondary)] border border-[var(--border)] text-[var(--ink)] text-xs font-semibold hover:bg-[var(--hover-bg)] transition-colors shrink-0">
                     Manage Holidays &rarr;
                 </a>
             @endif

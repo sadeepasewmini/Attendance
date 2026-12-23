@@ -8,6 +8,7 @@ use App\Models\ExtraWork;
 use App\Models\Shift;
 use App\Models\SystemNotification;
 use App\Services\ActionableNotificationService;
+use App\Services\WorkTimeClassificationService;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -196,15 +197,36 @@ class WorkFromHomeController extends Controller
         $isHybrid = $validated['day_type'] === 'hybrid' || $validated['work_location'] === 'office_remote';
         $isFullDayWfh = ! $isHybrid && $validated['day_type'] === 'full_day';
 
-        $workType = $isHybrid ? 'hybrid' : 'remote_work';
-        $workLocation = $isHybrid ? 'office_remote' : ($isFullDayWfh ? 'remote' : $validated['work_location']);
-        $dayType = $isHybrid ? 'hybrid' : $validated['day_type'];
+        if (! $isHybrid && $validated['work_location'] === 'office') {
+            return back()->withErrors(['work_location' => 'Office-only work cannot be submitted as Work From Home. Use Extra Work Management for Overtime (OT).'])->withInput();
+        }
 
         // Official INSCRIPT schedule for Full-Day WFH: strictly 09:00 AM - 05:00 PM (8 hours)
         $startTime = $isFullDayWfh ? '09:00' : (string) $validated['start_time'];
         $endTime = $isFullDayWfh ? '17:00' : (string) $validated['end_time'];
 
-        $duration = $isFullDayWfh ? 8.00 : ExtraWork::calculateDuration($startTime, $endTime);
+        $classification = app(WorkTimeClassificationService::class)->classifyExtraWorkInterval(
+            $validated['work_date'],
+            $isHybrid ? 'office_remote' : 'remote',
+            $startTime,
+            $endTime,
+            $isHybrid ? 'hybrid' : 'remote_work',
+            $isHybrid ? 'hybrid' : $validated['day_type']
+        );
+
+        if ($classification['is_weekend']) {
+            return back()->withErrors(['work_date' => 'Work From Home applies to scheduled Monday–Friday working days only. Use Extra Work Management for weekend work (WR/WO).'])->withInput();
+        }
+
+        if ($classification['crosses_midnight'] || $classification['work_type'] === 'after_hours_remote') {
+            return back()->withErrors(['start_time' => 'Work outside 09:00 AM–05:00 PM or crossing midnight cannot be classified as WFH. Please submit it in Extra Work Management as After-Hours Remote (AHR).'])->withInput();
+        }
+
+        $workType = $classification['work_type'];
+        $workLocation = $classification['work_location'];
+        $dayType = $classification['day_type'];
+        $duration = $classification['duration_hours'];
+
         if ($duration <= 0) {
             return back()->withErrors(['end_time' => 'End time must be after start time to record WFH hours.'])->withInput();
         }
@@ -371,6 +393,19 @@ class WorkFromHomeController extends Controller
         }
 
         if (! in_array($wfh->work_type, ['remote_work', 'hybrid'], true) || $wfh->day_type === 'after_hours') {
+            return;
+        }
+
+        // Guard via centralized classification engine: never sync weekend, office, or after-hours work as WFH.
+        $classification = app(WorkTimeClassificationService::class)->classifyExtraWorkInterval(
+            $wfh->work_date,
+            $wfh->work_location,
+            $wfh->start_time,
+            $wfh->end_time,
+            $wfh->work_type,
+            $wfh->day_type
+        );
+        if ($classification['is_additional_work']) {
             return;
         }
 

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Attendance;
 use App\Models\ExtraWork;
 use App\Services\ActionableNotificationService;
+use App\Services\WorkTimeClassificationService;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -38,6 +39,8 @@ class ExtraWorkController extends Controller
         $stats = [
             'pending_count' => (clone $empBase)->where('status', 'pending')->count(),
             'ahr_hours' => (float) (clone $empBase)->where('status', 'approved')->where('work_type', 'after_hours_remote')->sum('duration_hours'),
+            'emr_hours' => (float) (clone $empBase)->where('status', 'approved')->where('work_type', 'early_morning_remote')->sum('duration_hours'),
+            'emo_hours' => (float) (clone $empBase)->where('status', 'approved')->where('work_type', 'early_morning_office')->sum('duration_hours'),
             'aho_hours' => (float) (clone $empBase)->where('status', 'approved')->whereIn('work_type', ['after_hours_office', 'overtime'])->sum('duration_hours'),
             'wr_hours' => (float) (clone $empBase)->where('status', 'approved')->where('work_type', 'weekend_remote')->sum('duration_hours'),
             'wo_hours' => (float) (clone $empBase)->where('status', 'approved')->where('work_type', 'weekend_office')->sum('duration_hours'),
@@ -70,27 +73,44 @@ class ExtraWorkController extends Controller
 
         $validated = $request->validate([
             'work_date' => 'required|date|before_or_equal:today',
-            'work_type' => 'required|in:after_hours_remote,overtime,weekend_remote,weekend_office',
+            'work_type' => 'required|in:after_hours_remote,early_morning_remote,early_morning_office,overtime,weekend_remote,weekend_office',
             'work_location' => 'nullable|in:office,remote',
             'start_time' => 'required',
             'end_time' => 'required',
             'reason' => 'required|string|max:1000',
         ]);
 
-        $duration = ExtraWork::calculateDuration($validated['start_time'], $validated['end_time']);
+        $workType = $validated['work_type'];
+        $workLocation = $validated['work_location'] ?? match ($workType) {
+            'after_hours_remote', 'early_morning_remote', 'weekend_remote' => 'remote',
+            default => 'office',
+        };
+
+        $classification = app(WorkTimeClassificationService::class)->classifyExtraWorkInterval(
+            $validated['work_date'],
+            $workLocation,
+            $validated['start_time'],
+            $validated['end_time'],
+            $workType
+        );
+
+        $duration = $classification['duration_hours'];
 
         if ($duration <= 0) {
             return back()->withErrors(['end_time' => 'End time must be different from start time to record work duration.'])->withInput();
         }
 
-        $workType = $validated['work_type'];
-        $workDateObj = Carbon::parse($validated['work_date']);
+        $workDateObj = Carbon::parse($validated['work_date'], 'Asia/Colombo');
         if (in_array($workType, ['weekend_remote', 'weekend_office'], true) && ! $workDateObj->isWeekend()) {
             return back()->withErrors(['work_date' => 'Weekend Remote / Weekend Office work can only be submitted for Saturday or Sunday.'])->withInput();
         }
         if (in_array($workType, ['after_hours_remote', 'overtime'], true) && $workDateObj->isWeekend()) {
             return back()->withErrors(['work_date' => 'Weekday After-Hours Remote / Overtime cannot be submitted on Saturday or Sunday. Use Weekend Remote (WR) or Weekend Office (WO).'])->withInput();
         }
+
+        $workType = $classification['work_type'];
+        $workLocation = $classification['work_location'];
+        $dayType = $classification['day_type'];
 
         $overlapMsg = ExtraWork::hasOverlappingInterval(
             $employee->id,
@@ -103,15 +123,6 @@ class ExtraWorkController extends Controller
         if ($overlapMsg) {
             return back()->withErrors(['start_time' => $overlapMsg])->withInput();
         }
-
-        $workLocation = match ($workType) {
-            'after_hours_remote', 'weekend_remote' => 'remote',
-            'weekend_office', 'overtime' => 'office',
-            default => $validated['work_location'] ?? 'office',
-        };
-        $dayType = in_array($workType, ['after_hours_remote', 'overtime'], true)
-            ? 'after_hours'
-            : (in_array($workType, ['weekend_remote', 'weekend_office'], true) ? 'weekend' : 'extra');
 
         // Link with office attendance record if one exists on that date
         $attendance = Attendance::where('employee_id', $employee->id)

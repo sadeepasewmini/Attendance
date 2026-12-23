@@ -95,6 +95,8 @@
                 <select name="work_type" class="w-full px-3 py-2 bg-[#F4F6F8] border border-[#DDE4E9] rounded-xl text-xs font-medium text-slate-700 focus:bg-white focus:ring-2 focus:ring-red-500/20">
                     <option value="">All Work Types</option>
                     <option value="after_hours_remote" {{ request('work_type') === 'after_hours_remote' ? 'selected' : '' }}>After-Hours Remote (AHR)</option>
+                    <option value="early_morning_remote" {{ request('work_type') === 'early_morning_remote' ? 'selected' : '' }}>Early-Morning Remote (EMR)</option>
+                    <option value="early_morning_office" {{ request('work_type') === 'early_morning_office' ? 'selected' : '' }}>Early-Morning Office (EMO)</option>
                     <option value="overtime" {{ request('work_type') === 'overtime' ? 'selected' : '' }}>Overtime (OT)</option>
                     <option value="weekend_remote" {{ request('work_type') === 'weekend_remote' ? 'selected' : '' }}>Weekend Remote (WR)</option>
                     <option value="weekend_office" {{ request('work_type') === 'weekend_office' ? 'selected' : '' }}>Weekend Office (WO)</option>
@@ -529,8 +531,10 @@
                 <div>
                     <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Additional Work Type *</label>
                     <select name="work_type" required class="w-full px-3.5 py-2.5 bg-[#F4F6F8] border border-[#DDE4E9] rounded-xl text-xs font-medium focus:bg-white focus:ring-2 focus:ring-red-500/20"
-                        onchange="const loc = document.getElementById('admin_ew_work_location'); if (this.value === 'after_hours_remote' || this.value === 'weekend_remote') { loc.value = 'remote'; } else { loc.value = 'office'; }">
+                        onchange="const loc = document.getElementById('admin_ew_work_location'); if (this.value === 'after_hours_remote' || this.value === 'early_morning_remote' || this.value === 'weekend_remote') { loc.value = 'remote'; } else { loc.value = 'office'; }">
                         <option value="after_hours_remote">After-Hours Remote (AHR)</option>
+                        <option value="early_morning_remote">Early-Morning Remote (EMR)</option>
+                        <option value="early_morning_office">Early-Morning Office (EMO)</option>
                         <option value="overtime">Overtime (OT)</option>
                         <option value="weekend_remote">Weekend Remote (WR)</option>
                         <option value="weekend_office">Weekend Office (WO)</option>

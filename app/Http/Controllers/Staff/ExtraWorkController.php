@@ -53,6 +53,8 @@ class ExtraWorkController extends Controller
             'pending_count' => (clone $baseStats)->where('status', 'pending')->count(),
             'approved_count' => (clone $baseStats)->where('status', 'approved')->count(),
             'ahr_hours' => (float) (clone $baseStats)->where('status', 'approved')->where('work_type', 'after_hours_remote')->sum('duration_hours'),
+            'emr_hours' => (float) (clone $baseStats)->where('status', 'approved')->where('work_type', 'early_morning_remote')->sum('duration_hours'),
+            'emo_hours' => (float) (clone $baseStats)->where('status', 'approved')->where('work_type', 'early_morning_office')->sum('duration_hours'),
             'aho_hours' => (float) (clone $baseStats)->where('status', 'approved')->whereIn('work_type', ['after_hours_office', 'overtime'])->sum('duration_hours'),
             'wr_hours' => (float) (clone $baseStats)->where('status', 'approved')->where('work_type', 'weekend_remote')->sum('duration_hours'),
             'wo_hours' => (float) (clone $baseStats)->where('status', 'approved')->where('work_type', 'weekend_office')->sum('duration_hours'),

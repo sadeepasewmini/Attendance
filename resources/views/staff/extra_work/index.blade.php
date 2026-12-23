@@ -69,6 +69,8 @@
                     <select name="work_type" class="w-full px-3.5 py-2.5 sm:py-2 bg-[#F1F5F6] border border-[#D5E0E3] rounded-xl text-xs text-[#12303A] outline-none focus:ring-2 focus:ring-[#0F766E] focus:bg-white min-h-[42px] sm:min-h-0">
                         <option value="">All Types</option>
                         <option value="after_hours_remote" {{ request('work_type') === 'after_hours_remote' ? 'selected' : '' }}>After-Hours Remote (AHR)</option>
+                        <option value="early_morning_remote" {{ request('work_type') === 'early_morning_remote' ? 'selected' : '' }}>Early-Morning Remote (EMR)</option>
+                        <option value="early_morning_office" {{ request('work_type') === 'early_morning_office' ? 'selected' : '' }}>Early-Morning Office (EMO)</option>
                         <option value="overtime" {{ request('work_type') === 'overtime' ? 'selected' : '' }}>Overtime (OT)</option>
                         <option value="weekend_remote" {{ request('work_type') === 'weekend_remote' ? 'selected' : '' }}>Weekend Remote (WR)</option>
                         <option value="weekend_office" {{ request('work_type') === 'weekend_office' ? 'selected' : '' }}>Weekend Office (WO)</option>

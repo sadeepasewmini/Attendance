@@ -513,7 +513,7 @@
          class="fixed inset-0 z-50 flex items-end md:items-center justify-center p-0 md:p-4 bg-slate-950/60 backdrop-blur-xs overflow-y-auto"
          @keydown.escape.window="lateModalOpen = false">
         
-        <div class="bg-white w-full md:max-w-lg rounded-t-2xl md:rounded-3xl shadow-2xl border border-slate-200 overflow-hidden max-h-[90dvh] safe-pb flex flex-col md:my-auto">
+        <div class="bg-white w-full max-w-lg mx-auto rounded-3xl shadow-2xl border border-slate-200 overflow-hidden max-h-[90dvh] safe-pb flex flex-col my-auto">
             
             <!-- Modal Header -->
             <div class="px-4 sm:px-6 py-4 sm:py-5 bg-gradient-to-r from-amber-50 via-white to-amber-50/50 border-b border-amber-200/80 flex items-center justify-between shrink-0">

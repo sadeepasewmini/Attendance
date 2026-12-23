@@ -66,8 +66,9 @@ class GlobalNotificationAutoRemovalTest extends TestCase
             'status' => 'approved',
         ])->assertRedirect();
 
-        // WFH #1 pending notifications are removed for ALL approvers
-        $this->assertFalse(SystemNotification::where('data->request_type', 'wfh')->where('data->request_id', $wfh1->id)->exists());
+        // WFH #1 pending notifications are marked resolved/read (removed from pending count) and preserved in history
+        $this->assertFalse(SystemNotification::where('data->request_type', 'wfh')->where('data->request_id', $wfh1->id)->where('is_read', false)->exists());
+        $this->assertTrue(SystemNotification::where('data->request_type', 'wfh')->where('data->request_id', $wfh1->id)->where('data->resolved', true)->exists());
 
         // WFH #2 pending notification and unrelated security notification remain intact
         $this->assertTrue(SystemNotification::where('user_id', $admin->id)->where('data->request_type', 'wfh')->where('data->request_id', $wfh2->id)->exists());
@@ -107,7 +108,9 @@ class GlobalNotificationAutoRemovalTest extends TestCase
             'admin_notes' => 'Team coverage needed',
         ])->assertRedirect();
 
-        $this->assertFalse(SystemNotification::where('data->request_type', 'leave')->where('data->request_id', $leave->id)->exists());
+        // Pending notification removed from unread count, preserved in history
+        $this->assertFalse(SystemNotification::where('data->request_type', 'leave')->where('data->request_id', $leave->id)->where('is_read', false)->exists());
+        $this->assertTrue(SystemNotification::where('data->request_type', 'leave')->where('data->request_id', $leave->id)->where('data->resolved', true)->exists());
         $this->assertEquals('rejected', $leave->fresh()->status);
         $this->assertTrue(FinanceAuditLog::where('record_type', LeaveRequest::class)->where('record_id', $leave->id)->exists());
     }
@@ -120,7 +123,8 @@ class GlobalNotificationAutoRemovalTest extends TestCase
         $staff = User::where('role', 'staff')->first() ?? User::factory()->create(['role' => 'staff']);
         $shift = Shift::firstOrFail();
 
-        $testDate = now()->subDays(3)->toDateString();
+        $candidateDate = now()->subDays(2);
+        $testDate = ($candidateDate->isWeekend() ? $candidateDate->previousWeekday() : $candidateDate)->toDateString();
         ExtraWork::where('employee_id', $employee->id)->whereDate('work_date', $testDate)->delete();
 
         // Employee submits Extra Work (AHR)
@@ -140,9 +144,10 @@ class GlobalNotificationAutoRemovalTest extends TestCase
         // Staff cannot approve extra work
         $this->actingAs($staff)->patch(route('admin.extra-work.updateStatus', $ew), ['status' => 'approved'])->assertStatus(403);
 
-        // Admin approves Extra Work -> notification disappears
+        // Admin approves Extra Work -> removed from pending/unread count, preserved in history
         $this->actingAs($admin)->patch(route('admin.extra-work.updateStatus', $ew), ['status' => 'approved'])->assertRedirect();
-        $this->assertFalse(SystemNotification::where('data->request_type', 'extra_work')->where('data->request_id', $ew->id)->exists());
+        $this->assertFalse(SystemNotification::where('data->request_type', 'extra_work')->where('data->request_id', $ew->id)->where('is_read', false)->exists());
+        $this->assertTrue(SystemNotification::where('data->request_type', 'extra_work')->where('data->request_id', $ew->id)->where('data->resolved', true)->exists());
 
         // Overtime submission & approval
         $this->actingAs($admin)->post(route('admin.overtime.store'), [
@@ -159,11 +164,12 @@ class GlobalNotificationAutoRemovalTest extends TestCase
         $this->assertTrue(SystemNotification::where('user_id', $admin->id)->where('data->request_type', 'overtime')->where('data->request_id', $ot->id)->exists());
 
         $this->actingAs($admin)->patch(route('admin.overtime.updateStatus', $ot), ['status' => 'approved'])->assertRedirect();
-        $this->assertFalse(SystemNotification::where('data->request_type', 'overtime')->where('data->request_id', $ot->id)->exists());
+        $this->assertFalse(SystemNotification::where('data->request_type', 'overtime')->where('data->request_id', $ot->id)->where('is_read', false)->exists());
+        $this->assertTrue(SystemNotification::where('data->request_type', 'overtime')->where('data->request_id', $ot->id)->where('data->resolved', true)->exists());
 
         // All dashboards render consistent notification bell & summary endpoint
         foreach ([$admin, $superAdmin = User::where('role', 'super_admin')->orWhere('is_super_admin', true)->firstOrFail(), $staff, $employeeUser] as $u) {
-            $this->actingAs($u)->getJson(route('notifications.summary'))->assertOk()->assertJsonStructure(['count', 'notifications']);
+            $this->actingAs($u)->getJson(route('notifications.summary'))->assertOk()->assertJsonStructure(['count', 'pending_count', 'notifications']);
         }
     }
 }

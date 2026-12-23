@@ -20,6 +20,358 @@ class WorkTimeClassificationService
 
     public const DEFAULT_OT_END_TIME = '19:00:00';
 
+    public const DEFAULT_TIMEZONE = 'Asia/Colombo';
+
+    /**
+     * Single centralized work-type classifier for ExtraWork / WFH records.
+     *
+     * Rules (Asia/Colombo, normal office hours Mon-Fri 09:00-17:00):
+     * - WFH (remote_work): Weekday, Home/Remote, within 09:00-17:00.
+     * - EMR (early_morning_remote): Weekday, Home/Remote, strictly before 09:00.
+     * - AHR (after_hours_remote): Weekday, Home/Remote, after 17:00 or crossing midnight.
+     * - WR  (weekend_remote): Saturday/Sunday, Home/Remote, any approved work.
+     * - EMO (early_morning_office): Weekday, Office, strictly before 09:00.
+     * - OT  (overtime): Weekday, Office, after 17:00 or crossing midnight.
+     * - WO  (weekend_office): Saturday/Sunday, Office, any approved work.
+     * - NIGHT (night_work): Only when explicitly authorized as night_work at Office.
+     *
+     * @return array{
+     *     work_type: string,
+     *     code: string,
+     *     label: string,
+     *     work_location: string,
+     *     day_type: string,
+     *     day_type_label: string,
+     *     start_date: string,
+     *     end_date: string,
+     *     crosses_midnight: bool,
+     *     duration_hours: float,
+     *     duration_minutes: int,
+     *     duration_formatted: string,
+     *     is_weekend: bool,
+     *     is_full_day_wfh: bool,
+     *     is_additional_work: bool,
+     *     requires_reason: bool,
+     *     mismatch_reason: ?string
+     * }
+     */
+    public function classifyExtraWorkInterval(
+        Carbon|string $workDate,
+        ?string $workLocation,
+        ?string $startTime,
+        ?string $endTime,
+        ?string $requestedWorkType = null,
+        ?string $requestedDayType = null,
+    ): array {
+        $tz = self::DEFAULT_TIMEZONE;
+        $dateStr = $workDate instanceof Carbon
+            ? $workDate->copy()->setTimezone($tz)->toDateString()
+            : Carbon::parse($workDate, $tz)->toDateString();
+
+        $dateObj = Carbon::parse($dateStr, $tz)->startOfDay();
+        $isWeekend = $dateObj->isWeekend();
+
+        $loc = strtolower(trim((string) ($workLocation ?? 'office')));
+        if (! in_array($loc, ['remote', 'office', 'office_remote'], true)) {
+            $loc = in_array($requestedWorkType, ['remote_work', 'after_hours_remote', 'weekend_remote'], true)
+                ? 'remote'
+                : 'office';
+        }
+        $isRemote = $loc === 'remote';
+        $isOffice = $loc === 'office';
+        $isHybridLoc = $loc === 'office_remote';
+
+        $cleanStart = $startTime ? substr(trim($startTime), 0, 5) : '09:00';
+        $cleanEnd = $endTime ? substr(trim($endTime), 0, 5) : '17:00';
+
+        $startDt = Carbon::parse("{$dateStr} {$cleanStart}:00", $tz);
+        $endDt = Carbon::parse("{$dateStr} {$cleanEnd}:00", $tz);
+        $crossesMidnight = false;
+
+        if ($endDt->lessThanOrEqualTo($startDt)) {
+            $endDt->addDay();
+            $crossesMidnight = true;
+        }
+
+        $durationMinutes = (int) $startDt->diffInMinutes($endDt);
+        $durationHours = round($durationMinutes / 60, 2);
+        $hrs = intdiv($durationMinutes, 60);
+        $mins = $durationMinutes % 60;
+        $durationFormatted = sprintf('%dh %02dm', $hrs, $mins);
+
+        $officeStart = $dateObj->copy()->setTime(9, 0, 0);
+        $officeEnd = $dateObj->copy()->setTime(17, 0, 0);
+        $withinNormalHours = ! $crossesMidnight
+            && $startDt->greaterThanOrEqualTo($officeStart)
+            && $endDt->lessThanOrEqualTo($officeEnd);
+        $isExactFullDay = $withinNormalHours
+            && $startDt->equalTo($officeStart)
+            && $endDt->equalTo($officeEnd)
+            && $durationMinutes === 480;
+
+        $mismatchReason = null;
+
+        // Explicit Night Work authorization is preserved (Office only, never auto-classified)
+        if ($requestedWorkType === 'night_work' && ! $isRemote) {
+            return [
+                'work_type' => 'night_work',
+                'code' => 'NIGHT',
+                'label' => 'Night Work (NIGHT)',
+                'work_location' => 'office',
+                'day_type' => 'extra',
+                'day_type_label' => $crossesMidnight ? 'Overnight Shift' : 'Night Work',
+                'start_date' => $dateStr,
+                'end_date' => $endDt->toDateString(),
+                'crosses_midnight' => $crossesMidnight,
+                'duration_hours' => $durationHours,
+                'duration_minutes' => $durationMinutes,
+                'duration_formatted' => $durationFormatted,
+                'is_weekend' => $isWeekend,
+                'is_full_day_wfh' => false,
+                'is_additional_work' => true,
+                'requires_reason' => true,
+                'mismatch_reason' => null,
+            ];
+        }
+
+        // Weekend (Saturday / Sunday): strictly WR (remote) or WO (office)
+        if ($isWeekend) {
+            $resolvedType = $isOffice ? 'weekend_office' : 'weekend_remote';
+            $resolvedLoc = $isOffice ? 'office' : 'remote';
+            $resolvedCode = $isOffice ? 'WO' : 'WR';
+            $resolvedLabel = $isOffice ? 'Weekend Office (WO)' : 'Weekend Remote (WR)';
+            if ($requestedWorkType && $requestedWorkType !== $resolvedType) {
+                $mismatchReason = "Weekend date ({$dateObj->format('D')}) with {$resolvedLoc} location must be classified as {$resolvedCode}.";
+            }
+
+            return [
+                'work_type' => $resolvedType,
+                'code' => $resolvedCode,
+                'label' => $resolvedLabel,
+                'work_location' => $resolvedLoc,
+                'day_type' => 'weekend',
+                'day_type_label' => $crossesMidnight ? 'Weekend Overnight' : 'Weekend Work',
+                'start_date' => $dateStr,
+                'end_date' => $endDt->toDateString(),
+                'crosses_midnight' => $crossesMidnight,
+                'duration_hours' => $durationHours,
+                'duration_minutes' => $durationMinutes,
+                'duration_formatted' => $durationFormatted,
+                'is_weekend' => true,
+                'is_full_day_wfh' => false,
+                'is_additional_work' => true,
+                'requires_reason' => true,
+                'mismatch_reason' => $mismatchReason,
+            ];
+        }
+
+        // Weekday outside normal office hours (09:00-17:00) or crossing midnight
+        if (! $withinNormalHours) {
+            // Early-Morning Work: strictly before 09:00 AM on a weekday (same day, not crossing midnight)
+            if (! $crossesMidnight && $startDt->lessThan($officeStart) && $endDt->lessThanOrEqualTo($officeStart)) {
+                if ($isOffice) {
+                    if ($requestedWorkType && $requestedWorkType !== 'early_morning_office') {
+                        $mismatchReason = 'Weekday office work before 09:00 AM must be classified as EMO.';
+                    }
+
+                    return [
+                        'work_type' => 'early_morning_office',
+                        'code' => 'EMO',
+                        'label' => 'Early-Morning Office (EMO)',
+                        'work_location' => 'office',
+                        'day_type' => 'early_morning',
+                        'day_type_label' => 'Early-Morning Office',
+                        'start_date' => $dateStr,
+                        'end_date' => $endDt->toDateString(),
+                        'crosses_midnight' => false,
+                        'duration_hours' => $durationHours,
+                        'duration_minutes' => $durationMinutes,
+                        'duration_formatted' => $durationFormatted,
+                        'is_weekend' => false,
+                        'is_full_day_wfh' => false,
+                        'is_additional_work' => true,
+                        'requires_reason' => true,
+                        'mismatch_reason' => $mismatchReason,
+                    ];
+                }
+
+                if ($requestedWorkType && $requestedWorkType !== 'early_morning_remote') {
+                    $mismatchReason = 'Weekday remote work before 09:00 AM must be classified as EMR, not AHR or WFH.';
+                }
+
+                return [
+                    'work_type' => 'early_morning_remote',
+                    'code' => 'EMR',
+                    'label' => 'Early-Morning Remote (EMR)',
+                    'work_location' => 'remote',
+                    'day_type' => 'early_morning',
+                    'day_type_label' => 'Early-Morning Remote',
+                    'start_date' => $dateStr,
+                    'end_date' => $endDt->toDateString(),
+                    'crosses_midnight' => false,
+                    'duration_hours' => $durationHours,
+                    'duration_minutes' => $durationMinutes,
+                    'duration_formatted' => $durationFormatted,
+                    'is_weekend' => false,
+                    'is_full_day_wfh' => false,
+                    'is_additional_work' => true,
+                    'requires_reason' => true,
+                    'mismatch_reason' => $mismatchReason,
+                ];
+            }
+
+            if ($isOffice) {
+                if ($requestedWorkType && ! in_array($requestedWorkType, ['overtime', 'after_hours_office'], true)) {
+                    $mismatchReason = 'Weekday office work outside 09:00 AM–05:00 PM must be classified as OT.';
+                }
+
+                return [
+                    'work_type' => 'overtime',
+                    'code' => 'OT',
+                    'label' => 'Overtime (OT)',
+                    'work_location' => 'office',
+                    'day_type' => 'after_hours',
+                    'day_type_label' => $crossesMidnight ? 'Overnight OT' : 'After-Hours',
+                    'start_date' => $dateStr,
+                    'end_date' => $endDt->toDateString(),
+                    'crosses_midnight' => $crossesMidnight,
+                    'duration_hours' => $durationHours,
+                    'duration_minutes' => $durationMinutes,
+                    'duration_formatted' => $durationFormatted,
+                    'is_weekend' => false,
+                    'is_full_day_wfh' => false,
+                    'is_additional_work' => true,
+                    'requires_reason' => true,
+                    'mismatch_reason' => $mismatchReason,
+                ];
+            }
+
+            if ($requestedWorkType && $requestedWorkType !== 'after_hours_remote') {
+                $mismatchReason = 'Weekday remote work outside 09:00 AM–05:00 PM must be classified as AHR, not WFH.';
+            }
+
+            return [
+                'work_type' => 'after_hours_remote',
+                'code' => 'AHR',
+                'label' => 'After-Hours Remote (AHR)',
+                'work_location' => 'remote',
+                'day_type' => 'after_hours',
+                'day_type_label' => $crossesMidnight ? 'Overnight Remote' : 'After-Hours',
+                'start_date' => $dateStr,
+                'end_date' => $endDt->toDateString(),
+                'crosses_midnight' => $crossesMidnight,
+                'duration_hours' => $durationHours,
+                'duration_minutes' => $durationMinutes,
+                'duration_formatted' => $durationFormatted,
+                'is_weekend' => false,
+                'is_full_day_wfh' => false,
+                'is_additional_work' => true,
+                'requires_reason' => true,
+                'mismatch_reason' => $mismatchReason,
+            ];
+        }
+
+        // Weekday within normal office hours (09:00-17:00)
+        if ($isOffice) {
+            if ($requestedWorkType === 'overtime' || $requestedWorkType === 'after_hours_office') {
+                return [
+                    'work_type' => 'overtime',
+                    'code' => 'OT',
+                    'label' => 'Overtime (OT)',
+                    'work_location' => 'office',
+                    'day_type' => 'after_hours',
+                    'day_type_label' => 'Office OT',
+                    'start_date' => $dateStr,
+                    'end_date' => $endDt->toDateString(),
+                    'crosses_midnight' => false,
+                    'duration_hours' => $durationHours,
+                    'duration_minutes' => $durationMinutes,
+                    'duration_formatted' => $durationFormatted,
+                    'is_weekend' => false,
+                    'is_full_day_wfh' => false,
+                    'is_additional_work' => true,
+                    'requires_reason' => true,
+                    'mismatch_reason' => null,
+                ];
+            }
+
+            return [
+                'work_type' => 'overtime',
+                'code' => 'OT',
+                'label' => 'Overtime (OT)',
+                'work_location' => 'office',
+                'day_type' => 'extra',
+                'day_type_label' => 'Partial Shift',
+                'start_date' => $dateStr,
+                'end_date' => $endDt->toDateString(),
+                'crosses_midnight' => false,
+                'duration_hours' => $durationHours,
+                'duration_minutes' => $durationMinutes,
+                'duration_formatted' => $durationFormatted,
+                'is_weekend' => false,
+                'is_full_day_wfh' => false,
+                'is_additional_work' => true,
+                'requires_reason' => true,
+                'mismatch_reason' => 'Weekday office location cannot be classified as WFH.',
+            ];
+        }
+
+        // Weekday remote / hybrid inside 09:00-17:00
+        if ($isHybridLoc || $requestedWorkType === 'hybrid' || $requestedDayType === 'hybrid') {
+            return [
+                'work_type' => 'hybrid',
+                'code' => 'HYB',
+                'label' => 'Hybrid Work (HYB)',
+                'work_location' => 'office_remote',
+                'day_type' => 'hybrid',
+                'day_type_label' => $isExactFullDay ? 'Full Day' : ($durationMinutes >= 240 ? 'Half Day' : 'Partial Shift'),
+                'start_date' => $dateStr,
+                'end_date' => $endDt->toDateString(),
+                'crosses_midnight' => false,
+                'duration_hours' => $durationHours,
+                'duration_minutes' => $durationMinutes,
+                'duration_formatted' => $durationFormatted,
+                'is_weekend' => false,
+                'is_full_day_wfh' => false,
+                'is_additional_work' => false,
+                'requires_reason' => false,
+                'mismatch_reason' => null,
+            ];
+        }
+
+        // Standard Weekday WFH (within 09:00-17:00, Home/Remote)
+        $wfhDayType = $isExactFullDay ? 'full_day' : ($durationMinutes >= 240 && $durationMinutes <= 300 ? 'half_day' : 'partial');
+        $wfhDayLabel = match ($wfhDayType) {
+            'full_day' => 'Full Day',
+            'half_day' => 'Half Day',
+            default => 'Partial Shift',
+        };
+
+        if ($requestedWorkType && $requestedWorkType !== 'remote_work') {
+            $mismatchReason = 'Weekday remote work within 09:00 AM–05:00 PM is normal WFH.';
+        }
+
+        return [
+            'work_type' => 'remote_work',
+            'code' => 'WFH',
+            'label' => 'WFH',
+            'work_location' => 'remote',
+            'day_type' => $wfhDayType,
+            'day_type_label' => $wfhDayLabel,
+            'start_date' => $dateStr,
+            'end_date' => $endDt->toDateString(),
+            'crosses_midnight' => false,
+            'duration_hours' => $durationHours,
+            'duration_minutes' => $durationMinutes,
+            'duration_formatted' => $durationFormatted,
+            'is_weekend' => false,
+            'is_full_day_wfh' => $isExactFullDay,
+            'is_additional_work' => false,
+            'requires_reason' => ! $isExactFullDay,
+            'mismatch_reason' => $mismatchReason,
+        ];
+    }
+
     /**
      * Classify an interval into strictly distinct work categories without double-counting.
      *

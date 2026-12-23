@@ -151,6 +151,18 @@
     <!-- Preconnect critical origins -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    @if($isFinancePortal)
+        <link id="inscript-gfont-ibm-plex" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" media="print">
+        <script>
+            (function () {
+                var l = document.getElementById('inscript-gfont-ibm-plex');
+                if (!l) return;
+                if (l.sheet) { l.media = 'all'; return; }
+                l.addEventListener('load', function () { l.media = 'all'; });
+            })();
+        </script>
+        <noscript><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet"></noscript>
+    @endif
     <link id="inscript-gfont-inter" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" media="print">
     <script>
         (function () {
@@ -277,7 +289,7 @@
         }
     </style>
 </head>
-<body class="h-dvh antialiased text-[var(--ink,#1F2A33)] bg-[var(--bg,#FBF8F5)] flex selection:bg-[var(--accent,#C71D21)] selection:text-white overflow-x-hidden max-w-full" 
+<body class="{{ $isFinancePortal ? 'finance-portal ' : '' }}h-dvh antialiased text-[var(--ink,#1F2A33)] bg-[var(--bg,#FBF8F5)] flex selection:bg-[var(--accent,#C71D21)] selection:text-white overflow-x-hidden max-w-full" 
       x-data="{ 
           mobileNavOpen: false,
           sidebarOpen: false, 
@@ -1056,7 +1068,10 @@
         <script src="{{ asset('js/chart.umd.min.js') }}"></script>
         <script>
             if (window.Chart) {
-                Chart.defaults.font.family = "'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
+                Chart.defaults.font.family = "{{ $isFinancePortal ? "'IBM Plex Sans', " : '' }}'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
+                @if($isFinancePortal)
+                Chart.defaults.font.weight = 500;
+                @endif
             }
         </script>
     @endif

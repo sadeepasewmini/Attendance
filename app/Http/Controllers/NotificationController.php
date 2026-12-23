@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\SystemNotification;
+use App\Services\ActionableNotificationService;
 use Illuminate\Http\JsonResponse;
 
 class NotificationController extends Controller
@@ -27,24 +28,46 @@ class NotificationController extends Controller
             })
             ->where('is_read', false);
 
-        $count = (clone $baseQuery)->count();
-        $notifications = (clone $baseQuery)
+        $allUnread = (clone $baseQuery)
             ->latest()
             ->take(10)
-            ->get()
-            ->map(fn (SystemNotification $n) => [
-                'id' => $n->id,
-                'type' => $n->type,
-                'title' => $n->title,
-                'message' => $n->message,
-                'icon' => $n->icon ?? 'bell',
-                'created_at_human' => $n->created_at?->diffForHumans() ?? 'Just now',
-                'read_url' => route('notifications.read', $n),
-            ])
+            ->get();
+
+        $count = (clone $baseQuery)->count();
+        $pendingCount = (clone $baseQuery)
+            ->whereIn('type', ActionableNotificationService::SUBMITTED_TYPES)
+            ->count();
+
+        $notifications = $allUnread
+            ->map(function (SystemNotification $n) use ($user) {
+                $data = is_array($n->data) ? $n->data : [];
+                $requestType = $data['request_type'] ?? null;
+                $isResolved = (bool) ($data['resolved'] ?? false);
+                $isActionable = ! $isResolved && (bool) ($data['actionable'] ?? in_array($n->type, ActionableNotificationService::SUBMITTED_TYPES, true));
+                $status = $isResolved
+                    ? ($data['resolved_status'] ?? 'resolved')
+                    : ($isActionable ? 'pending' : (str_contains((string) $n->type, 'approved') ? 'approved' : (str_contains((string) $n->type, 'rejected') ? 'rejected' : 'info')));
+
+                return [
+                    'id' => $n->id,
+                    'type' => $n->type,
+                    'title' => $n->title,
+                    'message' => $n->message,
+                    'icon' => $n->icon ?? 'bell',
+                    'request_type' => $requestType,
+                    'request_id' => $data['request_id'] ?? null,
+                    'actionable' => $isActionable,
+                    'status' => $status,
+                    'action_url' => ActionableNotificationService::resolveActionUrl($requestType, $user->role),
+                    'created_at_human' => $n->created_at?->diffForHumans() ?? 'Just now',
+                    'read_url' => route('notifications.read', $n),
+                ];
+            })
             ->values();
 
         return response()->json([
             'count' => $count,
+            'pending_count' => $pendingCount,
             'notifications' => $notifications,
         ]);
     }

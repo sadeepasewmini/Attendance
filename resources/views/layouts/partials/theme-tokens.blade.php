@@ -927,6 +927,57 @@
         box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
     }
 
+    /* ==========================================================================
+       INSCRIPT FINANCE PORTAL TYPOGRAPHY (IBM Plex Sans, Weight 500 Medium)
+       Scoped strictly to .finance-portal so Attendance/Staff/Employee stay untouched.
+       ========================================================================== */
+    body.finance-portal {
+        --font-finance: 'IBM Plex Sans', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+        font-family: var(--font-finance) !important;
+        font-weight: 500 !important;
+        line-height: 1.5;
+        letter-spacing: -0.005em;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+    }
+
+    body.finance-portal :is(
+        h1, h2, h3, h4, h5, h6,
+        p, span, a, li, label, dt, dd, strong, b, small,
+        button, input, select, textarea,
+        table, thead, tbody, tfoot, tr, th, td,
+        aside, header, main, nav, section, article, div,
+        .font-display, .font-sans, .font-mono, [class*="font-mono"],
+        .font-normal, .font-medium, .font-semibold, .font-bold, .font-extrabold, .font-black
+    ) {
+        font-family: var(--font-finance) !important;
+        font-weight: 500 !important;
+    }
+
+    body.finance-portal :is(h1, h2, h3, h4, h5, h6, .font-display) {
+        letter-spacing: -0.015em;
+        line-height: 1.25;
+    }
+
+    body.finance-portal :is(
+        .font-mono, [class*="font-mono"],
+        .tabular-nums, .tx-num, .is-num,
+        td.text-right, th.text-right,
+        input[type="number"]
+    ) {
+        font-variant-numeric: tabular-nums !important;
+        font-feature-settings: "tnum" 1 !important;
+        letter-spacing: -0.01em;
+    }
+
+    body.finance-portal :is(table, th, td) {
+        line-height: 1.45;
+    }
+
+    body.finance-portal :is(input, select, textarea, button) {
+        line-height: 1.4;
+    }
+
     /* Smooth theme switching transitions (applied only during active theme toggle) */
     html.theme-transitioning body,
     html.theme-transitioning aside,

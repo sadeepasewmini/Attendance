@@ -189,12 +189,9 @@ class PayrollCalculationService
                     ->whereYear('work_date', $date->year)
                     ->whereMonth('work_date', $date->month)
                     ->where('status', 'approved')
-                    ->where(function ($q) {
-                        $q->whereIn('work_type', ['remote_work', 'remote', 'hybrid'])
-                            ->whereNotIn('work_type', ['after_hours_remote', 'after_hours_office', 'weekend_remote', 'weekend_office', 'overtime', 'night_work', 'weekend']);
-                    })
+                    ->scheduledWfh()
                     ->pluck('work_date')
-                    ->map(fn ($d) => Carbon::parse($d)->toDateString())
+                    ->map(fn ($d) => Carbon::parse($d, 'Asia/Colombo')->toDateString())
                     ->toArray();
 
                 $wfhDays = (float) count(array_unique(array_merge($wfhAttendanceDates, $extraWfhDates)));

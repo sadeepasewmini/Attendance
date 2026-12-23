@@ -344,8 +344,8 @@
 
     <!-- APPLY LEAVE MODAL (Touch-friendly & Responsive Stack) -->
     <div id="applyLeaveModal" 
-         class="{{ $errors->any() ? '' : 'hidden' }} fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-end md:items-center justify-center p-0 md:p-4 overflow-y-auto">
-        <div class="bg-white rounded-t-2xl md:rounded-3xl p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:p-7 md:max-w-lg w-full shadow-2xl border border-slate-200/90 md:my-auto max-h-[90dvh] overflow-y-auto flex flex-col justify-between">
+         class="{{ $errors->any() ? '' : 'hidden' }} fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:p-7 max-w-lg mx-auto w-full shadow-2xl border border-slate-200/90 my-auto max-h-[90dvh] overflow-y-auto flex flex-col justify-between">
             
             <div>
                 <!-- Modal Header -->

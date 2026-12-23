@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\WorkTimeClassificationService;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -99,31 +100,81 @@ class ExtraWork extends Model
     }
 
     /**
-     * Module 1: Scheduled Work From Home (WFH, Half-Day WFH, Hybrid).
+     * Module 1: Scheduled Work From Home (genuine weekday 09:00-17:00 WFH, Half-Day WFH, Hybrid).
+     * Strictly excludes weekend work, office location, and after-hours / overnight intervals.
      */
     public function scopeScheduledWfh(Builder $query): Builder
     {
+        $isSqlite = $query->getConnection()->getDriverName() === 'sqlite';
+
         return $query->whereIn('work_type', ['remote_work', 'hybrid'])
             ->where(function (Builder $q) {
                 $q->whereNull('day_type')
-                    ->orWhereIn('day_type', ['full_day', 'half_day', 'hybrid']);
+                    ->orWhereIn('day_type', ['full_day', 'half_day', 'hybrid', 'partial']);
+            })
+            ->where(function (Builder $q) {
+                $q->whereNull('work_location')
+                    ->orWhere('work_location', '!=', 'office');
+            })
+            ->where(function (Builder $q) use ($isSqlite) {
+                if ($isSqlite) {
+                    $q->whereRaw("strftime('%w', work_date) NOT IN ('0', '6')");
+                } else {
+                    $q->whereRaw('DAYOFWEEK(work_date) NOT IN (1, 7)');
+                }
+            })
+            ->where(function (Builder $q) {
+                $q->whereNull('start_time')
+                    ->orWhereNull('end_time')
+                    ->orWhere(function (Builder $t) {
+                        $t->whereTime('start_time', '>=', '09:00:00')
+                            ->whereTime('end_time', '<=', '17:00:00')
+                            ->whereColumn('end_time', '>', 'start_time');
+                    });
             });
     }
 
     /**
      * Module 2: Additional Work outside normal scheduled hours (AHR, AHO, WR, WO, OT, Night).
+     * Also surfaces legacy misclassified remote_work rows that fall on weekends, at the office,
+     * or outside 09:00-17:00 so they are never hidden or treated as normal WFH.
      */
     public function scopeAdditionalWork(Builder $query): Builder
     {
-        return $query->where(function (Builder $q) {
+        $isSqlite = $query->getConnection()->getDriverName() === 'sqlite';
+
+        return $query->where(function (Builder $q) use ($isSqlite) {
             $q->whereIn('work_type', [
                 'after_hours_remote',
                 'after_hours_office',
+                'early_morning_remote',
+                'early_morning_office',
                 'weekend_remote',
                 'weekend_office',
                 'overtime',
                 'night_work',
-            ])->orWhereIn('day_type', ['after_hours', 'workday']);
+            ])
+                ->orWhereIn('day_type', ['after_hours', 'early_morning', 'workday', 'weekend'])
+                ->orWhere(function (Builder $mis) use ($isSqlite) {
+                    $mis->whereIn('work_type', ['remote_work', 'hybrid'])
+                        ->where(function (Builder $bad) use ($isSqlite) {
+                            $bad->where('work_location', 'office');
+                            if ($isSqlite) {
+                                $bad->orWhereRaw("strftime('%w', work_date) IN ('0', '6')");
+                            } else {
+                                $bad->orWhereRaw('DAYOFWEEK(work_date) IN (1, 7)');
+                            }
+                            $bad->orWhere(function (Builder $t) {
+                                $t->whereNotNull('start_time')
+                                    ->whereNotNull('end_time')
+                                    ->where(function (Builder $out) {
+                                        $out->whereTime('start_time', '<', '09:00:00')
+                                            ->orWhereTime('end_time', '>', '17:00:00')
+                                            ->orWhereColumn('end_time', '<=', 'start_time');
+                                    });
+                            });
+                        });
+                });
         });
     }
 
@@ -277,6 +328,30 @@ class ExtraWork extends Model
                 'text_color' => 'text-teal-700',
                 'bg_color' => 'bg-teal-50',
             ],
+            'early_morning_remote' => [
+                'label' => 'Early-Morning Remote (EMR)',
+                'short' => 'EMR',
+                'icon' => '🌅',
+                'lucide_icon' => 'sunrise',
+                'bg' => 'bg-cyan-50',
+                'text' => 'text-cyan-700',
+                'border' => 'border-cyan-200',
+                'class' => 'bg-cyan-50 text-cyan-700 border-cyan-200',
+                'text_color' => 'text-cyan-700',
+                'bg_color' => 'bg-cyan-50',
+            ],
+            'early_morning_office' => [
+                'label' => 'Early-Morning Office (EMO)',
+                'short' => 'EMO',
+                'icon' => '🌤️',
+                'lucide_icon' => 'sun',
+                'bg' => 'bg-indigo-50',
+                'text' => 'text-indigo-700',
+                'border' => 'border-indigo-200',
+                'class' => 'bg-indigo-50 text-indigo-700 border-indigo-200',
+                'text_color' => 'text-indigo-700',
+                'bg_color' => 'bg-indigo-50',
+            ],
             'after_hours_office' => [
                 'label' => 'Overtime (OT) • Historical AHO',
                 'short' => 'OT (AHO)',
@@ -367,9 +442,56 @@ class ExtraWork extends Model
         };
     }
 
+    /**
+     * Compute centralized classification metadata from date, location, start_time, and end_time.
+     *
+     * @return array{
+     *     work_type: string,
+     *     code: string,
+     *     label: string,
+     *     work_location: string,
+     *     day_type: string,
+     *     day_type_label: string,
+     *     start_date: string,
+     *     end_date: string,
+     *     crosses_midnight: bool,
+     *     duration_hours: float,
+     *     duration_minutes: int,
+     *     duration_formatted: string,
+     *     is_weekend: bool,
+     *     is_full_day_wfh: bool,
+     *     is_additional_work: bool,
+     *     requires_reason: bool,
+     *     mismatch_reason: ?string
+     * }
+     */
+    public function getEffectiveClassificationAttribute(): array
+    {
+        return app(WorkTimeClassificationService::class)->classifyExtraWorkInterval(
+            $this->work_date ?? Carbon::today('Asia/Colombo'),
+            $this->work_location,
+            $this->start_time,
+            $this->end_time,
+            $this->work_type,
+            $this->day_type,
+        );
+    }
+
     public function getDayTypeLabelAttribute(): string
     {
-        return ($this->day_type ?? 'full_day') === 'half_day' ? 'Half Day' : 'Full Day';
+        if (! $this->start_time || ! $this->end_time || ! $this->work_date) {
+            return ($this->day_type ?? 'full_day') === 'half_day' ? 'Half Day' : 'Full Day';
+        }
+
+        $c = $this->effective_classification;
+        if ($c['crosses_midnight']) {
+            $startShort = Carbon::parse($c['start_date'], 'Asia/Colombo')->format('M d');
+            $endShort = Carbon::parse($c['end_date'], 'Asia/Colombo')->format('M d');
+
+            return "{$c['day_type_label']} ({$startShort} → {$endShort})";
+        }
+
+        return $c['day_type_label'];
     }
 
     /**
@@ -408,12 +530,14 @@ class ExtraWork extends Model
         };
     }
 
-    public static function calculateDuration(string $startTime, string $endTime): float
+    public static function calculateDuration(string $startTime, string $endTime, ?string $workDate = null): float
     {
-        $start = Carbon::parse($startTime);
-        $end = Carbon::parse($endTime);
+        $tz = 'Asia/Colombo';
+        $dateStr = $workDate ? Carbon::parse($workDate, $tz)->toDateString() : Carbon::today($tz)->toDateString();
+        $start = Carbon::parse($dateStr.' '.substr(trim($startTime), 0, 5).':00', $tz);
+        $end = Carbon::parse($dateStr.' '.substr(trim($endTime), 0, 5).':00', $tz);
 
-        if ($end->lessThan($start)) {
+        if ($end->lessThanOrEqualTo($start)) {
             $end->addDay();
         }
 
